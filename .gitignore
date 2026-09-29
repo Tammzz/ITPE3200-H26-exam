@@ -427,3 +427,6 @@ FodyWeavers.xsd
 *.msix
 *.msm
 *.msp
+
+# Personal AI context; shared docs/vision.md and docs/phases/phase-01.md remain tracked
+/docs/**/my-*.md

@@ -1,1 +1,34 @@
 # ITPE3200-H26-exam
+
+Team campus room-booking project. The current delivery is Subapp 1, built with ASP.NET Core 10 MVC.
+
+New team members: start with the [AI workflow guide](docs/ai-workflow-guide.md). Duplicate the shared [vision.md](docs/vision.md) and [phase-01.md](docs/phases/phase-01.md) templates as docs/my-vision.md and docs/phases/my-phase-01.md, then personalise those copies. The my-* documents stay local and Git-ignored; shared templates and [task specs](specs/01-mvc-foundation-tammzz.md) remain in Git.
+
+## Run Subapp 1
+Prerequisite: .NET 10 SDK. Check with `dotnet --list-sdks`.
+
+From the repository root:
+```powershell
+dotnet restore Subapp-1/RoomBooking.slnx
+dotnet build Subapp-1/RoomBooking.slnx --no-restore
+dotnet run --project Subapp-1/RoomBooking.csproj --launch-profile http
+```
+Open the local address printed in the terminal; stop with Ctrl+C. For the template HTTPS profile, trust a local development certificate with `dotnet dev-certs https --trust`, then use `--launch-profile https`.
+
+## Current status
+This is the MVC skeleton and font foundation. Home and Privacy are template scaffolding. Product views, validation and database CRUD are not implemented yet. There is no database setup requirement or authentication.
+
+## Structure
+- Subapp-1/Controllers: MVC actions.
+- Subapp-1/Models: template error model; domain entities belong to the backend member.
+- Subapp-1/Views: Razor pages within MVC, shared layout and partials.
+- Subapp-1/wwwroot: local CSS, scripts, template libraries.
+- Subapp-1/Program.cs: application setup and routing.
+
+The template libraries are included locally; no npm or LibMan install is needed. No extra NuGet packages were added. Database dependencies will be introduced by their owner.
+
+## Typography
+DM Sans is the current website family (headings and body). Edit `--font-family-ui` in site.css to change it later. The shared layout loads the full upright variable weight range (100–1000) of DM Sans from Google Fonts using its hosted stylesheet and display=swap. The site uses a system sans-serif fallback while loading or if the font is unavailable.
+
+## Collaboration
+Work in focused branches and hand over a buildable, reviewed milestone. Changes in this setup are intentionally uncommitted; the repository owner will commit them. Do not commit, push or expand another member's scope without an explicit instruction.
