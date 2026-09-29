@@ -4,6 +4,16 @@ Team campus room-booking project. The current delivery is Subapp 1, built with A
 
 New team members: start with the [AI workflow guide](docs/ai-workflow-guide.md). Duplicate the shared [vision.md](docs/vision.md) and [phase-01.md](docs/phases/phase-01.md) templates as docs/my-vision.md and docs/phases/my-phase-01.md, then personalise those copies. The my-* documents stay local and Git-ignored; shared templates and [task specs](specs/01-mvc-foundation-tammzz.md) remain in Git.
 
+## Figma pages
+- [Subapp 1 · Canvas](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=0-1) — current MVC wireframes, ERD and typography exploration.
+- [Subapp 1 · Mobile walkthrough](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=211-4918) — connected MVC screens.
+- [Full project · Mobile wireframes & flows](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=286-5112) — broader-product screens and journey diagrams.
+- [Full project · Mobile walkthrough](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=106-2001) — connected broader-product screens.
+- [Full project · Sitemap](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=286-5114) — overall page structure.
+- [Project library](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=286-5113) — shared components and icons.
+
+These links open Figma design pages. Use Present in a walkthrough page to run its prototype. Full-project references do not expand the current Subapp 1 scope.
+
 ## Run Subapp 1
 Prerequisite: .NET 10 SDK. Check with `dotnet --list-sdks`.
 
