@@ -428,5 +428,9 @@ FodyWeavers.xsd
 *.msm
 *.msp
 
-# Personal AI context; shared docs/vision.md and docs/phases/phase-01.md remain tracked
+# Personal documents; shared product, design and phase plans remain tracked
 /docs/**/my-*.md
+
+/docs/ai-workflow-guide.md
+# Personal Claude project rules, shared manually with teammates
+/CLAUDE.local.md
