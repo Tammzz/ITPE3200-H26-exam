@@ -434,3 +434,8 @@ FodyWeavers.xsd
 /docs/ai-workflow-guide.md
 # Personal Claude project rules, shared manually with teammates
 /CLAUDE.local.md
+
+# Db 
+*.db
+*.db-shm
+*.db-wal
