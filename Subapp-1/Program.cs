@@ -1,3 +1,4 @@
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using RoomBooking.DAL;
 
@@ -8,8 +9,10 @@ builder.Services.AddControllersWithViews();
 
 builder.Services.AddDbContext<RoomBookingDbContext>(options =>
 {
-   options.UseSqlite(
-builder.Configuration["ConnectionStrings:RoomBookingDbContextConnection"]); //Telling it which DbContext it is to connect to, which is specified in appsettings. 
+    var dbConnection = new SqliteConnectionStringBuilder(
+    builder.Configuration["ConnectionStrings:RoomBookingDbContextConnection"]); 
+    dbConnection.DataSource = Path.Combine(builder.Environment.ContentRootPath, dbConnection.DataSource); 
+   options.UseSqlite(dbConnection.ToString()); //Telling it which DbContext it is to connect to, which is specified in appsettings. 
 });
 
 builder.Services.AddScoped<IBookingRepository, BookingRepository>(); 
@@ -28,9 +31,10 @@ if (!app.Environment.IsDevelopment())
 
 if (app.Environment.IsDevelopment())
 {
-        DBInit.Seed(app); 
-
 }
+
+DBInit.Seed(app);  
+
 
 app.UseHttpsRedirection();
 app.UseRouting();

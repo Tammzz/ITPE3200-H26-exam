@@ -34,8 +34,18 @@ This is the MVC skeleton and font foundation. Home and Privacy are template scaf
 - Subapp-1/Views: Razor pages within MVC, shared layout and partials.
 - Subapp-1/wwwroot: local CSS, scripts, template libraries.
 - Subapp-1/Program.cs: application setup and routing.
+- Subapp-1/DAL: database context, sample data (DBInit) and repositories.
+- Subapp-1/Helpers: shared helpers, e.g. campus time ↔ UTC conversion.
 
-The template libraries are included locally; no npm or LibMan install is needed. No extra NuGet packages were added. Database dependencies will be introduced by their owner.
+The template libraries are included locally; no npm or LibMan install is needed. 
+Added NuGet package: Microsoft.EntityFrameworkCore.Sqlite 10.*. 
+
+## Database 
+Uses a SQLite Database
+- The first start with the commands in #Run Subapp1 now creates the Db, and adds sample data that can have crud operations done to it, meaning it will persist. 
+- If you run the application again, the sample data if removed in earlier run is not added again, as mentioned it is persistent now, this is also gitingored therefore its not commited. 
+- Only way to regain sample data is to delete .db file, meaning you also delete any other CRUD operations you might have done on the entities here. This must be done while the application is not running.
+-  Forms and views will use the Oslo Timezone, while the times of the bookings are stored as utc. Through the helper.  
 
 ## Typography
 DM Sans is the current website family (headings and body). Edit `--font-family-ui` in site.css to change it later. The shared layout loads the full upright variable weight range (100–1000) of DM Sans from Google Fonts using its hosted stylesheet and display=swap. The site uses a system sans-serif fallback while loading or if the font is unavailable.

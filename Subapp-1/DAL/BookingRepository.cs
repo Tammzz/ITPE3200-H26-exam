@@ -13,16 +13,16 @@ public class BookingRepository : IBookingRepository
         //logger needed 
     }
     
-    public async Task<IEnumerable<Booking>?> GetAll()
+    public async Task<IEnumerable<Booking>> GetAll()
     {
         try
         {
             return await _db.Bookings.Include(b =>
             b.Room).
             OrderBy(i => i.StartUtc).ToListAsync(); //double check 
-        }catch(Exception e)
+        }catch(Exception)
         {
-            return null;
+            throw;
         }
     }
 
@@ -33,9 +33,9 @@ public class BookingRepository : IBookingRepository
             return await _db.Bookings.Include(b => b.Room)
             .FirstOrDefaultAsync(b => b.BookingId == id);
         }
-        catch (Exception e)
+        catch (Exception)
         {
-            return null;
+            throw;
         }
     }
     
@@ -47,61 +47,61 @@ public class BookingRepository : IBookingRepository
     }
 
 
-    public async Task<bool> CreateBooking( Booking booking) //need to check overlap domain rule 
+    public async Task<ResultsFromBooking> Create( Booking booking) //need to check overlap domain rule 
     {
         await using var transaction = await _db.Database.BeginTransactionAsync(); //Transaction is for avoiding raceconflict situations when booking
 
         try
         {
-            if (await BookingHasOverlap(booking.RoomId, bookingId: null, booking.StartUtc, booking.EndUtc)) return false;
-
+            if (!await _db.Rooms.AnyAsync(b => b.RoomId == booking.RoomId)) return ResultsFromBooking.NotFoundRoom;
+            if (await BookingHasOverlap(booking.RoomId, bookingId: null, booking.StartUtc, booking.EndUtc)) return ResultsFromBooking.Clash;
             _db.Bookings.Add(booking); //not async because does not persist to db currently.
             await _db.SaveChangesAsync();
             await transaction.CommitAsync(); //the staged data is actually applied to the db 
-            return true;
+            return ResultsFromBooking.Success;
         }
-        catch (Exception e)
-        {
-            //await transaction.RollbackAsync(); //Releases the lock on the specific operation on the db  
-            
-            return  false;
+        catch (Exception)
+        {            
+            throw;
         }
     }
     
-    public async Task<bool> Update(Booking booking) //Overlap domain rule.. 
+    public async Task<ResultsFromBooking> Update(Booking booking) //Overlap domain rule.. 
     {
         await using var transaction = await _db.Database.BeginTransactionAsync();
 
         try
         {
-            if (await BookingHasOverlap(booking.RoomId, booking.BookingId, booking.StartUtc, booking.EndUtc)) return false;
+            if (!await _db.Bookings.AnyAsync(b => b.BookingId == booking.BookingId)) return ResultsFromBooking.BookingNotFound;
+            if (!await _db.Rooms.AnyAsync(b => b.RoomId == booking.RoomId)) return ResultsFromBooking.NotFoundRoom;
+            if (await BookingHasOverlap(booking.RoomId, booking.BookingId, booking.StartUtc, booking.EndUtc)) return ResultsFromBooking.Clash;
             _db.Bookings.Update(booking);
             await _db.SaveChangesAsync();
             await transaction.CommitAsync();
-            return true; 
+            return ResultsFromBooking.Success; 
         }
-        catch(Exception e)
+        catch(Exception)
         {
-            return false;
+            throw; 
         }
     }
 
     public async Task<bool> Delete(int id)
     {
-        var booking = await _db.Bookings.FindAsync(id);  
         try
         {
+            var booking = await _db.Bookings.FindAsync(id);  
+
             if (booking == null) return false;
 
             _db.Bookings.Remove(booking);
             await _db.SaveChangesAsync();
             return true;
         }
-        catch (Exception e)
+        catch (Exception)
         {
-            return false;
+            throw;
         }
-        //throw new NotImplementedException();
     }
 
 }

@@ -12,38 +12,52 @@ public class RoomRepository : IRoomRepository
         _db = db;
         //logger needed 
     }
-    public async Task<IEnumerable<Room>?> GetAllRooms()
+    public async Task<IEnumerable<Room>> GetAllRooms()
     {
         try
         {
             return await _db.Rooms.Include(i=> i.Bookings).ToListAsync();    
-        }catch(Exception e)
+        }catch(Exception)
         {
-            return null;
+            throw;
         }
     }
 
-    public async Task<Room?> GetById(int id)
+    public async Task<Room?> GetById(int id) //Only get the room, does not load its nav booking property. 
     {
         try
         {
-         return await _db.Rooms.FirstOrDefaultAsync(i => i.RoomId == id);    
-        }catch(Exception e)
+         return await _db.Rooms.FirstOrDefaultAsync(i=> i.RoomId == id);    
+        }catch(Exception)
         {
-            return null;   
+            throw;   
         }
     }
 
-    public async Task<IEnumerable<Room>?> GetAvailableRooms(DateTime startUtc, DateTime endUtc )
+    public async Task<IEnumerable<Room>> GetAvailableRooms(DateTime startUtc, DateTime endUtc)
     {
         try
         {
             return await _db.Rooms.Where(i => !i.Bookings.Any(b => endUtc > b.StartUtc && startUtc < b.EndUtc))
-            .OrderBy(i => i.Name).ToListAsync();   
+            .OrderBy(i => i.Name).ToListAsync();
         }
-        catch
+        catch(Exception)
         {
-            return null;           
+            throw;
         }
+    }
+    public async Task<Room?> GetRoomWithBookings (int roomId, DateTime startUtc, DateTime endUtc) //Gets the rooms details like getById, however returns also the room with x period bookings.
+    {
+        try
+        {
+            return await _db.Rooms.Include(i => i.Bookings.Where(i => i.StartUtc < endUtc && i.EndUtc > startUtc)
+            .OrderBy(i => i.StartUtc))
+            .FirstOrDefaultAsync(i => i.RoomId == roomId);
+        }
+        catch(Exception)
+        {
+            throw;
+        }
+        
     }
 }

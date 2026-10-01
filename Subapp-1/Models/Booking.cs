@@ -5,9 +5,10 @@ public class Booking
     public int BookingId { get; set; }
     public int RoomId { get; set; }
     public string Title { get; set; } = string.Empty;
-    public string Name { get; set; } = string.Empty;
+    public string Name { get; set; } = string.Empty; //Since we do not have a Student model right now we are using name that is the organizer name. 
     public string? Description { get; set; }
     public DateTime StartUtc { get; set; }
     public DateTime EndUtc { get; set; } 
+
     public Room Room { get; set; } = default!; //Each booking will always have a room so that is why we use default! here 
 }
