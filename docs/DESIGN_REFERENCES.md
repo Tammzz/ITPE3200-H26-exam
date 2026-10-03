@@ -1,14 +1,10 @@
 # Design references
 
-Shared design sources. Inspect the current Figma content when implementing; these links alone do not verify the latest designs or interactions.
+All designs are in one Figma file (`ATUGcwwUfPj8JXYPEdyhM9`). The page links are in the [README](../README.md#figma-pages).
 
-| Reference | Use |
-| --- | --- |
-| [Subapp 1 canvas](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=0-1) | Current delivery's screens, model diagram and typography exploration. Website DM Sans is already chosen. |
-| [Subapp 1 walkthrough](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=211-4918) | Required states and prototype connections; verify interactions rather than inferring from screenshots. |
-| [Project library](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=286-5113) | Shared components, information rows and rounded icons. Inspect current values before implementation. |
-| [Full-project wireframes and flows](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=286-5112) | Long-term interaction context, outside Subapp 1 where not explicitly included. |
-| [Full-project walkthrough](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=106-2001) | Future product journey, not automatic permission to implement it. |
-| [Full-project sitemap](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=286-5114) | Broader navigation structure. |
+- **Subapp 1 walkthroughs** (mobile, tablet, desktop) are the source of truth for the current delivery. [Spec 03](../specs/03-views-and-forms-tammzz.md#screen-map) maps each screen to its Figma node, route and view.
+- **Project library** holds the shared components, icons and variables (colour, space, radius, type). Read values there; don't measure screenshots.
+- **Subapp 1 · Canvas** holds the ERD, explorations and reference frames. Explorations are not specs.
+- **Full project** pages are future context only, not permission to build those features now.
 
-Use Figma as structural and component evidence. Preserve approved decisions, including the website/wireframe font distinction. Do not copy presentation furniture into the actual website. Keep the [README](../README.md#figma-pages) as the main link index.
+Don't copy presentation furniture (the mock browser bar, notes, annotations) into the website.

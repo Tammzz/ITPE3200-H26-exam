@@ -17,7 +17,7 @@ public class BookingRepository : IBookingRepository
     {
         try
         {
-            return await _db.Bookings.Include(b =>
+            return await _db.Bookings.AsNoTracking().Include(b =>
             b.Room).
             OrderBy(i => i.StartUtc).ToListAsync(); //double check 
         }catch(Exception)
@@ -26,11 +26,44 @@ public class BookingRepository : IBookingRepository
         }
     }
 
-    public async Task<Booking?> FindBookingById(int id)
+    public async Task<IEnumerable<Booking>> GetBookings(BookingListQuery query) //My bookings: one organiser, one tab, optional search and date range.
     {
         try
         {
-            return await _db.Bookings.Include(b => b.Room)
+            var organiser = query.Organiser;
+            var nowUtc = query.NowUtc;
+            var bookings = _db.Bookings.AsNoTracking().Include(b => b.Room).Where(b => b.Name == organiser && b.Type == BookingType.StudentBooking); //Campus blocks never appear in My bookings.
+
+            bookings = query.Tab == BookingTab.Upcoming
+                ? bookings.Where(b => b.EndUtc > nowUtc) //A booking in progress still counts as upcoming.
+                : bookings.Where(b => b.EndUtc <= nowUtc);
+
+            if (!string.IsNullOrWhiteSpace(query.Search))
+            {
+                var pattern = "%" + EscapeLike(query.Search.Trim()) + "%"; //SQLite LIKE ignores case for A–Z only (not æ, ø, å).
+                bookings = bookings.Where(b => EF.Functions.Like(b.Title, pattern, "\\") || EF.Functions.Like(b.Room.Name, pattern, "\\"));
+            }
+
+            if (query.FromUtc is DateTime fromUtc && query.ToUtc is DateTime toUtc)
+            {
+                bookings = bookings.Where(b => b.StartUtc < toUtc && b.EndUtc > fromUtc); //Bookings that overlap the chosen range.
+            }
+
+            return query.Tab == BookingTab.Upcoming
+                ? await bookings.OrderBy(b => b.StartUtc).ToListAsync()
+                : await bookings.OrderByDescending(b => b.StartUtc).ToListAsync();
+        }
+        catch(Exception)
+        {
+            throw;
+        }
+    }
+
+    public async Task<Booking?> FindBookingById(int id) //Read-only copy, so a later Update with the same id does not hit a tracking conflict.
+    {
+        try
+        {
+            return await _db.Bookings.AsNoTracking().Include(b => b.Room)
             .FirstOrDefaultAsync(b => b.BookingId == id);
         }
         catch (Exception)
@@ -47,8 +80,18 @@ public class BookingRepository : IBookingRepository
     }
 
 
+    //Bookings start and end on the hour or half hour, so the shortest booking is 30 minutes.
+    //Oslo is a whole number of hours from UTC, so checking the UTC minutes is the same as checking campus time.
+    private static bool IsValidTimeRange(DateTime startUtc, DateTime endUtc)
+    {
+        static bool OnHalfHour(DateTime t) => t.Minute % 30 == 0 && t.Second == 0 && t.Millisecond == 0;
+        return endUtc > startUtc && OnHalfHour(startUtc) && OnHalfHour(endUtc);
+    }
+
     public async Task<ResultsFromBooking> Create( Booking booking) //need to check overlap domain rule 
     {
+        if (!IsValidTimeRange(booking.StartUtc, booking.EndUtc)) return ResultsFromBooking.InvalidTimeRange; //The overlap check below only works for a valid range.
+
         await using var transaction = await _db.Database.BeginTransactionAsync(); //Transaction is for avoiding raceconflict situations when booking
 
         try
@@ -68,14 +111,24 @@ public class BookingRepository : IBookingRepository
     
     public async Task<ResultsFromBooking> Update(Booking booking) //Overlap domain rule.. 
     {
+        if (!IsValidTimeRange(booking.StartUtc, booking.EndUtc)) return ResultsFromBooking.InvalidTimeRange;
+
         await using var transaction = await _db.Database.BeginTransactionAsync();
 
         try
         {
-            if (!await _db.Bookings.AnyAsync(b => b.BookingId == booking.BookingId)) return ResultsFromBooking.BookingNotFound;
+            var existing = await _db.Bookings.FirstOrDefaultAsync(b => b.BookingId == booking.BookingId); //Tracked, so only the copied fields below are saved.
+            if (existing == null) return ResultsFromBooking.BookingNotFound;
             if (!await _db.Rooms.AnyAsync(b => b.RoomId == booking.RoomId)) return ResultsFromBooking.NotFoundRoom;
             if (await BookingHasOverlap(booking.RoomId, booking.BookingId, booking.StartUtc, booking.EndUtc)) return ResultsFromBooking.Clash;
-            _db.Bookings.Update(booking);
+
+            //Only the fields the edit form changes. Name and BookingId are never taken from a form.
+            existing.RoomId = booking.RoomId;
+            existing.Title = booking.Title;
+            existing.Description = booking.Description;
+            existing.StartUtc = booking.StartUtc;
+            existing.EndUtc = booking.EndUtc;
+
             await _db.SaveChangesAsync();
             await transaction.CommitAsync();
             return ResultsFromBooking.Success; 
@@ -103,5 +156,8 @@ public class BookingRepository : IBookingRepository
             throw;
         }
     }
+
+    private static string EscapeLike(string text) => //So a search for "50%" or "a_b" is matched literally.
+        text.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_");
 
 }

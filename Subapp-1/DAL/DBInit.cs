@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using RoomBooking.Helpers;
 using RoomBooking.Models;
@@ -6,6 +7,10 @@ namespace RoomBooking.DAL;
 
 public static class DBInit
 {
+    private const string Campus = "Willow Campus";
+    private const string SampleStudent = "Sample student"; //Other students' bookings, only there to fill the Book a room timeline.
+    private const string CampusServices = "Campus services"; //Organiser shown for teaching, exam and maintenance blocks.
+
     public static void Seed(IApplicationBuilder appBuilder)
     {
         using var serviceScope = appBuilder.ApplicationServices.CreateScope();
@@ -14,62 +19,49 @@ public static class DBInit
         if (!isCreated) return; // This means sample data are created on the first run, and after that if its deleted, in the next run it is not there anymore like normal data.
                                 //What users do now is not undone, and only way sample data is recreated is if we delete the .db file. 
 
-        //The following are SAMPLE DATA for both Room and Bookings entities 
-        var rooms = new List<Room>
-            {
-                new Room
-                {
-                    Name = "A-204",
-                    Building = "Building A",
-                    Floor = 2,
-                    Capacity = 6,
-                    Equipment = ["Whiteboard", "Display"]
-                },
-                new Room
-                {
-                    Name = "A-206",
-                    Building = "Building A",
-                    Floor = 2,
-                    Capacity = 4,
-                    Equipment = ["Whiteboard"]
-                },
-        };
-        db.AddRange(rooms);
+        //The following are SAMPLE DATA for both Room and Bookings entities. They match the Subapp 1 prototypes in Figma.
+        var a204 = new Room { Name = "A-204", Campus = Campus, Building = "Building A", Floor = 2, Capacity = 6, Equipment = [EquipmentOptions.Whiteboard, EquipmentOptions.Display] };
+        var a206 = new Room { Name = "A-206", Campus = Campus, Building = "Building A", Floor = 2, Capacity = 8, Equipment = [EquipmentOptions.Whiteboard] };
+        var b101 = new Room { Name = "B-101", Campus = Campus, Building = "Building B", Floor = 1, Capacity = 4, Equipment = [EquipmentOptions.Display] };
+        var b103 = new Room { Name = "B-103", Campus = Campus, Building = "Building B", Floor = 1, Capacity = 10, Equipment = [EquipmentOptions.Whiteboard, EquipmentOptions.Display] };
+        var b105 = new Room { Name = "B-105", Campus = Campus, Building = "Building B", Floor = 1, Capacity = 6, Equipment = [EquipmentOptions.Whiteboard, EquipmentOptions.Display] };
+
+        db.AddRange(a204, a206, b101, b103, b105);
         db.SaveChanges();
 
-        //Getting id for both directly 
-        var roomA204 = db.Rooms.First(r => r.Name == "A-204");
-        var roomA206 = db.Rooms.First(r => r.Name == "A-206");
+        //Booking days are relative to the campus date on the first run, so the Upcoming tab is never empty at demo time.
+        var today = DateOnly.FromDateTime(CampusTimeConversion.TryToConvertToCampusTime(DateTime.UtcNow));
 
-        if(!CampusTimeConversion.TryConvertToUtc(new DateTime(2026, 10, 3, 14, 0, 0), out var startTimeForBooking1)
-        || !CampusTimeConversion.TryConvertToUtc(new DateTime(2026, 10, 3, 16, 0, 0), out var endTimeForBooking1) 
-        || !CampusTimeConversion.TryConvertToUtc(new DateTime(2026, 10, 4, 12, 0, 0), out var startTimeForBooking2)
-        || !CampusTimeConversion.TryConvertToUtc(new DateTime(2026, 10, 4, 13, 0, 0), out var endTimeForBooking2))
+        var bookings = new List<Booking>();
+        //Start and end are campus clock times such as "13:30". Bookings start and end on :00 or :30, like the form times.
+        void AddBooking(Room room, string title, string name, string? description, int dayOffset, string start, string end, BookingType type = BookingType.StudentBooking)
         {
-            return;  
+            var day = today.AddDays(dayOffset);
+            if (!CampusTimeConversion.TryConvertToUtc(day.ToDateTime(TimeOnly.ParseExact(start, "HH:mm", CultureInfo.InvariantCulture)), out var startUtc)
+                || !CampusTimeConversion.TryConvertToUtc(day.ToDateTime(TimeOnly.ParseExact(end, "HH:mm", CultureInfo.InvariantCulture)), out var endUtc))
+            {
+                return; //Only times inside a summer/winter time change can fail, and none of these are.
+            }
+            bookings.Add(new Booking { RoomId = room.RoomId, Title = title, Name = name, Description = description, StartUtc = startUtc, EndUtc = endUtc, Type = type });
         }
 
-        var bookings = new List<Booking>
-            {
-                new Booking
-                {
-                    RoomId = roomA204.RoomId,
-                    Name = "Miya Cruz",
-                    Title = "Database revision",
-                    Description = "Review exercises from week 2",
-                    StartUtc = startTimeForBooking1,
-                    EndUtc = endTimeForBooking1,
-                },
-                new Booking
-                {
-                    RoomId = roomA206.RoomId,
-                    Name = "John Doe",
-                    Title = "Network and Cloudbased system revision",
-                    Description = "Review exercises from week 4",
-                    StartUtc = startTimeForBooking2,
-                    EndUtc = endTimeForBooking2,
-                }
-            };
+        //The demo student's bookings (My bookings).
+        AddBooking(a204, "Database revision", DemoStudent.Name, "Review exercises from week 2.", 0, "14:00", "16:00");
+        AddBooking(b103, "Project planning", DemoStudent.Name, null, 1, "10:00", "11:30");
+        AddBooking(a206, "Exam preparation", DemoStudent.Name, null, 4, "12:00", "15:00");
+        AddBooking(a206, "Group study", DemoStudent.Name, null, -2, "10:00", "11:00"); //Past booking, so the Past tab has content.
+
+        //Other students' bookings today, shown as Booked on the timeline.
+        AddBooking(a204, "Group study", SampleStudent, null, 0, "09:00", "10:30");
+        AddBooking(a206, "Group study", SampleStudent, null, 0, "10:00", "11:30");
+        AddBooking(b101, "Group study", SampleStudent, null, 0, "08:00", "09:00");
+        AddBooking(b105, "Group study", SampleStudent, null, 0, "09:30", "12:00");
+        AddBooking(a206, "Group study", SampleStudent, null, 0, "13:30", "15:30");
+
+        //Campus blocks today, shown as Unavailable on the timeline. They use the same overlap check as bookings.
+        AddBooking(a204, "Maintenance", CampusServices, null, 0, "12:00", "13:00", BookingType.Maintenance);
+        AddBooking(b101, "Exam", CampusServices, null, 0, "15:00", "18:00", BookingType.Exam);
+        AddBooking(b103, "Teaching", CampusServices, null, 0, "11:00", "12:30", BookingType.Teaching);
 
         db.AddRange(bookings);
         db.SaveChanges();

@@ -45,4 +45,3 @@ Subapp 2 and the final delivery remain provisional until their course briefs and
 - [Design decisions](DESIGN.md) and [Figma references](DESIGN_REFERENCES.md).
 - [Current shared phase](phases/phase-01.md); each member maintains their ignored personal copy.
 - [Foundation spec](../specs/01-mvc-foundation-tammzz.md) and subsequent task specs.
-- [AI workflow](ai-workflow-guide.md)

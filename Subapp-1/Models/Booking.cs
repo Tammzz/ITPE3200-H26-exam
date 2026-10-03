@@ -9,6 +9,7 @@ public class Booking
     public string? Description { get; set; }
     public DateTime StartUtc { get; set; }
     public DateTime EndUtc { get; set; } 
+    public BookingType Type { get; set; } = BookingType.StudentBooking; //StudentBooking for everything made in the app; other values are campus blocks (see BookingType).
 
     public Room Room { get; set; } = default!; //Each booking will always have a room so that is why we use default! here 
 }

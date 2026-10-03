@@ -1,0 +1,280 @@
+# Task 03 — Views and forms: Figma to code for Subapp 1
+
+Author: @Tammzz
+Status: **planned, not started.** Decisions confirmed (end of this spec). Built one step at a time when asked; the developer commits.
+
+## Goal and boundary
+Build every Subapp 1 screen in Figma as server-rendered Razor views on the spec 02 repositories, matching the designs pixel for pixel at mobile, tablet and desktop widths.
+
+In scope:
+- Controllers and routes for the dashboard, rooms and bookings.
+- View models, Data Annotations and server-side validation, antiforgery, retained input.
+- Razor layout, partials, styles from the Figma tokens, icons and the 404/500 page markup.
+
+Out of scope:
+- Exception middleware and logging. @Tara99 wires these to the views this task provides (see Error hand-off).
+- Branding (final colours and type). v1 uses the current grayscale tokens.
+- Full-project screens, accounts and anything listed as later scope in PRODUCT.md.
+
+## Ground rules
+1. **One codebase, responsive layouts.** Every page is one Razor view. Mobile, tablet and desktop render the same content and wording; only the layout changes, through CSS breakpoints. The one intended content difference is Vacant only: mobile and tablet list free rooms only, desktop has the toggle.
+2. **Pixel-perfect from Figma.** Before building a screen, open its nodes (table below) and read the values. Every colour, space, radius and text size comes from a token. Do not invent sizes; if a value has no token, stop and add it to Figma first.
+3. **The prototypes are journey examples.** The app shows live data in the same layouts, so values can differ (for example, the seeded Database revision already occupies A-204 14:00–16:00, which the journey shows as the selection).
+4. **Comments:** one short comment per class, method, Razor section and CSS block. No line-by-line comments.
+5. **The browser address bar is not built.** The bar at the top of the mobile and tablet frames (campus.alderwick.edu with the reload icon) only shows the screens are a website in a phone browser, not a native app. The page starts at the website header below it; measure from there.
+
+## Breakpoints and frames
+Mobile-first: base styles are the phone layout; `min-width` media queries add layout as the screen widens.
+
+| Range | Width | Figma frame | Layout |
+|---|---|---|---|
+| Mobile | 0–767px | 390 × 844 | Mobile screens. Content has 24px side padding (screen padding). |
+| Tablet | 768–1023px | 768 × 1024 | The mobile screens, with the page content capped at 600px and centred. Header, back row and the mobile menu stay full width. |
+| Desktop | 1024px and up | 1440 × 900 | Desktop screens: top nav, content columns of 1040px (lists, forms, dashboard) or 680px (details, confirmation, errors), Book a room with a 296px sidebar and the timeline grid. |
+
+Test at the range edges too: 360, 767, 768, 1023, 1024, 1280 and 1920px. No horizontal scroll at any width.
+
+**Rules that change with the breakpoint**
+- **Tabs (Upcoming/Past):** on mobile the bar's divider runs edge to edge and the first tab starts at the 24px content edge. From 768px the bar is exactly the content width and the first tab starts at the content edge (Figma tablet frames show this with a "Tabs row" padding override).
+- **Back row:** mobile and tablet show it as a full-width row with a divider; desktop shows the same link as a back link above the page title.
+- **Booking cards:** card padding is panel padding (12) on mobile and tablet, 24 on desktop.
+- **Floor plan:** the SVG scales to the card width, up to 525px.
+- **Book a room:** mobile and tablet use the list → room page → form flow; desktop uses the filter sidebar, timeline grid and fixed selection bar.
+
+## Screen map
+Figma file `ATUGcwwUfPj8JXYPEdyhM9`. Open a node with `https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=<id with - instead of :>`. Tablet frames are on the **Subapp 1 · Tablet walkthrough** page and use the mobile nodes.
+
+| # | Screen | Mobile node | Desktop node | Route | View |
+|---|---|---|---|---|---|
+| 00 | Dashboard | 876:17381 | 876:17634 | `GET /` | `Home/Index` |
+| 00b | Dashboard, no upcoming bookings | 876:17553 | 876:17795 | `GET /` | `Home/Index` |
+| 01 | Book a room | 207:4929 | 761:18450 | `GET /Rooms` | `Rooms/Index` |
+| 01 | Vacant only on | (always vacant only) | 761:19259 | `GET /Rooms?vacantOnly=true` | `Rooms/Index` |
+| 01b | Filters chosen | 747:36696 (filter page) | 747:18430 | `GET /Rooms?…` | `Rooms/Index`, `Rooms/Filters` |
+| 01c | Filtered results | 741:10863 | 747:19162 | `GET /Rooms?…` | `Rooms/Index` |
+| 01d | No matching rooms | 741:10970 | 747:19845 | `GET /Rooms?…` | `Rooms/Index` |
+| 01e | Another day | (date field) | 747:20468 | `GET /Rooms?date=…` | `Rooms/Index` |
+| 01f/g | Room selected | 207:4930 (room page) | 747:21274, 747:22089 | `GET /Rooms?roomId=…`, `GET /Rooms/Details/{id}` | `Rooms/Index`, `Rooms/Details` |
+| — | Filter rooms (mobile) | 747:36532 | (sidebar) | `GET /Rooms/Filters` | `Rooms/Filters` |
+| 02 | Booking form | 207:4931 | 761:19785 | `GET/POST /Bookings/Create` | `Bookings/Create` |
+| — | Validation: empty, required, time, past date | 671:9012, 671:9077, 671:9169, 671:9241 | 674:8217, 674:8483, 674:8737, 674:8988 | `POST /Bookings/Create` | `Bookings/Create` |
+| 03 | Room reserved | 207:4932 | 761:20007 | `GET /Bookings/Confirmation/{id}` | `Bookings/Confirmation` |
+| 04 | Booking details | 207:4934 | 761:20214 | `GET /Bookings/Details/{id}` | `Bookings/Details` |
+| 05 | My bookings (Upcoming) | 207:4933 | 761:20464 | `GET /Bookings` | `Bookings/Index` |
+| 05b | Past | 738:25226 | 747:22662 | `GET /Bookings?tab=past` | `Bookings/Index` |
+| 05c | Search results | 741:27219 | 747:22809 | `GET /Bookings?search=…` | `Bookings/Index` |
+| 05d | No matches | 741:27308 | 747:22928 | `GET /Bookings?search=…` | `Bookings/Index` |
+| 05e | Filters open | 659:9082 | 747:23127 | `GET /Bookings?filters=open` | `Bookings/Index` |
+| 05f | Filter chosen | 741:27525 | 747:23436 | `GET /Bookings?filters=open&range=week` | `Bookings/Index` |
+| 05g | Filtered results | 741:27401 | 747:23700 | `GET /Bookings?range=week` | `Bookings/Index` |
+| 06 | Edit booking | 207:4935 | 761:20729 | `GET/POST /Bookings/Edit/{id}` | `Bookings/Edit` |
+| — | Edit recovery: invalid, conflict, corrected | 717:9314, 717:9406, 717:9486 | 717:9663, 717:9805, 717:9935 | `POST /Bookings/Edit/{id}` | `Bookings/Edit` |
+| 07 | Changes saved | 207:4946, 717:9557 | 761:20963, 717:10045 | redirect to `Details/{id}` with toast | `Bookings/Details` |
+| 08 | Delete confirmation | 207:4936 | 761:21189 | `GET /Bookings/Delete/{id}` | `Bookings/Delete` |
+| 09 | Booking deleted | 207:4953 | 761:21417 | redirect to `/Bookings` with toast | `Bookings/Index` |
+| 10 | No bookings | 207:4937 | 761:21576 | `GET /Bookings` (empty) | `Bookings/Index` |
+| 11 | Room unavailable | 207:4938 | 761:21750 | `POST /Bookings/Create` (clash) | `Bookings/Create` |
+| 12 | After deletion | 857:41269 | 761:21988 | `/Bookings` after the toast is dismissed | `Bookings/Index` |
+| 13 | Page not found | 863:43907 | 863:43966 | any 404 | `Shared/NotFound` |
+| 14 | Something went wrong | 863:44014 | 863:44073 | unhandled exception | `Shared/Error` |
+| — | Mobile menu | 659:9071 | (top nav) | — | `_Header` |
+
+Remove the template Privacy page and its links.
+
+**Navigation**
+- Top nav (desktop) and menu (mobile, tablet): Dashboard, Book a room, My bookings, in that order. Icons: Icon / Dashboard (911:48530), Icon / Calendar (234:5116), Icon / Calendar check (899:24352).
+- The active item matches the current section; the Dashboard screens highlight Dashboard; 404 and 500 highlight nothing.
+- The logo links to the Dashboard on every page.
+- Book a room and My bookings have a back link "Dashboard". Deeper pages link back to their parent page by its name (for example "My bookings", "Booking details", "Book a room").
+
+## Controllers and actions
+Controllers call the spec 02 repositories through their interfaces. Times arrive and are displayed in campus time (Europe/Oslo); convert with `CampusTimeConversion` in the controller, never in the view.
+
+**HomeController**
+| Action | Repository calls | Notes |
+|---|---|---|
+| `Index` (Dashboard) | `GetBookings` (Upcoming, `DemoStudent.Name`) | Greeting "Hi, Miya Cruz", the two actions, "Next booking" = the first upcoming booking, "View all (n)" = upcoming count. No upcoming → the 00b empty state. |
+
+**RoomsController**
+| Action | Repository calls | Notes |
+|---|---|---|
+| `Index(RoomSearchInput q)` | `GetCampuses`, `GetBuildings`, `GetFloors`, `GetRoomsWithBookings(day, search)` | One query for every layout. The view model marks each room `IsFreeAtSelection` for the chosen start/end. Desktop shows all rooms, or free rooms only with `VacantOnly`; the mobile/tablet list shows free rooms only. Default time: the next half hour, two hours long, clamped to 08:00–22:00. |
+| `Filters(RoomSearchInput q)` | dropdown options | Mobile/tablet filter page; submits `GET /Rooms` with the same fields. |
+| `Details(int id, date, start, end)` | `GetRoomWithBookings` | Mobile/tablet room page. Unknown id → 404. |
+| `Buildings(campus)`, `Floors(campus, building)` | dropdown options | Small JSON endpoints for the dependent dropdowns (site.js). Without JS, Apply filters re-renders with the options enabled. |
+
+**BookingsController**
+| Action | Repository calls | Result handling |
+|---|---|---|
+| `Index(tab, search, range, filters)` | `GetBookings` with `Organiser = DemoStudent.Name` | Always send both range bounds or neither (spec 02 note). |
+| `Create` GET (`roomId, date, start, end`) | `GetById` | Unknown room → 404. |
+| `Create` POST | `Create` | `Success` → `Confirmation/{id}`. `Clash` → same view with the Room unavailable banner (11). `NotFoundRoom` → 404. `InvalidTimeRange` → field error on End. |
+| `Confirmation(int id)` | `FindBookingById` | Not found → 404. |
+| `Details(int id)` | `FindBookingById` | Not found → 404. Shows the TempData toast when present. |
+| `Edit` GET (`id`, optional `roomId` from Change room) | `FindBookingById`, `GetById` | Not found → 404. |
+| `Edit` POST | `Update` | `Success` → `Details/{id}` with toast "Changes saved". `Clash` → edit conflict banner. `BookingNotFound`/`NotFoundRoom` → 404. `InvalidTimeRange` → field error on End. |
+| `Delete` GET | `FindBookingById` | Details page with the dialog over it (08). |
+| `Delete` POST | `Delete` | `true` → `/Bookings` with toast "Booking deleted". `false` → 404. |
+
+All POST actions use `[ValidateAntiForgeryToken]` and Post/Redirect/Get. Edit and Delete are only linked from the demo student's own bookings; there is no ownership check in Subapp 1 (no accounts).
+
+**Change room:** opens `/Rooms` with the booking's date and times plus `bookingId` (edit) or the form values (create). Continue to booking returns to `Edit/{bookingId}?roomId=…` or `Create?roomId=…`. Book a room keeps `bookingId` in its links while it is set.
+
+## View models
+In `ViewModels/`. Forms bind input models only; display models are built by the controller.
+
+| Model | Fields |
+|---|---|
+| `DashboardViewModel` | `string StudentName`, `BookingCardModel? NextBooking`, `int UpcomingCount`. |
+| `BookingFormInput` | `int RoomId`, `string Title`, `string? Description`, `DateOnly? Date`, `TimeOnly? Start`, `TimeOnly? End`. No `Name`, `Type` or `BookingId` (the id comes from the route). |
+| `BookingFormViewModel` | `BookingFormInput Input`, `RoomSummaryModel Room`, `bool IsEdit`, `int? BookingId`, `BannerModel? Banner`, time options. |
+| `RoomSearchInput` | `DateOnly? Date`, `TimeOnly? Start`, `TimeOnly? End`, `string? Campus`, `string? Building`, `int? Floor`, `int? MinSeats`, `List<string> Equipment`, `bool VacantOnly`, `int? RoomId` (desktop selection), `int? BookingId` (edit mode). |
+| `RoomSearchViewModel` | the input, dropdown options, `List<RoomTimelineModel> Rooms`, `int TotalRooms`, `int MatchCount`, `SelectionModel? Selection`, `int ActiveFilterCount` for "Filters (n)". |
+| `RoomTimelineModel` | room fields, `bool IsFreeAtSelection`, `string State` (Available/Selected/Unavailable), `List<TimelineBlockModel> Blocks`. |
+| `TimelineBlockModel` | `TimeOnly Start`, `TimeOnly End`, `string Kind` (Booked/Unavailable/Selected), `string Label`. Other students' bookings → Booked, label "Booked". `Type != StudentBooking` → Unavailable, label = Title. The selection → Selected. |
+| `BookingListViewModel` | `BookingTab Tab`, `string? Search`, `string Range` (`any`/`week`), `bool FiltersOpen`, `List<BookingCardModel> Items`, `string CountText`. |
+| `BookingDetailsModel` | title, organiser, room summary fields, campus/building/floor, date and time text, description, `bool ShowDeleteDialog`. |
+| `BannerModel`, `MessagePanelModel`, `ToastModel` | text, type and actions for the shared partials. |
+
+## Components → code
+Build each Figma component once and reuse it. Partials live in `Views/Shared/Components/` as `_Name.cshtml` with a typed model; styling-only components are classes.
+
+| Figma component (node) | Code | Notes |
+|---|---|---|
+| Button (794:20271) | button classes: Primary / Secondary / Text, Compact, icon Leading / Trailing / Only / **Top** | Top = icon above the label (dashboard actions). Icons use `currentColor`, so they always match the label (white on Primary). States via `:hover`, `:focus-visible`, `[disabled]`. |
+| Input field (799:39816), Multiline (436:1566) | `_Field` partial: label, input/select/textarea, validation message | States: default, hover, focus, error, disabled. |
+| Input / Time (436:1467) | `<select>` of times | 30-minute steps: Start 08:00–21:30, End 08:30–22:00. The shortest booking is 30 minutes. |
+| Input / Booking search (472:1754) | search form, placeholder "Search bookings" | `GET /Bookings?search=`. |
+| Feedback / Banner (791:38505) | `_Banner` (Error/Warning/Information) | Form summary and Room unavailable; `role="alert"`. |
+| Feedback / Success toast (181:4131) | `_Toast` from `TempData["Toast"]` | Dismiss hides it (site.js); TempData is read once, so it never repeats. |
+| Panel / Message (780:38243) | `_MessagePanel` (Status/Empty state/Dialog) | Empty states, no matches, 404, 500, delete dialog. |
+| Panel / Modal overlay (780:39293) | overlay in `Bookings/Delete` | `role="dialog"`, focus moves to the dialog heading. |
+| Booking / Booking card (489:1980) | `_BookingCard` | Used on the Dashboard and My bookings. |
+| Booking / Room summary (559:3809), Dot separated | `_RoomSummary` | "Your selected room" with Change room. Exploration layouts are not built. |
+| Information / Icon + text list (221:5007) / row (633:8047) | `_InfoList` / `_InfoRow` | Booking details rows. |
+| Booking / Directions / Mock floor plan (477:1825); Map / Building A / Floor 2 (921:24923: A-204, A-206); Map / Building B / Floor 1 (924:24720: B-101, B-103, B-105) | `_FloorPlan` | One inline SVG per building floor, chosen by the room's building and floor, with the booked room highlighted (the Highlighted room variant). SVG `width: 100%; max-width: 525px`. |
+| Calendar / Month (436:1426), Calendar / Day (836:40291) | `_MonthCalendar` | Days are links to `/Rooms?date=`; past days use Disabled. |
+| Navigation / Date stepper (582:3624) | `_DateStepper` | Previous/next day and Today. |
+| Filter / Checkbox row (739:13364) | equipment checkboxes in `_RoomFilters` | Values from `EquipmentOptions`. |
+| Filter / Vacant only (587:5947) | checkbox styled as a switch, `role="switch"` | Desktop only. |
+| Room / Timeline header (446:11995), Timeline / Event (434:1333), Timeline / Legend (436:1481) | `_RoomTimeline`, `_TimelineLegend` | 08:00–22:00, 64px per hour (`layout/timeline-hour`), 12px padding above and below. Hour labels (Small label) are right-aligned in a 56px gutter and centred on their line. Each hour line is a 1px row just above its mark. Blocks: top = 12 + minutes since 08:00 × 64/60 + 3, height = duration × 64/60 − 7, 6px clear of the column dividers. 30-minute blocks show the title only (`Show time` off). Desktop room columns have a 0.5px `color/border` left divider from the header down through the grid. |
+| Booking / Selection bar (436:1507) | `_SelectionBar` | Fixed to the bottom on desktop. |
+| Room / Compact result (176:4162), Room / Identity (436:1349), Room / Mobile filters (570:3533) | `_RoomResult`, room page header, `Rooms/Filters` | |
+| Booking / Filter panel (749:33513) | `_BookingFilters` | Date range (Any time, This week), Apply filters, Clear filters. |
+| Tabs / Icon (823:20749), Navigation / Icon tab (823:20748) | `_BookingTabs` | Upcoming/Past links with `aria-current`; breakpoint rule above. |
+| Navigation / Desktop header (436:1357), Navigation / Desktop (806:40220), Navigation / Link (806:40187) | `_Header` (desktop) | Active: Dashboard, Book a room, My bookings or None. |
+| Website header (37:203), mobile menu (659:9071) | `_Header` (mobile/tablet) | Hamburger opens the menu; `aria-expanded`. |
+| Navigation / Back link (436:1600), Navigation / Back row (169:4004) | `_BackLink` (label, href) | Label = destination page name. |
+| Brand / Alderwick logo (541:2290) | `_Logo` inline SVG + "Alderwick Study Spaces" | Links to the Dashboard. |
+| Icons (`Icon / …`) | SVG sprite `wwwroot/icons/sprite.svg`, `<use href>` | Export from the library; `aria-hidden="true"` unless the icon is the only label. |
+| Browser address bar (37:204) | not built | See ground rule 5. |
+
+## Tokens → styles
+These values are the current Figma variables. They become the Tailwind `@theme` block, with names that mirror Figma so a value is changed in one place.
+
+**Colour**
+| Name | Figma variable | Value |
+|---|---|---|
+| neutral-0 … neutral-800 | neutral/0, 50, 100, 200, 400, 600, 800 | #FFFFFF, #F1F2F3, #E5E6E8, #D7D9DD, #999FA7, #535860, #272C32 |
+| ink, muted | color/ink, color/muted | neutral-800, neutral-600 |
+| white, panel, subtle | color/white, color/panel, color/subtle | neutral-0, neutral-50, neutral-100 |
+| border, outline | color/border, color/outline | neutral-200, neutral-400 |
+| error, error-bg | color/error, color/error-background | #AC312A, #FFEFED |
+| warning, warning-bg | color/warning, color/warning-background | #8E5300, #FEF1E4 |
+| info, info-bg | color/information, color/information-background | #355BBD, #EEF4FF |
+| focus-ring | color/focus-ring | = info |
+| action-primary-hover, action-secondary-hover | | neutral-600, neutral-50 |
+| disabled-bg, disabled-text, disabled-border | | neutral-50, neutral-400, neutral-200 |
+| field-border-hover | | neutral-600 |
+| backdrop | color/backdrop | rgb(0 0 0 / 40%) |
+
+**Space, radius, layout**
+- Space scale (px): 0, 3, 4, 6, 8, 10, 12, 14, 15, 16, 18, 20, 24, 28, 32, 40, 44.
+- Density (Standard): screen padding 24, panel padding 12, section gap 24, item gap 16, control vertical padding 10, page-title gap 24, info row padding 8 (Comfortable) / 0 (Compact).
+- Radius: control 10, card 10; focus ring radius = control radius + 4.
+- Layout: breakpoints 768 and 1024; tablet content max 600; desktop columns 1040 and 680; Book a room sidebar 296 with a 24 gap. Timeline: `layout/timeline-hour` 64 per hour, hour-label gutter 56.
+
+**Typography** (DM Sans; sizes and line heights from the Figma text styles)
+| Element | Figma style | Size / line height / weight |
+|---|---|---|
+| h1 | Heading 1 | 27 / 40.5 / 700 |
+| h2 | Heading 2 | 20 / 30 / 700 |
+| h3 | Heading 3 | 17 / 25.5 / 700 |
+| body | Body text 1 | 16 / 24 / 400 |
+| small text | Body text 2 | 14 / 21 / 400 |
+| controls | Control / Control emphasis | 15 / 22.5 / 400 and 700 |
+| caption | Caption | 13 / 19.5 / 400 |
+| small label | Small label | 12 / 18 / 400 |
+Emphasis variants use 700.
+
+**Deliberate exceptions** (build these on purpose)
+- Checkbox and legend swatch radius 3; hatch inside the legend swatch radius 2; checkbox focus ring radius 7; the switch is a full pill.
+- Book a room desktop bottom padding = selection bar height + gap, so content never hides behind the fixed bar.
+- The banner icon sits 0.5px lower to align with the first text line.
+- Focus ring: 2px focus-ring colour with a 2px gap, on `:focus-visible` only.
+
+## Copy and validation
+All text comes from Figma; do not reword in code. Dates `ddd, d MMM yyyy` (Thu, 1 Oct 2026, en-GB); times `HH:mm`; ranges with an en dash (14:00–16:00).
+
+Booking form fields: Booking title, Description (optional), Date, Start, End.
+
+| Rule | Field message | Banner |
+|---|---|---|
+| Title, date, start or end missing (a start or end time not in the dropdown list counts as missing) | "Enter a booking title." / "Choose a date." / "Choose a start time." / "Choose an end time." | "Enter a title and select a date, start time and end time." |
+| End not after start | "Choose an end time after {start}." | "The end time must be later than the start time." |
+| Date in the past | "Choose today or a future date." | "The selected date is in the past." |
+| Edit: title missing and end not after start | both field messages | "Enter a booking title and choose an end time after the start time." |
+| Room taken (Create → Clash) | — | "This room is unavailable for your selected time. Choose another time or room." |
+| Edit conflict (Update → Clash) | — | "Your changes were not saved because this time is unavailable; choose another time." |
+| Several different errors at once | field messages | "Check the highlighted fields." |
+| Time outside 08:00–22:00 | "Choose a time between 08:00 and 22:00." | same as field |
+| Start already passed today | "Choose a start time later than now." | same as field |
+| Time that doesn't exist (clock change) | "This time doesn't exist on that date. Choose another time." | same as field |
+| Title longer than 80 characters | "Use 80 characters or fewer." | — |
+| Description longer than 300 characters (about 2–3 sentences) | "Use 300 characters or fewer." | — |
+
+Toasts: "Changes saved", "Booking deleted". Delete dialog: "Delete booking?", the booking line, "This deletes the booking and releases the room.", Delete booking / Keep booking. Empty, no-match, 404 and 500 texts: exactly as on screens 00b, 10, 05d, 01d, 13 and 14.
+
+Validation is server-side (Data Annotations, ModelState and controller checks for end-after-start, past date and university hours). Client validation is a convenience only. On any error, re-render the same view with the submitted values.
+
+## Error hand-off (@Tara99)
+- This task provides `Views/Shared/NotFound.cshtml` (13) and `Views/Shared/Error.cshtml` (14) on the normal layout, nav state None.
+- Controllers return `NotFound()` for unknown ids and not-found results. Expected results (clash, validation) never throw.
+- Tara wires `UseStatusCodePagesWithReExecute` to NotFound, `UseExceptionHandler` to Error, and the logging. Controllers take `ILogger<T>` in the constructor so log calls can be added without changing signatures.
+- "Try again" on the 500 page goes back to the referring page when known, otherwise My bookings.
+
+## Build steps
+Each step ends with a build, a check at 390, 768 and 1440px against the Figma nodes, and a short record in this spec. The developer commits after each step.
+
+1. **Foundation:** Tailwind CLI setup with the tokens, DM Sans, base type and focus styles, `_Layout`, `_Header` (desktop nav and mobile/tablet menu), `_BackLink`, `_Logo`, icon sprite. Remove the template Privacy page.
+2. **Shared partials:** buttons (all icon positions), `_Field`, `_Banner`, `_Toast`, `_MessagePanel`, `_InfoList`, `_RoomSummary`, `_BookingCard`.
+3. **Dashboard:** `HomeController.Index`, both states.
+4. **Book a room:** `Rooms/Index` and `Rooms/Filters`, filters, calendar, date stepper, timeline, selection bar, results list, no-match state, dependent dropdowns.
+5. **Room page (mobile/tablet):** `Rooms/Details` with the one-room timeline.
+6. **Create booking:** form, validation states, Room unavailable, Confirmation with `_FloorPlan`.
+7. **My bookings:** tabs, search, filters, empty and no-match states, toasts.
+8. **Details, edit, delete:** recovery states, Change room, delete dialog, deleted and after-deletion states.
+9. **Error pages:** NotFound and Error; hand over to Tara.
+10. **Final pass:** keyboard, labels, contrast, focus, no horizontal scroll, the checks below.
+
+## Checks for completion
+On a fresh database (delete `BookingRoom.db*` first):
+- Build with 0 warnings and 0 errors.
+- Every screen at 390, 768 and 1440px matches its Figma node, apart from live data.
+- The mobile and desktop journeys run from Dashboard through booking, editing and deleting.
+- With client scripts off, each validation rule shows its messages and keeps the typed values; a POST without the antiforgery token is rejected.
+- Keyboard: every control reachable with visible focus; the menu and delete dialog work.
+
+Record the date and what was run. Don't mark anything verified that wasn't run.
+
+## Decisions
+1. **Styling:** Tailwind CSS v4 with the standalone CLI (no Node install). Tokens go in `@theme`; the CLI builds `wwwroot/css/site.css`. Bootstrap is removed; jQuery and the validation scripts stay.
+2. **Typeface:** DM Sans in Figma and in the app.
+3. **Time options:** 30-minute steps from 08:00 to 22:00. Bookings start and end on :00 or :30, so the shortest booking is 30 minutes.
+4. **Floor plans:** Map / Building A / Floor 2 (A-204, A-206) and Map / Building B / Floor 1 (B-101, B-103, B-105; B-102, B-104 and B-106 shown as neighbours), each with a Highlighted room option.
+5. **Copy without a Figma screen:** approved as listed in the validation table. Description limit 300 characters (about 2–3 sentences).
+
+## References
+- [Spec 02](02-backend-alignment-tammzz.md): repository methods, sample data and notes for the views task.
+- [Design decisions](../docs/DESIGN.md), [Figma references](../docs/DESIGN_REFERENCES.md), [Phase 01](../docs/phases/phase-01.md).
+- Course patterns: [MVC starter](https://github.com/Baifan-Zhou/ITPE3200-26H/tree/main/Introduction/FirstMVC), [input validation](https://github.com/Baifan-Zhou/ITPE3200-26H/tree/main/4-ErrorHandling-Logging/Demo-ErrorHandlingLogging-3-InputValidation).

@@ -1,14 +1,12 @@
 # Phase 01 — Subapp 1: basic MVC
 
-Last updated: September 29, 2026
-
 Shared delivery plan. Keep personal progress in `my-phase-01.md`; record task details and check evidence in tracked specs.
 
 ## Scope
 
 Build an ASP.NET Core 10 MVC application with server-rendered Razor views and exactly two entities: Room and Booking. Equipment is Room data. Use the professor's relevant lab patterns.
 
-Cover room exploration, room details, booking form, confirmation, booking list and booking details, including edit, delete confirmation, empty, validation/conflict and success states. Use the [Subapp 1 canvas](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=0-1) and [walkthrough](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=211-4918). Website typography is DM Sans; Lato remains in the wireframes.
+Cover room exploration, room details, booking form, confirmation, booking list and booking details, including edit, delete confirmation, empty, validation/conflict and success states. Use the [Subapp 1 canvas](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=0-1) and [walkthrough](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=211-4918). The app's typeface is DM Sans.
 
 No authentication or User entity. The demo student is presentation data only. Joining, invitations, attendance, chat, notifications and management features belong to later scope.
 
@@ -36,15 +34,14 @@ Forms work owned by @Tammzz includes antiforgery protection and retaining submit
 
 ## Confirmed progress
 
-- GitHub/MVC foundation: completed and committed by @Tammzz.
-    - Historical checks and remaining verification are in the [foundation spec](../../specs/01-mvc-foundation-tammzz.md).
-- Next frontend milestone: agree the interface contract and task spec before building the product views/forms.
-- Other members' implementation progress: not yet confirmed. (each owner should report their status.)
-- Whole-phase integration and acceptance: not yet confirmed.
+- MVC foundation ([spec 01](../../specs/01-mvc-foundation-tammzz.md)): complete and committed by @Tammzz.
+- Backend alignment ([spec 02](../../specs/02-backend-alignment-tammzz.md)) by @Tammzz: Room.Campus, Booking.Type, sample data, repository queries and fixes. Implemented on branch `fix/backend-alignment`, not committed. Builds cleanly and the spec's checks pass with the current seed.
+- Views and forms ([spec 03](../../specs/03-views-and-forms-tammzz.md)): planned, decisions confirmed. Not started.
+- Other members' progress and whole-phase integration: not yet confirmed; each owner reports their own status.
 
 ## Agreements needed before integration
 
-The frontend and backend members should agree routes, view-model fields, form destinations, field/model-level error conventions and date/time display versus UTC conversion responsibilities. Record the agreement in a tracked task spec so both members can work from it.
+The frontend and backend members should agree routes, view-model fields, form destinations, field/model-level error conventions and date/time display versus UTC conversion responsibilities. Record the agreement in a tracked task spec so both members can work from it. Spec 03 proposes these.
 
 The frontend provides typed input/view models, shared Razor partials, clearly labelled preview data, Data Annotations/ModelState validation, antiforgery protection and retained input on errors. The backend connects entities and persistence, with database checks and safe check-and-save behaviour. The error-handling member handles unexpected failures and logging.
 
@@ -76,5 +73,4 @@ After this gate is accepted, confirm the Subapp 2 brief and team allocation befo
 ## References
 
 - [Foundation spec and checks](../../specs/01-mvc-foundation-tammzz.md)
-- [AI workflow guide](../ai-workflow-guide.md)
 - [Product context](../PRODUCT.md) and [design decisions](../DESIGN.md)
