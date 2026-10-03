@@ -13,6 +13,7 @@ In scope:
 
 Out of scope:
 - Exception middleware and logging. @Tara99 wires these to the views this task provides (see Error hand-off).
+- Unit and integration tests and the final whole-codebase QA (@Tara99, QA & Reliability). This task still tests its own screens (Checks for completion).
 - Branding (final colours and type). v1 uses the current grayscale tokens.
 - Full-project screens, accounts and anything listed as later scope in PRODUCT.md.
 

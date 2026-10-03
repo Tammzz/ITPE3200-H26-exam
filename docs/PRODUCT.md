@@ -20,7 +20,7 @@ The main routes are **Book a room** and **Join a room**:
 
 The aim is to prevent conflicting or unused reservations and make group coordination easier. These are product goals, not claims that the current code implements them.
 
-## Current phase: Subapp 1, basic MVC
+## Current phase: Subapp 1 V1: basic MVC
 
 - ASP.NET Core 10 MVC with server-rendered Razor views.
 - 2 entities: Room and Booking. Equipment is simple Room data.
@@ -32,7 +32,7 @@ The MVC foundation has been completed according to the current task record. That
 
 ## Team ownership and handover
 
-The current allocation separates MVC foundation/views/forms/server input validation, entities/database CRUD and database-dependent checks, and server error handling/logging plus assessed contract/requirements writing. Each member works only on their assigned part, recorded in their personal phase document.
+The current allocation separates MVC foundation/views/forms/server input validation, entities/database CRUD and database-dependent checks, and QA & Reliability (error handling, logging, tests and the final quality gate across the whole codebase) plus assessed contract/requirements writing. Each member works only on their assigned part, recorded in their personal phase document.
 
 Agree routes, view-model fields, form destinations, date/time handling and error conventions before integration. Label sample data clearly. Hand over tested behaviour, outstanding connections and the next owner. This product brief does not replace the assessed requirements analysis.
 
