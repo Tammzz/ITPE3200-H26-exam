@@ -1,5 +1,6 @@
 using System.Globalization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using RoomBooking.DAL;
 using RoomBooking.Helpers;
 using RoomBooking.Models;
@@ -7,7 +8,8 @@ using RoomBooking.ViewModels;
 
 namespace RoomBooking.Controllers;
 
-// The create journey owns input validation and mapping; repositories own existence and overlap checks.
+// My bookings and the create journey. The controller owns address clean-up, input validation and mapping;
+// repositories own existence and overlap checks.
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public class BookingsController : Controller
 {
@@ -23,6 +25,61 @@ public class BookingsController : Controller
         _bookings = bookings;
         _drafts = drafts;
         _logger = logger;
+    }
+
+    // My bookings (screens 05 to 05g, 09, 10 and 12). The whole list state lives in the address:
+    // tab, search, range (always the applied range) and filters=open for the panel.
+    [HttpGet]
+    public async Task<IActionResult> Index(string? tab, string? search, string? range, string? filters)
+    {
+        var state = BookingListBuilder.Read(tab, search, range, filters);
+
+        // One clock reading splits Upcoming from Past and picks the week.
+        var nowUtc = DateTime.UtcNow;
+        var today = DateOnly.FromDateTime(CampusTimeConversion.TryToConvertToCampusTime(nowUtc));
+        var week = state.ThisWeek ? BookingListBuilder.Week(today) : null;
+
+        // The repository ignores a range unless both bounds are set, so they are sent together or not at all.
+        var bookings = (await _bookings.GetBookings(new BookingListQuery
+        {
+            Organiser = DemoStudent.Name,
+            Tab = state.Tab,
+            Search = state.Search,
+            FromUtc = week?.FromUtc,
+            ToUtc = week?.ToUtc,
+            NowUtc = nowUtc
+        })).ToList();
+
+        // Every link closes the panel except the filter button, which toggles it.
+        var closed = state with { FiltersOpen = false };
+        var clearSearchHref = ListHref(closed with { Search = null });
+        var clearFiltersHref = ListHref(closed with { ThisWeek = false });
+
+        // The dropdown reads ModelState before the model, so an unknown range in the address would leave it unselected.
+        ModelState.Clear();
+        return View(new BookingListViewModel
+        {
+            Tab = state.Tab,
+            Search = state.Search,
+            Range = state.Range,
+            FiltersOpen = state.FiltersOpen,
+            // Booking details arrive in the next build step, so the address is written out here for now.
+            Items = bookings.Select(b => BookingDisplay.ToCard(b, Url.Content($"~/Bookings/Details/{b.BookingId}"))).ToList(),
+            CountText = BookingListBuilder.CountText(bookings.Count, state.Search, week),
+            Tabs = new BookingTabsModel(state.Tab,
+                ListHref(closed with { Tab = BookingTab.Upcoming }),
+                ListHref(closed with { Tab = BookingTab.Past })),
+            RangeOptions =
+            [
+                new SelectListItem("Any time", BookingListBuilder.AnyRange, !state.ThisWeek),
+                new SelectListItem("This week", BookingListBuilder.WeekRange, state.ThisWeek)
+            ],
+            FiltersHref = ListHref(state with { FiltersOpen = !state.FiltersOpen }),
+            ClearSearchHref = clearSearchHref,
+            ClearFiltersHref = clearFiltersHref,
+            Empty = bookings.Count > 0 ? null
+                : BookingListBuilder.EmptyPanel(state, Url.Action("Index", "Rooms")!, clearSearchHref, clearFiltersHref)
+        });
     }
 
     // Initial selection, unchanged draft return, or an explicit selection accepted from the room journey.
@@ -93,7 +150,8 @@ public class BookingsController : Controller
 
         var booking = new Booking
         {
-            RoomId = input.RoomId, Title = input.Title, Description = input.Description,
+            // The title is saved without spaces around it; the Required rule has already rejected an empty one.
+            RoomId = input.RoomId, Title = input.Title.Trim(), Description = input.Description,
             StartUtc = startUtc, EndUtc = endUtc, Name = DemoStudent.Name, Type = BookingType.StudentBooking
         };
         var result = await _bookings.Create(booking);
@@ -199,6 +257,10 @@ public class BookingsController : Controller
         ModelState["Input.End"]?.AttemptedValue ?? (input.End is TimeOnly e ? BookingTimeOptions.Value(e) : ""));
     private void ShowValue(string field, string value) => ModelState.SetModelValue("Input." + field, value, value);
 
+    // A My bookings address for a list state; defaults are left out of the address.
+    private string ListHref(BookingListState state) => Url.Action(nameof(Index), "Bookings",
+        new RouteValueDictionary(BookingListBuilder.Fields(state).Select(f => new KeyValuePair<string, object?>(f.Key, f.Value))))!;
+
     // Formatted receipt content is shared by Review and Confirmation. Only known room maps are exposed.
     private static BookingReceiptModel Receipt(BookingFormInput input, Room room)
     {
@@ -208,13 +270,8 @@ public class BookingsController : Controller
         var hours = minutes / 60;
         var duration = hours == 0 ? "30 minutes" : $"{hours} {(hours == 1 ? "hour" : "hours")}" + (minutes % 60 == 0 ? "" : " 30 minutes");
         var time = BookingDisplay.TimeRangeText(start, end) + $" ({duration})";
-        var floorPlan = (room.Building, room.Floor, room.Name) switch
-        {
-            ("Building A", 2, "A-204" or "A-206") or ("Building B", 1, "B-101" or "B-103" or "B-105") => room.Name.ToLowerInvariant(),
-            _ => null
-        };
         return new(input.Title, input.Description, room.Name, $"{room.Campus} · {room.Building} · Floor {room.Floor}",
             BookingDisplay.DateText(start), time, start.ToString("ddd, d MMM", CultureInfo.InvariantCulture) + " · " + time,
-            DemoStudent.Name, floorPlan);
+            DemoStudent.Name, FloorPlans.For(room));
     }
 }

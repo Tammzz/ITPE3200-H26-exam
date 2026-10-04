@@ -17,8 +17,6 @@ Shared design record for the website. Frontend design and tooling decisions belo
 
 The full mapping from Figma to code (screens, routes, components, tokens, copy and validation) is in [spec 03](../specs/03-views-and-forms-tammzz.md).
 
-The approved [step 6 design decisions](../specs/03-views-and-forms-tammzz.md#step-6-design-decisions) are applied to the library masters and linked screens. Room reserved has no back navigation on any viewport. Room unavailable has one room-change action; Try again goes through Review. Reuse existing spacing tokens for ticket geometry and radii; the only new variables are `size/selected-room-width` (320) and `size/success-badge` (56). The ticket's 6/4 dash pattern is an SVG geometry exception.
-
 ## Current implementation
 The Tailwind setup is in place (spec 03, step 1). The theme holds only the Figma tokens, in rem; DM Sans is self-hosted in `wwwroot/fonts` (variable, weights 100–1000, SIL Open Font License, no third-party requests) at optical size 14. Supported browsers: current Chrome, Edge, Firefox and Safari (Tailwind v4 baseline). The layout, header, menu, back link, logo and icon sprite are built; the pages follow in later steps.
 

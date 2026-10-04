@@ -66,10 +66,29 @@ document.documentElement.classList.add("js");
     if (location.hash === "#" + menu.id && !desktop.matches) openMenu();
 })();
 
-// Success toast. _Toast renders Dismiss as a link that reloads the page (the toast is gone by then).
-// This removes the toast in place instead and moves focus to the page content, so keyboard and
-// screen reader users are not left on an element that no longer exists.
+// Success toast: the announcement on page load, then Dismiss.
+// _Toast renders Dismiss as a link that reloads the page (the toast is gone by then). The script removes
+// the toast in place instead and moves focus to the page content, so keyboard and screen reader users
+// are not left on an element that no longer exists.
 (function () {
+    // The toast is already on the page when it loads, and screen readers only announce a live region
+    // (role="status") when it changes afterwards. So shortly after load the message is added to the toast
+    // once more as hidden text, which is announced, and taken out again so it is not read twice later.
+    // The visible text is never touched. Without JavaScript the toast is still the first thing in the content.
+    document.querySelectorAll("[data-toast]").forEach(function (toast) {
+        const message = toast.querySelector(".toast-message");
+        if (!message) return;
+
+        window.setTimeout(function () {
+            if (!toast.isConnected) return;
+            const announcement = document.createElement("span");
+            announcement.className = "sr-only";
+            announcement.textContent = message.textContent;
+            toast.append(announcement);
+            window.setTimeout(function () { announcement.remove(); }, 5000);
+        }, 500);
+    });
+
     document.querySelectorAll("[data-toast-dismiss]").forEach(function (dismiss) {
         dismiss.setAttribute("role", "button");
 

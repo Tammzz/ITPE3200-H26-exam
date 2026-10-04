@@ -127,6 +127,7 @@
   --spacing-selection-action-width: 14rem; /* 224px, size/selection-action-width */
   --spacing-selected-room-width: 20rem; /* 320px, size/selected-room-width */
   --spacing-success-badge: 3.5rem; /* 56px, size/success-badge */
+  --spacing-booking-search-width: 20rem; /* 320px, size/booking-search-width */
   --container-floor-plan-max: 33.125rem; /* 530px, size/floor-plan-max */
   --container-tablet-content-max: 37.5rem; /* 600px */
   --container-desktop-column-wide: 65rem; /* 1040px */
@@ -718,9 +719,11 @@
     border-radius: var(--radius-card);
   }
 
+  /* A title can quote what the student typed (a search term), so a long word breaks instead of widening the page. */
   .message-panel-title {
     font-size: var(--text-heading-3);
     line-height: var(--text-heading-3--line-height);
+    overflow-wrap: anywhere;
   }
 
   /* Detail lines and description: Body small, one blank line apart. */
@@ -1671,6 +1674,25 @@
     color: var(--color-muted);
   }
 
+  /* My bookings: the count on the left and its Clear links on the right, on one line while they fit.
+     A long search term breaks inside the count instead of widening the page. */
+  .search-summary-row {
+    flex-flow: row wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-4) var(--spacing-8);
+
+    .search-summary-count {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .search-summary-links {
+    display: flex;
+    gap: var(--spacing-item-gap);
+  }
+
   /* Room result (Figma Room / Compact result): a grey card with the room's rows in Body text, then View room on the right. */
   .room-result {
     display: flex;
@@ -1844,6 +1866,232 @@
     flex-direction: column;
     align-items: center;
     gap: var(--spacing-8);
+  }
+
+  /*
+    My bookings (Figma MVC screens / list and Desktop / 05 · My bookings): three rows in the page shell.
+    .bookings-top holds the toast, title, search and count; then the tabs; then .bookings-results.
+    Desktop: the search sits to the right of the title, and the page shell keeps every row 24 apart.
+  */
+  .bookings-top {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-page-title-gap);
+  }
+
+  /* The list starts an item gap under the tabs on mobile and tablet, where the content rows carry their own padding. */
+  .bookings-results {
+    padding-top: var(--spacing-item-gap);
+
+    @variant desktop {
+      padding-top: 0;
+    }
+  }
+
+  .bookings-heading {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-page-title-gap);
+
+    @variant desktop {
+      flex-direction: row;
+      align-items: flex-start;
+      gap: var(--spacing-24);
+
+      h1 {
+        flex: 1 1 0;
+        min-width: 0;
+      }
+    }
+  }
+
+  /* The search form: the field and filter button, the count line, then the filter panel while it is open.
+     On desktop it is as wide as the field, the gap and the button, and the panel hangs from it. */
+  .booking-controls {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-item-gap);
+
+    @variant desktop {
+      flex-shrink: 0;
+      gap: var(--spacing-8);
+      width: calc(var(--spacing-booking-search-width) + var(--spacing-12) + var(--spacing-44));
+    }
+  }
+
+  .booking-controls-row {
+    display: flex;
+    gap: var(--spacing-8);
+
+    @variant desktop {
+      gap: var(--spacing-12);
+    }
+  }
+
+  /* Search field (Figma Input / Booking search): the search icon and the input inside one box.
+     The box shows the hover, focus and focus ring states, so the input itself has no outline. */
+  .booking-search {
+    display: flex;
+    flex: 1 1 0;
+    align-items: center;
+    gap: var(--spacing-10);
+    min-width: 0;
+    height: var(--spacing-44);
+    padding-inline: var(--spacing-12);
+    border: 1px solid var(--color-outline);
+    border-radius: var(--radius-control);
+    background-color: var(--color-white);
+    cursor: text;
+
+    &:hover {
+      border-color: var(--color-field-border-hover);
+    }
+
+    &:focus-within {
+      border-color: var(--color-ink);
+    }
+
+    &:has(input:focus-visible) {
+      outline: 2px solid var(--color-focus-ring);
+      outline-offset: 2px;
+    }
+
+    input {
+      flex: 1 1 0;
+      min-width: 0;
+      height: 100%;
+      background-color: transparent;
+      color: var(--color-ink);
+      outline: none;
+      appearance: none;
+
+      &::placeholder {
+        color: var(--color-muted);
+        opacity: 1;
+      }
+
+      /* The browser's own clear button is not part of the design; Clear search is in the count line. */
+      &::-webkit-search-cancel-button {
+        appearance: none;
+      }
+    }
+
+    @variant desktop {
+      flex: none;
+      width: var(--spacing-booking-search-width);
+    }
+  }
+
+  /* Filter panel (Figma Booking / Filter panel): as wide as the Book a room sidebar. Mobile and tablet: in the
+     page flow. Desktop: over the page, 8 below the search row and right-aligned with the filter button. */
+  .booking-filters {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-item-gap);
+    width: 100%;
+    max-width: var(--spacing-book-sidebar);
+    padding: var(--spacing-panel-padding);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    background-color: var(--color-white);
+
+    @variant desktop {
+      position: absolute;
+      top: calc(var(--spacing-44) + var(--spacing-8));
+      right: 0;
+      z-index: 1;
+      width: var(--spacing-book-sidebar);
+    }
+  }
+
+  /* An h2 that looks like Heading 3. */
+  .booking-filters-title {
+    font-size: var(--text-heading-3);
+    line-height: var(--text-heading-3--line-height);
+  }
+
+  /* The booking cards: an item gap apart on mobile and tablet, 24 on desktop. */
+  .booking-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-item-gap);
+
+    @variant desktop {
+      gap: var(--spacing-24);
+    }
+  }
+
+  /*
+    Tabs (Figma Tabs / Icon): 44 high with a 1px divider along the bottom, drawn as an inset shadow so the
+    tabs fill the bar and the active underline lies over the divider. The bar is a row of the page shell.
+    Mobile: the divider runs edge to edge and the first tab starts at the content edge, which is the screen
+    padding (layout/tabs-inset) or, on a window wider than the content column, the column's own edge.
+    Tablet: the bar is exactly the content width. Desktop: it fills the page column.
+  */
+  .tabs {
+    display: flex;
+    align-items: flex-end;
+    height: var(--spacing-44);
+    padding-left: max(var(--spacing-tabs-inset), calc((100% - var(--container-tablet-content-max)) / 2));
+    box-shadow: inset 0 -1px 0 var(--color-border);
+
+    @variant tablet {
+      width: 100%;
+      max-width: var(--container-tablet-content-max);
+      margin-inline: auto;
+      padding-left: 0;
+    }
+
+    @variant desktop {
+      max-width: none;
+    }
+  }
+
+  /* One tab (Figma Navigation / Icon tab). Like the desktop nav link: the 3px underline is drawn over the
+     tab so the label does not move, and the icon stays ink while the label is muted by default. */
+  .tab {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    height: var(--spacing-44);
+    padding-inline: var(--spacing-16);
+    color: var(--color-muted);
+    white-space: nowrap;
+
+    .icon {
+      color: var(--color-ink);
+    }
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      height: 3px;
+      background-color: transparent;
+    }
+
+    &:hover {
+      color: var(--color-ink);
+
+      &::after {
+        background-color: var(--color-border);
+      }
+    }
+
+    &:focus-visible {
+      border-radius: var(--radius-control);
+    }
+
+    &[aria-current="page"] {
+      color: var(--color-ink);
+      font-weight: var(--font-weight-bold);
+
+      &::after {
+        background-color: var(--color-ink);
+      }
+    }
   }
 }
 

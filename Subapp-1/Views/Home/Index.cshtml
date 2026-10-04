@@ -27,7 +27,7 @@
                     <partial name="_Icon" model='"calendar"' />
                     Book a room
                 </a>
-                <a class="btn btn-secondary btn-top" href="~/Bookings">
+                <a class="btn btn-secondary btn-top" asp-controller="Bookings" asp-action="Index">
                     <partial name="_Icon" model='"calendar-check"' />
                     My bookings
                 </a>
@@ -40,7 +40,7 @@
                 <h2 id="next-booking-title">Next booking</h2>
                 @* The visible text is "View all (n)"; screen readers get "View all upcoming bookings (n)".
                    With no upcoming booking there is no count, as on 00b. *@
-                <a class="btn-text" href="~/Bookings">
+                <a class="btn-text" asp-controller="Bookings" asp-action="Index">
                     @if (Model.UpcomingCount > 0)
                     {
                         <text>View all<span class="sr-only"> upcoming bookings</span> (@Model.UpcomingCount)</text>

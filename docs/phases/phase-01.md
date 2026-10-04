@@ -36,7 +36,7 @@ Forms work owned by @Tammzz includes antiforgery protection and retaining submit
 
 - MVC foundation ([spec 01](../../specs/01-mvc-foundation-tammzz.md)): complete and committed by @Tammzz.
 - Backend alignment ([spec 02](../../specs/02-backend-alignment-tammzz.md)) by @Tammzz: Room.Campus, Booking.Type, sample data, repository queries and fixes. Complete and merged to `main`. Builds cleanly and the spec's checks pass with the current seed.
-- Views and forms ([spec 03](../../specs/03-views-and-forms-tammzz.md)): in progress. Steps 1–5 are built and committed; step 6 is planned, with its approved Figma decisions recorded in spec 03.
+- Views and forms ([spec 03](../../specs/03-views-and-forms-tammzz.md)): in progress. Steps 1–6 are built and committed.
 - Other members' progress and whole-phase integration: not yet confirmed; each owner reports their own status.
 
 ## View-to-backend integration
@@ -69,7 +69,7 @@ Gate status: **awaiting implementation/integration evidence and team review**. D
 
 Use tracked specs or handover notes for routes/contracts, sample-data locations, implemented validation, check results, outstanding connections and the next owner. Private `my-*` files do not reach teammates through Git.
 
-Each member reviews and commits their own work. AI stages its focused changes as AGENTS.md requires, but must not commit or push.
+Each member reviews and commits their own work. AI must not commit or push.
 
 After this gate is accepted, confirm the Subapp 2 brief and team allocation before creating its plan. Later requirements remain provisional; keep Phase 01 evidence intact.
 

@@ -32,9 +32,9 @@ The MVC foundation has been completed according to the current task record. That
 
 ## Team ownership and handover
 
-@Tammzz owns the MVC foundation, all views, forms, server input validation and the complete view-to-backend integration: controllers, form contracts, entity/view-model mapping, repository calls, result handling and redirects. @Bhavan2001 owns entities, database mapping, repository CRUD and database-dependent checks. @Tarmiya owns QA & Reliability (error handling, logging, tests and the final quality gate across the whole codebase) plus assessed contract/requirements writing.
+The current allocation separates MVC foundation/views/forms/server input validation, entities/database CRUD and database-dependent checks, and QA & Reliability (error handling, logging, tests and the final quality gate across the whole codebase) plus assessed contract/requirements writing. Each member works only on their assigned part, recorded in their personal phase document.
 
-@Tammzz implements and documents routes, view-model fields, form destinations, date/time handling and error presentation. Label sample data clearly. Hand over tested behaviour, outstanding issues and the next owner. This product brief does not replace the assessed requirements analysis.
+Agree routes, view-model fields, form destinations, date/time handling and error conventions before integration. Label sample data clearly. Hand over tested behaviour, outstanding connections and the next owner. This product brief does not replace the assessed requirements analysis.
 
 ## Later deliveries
 

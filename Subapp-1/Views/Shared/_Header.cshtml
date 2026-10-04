@@ -3,13 +3,12 @@
     // ViewData["ActiveNav"]; the error pages set "None" so nothing is highlighted.
     var active = ViewData["ActiveNav"] as string ?? ViewContext.RouteData.Values["controller"]?.ToString();
 
-    // The three sections in nav order, shared by the desktop nav and the menu. The Bookings
-    // controller arrives in a later build step, so its address is written out here for now.
+    // The three sections in nav order, shared by the desktop nav and the menu.
     var items = new[]
     {
         (Section: "Home", Label: "Dashboard", Icon: "dashboard", Href: Url.Content("~/")),
         (Section: "Rooms", Label: "Book a room", Icon: "calendar", Href: Url.Action("Index", "Rooms")!),
-        (Section: "Bookings", Label: "My bookings", Icon: "calendar-check", Href: Url.Content("~/Bookings")),
+        (Section: "Bookings", Label: "My bookings", Icon: "calendar-check", Href: Url.Action("Index", "Bookings")!),
     };
 }
 @* Website header (Figma Website header and Navigation / Desktop header). Mobile and tablet show the brand
