@@ -16,7 +16,7 @@ No authentication or User entity. The demo student is presentation data only. Jo
 | --- | --- |
 | @Tammzz | GitHub/MVC foundation, views, forms and server-side field/date-time validation |
 | @Bhavan2001 | Room/Booking entities, mapping, database CRUD, record existence and database-dependent checks such as booking overlaps |
-| @Tara99 | **QA & Reliability:** server-side error handling and logging; unit and integration tests; a debugging pass and full QA across the whole codebase; the final quality gate. Also the assessed contract and requirements analysis documents |
+| @Tarmiya | **QA & Reliability:** server-side error handling and logging; unit and integration tests; a debugging pass and full QA across the whole codebase; the final quality gate. Also the assessed contract and requirements analysis documents |
 
 Each member and their AI assistance must stay within their allocation. Agree changes that cross ownership boundaries with the team.
 
@@ -27,8 +27,8 @@ Each member and their AI assistance must stay within their allocation. Agree cha
 | Controllers and routing | @Tammzz: routes, view rendering and input validation. @Bhavan2001: connect actions to database operations and handle successful saves/redirects. Agree who edits shared controllers during integration. |
 | View models and entity mapping | @Tammzz: input/display models needed by the views. @Bhavan2001: mapping between those models and database entities. Agree the fields together. |
 | Database setup | @Bhavan2001: database configuration, migrations if using EF Core, sample/seed records and setup instructions. |
-| Error presentation | @Tammzz: validation messages, conflict states and error-page markup. @Tara99: server exception handling and logging. @Bhavan2001 supplies expected database errors for the views to display. |
-| Integration and final checks | Everyone tests and debugs their own contribution before merging to `main`. @Tara99 coordinates the integrated flow, the fresh-clone setup check and the final hand-in checklist. |
+| Error presentation | @Tammzz: validation messages, conflict states and error-page markup. @Tarmiya: server exception handling and logging. @Bhavan2001 supplies expected database errors for the views to display. |
+| Integration and final checks | Everyone tests and debugs their own contribution before merging to `main`. @Tarmiya coordinates the integrated flow, the fresh-clone setup check and the final hand-in checklist. |
 
 Forms work owned by @Tammzz includes antiforgery protection and retaining submitted values when validation fails.
 
@@ -43,13 +43,13 @@ Forms work owned by @Tammzz includes antiforgery protection and retaining submit
 
 The frontend and backend members should agree routes, view-model fields, form destinations, field/model-level error conventions and date/time display versus UTC conversion responsibilities. Record the agreement in a tracked task spec so both members can work from it. Spec 03 proposes these.
 
-The frontend provides typed input/view models, shared Razor partials, clearly labelled preview data, Data Annotations/ModelState validation, antiforgery protection and retained input on errors. The backend connects entities and persistence, with database checks and safe check-and-save behaviour. @Tara99 handles unexpected failures and logging, writes the tests and runs the final QA.
+The frontend provides typed input/view models, shared Razor partials, clearly labelled preview data, Data Annotations/ModelState validation, antiforgery protection and retained input on errors. The backend connects entities and persistence, with database checks and safe check-and-save behaviour. @Tarmiya handles unexpected failures and logging, writes the tests and runs the final QA.
 
 Views and backend work can proceed in parallel once the interfaces are agreed. Connect one booking flow early, then complete the remaining states. Preview success must never be described as a verified database save.
 
 ## Quality gate
 
-Owner: @Tara99. Each member first tests their own work and records their checks in their spec. Once every contribution is merged to `main`, Tara runs the final gate across the whole codebase: unit and integration tests, a debugging pass, error handling and logging, every screen and journey at mobile, tablet and desktop widths, validation with JavaScript off, accessibility, and setup from a fresh clone. She records the results in a tracked QA report and assigns anything that fails to its owner.
+Owner: @Tarmiya. Each member first tests their own work and records their checks in their spec. Once every contribution is merged to `main`, Tara runs the final gate across the whole codebase: unit and integration tests, a debugging pass, error handling and logging, every screen and journey at mobile, tablet and desktop widths, validation with JavaScript off, accessibility, and setup from a fresh clone. She records the results in a tracked QA report and assigns anything that fails to its owner.
 
 The gate passes when:
 

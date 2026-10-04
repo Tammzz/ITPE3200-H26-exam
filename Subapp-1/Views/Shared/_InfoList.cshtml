@@ -1,0 +1,19 @@
+@model InfoListModel
+@{
+    // The two Figma modes map to modifier classes: compact rows and no dividers.
+    var modifiers = (Model.Compact ? " info-list-compact" : "") + (Model.Dividers ? "" : " info-list-plain");
+}
+@* Icon + text list (Figma Information / Icon + text list): an optional title above the rows.
+   role="list" keeps the list semantics in Safari with VoiceOver, which drops them once the list style is reset. *@
+<div class="info-list@(modifiers)">
+    @if (Model.Title != null)
+    {
+        <partial name="_Heading" model='new HeadingModel(Model.HeadingLevel, Model.Title, "info-list-title")' />
+    }
+    <ul class="info-list-rows" role="list">
+        @foreach (var row in Model.Rows)
+        {
+            <li><partial name="_InfoRow" model="row" /></li>
+        }
+    </ul>
+</div>

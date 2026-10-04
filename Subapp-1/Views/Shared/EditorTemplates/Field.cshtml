@@ -1,0 +1,49 @@
+@using Microsoft.AspNetCore.Mvc.Rendering
+@*
+    Form field (Figma Input field and Input / Multiline field): label, control and validation message.
+    Use: @Html.EditorFor(m => m.Input.Title, "Field")
+         @Html.EditorFor(m => m.Input.Description, "Field", new { FieldKind = "textarea" })
+         @Html.EditorFor(m => m.Input.Start, "Field", new { FieldKind = "select", FieldOptions = Model.StartOptions })
+         Add FieldDisabled = true for a disabled field.
+    It is an editor template, not a partial, because only a template receives the property's own metadata:
+    the label text comes from [Display(Name)] and the client validation attributes from the Data Annotations.
+*@
+@{
+    var kind = ViewData["FieldKind"] as string ?? "text";
+    var options = ViewData["FieldOptions"] as IEnumerable<SelectListItem> ?? [];
+
+    // MVC adds input-validation-error to the control and field-validation-error to the message when the
+    // field is invalid, which is what the error styles in site.css hook on to.
+    // aria-describedby ties the message to the control, so screen readers read the error with the field.
+    var errorId = Html.Id("") + "-error";
+    var attributes = new Dictionary<string, object> { ["class"] = "field-control", ["aria-describedby"] = errorId };
+    if (ViewData.ModelState.TryGetValue(Html.Name(""), out var entry) && entry.Errors.Count > 0)
+    {
+        attributes["aria-invalid"] = "true";
+    }
+    if (ViewData["FieldDisabled"] is true)
+    {
+        attributes["disabled"] = "disabled";
+    }
+}
+<div class="field">
+    @Html.Label("", null, new { @class = "field-label" })
+    @if (kind == "textarea")
+    {
+        @* Three lines high at every width; the height follows from the rows and the Body line height. *@
+        @Html.TextArea("", null, 3, 0, attributes)
+    }
+    else if (kind == "select")
+    {
+        @* Native select with the library's dropdown caret drawn over its right edge. *@
+        <div class="field-select">
+            @Html.DropDownList("", options, attributes)
+            <partial name="_Icon" model='"dropdown"' />
+        </div>
+    }
+    else
+    {
+        @Html.TextBox("", ViewData.TemplateInfo.FormattedModelValue, attributes)
+    }
+    @Html.ValidationMessage("", new { @class = "field-error", id = errorId })
+</div>

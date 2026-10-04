@@ -1,0 +1,58 @@
+@model MessagePanelModel
+@{
+    // The Figma type picks the surface and the text colour (class).
+    var typeClass = Model.Type switch
+    {
+        MessagePanelType.Status => "message-panel-status",
+        MessagePanelType.Dialog => "message-panel-dialog",
+        _ => "message-panel-empty"
+    };
+}
+@* Message panel (Figma Panel / Message): empty states, no matches, the 404 and 500 pages and the delete dialog. *@
+<div class="message-panel @typeClass">
+    <partial name="_Heading" model='new HeadingModel(Model.HeadingLevel, Model.Title, "message-panel-title")' />
+
+    @* Optional detail lines (the booking a dialog is about), then the description. *@
+    <div class="message-panel-body">
+        @if (Model.Details.Count > 0)
+        {
+            <p>
+                @for (var i = 0; i < Model.Details.Count; i++)
+                {
+                    if (i > 0)
+                    {
+                        <br />
+                    }
+                    @Model.Details[i]
+                }
+            </p>
+        }
+        <p>@Model.Description</p>
+    </div>
+
+    @* Actions: the primary button first. A post action is a small form with the antiforgery token. *@
+    @if (Model.PrimaryAction != null || Model.SecondaryAction != null)
+    {
+        <div class="message-panel-actions">
+            @foreach (var (action, style) in new[] { (Model.PrimaryAction, "btn-primary"), (Model.SecondaryAction, "btn-secondary") })
+            {
+                if (action == null)
+                {
+                    continue;
+                }
+
+                if (action.IsPost)
+                {
+                    <form method="post" action="@action.Href">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn @style w-full">@action.Label</button>
+                    </form>
+                }
+                else
+                {
+                    <a class="btn @style w-full" href="@action.Href">@action.Label</a>
+                }
+            }
+        </div>
+    }
+</div>

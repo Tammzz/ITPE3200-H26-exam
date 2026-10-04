@@ -15,17 +15,14 @@
     Runs only where the standalone CLI has been downloaded to tools/ (see README): tailwindcss.exe on
     Windows, tailwindcss on macOS and Linux. The built file is committed, so the project builds without the CLI.
     The optimize flag rewrites nesting and media ranges for older browsers but keeps the output readable (not minified).
+    The target has no inputs or outputs, so it runs on every build: a deleted view then drops its classes from the built file too.
   -->
   <PropertyGroup>
     <TailwindCli Condition="$([MSBuild]::IsOSPlatform('Windows'))">$(MSBuildProjectDirectory)/tools/tailwindcss.exe</TailwindCli>
     <TailwindCli Condition="!$([MSBuild]::IsOSPlatform('Windows'))">$(MSBuildProjectDirectory)/tools/tailwindcss</TailwindCli>
   </PropertyGroup>
 
-  <ItemGroup>
-    <TailwindInput Include="Styles\site.css;Views\**\*.cshtml" />
-  </ItemGroup>
-
-  <Target Name="BuildTailwind" BeforeTargets="BeforeBuild" Condition="Exists('$(TailwindCli)')" Inputs="@(TailwindInput)" Outputs="wwwroot\css\site.css">
+  <Target Name="BuildTailwind" BeforeTargets="BeforeBuild" Condition="Exists('$(TailwindCli)')">
     <Exec Command="&quot;$(TailwindCli)&quot; -i Styles/site.css -o wwwroot/css/site.css --optimize" />
   </Target>
 

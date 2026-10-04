@@ -1,0 +1,14 @@
+@model ToastModel
+@{
+    // Without JavaScript, Dismiss reloads this page. TempData was read once, so the toast is gone on reload.
+    var currentUrl = Context.Request.PathBase + Context.Request.Path + Context.Request.QueryString;
+}
+@* Success toast (Figma Feedback / Success toast). Place it at the top of the page content.
+   site.js removes it when Dismiss is used. *@
+<div class="toast" role="status" data-toast>
+    <partial name="_Icon" model='"success"' />
+    <p class="toast-message">@Model.Message</p>
+    <a class="toast-dismiss" href="@currentUrl" aria-label="Dismiss message" data-toast-dismiss>
+        <partial name="_Icon" model='"close"' />
+    </a>
+</div>

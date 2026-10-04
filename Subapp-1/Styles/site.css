@@ -72,6 +72,7 @@
   --color-info: #355bbd;
   --color-info-bg: #eef4ff;
   --color-focus-ring: var(--color-info);
+  --color-focus-ring-on-dark: var(--color-white);
   --color-action-primary-hover: var(--color-neutral-600);
   --color-action-secondary-hover: var(--color-neutral-50);
   --color-disabled-bg: var(--color-neutral-50);
@@ -422,7 +423,10 @@
     }
   }
 
-  /* Button base and the Secondary style (used by the menu). Step 2 adds the other styles, sizes and states. */
+  /*
+    Buttons (Figma Button). .btn is the shared box; add .btn-primary or .btn-secondary for the style.
+    Works on <button> and on links. Icons inside take the label colour. Add w-full to fill the container.
+  */
   .btn {
     display: inline-flex;
     align-items: center;
@@ -435,8 +439,23 @@
     font-size: var(--text-body);
     line-height: var(--text-body--line-height);
     white-space: nowrap;
+    cursor: pointer;
   }
 
+  /* Primary: ink fill, bold white label. */
+  .btn-primary {
+    border-color: var(--color-ink);
+    background-color: var(--color-ink);
+    color: var(--color-white);
+    font-weight: var(--font-weight-bold);
+
+    &:hover {
+      border-color: var(--color-action-primary-hover);
+      background-color: var(--color-action-primary-hover);
+    }
+  }
+
+  /* Secondary: white with a muted border, regular ink label. */
   .btn-secondary {
     border-color: var(--color-muted);
     background-color: var(--color-white);
@@ -445,6 +464,435 @@
     &:hover {
       background-color: var(--color-action-secondary-hover);
     }
+  }
+
+  /* Sizes and icon layouts: Compact (32 high, small text), icon only (a 44px square), icon above the label. */
+  .btn-compact {
+    height: var(--spacing-32);
+    padding-block: var(--spacing-6);
+    font-size: var(--text-body-small);
+    line-height: var(--text-body-small--line-height);
+  }
+
+  .btn-icon {
+    width: var(--spacing-44);
+    padding: 0;
+  }
+
+  .btn-top {
+    flex-direction: column;
+    height: auto;
+    padding-block: var(--spacing-16);
+  }
+
+  /* Disabled, for <button disabled> and for links marked aria-disabled. Comes last so hover cannot override it. */
+  .btn:disabled,
+  .btn[aria-disabled="true"] {
+    border-color: var(--color-disabled-border);
+    color: var(--color-disabled-text);
+    cursor: default;
+  }
+
+  .btn-primary:disabled,
+  .btn-primary[aria-disabled="true"] {
+    background-color: var(--color-disabled-bg);
+  }
+
+  .btn-secondary:disabled,
+  .btn-secondary[aria-disabled="true"] {
+    background-color: var(--color-white);
+  }
+
+  /* Text button: an underlined link with no box (View all, Clear filters, Cancel). Figma gives it no hover style. */
+  .btn-text {
+    display: inline-block;
+    color: var(--color-ink);
+    text-decoration-line: underline;
+    text-decoration-thickness: from-font;
+    text-underline-position: from-font;
+    white-space: nowrap;
+    cursor: pointer;
+
+    &:focus-visible {
+      border-radius: var(--radius-control);
+    }
+
+    &:disabled,
+    &[aria-disabled="true"] {
+      color: var(--color-disabled-text);
+      cursor: default;
+    }
+  }
+
+  /*
+    Form field (Figma Input field and Input / Multiline field), rendered by EditorTemplates/Field.cshtml.
+    MVC marks an invalid control with .input-validation-error and its message with .field-validation-error.
+  */
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-6);
+  }
+
+  .field-label {
+    font-size: var(--text-body-small);
+    line-height: var(--text-body-small--line-height);
+    color: var(--color-ink);
+  }
+
+  .field-control {
+    width: 100%;
+    height: var(--spacing-44);
+    padding: var(--spacing-control-vertical-padding) var(--spacing-12) var(--spacing-control-vertical-padding) var(--spacing-10);
+    border: 1px solid var(--color-outline);
+    border-radius: var(--radius-control);
+    background-color: var(--color-white);
+    color: var(--color-ink);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+
+    &:hover {
+      border-color: var(--color-field-border-hover);
+    }
+
+    &:focus {
+      border-color: var(--color-ink);
+    }
+
+    /* Error: a 2px border. The second pixel is an inset shadow, so the text does not move. */
+    &.input-validation-error {
+      border-color: var(--color-error);
+      box-shadow: inset 0 0 0 1px var(--color-error);
+    }
+
+    &:disabled {
+      border-color: var(--color-disabled-border);
+      background-color: var(--color-disabled-bg);
+      color: var(--color-disabled-text);
+    }
+  }
+
+  /* Multiline: its height comes from the rows attribute (three lines), with even padding and the card radius. */
+  textarea.field-control {
+    height: auto;
+    padding-inline: var(--spacing-10);
+    border-radius: var(--radius-card);
+    resize: vertical;
+  }
+
+  /* Select: the native arrow is replaced by the library caret, which sits over the right padding. */
+  .field-select {
+    position: relative;
+
+    .field-control {
+      padding-right: calc(2 * var(--spacing-12) + var(--spacing-icon));
+      appearance: none;
+    }
+
+    .icon {
+      position: absolute;
+      top: 50%;
+      right: var(--spacing-12);
+      translate: 0 -50%;
+      pointer-events: none;
+    }
+
+    &:has(.field-control:disabled) .icon {
+      color: var(--color-disabled-text);
+    }
+  }
+
+  .field:has(.field-control:disabled) .field-label {
+    color: var(--color-disabled-text);
+  }
+
+  /* Validation message. An empty (valid) message takes no space. */
+  .field-error {
+    font-size: var(--text-caption);
+    line-height: var(--text-caption--line-height);
+    color: var(--color-error);
+
+    &.field-validation-valid {
+      display: none;
+    }
+  }
+
+  /* Banner (Figma Feedback / Banner): status icon and one sentence, in the colour pair of its type. */
+  .banner {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--spacing-item-gap);
+    padding: var(--spacing-panel-padding);
+    border: 1px solid;
+    border-radius: var(--radius-card);
+    font-size: var(--text-body-small);
+    line-height: var(--text-body-small--line-height);
+    color: var(--color-ink);
+  }
+
+  .banner-message {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .banner-error {
+    border-color: var(--color-error);
+    background-color: var(--color-error-bg);
+
+    .icon {
+      color: var(--color-error);
+    }
+  }
+
+  .banner-warning {
+    border-color: var(--color-warning);
+    background-color: var(--color-warning-bg);
+
+    .icon {
+      color: var(--color-warning);
+    }
+  }
+
+  .banner-information {
+    border-color: var(--color-info);
+    background-color: var(--color-info-bg);
+
+    .icon {
+      color: var(--color-info);
+    }
+  }
+
+  /* Toast (Figma Feedback / Success toast): ink bar with the success icon, a bold message and a 44px dismiss target. */
+  .toast {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-12);
+    padding: var(--spacing-6) var(--spacing-8) var(--spacing-6) var(--spacing-16);
+    border-radius: var(--radius-card);
+    background-color: var(--color-ink);
+    color: var(--color-white);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .toast-message {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .toast-dismiss {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--spacing-44);
+    height: var(--spacing-44);
+    flex-shrink: 0;
+
+    /* The toast is ink, so the standard ring would not show; dark surfaces use the white ring.
+       The control radius rounds the ring, which keeps its corners inside the toast's own rounded corners. */
+    &:focus-visible {
+      border-radius: var(--radius-control);
+      outline-color: var(--color-focus-ring-on-dark);
+    }
+  }
+
+  /* Focus moves to <main> after a toast is dismissed; main itself shows no ring. */
+  main:focus {
+    outline: none;
+  }
+
+  /* Message panel (Figma Panel / Message). The title looks like Heading 3 whatever its level. */
+  .message-panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-item-gap);
+    padding: var(--spacing-panel-padding);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+  }
+
+  .message-panel-title {
+    font-size: var(--text-heading-3);
+    line-height: var(--text-heading-3--line-height);
+  }
+
+  /* Detail lines and description: Body small, one blank line apart. */
+  .message-panel-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--text-body-small--line-height);
+    font-size: var(--text-body-small);
+    line-height: var(--text-body-small--line-height);
+  }
+
+  .message-panel-actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-12);
+  }
+
+  /* The three types: Status on the panel grey, Empty state with no fill and muted text, Dialog on white. */
+  .message-panel-status {
+    background-color: var(--color-panel);
+  }
+
+  .message-panel-empty .message-panel-body {
+    color: var(--color-muted);
+  }
+
+  .message-panel-dialog {
+    background-color: var(--color-white);
+  }
+
+  /* Icon + text list (Figma Information / Icon + text list): rows between 1px dividers. */
+  .info-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-12);
+  }
+
+  .info-list-title {
+    font-size: var(--text-heading-3);
+    line-height: var(--text-heading-3--line-height);
+  }
+
+  .info-list-rows {
+    border-top: 1px solid var(--color-border);
+  }
+
+  .info-row {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    padding-block: var(--spacing-info-row-padding);
+  }
+
+  .info-row-text {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+
+  .info-list-rows > li {
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  /* The two Figma modes: Compact (no row padding) and dividers off. */
+  .info-list-compact .info-row {
+    padding-block: 0;
+  }
+
+  .info-list-plain {
+    .info-list-rows,
+    .info-list-rows > li {
+      border: 0;
+    }
+  }
+
+  /* Icon with one line of small text, as used in the room summary. */
+  .icon-text {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    font-size: var(--text-body-small);
+    line-height: var(--text-body-small--line-height);
+  }
+
+  /* Equipment: icon and name per item, wrapping, with a 4px dot before every item after the first. */
+  .equipment-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-8) var(--spacing-12);
+    font-size: var(--text-body-small);
+    line-height: var(--text-body-small--line-height);
+  }
+
+  .equipment-item {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+
+    & + &::before {
+      content: "";
+      width: var(--spacing-4);
+      height: var(--spacing-4);
+      border-radius: 50%;
+      background-color: currentColor;
+    }
+  }
+
+  /* Room summary (Figma Booking / Room summary, Layout=Plain): the room name looks like Heading 2 whatever its level. */
+  .room-summary {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-12);
+  }
+
+  .room-summary-title {
+    font-size: var(--text-heading-2);
+    line-height: var(--text-heading-2--line-height);
+  }
+
+  /* Booking card (Figma Booking / Booking card, Surface=Outlined). Padding and detail size step up on desktop through their tokens. */
+  .booking-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-item-gap);
+    padding: var(--spacing-card-padding);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    background-color: var(--color-white);
+  }
+
+  .booking-card-summary {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-8);
+  }
+
+  .booking-card-title {
+    font-size: var(--text-heading-2);
+    line-height: var(--text-heading-2--line-height);
+    overflow-wrap: break-word;
+  }
+
+  /* Room and campus take the free width on the left; time and date keep their width on the right. */
+  .booking-card-details {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--spacing-12);
+  }
+
+  .booking-card-place {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: var(--spacing-8);
+    min-width: 0;
+  }
+
+  .booking-card-schedule {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    gap: var(--spacing-8);
+  }
+
+  .booking-card-detail {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    font-size: var(--text-card-detail);
+    line-height: var(--text-card-detail--line-height);
+  }
+
+  .booking-card-time {
+    font-weight: var(--font-weight-bold);
+  }
+
+  .booking-card-actions {
+    display: flex;
+    justify-content: flex-end;
   }
 
   /*

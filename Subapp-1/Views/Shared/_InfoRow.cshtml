@@ -1,0 +1,6 @@
+@model InfoRowModel
+@* One icon + text row (Figma Information / Icon + text row). Used by _InfoList and on its own. *@
+<div class="info-row">
+    <partial name="_Icon" model="Model.Icon" />
+    <span class="info-row-text">@Model.Text</span>
+</div>

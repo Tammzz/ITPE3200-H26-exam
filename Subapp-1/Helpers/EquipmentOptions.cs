@@ -11,4 +11,7 @@ public static class EquipmentOptions
     public const string Projector = "Projector";
 
     public static readonly IReadOnlyList<string> All = [Whiteboard, Display, PowerOutlets, Blackboard, Projector];
+
+    //The icon for an equipment name in wwwroot/icons/sprite.svg: the name in lower case with hyphens ("Power outlets" -> "power-outlets").
+    public static string IconId(string name) => name.ToLowerInvariant().Replace(' ', '-');
 }

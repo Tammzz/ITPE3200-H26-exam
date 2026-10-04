@@ -1,0 +1,12 @@
+@model BannerModel
+@{
+    // The Figma type picks the colour pair (class) and the status icon.
+    var name = Model.Type.ToString().ToLowerInvariant();
+}
+@* Inline feedback banner (Figma Feedback / Banner): a status icon and one sentence.
+   Only an error gets role="alert", so screen readers announce it when the page loads with it;
+   warnings and information are read in the normal page order. *@
+<div class="banner banner-@name" role="@(Model.Type == BannerType.Error ? "alert" : null)">
+    <partial name="_Icon" model='"status-" + name' />
+    <p class="banner-message">@Model.Message</p>
+</div>

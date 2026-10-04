@@ -7,7 +7,7 @@ Status: **complete, merged to `main`.** Builds cleanly; checks pass with the cur
 ## Goal and boundary
 Bring the Room/Booking backend (branched from `foundation-for-backend`, commit `f45f350`) in line with the ERD and the Subapp 1 prototypes, so the views task can use real data.
 
-Changed: entities, sample data, repositories and the booking result enum. Not changed: controllers, views and form validation (spec 03), and logging and exception handling (@Tara99). The `try`/`catch` + `throw` blocks and transactions are left as they were for the logging work.
+Changed: entities, sample data, repositories and the booking result enum. Not changed: controllers, views and form validation (spec 03), and logging and exception handling (@Tarmiya). The `try`/`catch` + `throw` blocks and transactions are left as they were for the logging work.
 
 ## What changed and why
 | Problem in `f45f350` | Change |

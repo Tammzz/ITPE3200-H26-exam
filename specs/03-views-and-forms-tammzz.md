@@ -2,7 +2,7 @@
 
 Author: @Tammzz
 
-Status: **in progress.** Build step 1 (Foundation) is built and checked ([record](#step-1-record-foundation)); steps 2–10 are not started. Decisions confirmed (end of this spec). Built one step at a time when asked; the developer commits.
+Status: **in progress.** Build step 1 (Foundation) is built, checked and committed ([record](#step-1-record-foundation)). Step 2 (Shared partials) is built and checked, not yet committed ([record](#step-2-record-shared-partials)). Steps 3–10 are not started. Decisions confirmed (end of this spec). Built one step at a time when asked; the developer commits.
 
 ## Goal and boundary
 Build every Subapp 1 screen in Figma as server-rendered Razor views on the spec 02 repositories, matching the designs pixel for pixel at mobile, tablet and desktop widths.
@@ -13,8 +13,8 @@ In scope:
 - Razor layout, partials, styles from the Figma tokens, icons and the 404/500 page markup.
 
 Out of scope:
-- Exception middleware and logging. @Tara99 wires these to the views this task provides (see Error hand-off).
-- Unit and integration tests and the final whole-codebase QA (@Tara99, QA & Reliability). This task still tests its own screens (Checks for completion).
+- Exception middleware and logging. @Tarmiya wires these to the views this task provides (see Error hand-off).
+- Unit and integration tests and the final whole-codebase QA (@Tarmiya, QA & Reliability). This task still tests its own screens (Checks for completion).
 - Branding (final colours and type). v1 uses the current grayscale tokens.
 - Full-project screens, accounts and anything listed as later scope in PRODUCT.md.
 
@@ -145,16 +145,16 @@ In `ViewModels/`. Forms bind input models only; display models are built by the 
 | `BannerModel`, `MessagePanelModel`, `ToastModel` | text, type and actions for the shared partials. |
 
 ## Components → code
-Build each Figma component once and reuse it. Partials live in `Views/Shared/` as `_Name.cshtml` with a typed model (`Views/Shared/Components/` is reserved for View Components); styling-only components are classes.
+Build each Figma component once and reuse it. Partials live in `Views/Shared/` as `_Name.cshtml` with a typed model (`Views/Shared/Components/` is reserved for View Components); the form field is an editor template in `Views/Shared/EditorTemplates/`; styling-only components are classes.
 
 | Figma component (node) | Code | Notes |
 |---|---|---|
-| Button (794:20271) | button classes: Primary / Secondary / Text, Compact, icon Leading / Trailing / Only / **Top** | Top = icon above the label (dashboard actions). Only Text buttons (containerless links: View all, Clear filters, Clear search, Discard changes, Cancel) are underlined (Body link); Primary and Secondary buttons never are. Primary labels are Body emphasis (Compact: Body small emphasis), Secondary Body (Compact: Body small). Icons use `currentColor`, so they always match the label (white on Primary). States via `:hover`, `:focus-visible`, `[disabled]`. |
-| Input field (799:39816), Multiline (436:1566) | `_Field` partial: label, input/select/textarea, validation message | States: default, hover, focus, error, disabled. |
+| Button (794:20271) | button classes: Primary / Secondary / Text, Compact, icon Leading / Trailing / Only / **Top** | Top = icon above the label (dashboard actions). Only Text buttons (containerless links: View all, Clear filters, Clear search, Discard changes, Cancel) are underlined (Body link); Primary and Secondary buttons never are. Primary labels are Body emphasis (Compact: Body small emphasis), Secondary Body (Compact: Body small). Icons use `currentColor`, so they always match the label (white on Primary). States via `:hover`, `:focus-visible`, `[disabled]`. Compact hugs its label unless its container stretches it. |
+| Input field (799:39816), Multiline (436:1566) | `Field` editor template (`@Html.EditorFor(m => m.Input.Title, "Field")`): label, input/select/textarea, validation message | States: default, hover, focus, error, disabled (Multiline reuses them). Description is a three-line textarea at every width. |
 | Input / Time (436:1467) | `<select>` of times | 30-minute steps: Start 08:00–21:30, End 08:30–22:00. The shortest booking is 30 minutes. |
 | Input / Booking search (979:49998) | search form, placeholder "Search bookings" | `GET /Bookings?search=`. State=Placeholder shows the muted placeholder; State=Filled shows the typed term in ink. |
-| Feedback / Banner (791:38505) | `_Banner` (Error/Warning/Information) | Form summary and Room unavailable; `role="alert"`. |
-| Feedback / Success toast (181:4131) | `_Toast` from `TempData["Toast"]` | Dismiss hides it (site.js); TempData is read once, so it never repeats. |
+| Feedback / Banner (791:38505) | `_Banner` (Error/Warning/Information) | Form summary and Room unavailable; `role="alert"` on Error only, no role on Warning and Information. |
+| Feedback / Success toast (181:4131) | `_Toast` from `TempData["Toast"]` | Dismiss hides it (site.js); TempData is read once, so it never repeats. Sits at the top of the page content: under the back row on mobile and tablet (in the content column), right after the back link on desktop. |
 | Panel / Message (780:38243) | `_MessagePanel` (Status/Empty state/Dialog) | Empty states, no matches, 404, 500, delete dialog. |
 | Panel / Modal overlay (780:39293) | overlay in `Bookings/Delete` | `role="dialog"`, focus moves to the dialog heading. |
 | Booking / Booking card (979:17558), Surface=Outlined | `_BookingCard` | Used on the Dashboard and My bookings: white with a border, padding `layout/card-padding`. All text in ink, including room, campus, time (bold) and date. (Surface=Panel is the Full project card.) |
@@ -204,6 +204,7 @@ These values are the current Figma variables. They become the Tailwind `@theme` 
 | warning, warning-bg | color/warning, color/warning-background | #8E5300, #FEF1E4 |
 | info, info-bg | color/information, color/information-background | #355BBD, #EEF4FF |
 | focus-ring | color/focus-ring | = info |
+| focus-ring-on-dark | color/focus-ring-on-dark | = white |
 | action-primary-hover, action-secondary-hover | | neutral-600, neutral-50 |
 | disabled-bg, disabled-text, disabled-border | | neutral-50, neutral-400, neutral-200 |
 | field-border-hover | | neutral-600 |
@@ -213,7 +214,7 @@ These values are the current Figma variables. They become the Tailwind `@theme` 
 - Space scale (px): 0, 3, 4, 6, 8, 10, 12, 14, 15, 16, 18, 20, 24, 28, 32, 40, 44.
 - Density (Standard): screen padding 24, panel padding 12, section gap 24, item gap 16, control vertical padding 10, page-title gap 24, info row padding 8 (Comfortable) / 0 (Compact).
 - Radius: control 10, card 10; focus ring radius = control radius + 4.
-- Layout: breakpoints 768 and 1024; tablet content max 600; desktop columns 1040 and 680; Book a room sidebar 296 with a 24 gap. Timeline: `layout/timeline-hour` 64 per hour, hour-label gutter 50 (so 2, 3 or 5 room columns are whole pixels).
+- Layout: breakpoints 768 and 1024; tablet content max 600; desktop columns 1040 and 680; desktop page content starts 40 below the header; Book a room sidebar 296 with a 24 gap. Guide sizes are the Figma `size/*` variables. Timeline: `layout/timeline-hour` 64 per hour, hour-label gutter 50 (so 2, 3 or 5 room columns are whole pixels).
 
 **Typography** (DM Sans; Figma text styles bound to the "Responsive" variables)
 | Element | Figma style | Mobile + tablet (size / line height) | Desktop, 64rem and up |
@@ -232,7 +233,7 @@ Headings are 700 and the rest 400; each has an emphasis variant at 700 (Body emp
 **Deliberate exceptions** (build these on purpose)
 - Checkbox and legend swatch radius 3; hatch inside the legend swatch radius 2; checkbox focus ring radius 7; the switch is a full pill.
 - Book a room desktop bottom padding = selection bar height + gap, so content never hides behind the fixed bar.
-- Focus ring: 2px focus-ring colour with a 2px gap, on `:focus-visible` only.
+- Focus ring: 2px focus-ring colour with a 2px gap, on `:focus-visible` only. On dark surfaces (the toast's Dismiss) the ring is `focus-ring-on-dark`.
 
 ## Copy and validation
 All text comes from Figma; do not reword in code. Dates `ddd, d MMM yyyy` (Thu, 1 Oct 2026, en-GB); times `HH:mm`; ranges with an en dash (14:00–16:00).
@@ -260,7 +261,7 @@ Toasts: "Changes saved", "Booking deleted". Delete dialog: "Delete booking?", th
 
 Validation is server-side (Data Annotations, ModelState and controller checks for end-after-start, past date and university hours). The date and time checks live in one shared validator (for example `Helpers/BookingTimeValidator.cs`) used by both the room page's Continue to booking (`Rooms/Details`) and every booking POST (`Review`, `Create`, `Edit`), so the rules and messages are identical everywhere; `Review` and `Create` re-check because values arrive as hidden fields (the mobile date and time, and everything posted from Check your booking). Client validation is a convenience only. On any error, re-render the same view with the submitted values.
 
-## Error hand-off (@Tara99)
+## Error hand-off (@Tarmiya)
 - This task provides `Views/Shared/NotFound.cshtml` (13) and `Views/Shared/Error.cshtml` (14) on the normal layout, nav state None.
 - Controllers return `NotFound()` for unknown ids and not-found results. Expected results (clash, validation) never throw.
 - Tara wires `UseStatusCodePagesWithReExecute` to NotFound, `UseExceptionHandler` to Error, and the logging. Controllers take `ILogger<T>` in the constructor so log calls can be added without changing signatures.
@@ -277,7 +278,7 @@ Status: 🟢 done · 🟠 pending. Update the dot when a step is built, checked 
 4. 🟠 **Book a room:** `Rooms/Index` and `Rooms/Filters`, filters, calendar, date stepper, timeline, selection bar, results list, no-match state, dependent dropdowns.
 5. 🟠 **Room page (mobile/tablet):** `Rooms/Details` with the one-room timeline, and its time and past-date errors on Continue to booking.
 6. 🟠 **Create booking:** Add booking details, validation states, Check your booking, Room unavailable, Room reserved (ticket and `_FloorPlan`).
-7. 🟠 **My bookings:** tabs, search, filters, empty and no-match states, toasts.
+7. 🟠 **My bookings:** tabs, search, filters, empty and no-match states, toasts. Extra check for this step: confirm a screen reader announces the toast on page load.
 8. 🟠 **Details, edit, delete:** recovery states, Change room, delete dialog, deleted and after-deletion states.
 9. 🟠 **Error pages:** NotFound and Error; hand over to Tara.
 10. 🟠 **Final pass:** keyboard, labels, contrast, focus, no horizontal scroll, the checks below.
@@ -311,7 +312,36 @@ Status: 🟢 done · 🟠 pending. Update the dot when a step is built, checked 
 
 - The developer built it and ran it in Edge and Chrome: clean.
 
-**Not tested:** Firefox, Safari and real devices (checked by feature support only); a screen reader; 200% zoom and larger browser text; a pixel overlay against Figma. The developer's own review of this step is pending.
+**Not tested:** Firefox, Safari and real devices (checked by feature support only); a screen reader; 200% zoom and larger browser text; a pixel overlay against Figma.
+
+### Step 2 record (Shared partials)
+**Built**
+- Buttons in `Styles/site.css`: `.btn` with `.btn-primary` or `.btn-secondary`; `.btn-compact`, `.btn-icon` (icon only) and `.btn-top` (icon above the label); `.btn-text` for the underlined text button. Leading and trailing icons are just the icon before or after the label. Disabled works on `<button disabled>` and on links with `aria-disabled="true"`. `w-full` makes a button fill its container.
+- Form field: `Views/Shared/EditorTemplates/Field.cshtml`, text input by default, `FieldKind = "textarea"` or `"select"` (with `FieldOptions`), `FieldDisabled = true`. It is an editor template because `<partial for>` was tried first and lost the property's metadata: the label came out empty and there were no `data-val-*` attributes. The template gives the right `name`, `id`, label `for`, label text from `[Display(Name)]`, `data-val-*` and `maxlength`, and ties the message to the control with `aria-describedby`.
+- Partials in `Views/Shared/`: `_Banner`, `_Toast`, `_MessagePanel`, `_InfoList`, `_InfoRow`, `_RoomSummary`, `_BookingCard`, and `_Heading` (a real h1, h2 or h3 from the model's level, styled by class). Models in `ViewModels/`: `BannerModel`, `ToastModel`, `MessagePanelModel` with `MessageActionModel`, `InfoListModel` with `InfoRowModel`, `RoomSummaryModel`, `BookingCardModel`, `HeadingModel`.
+- `EquipmentOptions.IconId(name)` gives the sprite id for an equipment name. site.js removes a dismissed toast and moves focus to `<main>`.
+- Accessibility details: the banner has `role="alert"` for Error only. The info list rows and the equipment list carry `role="list"`, because Safari with VoiceOver drops list semantics once the list style is reset. The toast's Dismiss shows the white `focus-ring-on-dark` ring, rounded with the control radius so it stays inside the toast's corners.
+
+**For the next steps**
+- Mapping from `Room` and `Booking` to these models (campus time, date and time text, equipment in `EquipmentOptions.All` order) comes with the controllers.
+- Toast: the view reads `TempData["Toast"]` and renders `_Toast` as the first element of `.page-content`. Without JavaScript, Dismiss reloads the page.
+- Message panel: the first action is the primary button, the second the secondary. `IsPost` turns an action into a form with the antiforgery token (Delete booking). `Details` holds the lines above the description (the booking in the delete dialog).
+- Info list: `Compact` and `Dividers` are the two Figma modes.
+- Room summary: the page adds the "Your selected room" heading and Change room; the room name is an h3 by default.
+- Not built: the booking card's role and status badges and actions menu (off in Subapp 1), and the room summary's Card layout.
+- The CSS build target has no inputs or outputs, so it runs on every build where the CLI exists. A deleted view therefore drops its classes from the built CSS on the next build. The CLI leaves the file untouched when the result is the same.
+
+**Checks run** (headless Chromium through Playwright, against the running app; the components were shown on a temporary showcase page with sample data, removed afterwards)
+- Clean build: 0 warnings, 0 errors.
+- At 390, 767, 768, 1024 and 1440px: the computed sizes, spacing, colours and type of every component equal the Figma values, including button hover and disabled, field hover, focus, error and disabled, the three banner types, the three panel types, both list modes, the desktop card padding and detail size; no console or network errors; no horizontal scroll; a focus ring on every keyboard stop and disabled controls skipped; toast dismiss by keyboard; client validation shows the error state without a reload; axe reports no violations. Component heights match the Figma instances (field 70, multiline field 120, toast 56, icon-top button 86, booking card 170 and 206, room summary 156 and 160, five-row list 242 and 246). Screenshots were compared with the Figma components by eye.
+- At 360, 1023, 1280 and 1920px: the same checks.
+- With JavaScript off (390 and 1440px): the server-side error state shows both messages and keeps the typed description; the toast's Dismiss is a link to the same page. A POST without the antiforgery token returns 400.
+- Regression: the step 1 checks pass on the final build at the five widths.
+- After the review fixes (banner roles, list roles, the white ring on Dismiss, the build target): all of the above rerun at the nine widths, with added checks for the three banner roles, `role="list"` on the lists and the ring colour on Dismiss; axe still reports no violations. Build target: after the showcase view was deleted, `dotnet build` alone removed its classes from the built CSS; a build without the CLI still passes; a repeat build leaves the built file unchanged.
+
+- The developer built it after the review fixes and ran it: clean.
+
+**Not tested:** Firefox, Safari and real devices; a screen reader (so the banner and toast announcements and the `role="list"` fix in VoiceOver are unconfirmed); 200% zoom and larger browser text; a pixel overlay against Figma; the components inside real pages (they arrive from step 3).
 
 ## Checks for completion
 On a fresh database (delete `BookingRoom.db*` first):

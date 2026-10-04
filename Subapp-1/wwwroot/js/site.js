@@ -65,3 +65,29 @@ document.documentElement.classList.add("js");
     // A page opened at #site-menu (the no-JavaScript link) starts with the menu open.
     if (location.hash === "#" + menu.id && !desktop.matches) openMenu();
 })();
+
+// Success toast. _Toast renders Dismiss as a link that reloads the page (the toast is gone by then).
+// This removes the toast in place instead and moves focus to the page content, so keyboard and
+// screen reader users are not left on an element that no longer exists.
+(function () {
+    document.querySelectorAll("[data-toast-dismiss]").forEach(function (dismiss) {
+        dismiss.setAttribute("role", "button");
+
+        dismiss.addEventListener("click", function (event) {
+            event.preventDefault();
+            dismiss.closest("[data-toast]").remove();
+
+            const main = document.querySelector("main");
+            main.setAttribute("tabindex", "-1");
+            main.focus();
+        });
+
+        // A link only reacts to Enter; as a button it must react to Space as well.
+        dismiss.addEventListener("keydown", function (event) {
+            if (event.key === " ") {
+                event.preventDefault();
+                dismiss.click();
+            }
+        });
+    });
+})();

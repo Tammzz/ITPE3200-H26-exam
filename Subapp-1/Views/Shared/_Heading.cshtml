@@ -1,0 +1,15 @@
+@model HeadingModel
+@* A real heading element at the level the caller asks for; the class sets how it looks.
+   Levels other than 1 and 3 render an h2. *@
+@switch (Model.Level)
+{
+    case 1:
+        <h1 class="@Model.CssClass" id="@Model.Id">@Model.Text</h1>
+        break;
+    case 3:
+        <h3 class="@Model.CssClass" id="@Model.Id">@Model.Text</h3>
+        break;
+    default:
+        <h2 class="@Model.CssClass" id="@Model.Id">@Model.Text</h2>
+        break;
+}
