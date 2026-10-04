@@ -35,7 +35,7 @@ Forms work owned by @Tammzz includes antiforgery protection and retaining submit
 ## Confirmed progress
 
 - MVC foundation ([spec 01](../../specs/01-mvc-foundation-tammzz.md)): complete and committed by @Tammzz.
-- Backend alignment ([spec 02](../../specs/02-backend-alignment-tammzz.md)) by @Tammzz: Room.Campus, Booking.Type, sample data, repository queries and fixes. Implemented on branch `fix/backend-alignment`, not committed. Builds cleanly and the spec's checks pass with the current seed.
+- Backend alignment ([spec 02](../../specs/02-backend-alignment-tammzz.md)) by @Tammzz: Room.Campus, Booking.Type, sample data, repository queries and fixes. Complete and merged to `main`. Builds cleanly and the spec's checks pass with the current seed.
 - Views and forms ([spec 03](../../specs/03-views-and-forms-tammzz.md)): planned, decisions confirmed. Not started.
 - Other members' progress and whole-phase integration: not yet confirmed; each owner reports their own status.
 

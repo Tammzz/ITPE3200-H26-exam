@@ -428,11 +428,8 @@ FodyWeavers.xsd
 *.msm
 *.msp
 
-# Personal documents; shared product, design and phase plans remain tracked
+# admin docs
 /docs/**/my-*.md
-
-/docs/ai-workflow-guide.md
-# Personal Claude project rules, shared manually with teammates
 /CLAUDE.local.md
 
 # Db 

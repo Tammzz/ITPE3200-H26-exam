@@ -1,7 +1,8 @@
 # Task 02 — Backend alignment with the Subapp 1 ERD and prototypes
 
 Author: @Tammzz
-Status: **implemented on branch `fix/backend-alignment`, not committed.** Builds cleanly; checks pass with the current seed (see Checks).
+
+Status: **complete, merged to `main`.** Builds cleanly; checks pass with the current seed (see Checks).
 
 ## Goal and boundary
 Bring the Room/Booking backend (branched from `foundation-for-backend`, commit `f45f350`) in line with the ERD and the Subapp 1 prototypes, so the views task can use real data.
@@ -38,10 +39,10 @@ Created once, on the first run, by `DBInit`. Days are relative to the campus dat
 | Room | Building | Floor | Seats | Equipment |
 |---|---|---|---|---|
 | A-204 | Building A | 2 | 6 | Whiteboard, Display |
-| A-206 | Building A | 2 | 8 | Whiteboard |
-| B-101 | Building B | 1 | 4 | Display |
-| B-103 | Building B | 1 | 10 | Whiteboard, Display |
-| B-105 | Building B | 1 | 6 | Whiteboard, Display |
+| A-206 | Building A | 2 | 8 | Whiteboard, Projector |
+| B-101 | Building B | 1 | 4 | Display, Power outlets |
+| B-103 | Building B | 1 | 10 | Whiteboard, Projector |
+| B-105 | Building B | 1 | 6 | Power outlets, Blackboard |
 
 | Title | Room | Day | Time | Organiser |
 |---|---|---|---|---|

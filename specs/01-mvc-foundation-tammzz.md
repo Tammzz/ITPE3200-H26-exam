@@ -1,6 +1,7 @@
 # Task 01 — MVC foundation
 
 Author: @Tammzz
+
 Status: **complete and committed** (branch `setup/mvc-foundation`).
 
 ## Goal and boundary

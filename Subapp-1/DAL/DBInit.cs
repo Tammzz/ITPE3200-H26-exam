@@ -21,10 +21,10 @@ public static class DBInit
 
         //The following are SAMPLE DATA for both Room and Bookings entities. They match the Subapp 1 prototypes in Figma.
         var a204 = new Room { Name = "A-204", Campus = Campus, Building = "Building A", Floor = 2, Capacity = 6, Equipment = [EquipmentOptions.Whiteboard, EquipmentOptions.Display] };
-        var a206 = new Room { Name = "A-206", Campus = Campus, Building = "Building A", Floor = 2, Capacity = 8, Equipment = [EquipmentOptions.Whiteboard] };
-        var b101 = new Room { Name = "B-101", Campus = Campus, Building = "Building B", Floor = 1, Capacity = 4, Equipment = [EquipmentOptions.Display] };
-        var b103 = new Room { Name = "B-103", Campus = Campus, Building = "Building B", Floor = 1, Capacity = 10, Equipment = [EquipmentOptions.Whiteboard, EquipmentOptions.Display] };
-        var b105 = new Room { Name = "B-105", Campus = Campus, Building = "Building B", Floor = 1, Capacity = 6, Equipment = [EquipmentOptions.Whiteboard, EquipmentOptions.Display] };
+        var a206 = new Room { Name = "A-206", Campus = Campus, Building = "Building A", Floor = 2, Capacity = 8, Equipment = [EquipmentOptions.Whiteboard, EquipmentOptions.Projector] };
+        var b101 = new Room { Name = "B-101", Campus = Campus, Building = "Building B", Floor = 1, Capacity = 4, Equipment = [EquipmentOptions.Display, EquipmentOptions.PowerOutlets] };
+        var b103 = new Room { Name = "B-103", Campus = Campus, Building = "Building B", Floor = 1, Capacity = 10, Equipment = [EquipmentOptions.Whiteboard, EquipmentOptions.Projector] };
+        var b105 = new Room { Name = "B-105", Campus = Campus, Building = "Building B", Floor = 1, Capacity = 6, Equipment = [EquipmentOptions.PowerOutlets, EquipmentOptions.Blackboard] };
 
         db.AddRange(a204, a206, b101, b103, b105);
         db.SaveChanges();

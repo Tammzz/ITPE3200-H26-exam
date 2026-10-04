@@ -5,7 +5,7 @@ Team campus room-booking project. The current delivery is Subapp 1, built with A
 New team members: read the shared [product context](docs/PRODUCT.md), [design decisions](docs/DESIGN.md) and [Phase 01 plan](docs/phases/phase-01.md). Create a short docs/phases/my-phase-01.md for your assignment, tasks, blockers and handover. Personal my-* documents stay local and Git-ignored; shared plans and the task specs in [specs/](specs/) stay in Git.
 
 ## Figma pages
-- [Subapp 1 · Canvas](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=0-1) — current MVC wireframes, ERD and typography exploration.
+- [Subapp 1 · Canvas](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=0-1) — MVC wireframes, the ERD, and notes on the data model and date/time rule.
 - [Subapp 1 · Mobile walkthrough](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=211-4918) — connected MVC screens.
 - [Subapp 1 · Tablet walkthrough](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=876-45862) — the mobile screens at 768px, content capped at 600px.
 - [Subapp 1 · Desktop walkthrough](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=459-1909) — connected desktop screens at 1440px.
@@ -13,6 +13,7 @@ New team members: read the shared [product context](docs/PRODUCT.md), [design de
 - [Full project · Mobile walkthrough](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=106-2001) — connected broader-product screens.
 - [Full project · Sitemap](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=286-5114) — overall page structure.
 - [Project library](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=286-5113) — shared components and icons.
+- [Explorations · not decisions](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=955-48820) — archived explorations (typography, alternative Book a room layouts). Not part of any spec.
 
 These links open Figma design pages. Use Present in a walkthrough page to run its prototype. Full-project references do not expand the current Subapp 1 scope.
 
@@ -29,7 +30,7 @@ Open the local address printed in the terminal; stop with Ctrl+C. For the templa
 
 ## Current status
 - MVC foundation: done ([spec 01](specs/01-mvc-foundation-tammzz.md)).
-- Backend alignment: entities, sample data and repository queries done, not yet committed ([spec 02](specs/02-backend-alignment-tammzz.md)).
+- Backend alignment: entities, sample data and repository queries done and merged to `main` ([spec 02](specs/02-backend-alignment-tammzz.md)).
 - Views and forms: planned, not started ([spec 03](specs/03-views-and-forms-tammzz.md)). Home and Privacy are still template pages.
 - No authentication.
 
