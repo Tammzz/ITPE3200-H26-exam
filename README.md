@@ -31,14 +31,16 @@ Open the local address printed in the terminal; stop with Ctrl+C. For the templa
 ## Current status
 - MVC foundation: done ([spec 01](specs/01-mvc-foundation-tammzz.md)).
 - Backend alignment: entities, sample data and repository queries done and merged to `main` ([spec 02](specs/02-backend-alignment-tammzz.md)).
-- Views and forms: planned, not started ([spec 03](specs/03-views-and-forms-tammzz.md)). Home and Privacy are still template pages.
+- Views and forms: in progress ([spec 03](specs/03-views-and-forms-tammzz.md)). The foundation (Tailwind theme, layout, header, menu, back link, icons) is built; Home is a placeholder until the Dashboard step.
 - No authentication.
 
 ## Structure
 - `Subapp-1/Controllers`: MVC actions.
 - `Subapp-1/Models`: Room, Booking, BookingType and the error model.
 - `Subapp-1/Views`: Razor views, shared layout and partials.
-- `Subapp-1/wwwroot`: CSS, scripts and template libraries (included locally; no npm or LibMan install).
+- `Subapp-1/ViewModels`: input and display models for the views.
+- `Subapp-1/Styles`: `site.css`, the Tailwind input with the design tokens.
+- `Subapp-1/wwwroot`: built CSS, scripts, the icon sprite and template libraries (included locally; no npm or LibMan install).
 - `Subapp-1/DAL`: database context, sample data (`DBInit`) and repositories.
 - `Subapp-1/Helpers`: shared helpers, e.g. campus time ↔ UTC conversion.
 - `Subapp-1/Program.cs`: application setup and routing.
@@ -53,8 +55,19 @@ SQLite, file `Subapp-1/BookingRoom.db` (Git-ignored). SQLite also keeps `Booking
 - There are no accounts. New bookings are made in the demo student's name (`Helpers/DemoStudent.cs`), and My bookings lists only hers.
 - Times are stored in UTC and shown in campus time (Europe/Oslo) through `Helpers/CampusTimeConversion.cs`. Bookings start and end on :00 or :30.
 
+## Styles
+Tailwind CSS v4, built with the standalone CLI (no Node install). Edit `Subapp-1/Styles/site.css`; never edit `Subapp-1/wwwroot/css/site.css`, which is the built file and is committed. You only need the CLI when you change styles or add class names to a view:
+1. Download the CLI for your system (v4.3.3) from the [Tailwind releases](https://github.com/tailwindlabs/tailwindcss/releases/tag/v4.3.3) into `Subapp-1/tools/` (Git-ignored):
+   - Windows: `tailwindcss-windows-x64.exe`, saved as `tailwindcss.exe`.
+   - macOS: `tailwindcss-macos-arm64` (Apple silicon) or `tailwindcss-macos-x64` (Intel), saved as `tailwindcss`.
+   - Linux: `tailwindcss-linux-x64` or `tailwindcss-linux-arm64`, saved as `tailwindcss`.
+   - On macOS and Linux, make it executable: `chmod +x Subapp-1/tools/tailwindcss`. If macOS blocks it, run `xattr -d com.apple.quarantine Subapp-1/tools/tailwindcss`.
+2. Run `dotnet build`. It rebuilds the CSS when the CLI is present and skips that step when it is not. To build the CSS alone: `tools/tailwindcss -i Styles/site.css -o wwwroot/css/site.css --optimize` from `Subapp-1` (`tools\tailwindcss.exe` on Windows).
+
+Supported browsers: current Chrome, Edge, Firefox and Safari, on desktop and mobile (Tailwind v4's baseline: Chrome and Edge 111+, Safari 16.4+, Firefox 128+). `--optimize` rewrites nested CSS and media ranges so these versions read the built file.
+
 ## Typography
-DM Sans, loaded from Google Fonts (weights 100–1000, `display=swap`) with a system sans-serif fallback. It is set once in `site.css` (`--font-family-ui`); spec 03 moves this into the Tailwind theme.
+DM Sans, self-hosted in `Subapp-1/wwwroot/fonts` (variable font, weights 100–1000 and optical sizes, Latin and Latin Extended files; SIL Open Font License in `OFL.txt`). No request goes to Google or another third party. `font-display: swap` shows a system sans-serif until it loads. It is set once in the Tailwind theme (`--font-sans` in `Styles/site.css`), at optical size 14.
 
 ## Collaboration
 Work in focused branches and hand over a buildable, reviewed milestone. Each member commits their own work. Don't commit, push or expand another member's scope without an explicit instruction.

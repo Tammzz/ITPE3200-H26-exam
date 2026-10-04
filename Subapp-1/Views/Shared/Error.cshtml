@@ -1,6 +1,8 @@
 ﻿@model ErrorViewModel
 @{
     ViewData["Title"] = "Error";
+    // Error pages highlight no nav item (the action lives on HomeController, which would mark Dashboard).
+    ViewData["ActiveNav"] = "None";
 }
 
 <h1 class="text-danger">Error.</h1>

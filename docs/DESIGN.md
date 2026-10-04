@@ -18,9 +18,9 @@ Shared design record for the website. Frontend design and tooling decisions belo
 The full mapping from Figma to code (screens, routes, components, tokens, copy and validation) is in [spec 03](../specs/03-views-and-forms-tammzz.md).
 
 ## Current implementation
-The scaffold from spec 01 still uses the template layout with Bootstrap and loads DM Sans from Google Fonts (variable weights 100–1000, display=swap) through `--font-family-ui`. Spec 03 replaces this with the Tailwind setup.
+The Tailwind setup is in place (spec 03, step 1). The theme holds only the Figma tokens, in rem; DM Sans is self-hosted in `wwwroot/fonts` (variable, weights 100–1000, SIL Open Font License, no third-party requests) at optical size 14. Supported browsers: current Chrome, Edge, Firefox and Safari (Tailwind v4 baseline). The layout, header, menu, back link, logo and icon sprite are built; the pages follow in later steps.
 
-Source: [site.css](../Subapp-1/wwwroot/css/site.css) and [shared layout](../Subapp-1/Views/Shared/_Layout.cshtml).
+Source: [site.css](../Subapp-1/Styles/site.css) (the built file is `wwwroot/css/site.css`) and [shared layout](../Subapp-1/Views/Shared/_Layout.cshtml).
 
 ## Later decisions
 Colour and type are grayscale placeholders for Subapp 1 v1. The branding pass changes the Figma variable values, and the Tailwind theme follows.

@@ -2,7 +2,7 @@
 
 Author: @Tammzz
 
-Status: **planned, not started.** Decisions confirmed (end of this spec). Built one step at a time when asked; the developer commits.
+Status: **in progress.** Build step 1 (Foundation) is built and checked ([record](#step-1-record-foundation)); steps 2–10 are not started. Decisions confirmed (end of this spec). Built one step at a time when asked; the developer commits.
 
 ## Goal and boundary
 Build every Subapp 1 screen in Figma as server-rendered Razor views on the spec 02 repositories, matching the designs pixel for pixel at mobile, tablet and desktop widths.
@@ -145,7 +145,7 @@ In `ViewModels/`. Forms bind input models only; display models are built by the 
 | `BannerModel`, `MessagePanelModel`, `ToastModel` | text, type and actions for the shared partials. |
 
 ## Components → code
-Build each Figma component once and reuse it. Partials live in `Views/Shared/Components/` as `_Name.cshtml` with a typed model; styling-only components are classes.
+Build each Figma component once and reuse it. Partials live in `Views/Shared/` as `_Name.cshtml` with a typed model (`Views/Shared/Components/` is reserved for View Components); styling-only components are classes.
 
 | Figma component (node) | Code | Notes |
 |---|---|---|
@@ -178,7 +178,7 @@ Build each Figma component once and reuse it. Partials live in `Views/Shared/Com
 | Website header (37:203), mobile menu (659:9071) | `_Header` (mobile/tablet) | Hamburger opens the menu; `aria-expanded`. Subapp 1 has no notifications (Show notifications off). |
 | Navigation / Back link (436:1600), Navigation / Back row (169:4004) | `_BackLink` (label, href) | Label = destination page name. |
 | Brand / Alderwick logo (541:2290) | `_Logo` inline SVG + "Alderwick Study Spaces" | Links to the Dashboard. |
-| Icons (`Icon / …`) | SVG sprite `wwwroot/icons/sprite.svg`, `<use href>` | Export from the library; `aria-hidden="true"` unless the icon is the only label. |
+| Icons (`Icon / …`) | SVG sprite `wwwroot/icons/sprite.svg`, `<use href>` through the `_Icon` partial | Export from the library; `aria-hidden="true"` unless the icon is the only label. |
 | Browser address bar (37:204) | not built | See ground rule 5. |
 
 ## Tokens → styles
@@ -269,16 +269,49 @@ Validation is server-side (Data Annotations, ModelState and controller checks fo
 ## Build steps
 Each step ends with a build, a check at 390, 768 and 1440px against the Figma nodes, and a short record in this spec. The developer commits after each step.
 
-1. **Foundation:** Tailwind CLI setup with the tokens, DM Sans, base type and focus styles, `_Layout`, `_Header` (desktop nav and mobile/tablet menu), `_BackLink`, `_Logo`, icon sprite. Remove the template Privacy page.
-2. **Shared partials:** buttons (all icon positions), `_Field`, `_Banner`, `_Toast`, `_MessagePanel`, `_InfoList`, `_RoomSummary`, `_BookingCard`.
-3. **Dashboard:** `HomeController.Index`, both states.
-4. **Book a room:** `Rooms/Index` and `Rooms/Filters`, filters, calendar, date stepper, timeline, selection bar, results list, no-match state, dependent dropdowns.
-5. **Room page (mobile/tablet):** `Rooms/Details` with the one-room timeline, and its time and past-date errors on Continue to booking.
-6. **Create booking:** Add booking details, validation states, Check your booking, Room unavailable, Room reserved (ticket and `_FloorPlan`).
-7. **My bookings:** tabs, search, filters, empty and no-match states, toasts.
-8. **Details, edit, delete:** recovery states, Change room, delete dialog, deleted and after-deletion states.
-9. **Error pages:** NotFound and Error; hand over to Tara.
-10. **Final pass:** keyboard, labels, contrast, focus, no horizontal scroll, the checks below.
+Status: 🟢 done · 🟠 pending. Update the dot when a step is built, checked and committed.
+
+1. 🟢 **Foundation:** Tailwind CLI setup with the tokens, DM Sans, base type and focus styles, `_Layout`, `_Header` (desktop nav and mobile/tablet menu), `_BackLink`, `_Logo`, icon sprite. Remove the template Privacy page.
+2. 🟠 **Shared partials:** buttons (all icon positions), `_Field`, `_Banner`, `_Toast`, `_MessagePanel`, `_InfoList`, `_RoomSummary`, `_BookingCard`.
+3. 🟠 **Dashboard:** `HomeController.Index`, both states.
+4. 🟠 **Book a room:** `Rooms/Index` and `Rooms/Filters`, filters, calendar, date stepper, timeline, selection bar, results list, no-match state, dependent dropdowns.
+5. 🟠 **Room page (mobile/tablet):** `Rooms/Details` with the one-room timeline, and its time and past-date errors on Continue to booking.
+6. 🟠 **Create booking:** Add booking details, validation states, Check your booking, Room unavailable, Room reserved (ticket and `_FloorPlan`).
+7. 🟠 **My bookings:** tabs, search, filters, empty and no-match states, toasts.
+8. 🟠 **Details, edit, delete:** recovery states, Change room, delete dialog, deleted and after-deletion states.
+9. 🟠 **Error pages:** NotFound and Error; hand over to Tara.
+10. 🟠 **Final pass:** keyboard, labels, contrast, focus, no horizontal scroll, the checks below.
+
+### Step 1 record (Foundation)
+**Built**
+- `Styles/site.css` is the Tailwind input. The standalone CLI (v4.3.3, in `Subapp-1/tools/`, Git-ignored) builds the committed `wwwroot/css/site.css`; `dotnet build` runs it only where the CLI exists. Tailwind's default theme is cleared, so `@theme` holds only the Figma tokens under their Figma names (`--color-ink`, `--spacing-24`, `--radius-control`, `--text-heading-1`) and the px to rem guide sizes (`--spacing-nav-link-width`, `--spacing-icon`, `--spacing-icon-small`, `--spacing-logo-width`, `--spacing-logo-height`, `--container-tablet-content-max`, `--container-desktop-column-wide`, `--container-desktop-column-narrow`). The breakpoints are the `tablet:` and `desktop:` variants.
+- `_Layout`, `_Header`, `_Logo`, `_BackLink` and `_Icon` in `Views/Shared/`, `ViewModels/BackLinkModel`, and `wwwroot/icons/sprite.svg` with the 31 library icons.
+- Bootstrap is out of the layout (its files stay in `wwwroot/lib`). The template footer and the Privacy page are removed.
+
+**For the next steps**
+- Active nav item: taken from the controller; `ViewData["ActiveNav"]` (`Home`, `Rooms`, `Bookings` or `None`) overrides it.
+- Desktop column: wide by default; `ViewData["PageWidth"] = "narrow"` gives the 680px column.
+- A view renders `_BackLink` first when it has one, then its content inside `.page-content`.
+- Icons: `<partial name="_Icon" model='"calendar"' />`. The ids are the library names in kebab case.
+- Menu: site.js toggles `.menu-open` on `<html>`. Without JavaScript the menu button links to `#site-menu` and `:target` opens the panel. While the menu is open the content of `<main>` is hidden.
+- `.btn` and `.btn-secondary` exist for the menu; step 2 adds the other styles, sizes and states.
+- The nav links to `/Rooms` and `/Bookings` return 404 until steps 4 and 7.
+- Font: DM Sans is self-hosted (`wwwroot/fonts`, Latin and Latin Extended variable files, `OFL.txt`); the Latin file is preloaded. No request goes to Google or another third party.
+- CSS build: the CLI runs with `--optimize`, which rewrites nesting and media ranges for the supported browsers (Chrome and Edge 111+, Safari 16.4+, Firefox 128+) without minifying. The build target picks `tools/tailwindcss.exe` on Windows and `tools/tailwindcss` on macOS and Linux.
+- Guide sizes still to add to the theme with their steps: Book a room sidebar (296), timeline label gutter (50), floor plan max width (530).
+
+**Checks run** (headless Chromium through Playwright, against the running app)
+- Clean build: 0 warnings, 0 errors, with the CLI and without it.
+- At 390, 767, 768, 1024 and 1440px: the computed sizes, spacing, colours and type of the header, nav, menu, back link and page shell equal the Figma values; no console or network errors; no horizontal scroll; tab order and a focus ring on every stop; the menu by keyboard (Enter, Space, Escape, focus into the panel and back to the button); axe reports no violations with the menu closed and open. Screenshots were compared with the Figma frames by eye.
+- The back link and the narrow column were checked through a temporary view, because no page uses them yet. The view was removed afterwards.
+- At 360, 1023, 1280 and 1920px: the same checks on the placeholder page.
+- With JavaScript off (390 and 768px): the menu opens and closes.
+
+- Follow-up check (font and build change): the `--optimize` output renders identically to the previous build at 390, 768 and 1440px in Chromium (same box sizes, type and colours); both font files load from the site with no external requests; the built CSS uses no feature outside the supported browsers (doiuse against the list above; only Tailwind's own reset rules are partly supported, with fallbacks).
+
+- The developer built it and ran it in Edge and Chrome: clean.
+
+**Not tested:** Firefox, Safari and real devices (checked by feature support only); a screen reader; 200% zoom and larger browser text; a pixel overlay against Figma. The developer's own review of this step is pending.
 
 ## Checks for completion
 On a fresh database (delete `BookingRoom.db*` first):

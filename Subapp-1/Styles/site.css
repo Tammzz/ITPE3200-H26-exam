@@ -1,0 +1,506 @@
+/*
+  Tailwind input for Subapp 1. The standalone CLI builds this file into wwwroot/css/site.css,
+  which is committed. Edit this file, never the built one.
+  Build: tools/tailwindcss(.exe) -i Styles/site.css -o wwwroot/css/site.css --optimize (dotnet build runs it when the CLI is present).
+*/
+
+/* Only the Razor views are scanned for class names; build output and vendor libraries are left out. */
+@import "tailwindcss" source(none);
+@source "../Views";
+@source not "../bin";
+@source not "../obj";
+@source not "../wwwroot/lib";
+
+/*
+  DM Sans, self-hosted from wwwroot/fonts (SIL Open Font License, see OFL.txt there). One variable file per
+  character range holds every weight (100-1000) and optical size, so regular and bold need no extra downloads.
+  The browser only fetches latin-ext when a page uses those characters. "swap" shows the fallback until it loads.
+*/
+@font-face {
+  font-family: "DM Sans";
+  font-style: normal;
+  font-weight: 100 1000;
+  font-display: swap;
+  src: url("../fonts/dm-sans-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "DM Sans";
+  font-style: normal;
+  font-weight: 100 1000;
+  font-display: swap;
+  src: url("../fonts/dm-sans-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/*
+  Design tokens. Tailwind's defaults are cleared, so only the Figma values exist.
+  Names follow the Figma variables (spec 03, Tokens → styles). Sizes are in rem (px ÷ 16)
+  with the Figma px value in the comment. "static" keeps every token in the built CSS.
+*/
+@theme static {
+  --*: initial;
+
+  /* Typeface: DM Sans at optical size 14 (set on html below), regular and bold only. */
+  --font-sans: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --default-font-family: var(--font-sans);
+  --font-weight-regular: 400;
+  --font-weight-bold: 700;
+
+  /* Colour: neutral ramp (neutral/0 … neutral/800). */
+  --color-neutral-0: #ffffff;
+  --color-neutral-50: #f1f2f3;
+  --color-neutral-100: #e5e6e8;
+  --color-neutral-200: #d7d9dd;
+  --color-neutral-400: #999fa7;
+  --color-neutral-600: #535860;
+  --color-neutral-800: #272c32;
+
+  /* Colour: roles (color/…). Grayscale placeholders until the branding pass. */
+  --color-ink: var(--color-neutral-800);
+  --color-muted: var(--color-neutral-600);
+  --color-white: var(--color-neutral-0);
+  --color-panel: var(--color-neutral-50);
+  --color-subtle: var(--color-neutral-100);
+  --color-border: var(--color-neutral-200);
+  --color-outline: var(--color-neutral-400);
+  --color-error: #ac312a;
+  --color-error-bg: #ffefed;
+  --color-warning: #8e5300;
+  --color-warning-bg: #fef1e4;
+  --color-info: #355bbd;
+  --color-info-bg: #eef4ff;
+  --color-focus-ring: var(--color-info);
+  --color-action-primary-hover: var(--color-neutral-600);
+  --color-action-secondary-hover: var(--color-neutral-50);
+  --color-disabled-bg: var(--color-neutral-50);
+  --color-disabled-text: var(--color-neutral-400);
+  --color-disabled-border: var(--color-neutral-200);
+  --color-field-border-hover: var(--color-neutral-600);
+  --color-backdrop: rgb(0 0 0 / 40%);
+
+  /* Space scale (space/0 … space/44). */
+  --spacing-0: 0; /* 0 */
+  --spacing-3: 0.1875rem; /* 3px */
+  --spacing-4: 0.25rem; /* 4px */
+  --spacing-6: 0.375rem; /* 6px */
+  --spacing-8: 0.5rem; /* 8px */
+  --spacing-10: 0.625rem; /* 10px */
+  --spacing-12: 0.75rem; /* 12px */
+  --spacing-14: 0.875rem; /* 14px */
+  --spacing-15: 0.9375rem; /* 15px */
+  --spacing-16: 1rem; /* 16px */
+  --spacing-18: 1.125rem; /* 18px */
+  --spacing-20: 1.25rem; /* 20px */
+  --spacing-24: 1.5rem; /* 24px */
+  --spacing-28: 1.75rem; /* 28px */
+  --spacing-32: 2rem; /* 32px */
+  --spacing-40: 2.5rem; /* 40px */
+  --spacing-44: 2.75rem; /* 44px, control height */
+
+  /* Density (Standard mode). */
+  --spacing-screen-padding: var(--spacing-24); /* 24px */
+  --spacing-panel-padding: var(--spacing-12); /* 12px */
+  --spacing-section-gap: var(--spacing-24); /* 24px */
+  --spacing-item-gap: var(--spacing-16); /* 16px */
+  --spacing-control-vertical-padding: var(--spacing-10); /* 10px */
+  --spacing-page-title-gap: var(--spacing-24); /* 24px */
+  --spacing-info-row-padding: var(--spacing-8); /* 8px Comfortable; Compact rows use 0 */
+
+  /* Layout variables (layout/…). Card padding and tabs inset change on desktop, see below. */
+  --spacing-card-padding: var(--spacing-12); /* 12px */
+  --spacing-tabs-inset: var(--spacing-24); /* 24px */
+  --spacing-timeline-hour: 4rem; /* 64px per hour */
+
+  /* Sizes from the px to rem guide (DS · Foundations). */
+  --spacing-nav-link-width: 10rem; /* 160px */
+  --spacing-icon: 1.25rem; /* 20px */
+  --spacing-icon-small: 1rem; /* 16px */
+  --spacing-logo-width: 1.6875rem; /* 27px */
+  --spacing-logo-height: 1.875rem; /* 30px */
+  --container-tablet-content-max: 37.5rem; /* 600px */
+  --container-desktop-column-wide: 65rem; /* 1040px */
+  --container-desktop-column-narrow: 42.5rem; /* 680px */
+
+  /* Breakpoints: mobile-first, tablet then desktop. */
+  --breakpoint-tablet: 48rem; /* 768px */
+  --breakpoint-desktop: 64rem; /* 1024px */
+
+  /* Radius. */
+  --radius-control: 0.625rem; /* 10px */
+  --radius-card: 0.625rem; /* 10px */
+
+  /* Type scale: size, then line height (Mobile mode of the Responsive variables). */
+  --text-heading-1: 1.75rem; /* 28px */
+  --text-heading-1--line-height: 2.25rem; /* 36px */
+  --text-heading-2: 1.375rem; /* 22px */
+  --text-heading-2--line-height: 1.75rem; /* 28px */
+  --text-heading-3: 1.125rem; /* 18px */
+  --text-heading-3--line-height: 1.5rem; /* 24px */
+  --text-body: 1rem; /* 16px */
+  --text-body--line-height: 1.5rem; /* 24px */
+  --text-body-small: 0.875rem; /* 14px */
+  --text-body-small--line-height: 1.25rem; /* 20px */
+  --text-caption: 0.75rem; /* 12px */
+  --text-caption--line-height: 1rem; /* 16px */
+  --text-card-detail: 0.75rem; /* 12px */
+  --text-card-detail--line-height: 1rem; /* 16px */
+}
+
+/* Desktop mode of the Responsive variables: only these tokens change at the desktop breakpoint. */
+@layer theme {
+  :root {
+    @variant desktop {
+      --text-heading-1: 2rem; /* 32px */
+      --text-heading-1--line-height: 2.5rem; /* 40px */
+      --text-heading-2: 1.5rem; /* 24px */
+      --text-heading-2--line-height: 2rem; /* 32px */
+      --text-heading-3: 1.25rem; /* 20px */
+      --text-heading-3--line-height: 1.75rem; /* 28px */
+      --text-card-detail: 1rem; /* 16px */
+      --text-card-detail--line-height: 1.5rem; /* 24px */
+      --spacing-card-padding: var(--spacing-24); /* 24px */
+      --spacing-tabs-inset: var(--spacing-0); /* 0 */
+    }
+  }
+}
+
+@layer base {
+  /* Base type: Body on the page, bold headings from the type scale. */
+  html {
+    font-family: var(--font-sans);
+    font-variation-settings: "opsz" 14;
+    font-weight: var(--font-weight-regular);
+    font-size: 100%;
+    color: var(--color-ink);
+  }
+
+  body {
+    min-height: 100vh; /* fallback for browsers without dynamic viewport units */
+    min-height: 100dvh;
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    background-color: var(--color-white);
+
+    /* Desktop pages sit on the grey panel colour; the header stays white. */
+    @variant desktop {
+      background-color: var(--color-panel);
+    }
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-weight: var(--font-weight-bold);
+  }
+
+  h1 {
+    font-size: var(--text-heading-1);
+    line-height: var(--text-heading-1--line-height);
+  }
+
+  h2 {
+    font-size: var(--text-heading-2);
+    line-height: var(--text-heading-2--line-height);
+  }
+
+  h3 {
+    font-size: var(--text-heading-3);
+    line-height: var(--text-heading-3--line-height);
+  }
+
+  /* Focus ring: keyboard focus only. Stays in px so it does not scale with text size. */
+  :focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* Icon from the sprite. Takes the text colour of its parent. */
+  .icon {
+    width: var(--spacing-icon);
+    height: var(--spacing-icon);
+    flex-shrink: 0;
+  }
+
+  /* Brand: logo and site name, one link to the Dashboard. */
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-10);
+    min-width: 0;
+    color: var(--color-ink);
+  }
+
+  .brand-logo {
+    width: var(--spacing-logo-width);
+    height: var(--spacing-logo-height);
+    flex-shrink: 0;
+  }
+
+  .brand-name {
+    overflow: hidden;
+    font-size: var(--text-heading-3);
+    line-height: var(--text-heading-3--line-height);
+    font-weight: var(--font-weight-bold);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Header bar. Mobile and tablet: brand and menu button above a divider. Desktop: brand and top nav. */
+  .site-header {
+    background-color: var(--color-white);
+  }
+
+  .site-header-bar {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-16);
+    padding: var(--spacing-20) var(--spacing-screen-padding);
+    border-bottom: 1px solid var(--color-border);
+
+    .brand {
+      flex: 1 1 0;
+    }
+
+    @variant desktop {
+      justify-content: space-between;
+      gap: var(--spacing-24);
+      padding-block: var(--spacing-12);
+      border-bottom: 0;
+
+      .brand {
+        flex: none;
+      }
+    }
+  }
+
+  /* Desktop top nav. Hidden below the desktop breakpoint, where the menu takes over. */
+  .site-nav {
+    display: none;
+
+    @variant desktop {
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-24);
+    }
+  }
+
+  /* Desktop nav link. The 3px underline is drawn over the link so the label does not move between states. */
+  .nav-link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-8);
+    width: var(--spacing-nav-link-width);
+    height: var(--spacing-44);
+    color: var(--color-muted);
+    white-space: nowrap;
+
+    /* The icon stays ink in every state; only the label is muted by default. */
+    .icon {
+      color: var(--color-ink);
+    }
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      height: 3px;
+      background-color: transparent;
+    }
+
+    &:hover {
+      color: var(--color-ink);
+
+      &::after {
+        background-color: var(--color-border);
+      }
+    }
+
+    &:focus-visible {
+      border-radius: var(--radius-control);
+    }
+
+    &[aria-current="page"] {
+      color: var(--color-ink);
+      font-weight: var(--font-weight-bold);
+
+      &::after {
+        background-color: var(--color-ink);
+      }
+    }
+  }
+
+  /* Menu button (mobile and tablet): a 44px target with the menu or close icon. */
+  .menu-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--spacing-44);
+    height: var(--spacing-44);
+    flex-shrink: 0;
+    color: var(--color-ink);
+
+    /* The close icon shows only while the menu is open. */
+    .menu-button-open {
+      display: flex;
+    }
+
+    .menu-button-close {
+      display: none;
+    }
+
+    @variant desktop {
+      display: none;
+    }
+  }
+
+  /* The second link closes the menu when JavaScript is off; it only appears while the panel is the URL target. */
+  .menu-button-fallback {
+    display: none;
+  }
+
+  /* Menu panel (mobile and tablet). Closed by default; content is capped like page content on tablet. */
+  .site-menu {
+    display: none;
+    flex-direction: column;
+    gap: var(--spacing-page-title-gap);
+    width: 100%;
+    max-width: calc(var(--container-tablet-content-max) + 2 * var(--spacing-screen-padding));
+    margin-inline: auto;
+    padding: var(--spacing-24);
+
+    /* Focus lands here when the menu opens; the panel itself shows no ring. */
+    &:focus {
+      outline: none;
+    }
+  }
+
+  .site-menu-links {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-24);
+  }
+
+  /*
+    Open menu, below the desktop breakpoint only. The panel replaces the page content, as in Figma.
+    With JavaScript, site.js sets .menu-open on <html>. Without it, the menu button links to
+    #site-menu and :target opens the panel.
+  */
+  @variant max-desktop {
+    .menu-open .site-menu,
+    html:not(.js) .site-menu:target {
+      display: flex;
+    }
+
+    /* The content is hidden, not <main> itself, so the page keeps its main landmark. */
+    .menu-open main > *,
+    html:not(.js) body:has(.site-menu:target) main > * {
+      display: none;
+    }
+
+    .menu-open .menu-button .menu-button-open {
+      display: none;
+    }
+
+    .menu-open .menu-button .menu-button-close {
+      display: flex;
+    }
+
+    html:not(.js) .site-header:has(.site-menu:target) {
+      .menu-button:not(.menu-button-fallback) {
+        display: none;
+      }
+
+      .menu-button-fallback {
+        display: flex;
+      }
+    }
+  }
+
+  /* Button base and the Secondary style (used by the menu). Step 2 adds the other styles, sizes and states. */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-8);
+    height: var(--spacing-44);
+    padding: var(--spacing-control-vertical-padding) var(--spacing-12);
+    border: 1px solid transparent;
+    border-radius: var(--radius-control);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    white-space: nowrap;
+  }
+
+  .btn-secondary {
+    border-color: var(--color-muted);
+    background-color: var(--color-white);
+    color: var(--color-ink);
+
+    &:hover {
+      background-color: var(--color-action-secondary-hover);
+    }
+  }
+
+  /*
+    Page shell. Mobile and tablet: full-width rows stacked under the header.
+    Desktop: one centred column (wide by default, narrow for details, confirmation and errors).
+  */
+  .page {
+    display: flex;
+    flex-direction: column;
+
+    @variant desktop {
+      gap: var(--spacing-24);
+      width: 100%;
+      max-width: calc(var(--container-desktop-column-wide) + 2 * var(--spacing-screen-padding));
+      margin-inline: auto;
+      padding: var(--spacing-40) var(--spacing-screen-padding) var(--spacing-32);
+    }
+  }
+
+  .page-narrow {
+    @variant desktop {
+      max-width: calc(var(--container-desktop-column-narrow) + 2 * var(--spacing-screen-padding));
+    }
+  }
+
+  /* Page content. Mobile: screen padding. Tablet: capped at 600px and centred. Desktop: fills the column. */
+  .page-content {
+    width: 100%;
+    max-width: calc(var(--container-tablet-content-max) + 2 * var(--spacing-screen-padding));
+    margin-inline: auto;
+    padding: var(--spacing-screen-padding);
+
+    @variant desktop {
+      max-width: none;
+      padding: 0;
+    }
+  }
+
+  /* Back navigation. Mobile and tablet: a full-width row with a divider. Desktop: a plain link above the page title. */
+  .back-row {
+    display: flex;
+    align-items: center;
+    padding: var(--spacing-12) var(--spacing-screen-padding);
+    border-bottom: 1px solid var(--color-border);
+
+    @variant desktop {
+      padding: 0;
+      border-bottom: 0;
+    }
+  }
+
+  .back-link {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    color: var(--color-ink);
+    white-space: nowrap;
+  }
+}

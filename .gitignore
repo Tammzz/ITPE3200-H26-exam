@@ -432,7 +432,10 @@ FodyWeavers.xsd
 /docs/**/my-*.md
 /CLAUDE.local.md
 
-# Db 
+# Tailwind standalone CLI (downloaded per machine; the built wwwroot/css/site.css is committed)
+/Subapp-1/tools/
+
+# Db
 *.db
 *.db-shm
 *.db-wal

@@ -1,0 +1,56 @@
+@{
+    // Active section: taken from the controller (Home, Rooms, Bookings). A view can override it with
+    // ViewData["ActiveNav"]; the error pages set "None" so nothing is highlighted.
+    var active = ViewData["ActiveNav"] as string ?? ViewContext.RouteData.Values["controller"]?.ToString();
+
+    // The three sections in nav order, shared by the desktop nav and the menu. The Rooms and Bookings
+    // controllers arrive in later build steps, so their addresses are written out here for now.
+    var items = new[]
+    {
+        (Section: "Home", Label: "Dashboard", Icon: "dashboard", Href: Url.Content("~/")),
+        (Section: "Rooms", Label: "Book a room", Icon: "calendar", Href: Url.Content("~/Rooms")),
+        (Section: "Bookings", Label: "My bookings", Icon: "calendar-check", Href: Url.Content("~/Bookings")),
+    };
+}
+@* Website header (Figma Website header and Navigation / Desktop header). Mobile and tablet show the brand
+   and the menu button; desktop shows the brand and the top nav. *@
+<header class="site-header">
+    <div class="site-header-bar">
+        <partial name="_Logo" />
+
+        @* Desktop top nav. The active section is bold with an underline and marked with aria-current. *@
+        <nav class="site-nav" aria-label="Main">
+            @foreach (var item in items)
+            {
+                <a class="nav-link" href="@item.Href" aria-current="@(item.Section == active ? "page" : null)">
+                    <partial name="_Icon" model="item.Icon" />
+                    @item.Label
+                </a>
+            }
+        </nav>
+
+        @* Menu button. Without JavaScript it is a link that opens the panel through :target, and the second
+           link closes it again. site.js turns the first link into a toggle button (aria-expanded, Escape). *@
+        <a class="menu-button" href="#site-menu" aria-label="Menu" data-menu-toggle>
+            <span class="menu-button-open"><partial name="_Icon" model='"menu"' /></span>
+            <span class="menu-button-close"><partial name="_Icon" model='"close"' /></span>
+        </a>
+        <a class="menu-button menu-button-fallback" href="#" aria-label="Close menu">
+            <partial name="_Icon" model='"close"' />
+        </a>
+    </div>
+
+    @* Menu panel (Figma MVC screens / menu). While open it replaces the page content below the header. *@
+    <nav class="site-menu" id="site-menu" aria-labelledby="site-menu-title" tabindex="-1">
+        <h1 id="site-menu-title">Menu</h1>
+        <div class="site-menu-links">
+            @foreach (var item in items)
+            {
+                <a class="btn btn-secondary" href="@item.Href" aria-current="@(item.Section == active ? "page" : null)">
+                    <partial name="_Icon" model="item.Icon" />
+                    @item.Label
+                </a>
+            }
+        </div>
+    </nav>
+</header>
