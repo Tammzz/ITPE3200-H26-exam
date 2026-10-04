@@ -1,0 +1,12 @@
+@model SelectionModel
+@* Selection bar (Figma Booking / Selection bar), desktop only: the selected room with the chosen date and time,
+   and Continue to booking. It is fixed to the bottom of the window, so it stays in view next to the timeline.
+   Mobile and tablet choose the room on the room page instead, so the bar is hidden there.
+   Nothing is saved here; the note says so. *@
+<section class="selection-bar max-desktop:hidden" aria-label="Your selection">
+    <div class="selection-bar-text">
+        <p>@Model.Text</p>
+        <p class="selection-bar-note">Nothing is reserved yet.</p>
+    </div>
+    <a class="btn btn-primary" href="@Model.ContinueHref">Continue to booking</a>
+</section>

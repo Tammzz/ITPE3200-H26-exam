@@ -1,0 +1,18 @@
+@model TimelineBlockModel
+@{
+    // Booked is the base style; Unavailable adds the shared hatch and Selected its own border.
+    var kindClass = Model.Kind switch
+    {
+        TimelineBlockKind.Unavailable => "hatch",
+        TimelineBlockKind.Selected => "timeline-event-selected",
+        _ => null
+    };
+}
+@* One block on a room timeline (Figma Timeline / Event): the title, then its time range.
+   The style attribute is the one agreed inline-style exception (spec 03, step 4): it only passes two numbers,
+   the hours after 08:00 and the length in hours, and the CSS turns them into top and height.
+   A 30-minute block shows the title only, so its time is kept for screen readers. *@
+<li class="timeline-event @kindClass" style="--event-start: @Model.OffsetValue; --event-length: @Model.LengthValue">
+    <span class="timeline-event-title">@Model.Label</span>
+    <span class="@(Model.ShowTime ? null : "sr-only")">@Model.TimeText</span>
+</li>

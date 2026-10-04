@@ -91,3 +91,86 @@ document.documentElement.classList.add("js");
         });
     });
 })();
+
+// Room filters: Building depends on Campus, and Floor on Building. The server renders a child dropdown
+// disabled until its parent is chosen. Here a changed parent empties its children and fetches the new
+// options (a JSON array of names) for the next one. If the fetch fails the child stays disabled, and
+// Apply filters reloads the page with it enabled, which is also how the filters work without JavaScript.
+(function () {
+    const filters = document.querySelector("[data-room-filters]");
+    if (!filters) return;
+
+    const campus = filters.querySelector("select[name='campus']");
+    const building = filters.querySelector("select[name='building']");
+    const floor = filters.querySelector("select[name='floor']");
+    if (!campus || !building || !floor) return;
+
+    // Back to the "Choose …" option only, and disabled until options arrive.
+    function reset(select) {
+        select.length = 1;
+        select.value = "";
+        select.disabled = true;
+    }
+
+    function fill(select, values, label) {
+        values.forEach(function (value) {
+            select.add(new Option(label(value), value));
+        });
+        select.disabled = values.length === 0;
+    }
+
+    async function load(url, query) {
+        const response = await fetch(url + "?" + new URLSearchParams(query), { headers: { Accept: "application/json" } });
+        if (!response.ok) throw new Error("Options request failed: " + response.status);
+        return response.json();
+    }
+
+    campus.addEventListener("change", async function () {
+        reset(building);
+        reset(floor);
+        const chosen = campus.value;
+        if (!chosen) return;
+
+        try {
+            const names = await load(filters.dataset.buildingsUrl, { campus: chosen });
+            // Ignore an answer that arrives after the campus was changed again.
+            if (campus.value === chosen) fill(building, names, function (name) { return name; });
+        } catch {
+            // Building stays disabled; Apply filters brings it back from the server.
+        }
+    });
+
+    building.addEventListener("change", async function () {
+        reset(floor);
+        const chosenCampus = campus.value;
+        const chosen = building.value;
+        if (!chosen) return;
+
+        try {
+            const numbers = await load(filters.dataset.floorsUrl, { campus: chosenCampus, building: chosen });
+            if (campus.value === chosenCampus && building.value === chosen) {
+                fill(floor, numbers, function (number) { return "Floor " + number; });
+            }
+        } catch {
+            // Floor stays disabled; Apply filters brings it back from the server.
+        }
+    });
+})();
+
+// Book a room on desktop: Start, End and Vacant only have no button of their own in the toolbar, so a change
+// submits the search straight away. On mobile and tablet the form waits for Find available rooms.
+// Without JavaScript, Apply filters in the sidebar submits them, because they are part of the same form.
+(function () {
+    const form = document.querySelector("[data-room-search]");
+    if (!form) return;
+
+    // The breakpoint is read from the theme token, as for the menu.
+    const breakpoint = getComputedStyle(document.documentElement).getPropertyValue("--breakpoint-desktop").trim();
+    const desktop = window.matchMedia(`(min-width: ${breakpoint})`);
+
+    form.addEventListener("change", function (event) {
+        if (desktop.matches && event.target.matches("#start, #end, [name='vacantOnly']")) {
+            form.requestSubmit();
+        }
+    });
+})();

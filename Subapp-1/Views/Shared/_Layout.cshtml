@@ -1,6 +1,12 @@
 @{
-    // Desktop column width: wide (1040px) unless the view sets ViewData["PageWidth"] = "narrow" (680px).
-    var pageClass = (ViewData["PageWidth"] as string) == "narrow" ? "page page-narrow" : "page";
+    // Desktop column width: wide (1040px) unless the view sets ViewData["PageWidth"] to "narrow" (680px)
+    // or "full" (the whole window width, Book a room).
+    var pageClass = (ViewData["PageWidth"] as string) switch
+    {
+        "narrow" => "page page-narrow",
+        "full" => "page page-full",
+        _ => "page"
+    };
 }
 <!DOCTYPE html>
 <html lang="en">

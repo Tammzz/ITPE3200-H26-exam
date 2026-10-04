@@ -121,6 +121,10 @@
   --spacing-logo-width: 1.6875rem; /* 27px */
   --spacing-logo-height: 1.875rem; /* 30px */
   --spacing-dashboard-action-width: 12.5rem; /* 200px */
+  --spacing-book-sidebar: 18.5rem; /* 296px, size/book-sidebar */
+  --spacing-timeline-gutter: 3.125rem; /* 50px, size/timeline-gutter */
+  --spacing-time-input-width: 6.5rem; /* 104px, size/time-input-width: the widest time ("09:00") must fit beside the caret */
+  --spacing-selection-action-width: 14rem; /* 224px, size/selection-action-width */
   --container-tablet-content-max: 37.5rem; /* 600px */
   --container-desktop-column-wide: 65rem; /* 1040px */
   --container-desktop-column-narrow: 42.5rem; /* 680px */
@@ -789,23 +793,21 @@
     }
   }
 
-  /* Icon with one line of small text, as used in the room summary. */
+  /* Icon with one line of text. The text size comes from the component it sits in
+     (Body small in the room summary, Body in a room result). */
   .icon-text {
     display: flex;
     align-items: center;
     gap: var(--spacing-8);
-    font-size: var(--text-body-small);
-    line-height: var(--text-body-small--line-height);
   }
 
-  /* Equipment: icon and name per item, wrapping, with a 4px dot before every item after the first. */
+  /* Equipment: icon and name per item, wrapping, with a 4px dot before every item after the first.
+     The text size comes from the component it sits in, like .icon-text. */
   .equipment-list {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--spacing-8) var(--spacing-12);
-    font-size: var(--text-body-small);
-    line-height: var(--text-body-small--line-height);
   }
 
   .equipment-item {
@@ -822,11 +824,14 @@
     }
   }
 
-  /* Room summary (Figma Booking / Room summary, Layout=Plain): the room name looks like Heading 2 whatever its level. */
+  /* Room summary (Figma Booking / Room summary, Layout=Plain): the room name looks like Heading 2 whatever its level.
+     Its rows and equipment are Body small. */
   .room-summary {
     display: flex;
     flex-direction: column;
     gap: var(--spacing-12);
+    font-size: var(--text-body-small);
+    line-height: var(--text-body-small--line-height);
   }
 
   .room-summary-title {
@@ -916,6 +921,13 @@
   .page-narrow {
     @variant desktop {
       max-width: calc(var(--container-desktop-column-narrow) + 2 * var(--spacing-screen-padding));
+    }
+  }
+
+  /* Book a room uses the whole window width on desktop, inside the screen padding. */
+  .page-full {
+    @variant desktop {
+      max-width: none;
     }
   }
 
@@ -1014,5 +1026,780 @@
     display: flex;
     flex-direction: column;
     gap: var(--spacing-item-gap);
+  }
+
+  /* Fields side by side, sharing the width equally (Start and End). */
+  .field-row {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--spacing-12);
+
+    > * {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+  }
+
+  /*
+    Book a room (Figma MVC screens / rooms and Desktop / 01 · Book a room). The page heading, then the search.
+    Mobile and tablet: the fields, buttons and results in one column, an item gap apart.
+    Desktop: the sidebar (calendar and filters) beside the white card with the toolbar and the room columns.
+  */
+  .room-search {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-page-title-gap);
+  }
+
+  .book-layout,
+  .book-main,
+  .book-toolbar,
+  .room-results {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-item-gap);
+  }
+
+  .book-layout {
+    @variant desktop {
+      flex-direction: row;
+      align-items: flex-start;
+      gap: var(--spacing-24);
+    }
+  }
+
+  /* Sidebar: desktop only. Hidden below that, where its filter controls still travel with the form. */
+  .book-sidebar {
+    display: none;
+
+    @variant desktop {
+      display: flex;
+      flex-direction: column;
+      gap: var(--spacing-12);
+      width: var(--spacing-book-sidebar);
+      flex-shrink: 0;
+
+      .room-filters {
+        gap: var(--spacing-12);
+      }
+    }
+  }
+
+  /* The card around the toolbar and room columns. Its hairline is an inset shadow, so it takes no space
+     and the columns keep their whole-pixel widths (Figma draws the stroke inside the frame). */
+  .book-main {
+    min-width: 0;
+
+    @variant desktop {
+      flex: 1 1 0;
+      gap: var(--spacing-8);
+      padding: var(--spacing-12) var(--spacing-16);
+      border-radius: var(--radius-card);
+      background-color: var(--color-white);
+      box-shadow: inset 0 0 0 0.5px var(--color-border);
+    }
+  }
+
+  /* Toolbar on desktop: one row that wraps on narrow windows, with the room pager at the right end. */
+  .book-toolbar {
+    @variant desktop {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: var(--spacing-8);
+
+      /* Start and End: the label sits before the dropdown, which has the fixed time-input width.
+         A validation message goes under both. */
+      .field-row {
+        gap: var(--spacing-8);
+
+        > * {
+          flex: none;
+        }
+      }
+
+      .field {
+        display: grid;
+        grid-template-columns: auto var(--spacing-time-input-width);
+        align-items: center;
+        gap: var(--spacing-6) var(--spacing-8);
+      }
+
+      .field-error {
+        grid-column: 1 / -1;
+        max-width: calc(var(--spacing-time-input-width) + var(--spacing-40));
+      }
+    }
+  }
+
+  .book-toolbar-day {
+    display: flex;
+    gap: var(--spacing-8);
+  }
+
+  .book-toolbar-pager {
+    margin-left: auto;
+  }
+
+  /*
+    Segmented control (Figma Navigation / Date stepper and Navigation / Room pager): an outlined box split
+    into segments by 1px dividers. Segments are links, or disabled buttons when there is nowhere to go.
+  */
+  .segmented {
+    display: inline-flex;
+    align-items: stretch;
+    height: var(--spacing-44);
+    flex-shrink: 0;
+    border: 1px solid var(--color-muted);
+    border-radius: var(--radius-control);
+    background-color: var(--color-white);
+  }
+
+  /* content-box, so the divider is added to the segment's width as in Figma. */
+  .segment {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: content-box;
+    color: var(--color-ink);
+
+    & + & {
+      border-left: 1px solid var(--color-muted);
+    }
+
+    /* The outer corners follow the box, so a hover fill stays inside its rounded border. */
+    &:first-child {
+      border-radius: calc(var(--radius-control) - 1px) 0 0 calc(var(--radius-control) - 1px);
+    }
+
+    &:last-child {
+      border-radius: 0 calc(var(--radius-control) - 1px) calc(var(--radius-control) - 1px) 0;
+    }
+
+    &:is(a):hover {
+      background-color: var(--color-action-secondary-hover);
+    }
+
+    &:disabled {
+      color: var(--color-disabled-text);
+    }
+  }
+
+  .date-stepper .segment {
+    width: var(--spacing-32);
+  }
+
+  /* The date itself: calendar icon and text, as wide as its content. */
+  .date-stepper .segment-text {
+    gap: var(--spacing-8);
+    width: auto;
+    padding-inline: var(--spacing-10);
+    white-space: nowrap;
+  }
+
+  .room-pager .segment {
+    width: var(--spacing-44);
+  }
+
+  /* The library has one chevron (Icon / Back); "next" controls show it turned around. */
+  .icon-flip .icon {
+    rotate: 180deg;
+  }
+
+  /*
+    Switch (Figma Filter / Vacant only): a checkbox with role="switch", drawn as a pill with a round thumb.
+    The pill is in px on purpose (spec 03, units). The label row is as tall as the other toolbar controls.
+  */
+  .switch {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    height: var(--spacing-44);
+    font-size: var(--text-body-small);
+    line-height: var(--text-body-small--line-height);
+    white-space: nowrap;
+    cursor: pointer;
+
+    input {
+      position: relative;
+      width: 40px;
+      height: 24px;
+      margin: 0;
+      flex-shrink: 0;
+      border-radius: 12px;
+      background-color: var(--color-outline);
+      appearance: none;
+      cursor: inherit;
+
+      &::before {
+        content: "";
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background-color: var(--color-white);
+      }
+
+      &:hover {
+        background-color: var(--color-field-border-hover);
+      }
+
+      &:checked {
+        background-color: var(--color-ink);
+
+        &::before {
+          left: 19px;
+        }
+
+        &:hover {
+          background-color: var(--color-action-primary-hover);
+        }
+      }
+
+      /* Disabled comes last so hover cannot override it. */
+      &:disabled {
+        background-color: var(--color-disabled-border);
+
+        &:checked {
+          background-color: var(--color-outline);
+        }
+      }
+    }
+
+    &:has(input:disabled) {
+      color: var(--color-disabled-text);
+      cursor: default;
+    }
+  }
+
+  /*
+    Month calendar (Figma Calendar / Month): a white card with the month, the weekday names and one row per week.
+    Table rows are 4px apart; the negative margin removes that spacing above the first and below the last row.
+  */
+  .calendar {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-4);
+    padding: var(--spacing-panel-padding) var(--spacing-14);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    background-color: var(--color-white);
+  }
+
+  .calendar-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-8);
+  }
+
+  .calendar-nav-button {
+    display: flex;
+    border-radius: var(--radius-control);
+    color: var(--color-ink);
+
+    &:disabled {
+      color: var(--color-disabled-text);
+    }
+  }
+
+  .calendar-title {
+    white-space: nowrap;
+  }
+
+  .calendar-grid {
+    width: 100%;
+    margin-block: calc(-1 * var(--spacing-4));
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 0 var(--spacing-4);
+
+    th {
+      padding: 0;
+      font-size: var(--text-caption);
+      line-height: var(--text-caption--line-height);
+      font-weight: var(--font-weight-regular);
+      color: var(--color-muted);
+      text-align: center;
+    }
+
+    td {
+      padding: 0;
+    }
+  }
+
+  /* One day (Figma Calendar / Day): default, hover, selected and disabled (a day that has passed). */
+  .calendar-day {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: var(--spacing-32);
+    border-radius: var(--radius-control);
+    font-size: var(--text-body-small);
+    line-height: var(--text-body-small--line-height);
+    color: var(--color-ink);
+
+    &:is(a):hover {
+      background-color: var(--color-panel);
+    }
+
+    &[aria-current="date"],
+    &[aria-current="date"]:hover {
+      background-color: var(--color-ink);
+      color: var(--color-white);
+    }
+
+    &[aria-disabled="true"] {
+      color: var(--color-disabled-text);
+    }
+  }
+
+  /*
+    Room columns (Figma Room comparison and hourly availability), desktop: the header row, then the day's grid.
+    The frame and the column dividers are 0.5px hairlines drawn as inset shadows, so they take no space.
+    The frame's hairline sits on an overlay, which keeps it visible over the header row's white background.
+  */
+  .timeline {
+    position: relative;
+    border-radius: var(--radius-card);
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      border-radius: inherit;
+      box-shadow: inset 0 0 0 0.5px var(--color-border);
+      pointer-events: none;
+    }
+  }
+
+  /* A grid: the gutter column, then equal columns for whatever follows it. The columns are all as tall as
+     the tallest header. A page always has five: the view adds empty columns after the last room, so a room
+     column is the same width on every page.
+     The row sticks to the top of the window while the day scrolls under it, so the room names and Select room
+     stay in reach; the white background covers the blocks passing below. */
+  .timeline-headers {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: var(--spacing-timeline-gutter);
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    background-color: var(--color-white);
+  }
+
+  .room-header,
+  .room-header-empty {
+    min-width: 0;
+    box-shadow: inset 0.5px 0 0 var(--color-border);
+  }
+
+  .room-header {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-8);
+    padding: var(--spacing-12);
+
+    /* On a narrow column the label wraps inside the button; it never sticks out of the column.
+       The height is free for that, so the padding gives up the border's 1px to keep one line at 32px. */
+    .btn {
+      max-width: 100%;
+      height: auto;
+      min-height: var(--spacing-32);
+      padding-block: calc(var(--spacing-6) - 1px);
+      text-align: center;
+      white-space: normal;
+    }
+  }
+
+  .room-header-title {
+    max-width: 100%;
+    overflow-wrap: break-word;
+  }
+
+  .room-header-details {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-4);
+    width: 100%;
+  }
+
+  /* Equipment as icons only: 8px on both sides of each dot, in a row as tall as a line of Body text. */
+  .equipment-list-icons {
+    column-gap: var(--spacing-8);
+    min-height: var(--spacing-24);
+  }
+
+  /* A button-shaped status label (Selected): it looks like its button style but does not react. */
+  .btn-static {
+    cursor: default;
+    pointer-events: none;
+  }
+
+  /*
+    Day grid (Figma Full day / 08:00–22:00): 14 hours of 64px with 12px above the first mark and below the last.
+    The left padding is the gutter for the hour labels; the room columns share the rest in equal parts,
+    which gives them the same widths as the header row above.
+  */
+  .timeline-grid {
+    position: relative;
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    height: calc(2 * var(--spacing-12) + 14 * var(--spacing-timeline-hour));
+    padding-left: var(--spacing-timeline-gutter);
+  }
+
+  /* The hours: a layer behind the columns with one row per mark. Each row is as tall as a Caption line and
+     centred on its mark, so the first row starts half a line above the 12px mark. */
+  .timeline-hours {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--spacing-timeline-hour) - var(--text-caption--line-height));
+    padding-top: calc(var(--spacing-12) - var(--text-caption--line-height) / 2);
+    font-size: var(--text-caption);
+    line-height: var(--text-caption--line-height);
+  }
+
+  .timeline-hour {
+    display: flex;
+    align-items: center;
+    height: var(--text-caption--line-height);
+  }
+
+  /* Right-aligned in the gutter, 6px from the first column. */
+  .timeline-hour-label {
+    width: var(--spacing-timeline-gutter);
+    padding-right: var(--spacing-6);
+    flex-shrink: 0;
+    text-align: right;
+  }
+
+  /* The hour line: a 1px row just above the mark, with the 0.5px hairline on its lower edge. */
+  .timeline-hour-line {
+    flex: 1 1 0;
+    height: 1px;
+    translate: 0 -0.5px;
+    box-shadow: inset 0 -0.5px 0 var(--color-border);
+  }
+
+  /* Inside the desktop frame the day ends on the 22:00 mark: the grid has no space below it, so the frame's
+     bottom line lies exactly where the 22:00 hour line would be, and the mark's own label and line are not
+     drawn (the end time is implied). A block that ends at 22:00 then stays 3px clear of that line, the same
+     as a block above any other hour line. A grid without the frame (the room page) keeps the space, label and line. */
+  .timeline .timeline-grid {
+    height: calc(var(--spacing-12) + 14 * var(--spacing-timeline-hour));
+  }
+
+  .timeline .timeline-hour:last-child {
+    display: none;
+  }
+
+  /* One room's column: its blocks are placed against it. The left hairline continues the header's divider. */
+  .timeline-column {
+    position: relative;
+    min-width: 0;
+    box-shadow: inset 0.5px 0 0 var(--color-border);
+  }
+
+  /*
+    Block (Figma Timeline / Event). Booked is the base style. The view passes two numbers: --event-start
+    (hours after 08:00) and --event-length (hours). A block stays 3px clear of the hour lines above and below
+    it and 6px clear of the column dividers: top = mark + 3, height = hours × 64 − 7.
+    Those gaps and the borders stay in px (spec 03, units).
+  */
+  .timeline-event {
+    position: absolute;
+    top: calc(var(--spacing-12) + var(--event-start) * var(--spacing-timeline-hour) + 3px);
+    right: 6px;
+    left: 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    height: calc(var(--event-length) * var(--spacing-timeline-hour) - 7px);
+    padding: var(--spacing-3) var(--spacing-6);
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    background-color: var(--color-panel);
+    font-size: var(--text-caption);
+    line-height: var(--text-caption--line-height);
+    white-space: nowrap;
+  }
+
+  /* A title longer than the block ends in an ellipsis instead of being cut at the border. */
+  .timeline-event-title {
+    max-width: 100%;
+    overflow: hidden;
+    font-weight: var(--font-weight-bold);
+    text-overflow: ellipsis;
+  }
+
+  /* Selected: the chosen time, white with a 2px ink border. */
+  .timeline-event-selected {
+    border: 2px solid var(--color-ink);
+    background-color: var(--color-white);
+  }
+
+  /*
+    Hatch (Figma Hatch · 45° · 10 px step): 1px lines in the border colour, one every 10px along the top edge,
+    at the same angle on a block of any height. It marks Unavailable, on the blocks and on the legend swatch.
+    The gradient runs across the lines, so its period is the step ÷ √2. The pattern is in px, like an SVG stroke.
+    It starts at the border edge, as in Figma, where the pattern lies under the block's border.
+  */
+  .hatch {
+    --hatch-step: 10px;
+    background-image: repeating-linear-gradient(
+      135deg,
+      var(--color-border) 0 1px,
+      transparent 1px calc(var(--hatch-step) * 0.7071)
+    );
+    background-origin: border-box;
+  }
+
+  /* Legend (Figma Timeline / Legend): swatch and name for Available, Booked and Unavailable, in muted Caption. */
+  .timeline-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-8) var(--spacing-24);
+    font-size: var(--text-caption);
+    line-height: var(--text-caption--line-height);
+    color: var(--color-muted);
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+  }
+
+  /* The 3px radius is a deliberate exception to the radius tokens (spec 03). Available is white, like the empty grid. */
+  .legend-swatch {
+    width: var(--spacing-16);
+    height: var(--spacing-16);
+    flex-shrink: 0;
+    border: 1px solid var(--color-border);
+    border-radius: 3px;
+    background-color: var(--color-white);
+  }
+
+  .legend-swatch-taken {
+    background-color: var(--color-panel);
+  }
+
+  /* On the small swatch the lines are 7px apart and start inside the border (Figma Timeline / Legend). */
+  .legend-swatch.hatch {
+    --hatch-step: 7px;
+    background-origin: padding-box;
+  }
+
+  /*
+    Selection bar (Figma Booking / Selection bar), desktop: fixed 16px above the bottom of the window and as
+    wide as the content of the card beside the sidebar. A fixed box cannot take its width from the card, so
+    the offsets add up the same tokens the layout uses: screen padding, sidebar, the gap and the card's padding.
+  */
+  .selection-bar {
+    position: fixed;
+    right: calc(var(--spacing-screen-padding) + var(--spacing-16));
+    bottom: var(--spacing-16);
+    left: calc(var(--spacing-screen-padding) + var(--spacing-book-sidebar) + var(--spacing-24) + var(--spacing-16));
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-16);
+    padding: var(--spacing-8) var(--spacing-16);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    background-color: var(--color-panel);
+
+    .btn {
+      width: var(--spacing-selection-action-width);
+      flex-shrink: 0;
+    }
+  }
+
+  .selection-bar-text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-4);
+    min-width: 0;
+  }
+
+  .selection-bar-note {
+    font-size: var(--text-caption);
+    line-height: var(--text-caption--line-height);
+    color: var(--color-muted);
+  }
+
+  /* While the bar shows, the page ends one bar height lower (padding, the 44px button row and the borders),
+     so the last hour of the day can scroll clear of it (spec 03, deliberate exceptions). */
+  .page:has(.selection-bar) {
+    @variant desktop {
+      padding-bottom: calc(var(--spacing-32) + 2 * var(--spacing-8) + var(--spacing-44) + 2px);
+    }
+  }
+
+  /* Result count with its Clear filters link on the next line. Shown only while a filter is chosen. */
+  .search-summary {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-4);
+  }
+
+  .search-summary-count {
+    font-size: var(--text-body-small);
+    line-height: var(--text-body-small--line-height);
+    color: var(--color-muted);
+  }
+
+  /* Room result (Figma Room / Compact result): a grey card with the room's rows in Body text, then View room on the right. */
+  .room-result {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-12);
+    padding: var(--spacing-panel-padding);
+    border-radius: var(--radius-card);
+    background-color: var(--color-panel);
+  }
+
+  .room-result-details {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-8);
+  }
+
+  /* The room name looks like Heading 2 whatever its level. */
+  .room-result-title {
+    font-size: var(--text-heading-2);
+    line-height: var(--text-heading-2--line-height);
+    overflow-wrap: break-word;
+  }
+
+  .room-result-action {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  /* Filter rooms page (Figma MVC screens / room filters): the title, then the filters. */
+  .room-filters-page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-20);
+  }
+
+  /* Room filters (Figma Room / Mobile filters): the four dropdowns, Equipment and the actions, an item gap apart. */
+  .room-filters {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-item-gap);
+  }
+
+  /* A titled group of checkboxes (Equipment). */
+  .filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-4);
+  }
+
+  /* Two equal columns, as wide as the Book a room sidebar on every screen. */
+  .checkbox-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--spacing-4) var(--spacing-8);
+    max-width: var(--spacing-book-sidebar);
+  }
+
+  /* Checkbox row (Figma Filter / Checkbox row): checkbox, optional icon and label in Body small. The whole row is the label. */
+  .checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-6);
+    min-height: var(--spacing-28);
+    font-size: var(--text-body-small);
+    line-height: var(--text-body-small--line-height);
+    cursor: pointer;
+
+    &:has(input:disabled) {
+      color: var(--color-disabled-text);
+      cursor: default;
+    }
+  }
+
+  /*
+    Checkbox: the native input restyled, with the library check icon over it while it is ticked.
+    The 3px radius is a deliberate exception to the radius tokens (spec 03); the standard focus ring
+    then comes out 28px wide with a 7px radius, as in Figma.
+  */
+  .checkbox {
+    position: relative;
+    display: flex;
+    width: var(--spacing-20);
+    height: var(--spacing-20);
+    flex-shrink: 0;
+
+    input {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      border: 1px solid var(--color-outline);
+      border-radius: 3px;
+      background-color: var(--color-white);
+      appearance: none;
+      cursor: inherit;
+
+      &:hover {
+        border-color: var(--color-field-border-hover);
+      }
+
+      &:checked {
+        border-color: var(--color-ink);
+        background-color: var(--color-ink);
+
+        &:hover {
+          border-color: var(--color-action-primary-hover);
+          background-color: var(--color-action-primary-hover);
+        }
+      }
+
+      /* Disabled comes last so hover cannot override it. */
+      &:disabled {
+        border-color: var(--color-disabled-border);
+        background-color: var(--color-disabled-bg);
+
+        &:checked {
+          background-color: var(--color-disabled-border);
+        }
+      }
+    }
+
+    /* The check: white, on top of the input, and never in the way of a click. */
+    .icon {
+      position: absolute;
+      inset: 0;
+      display: none;
+      color: var(--color-white);
+      pointer-events: none;
+    }
+
+    input:checked + .icon {
+      display: block;
+    }
+  }
+
+  /* Apply filters fills the width; Clear filters sits centred under it. */
+  .filter-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing-8);
   }
 }

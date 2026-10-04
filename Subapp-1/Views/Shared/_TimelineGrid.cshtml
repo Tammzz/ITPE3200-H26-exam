@@ -1,0 +1,40 @@
+@using RoomBooking.Helpers
+@model TimelineGridModel
+@* The day from 08:00 to 22:00 (Figma Full day / 08:00–22:00): hour labels and lines, then one column of blocks
+   per room. Kept apart from the room headers so the room page can show the same grid with one column.
+   - The hours are a layer behind the columns: each row is a label in the gutter and a line across the columns.
+     They are a visual scale, hidden from screen readers, because every block states its own time.
+     Inside the desktop frame the CSS hides the last row (22:00), where the frame's bottom line ends the day.
+   - Each room column is a list of its blocks, named after the room and date. A room with no blocks has no list.
+   - Columns after the last room are empty and keep their divider and the hour lines. *@
+<div class="timeline-grid">
+    <div class="timeline-hours" aria-hidden="true">
+        @foreach (var hour in BookingTimeOptions.HourMarks)
+        {
+            <div class="timeline-hour">
+                <span class="timeline-hour-label">@BookingTimeOptions.Value(hour)</span>
+                <span class="timeline-hour-line"></span>
+            </div>
+        }
+    </div>
+
+    @foreach (var room in Model.Rooms)
+    {
+        <div class="timeline-column">
+            @if (room.Blocks.Count > 0)
+            {
+                <ul class="timeline-events" role="list" aria-label="@room.BlocksLabel">
+                    @foreach (var block in room.Blocks)
+                    {
+                        <partial name="_TimelineEvent" model="block" />
+                    }
+                </ul>
+            }
+        </div>
+    }
+
+    @for (var column = Model.Rooms.Count; column < Model.ColumnCount; column++)
+    {
+        <div class="timeline-column" aria-hidden="true"></div>
+    }
+</div>

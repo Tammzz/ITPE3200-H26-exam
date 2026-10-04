@@ -1,0 +1,24 @@
+@model RoomFiltersModel
+@{
+    ViewData["Title"] = "Filter rooms";
+}
+
+<partial name="_BackLink" model='new BackLinkModel("Book a room", Model.ResultsHref)' />
+
+@* Filter rooms (Figma MVC screens / room filters, mobile and tablet). Apply filters sends the filters to
+   Book a room together with the date and times this page was opened with. *@
+<div class="page-content">
+    <div class="room-filters-page">
+        <h1>Filter rooms</h1>
+
+        <form method="get" asp-controller="Rooms" asp-action="Index">
+            @* The rest of the search travels with the form, so Book a room opens on the same date and times. *@
+            @foreach (var field in Model.CarriedFields)
+            {
+                <input type="hidden" name="@field.Key" value="@field.Value" />
+            }
+
+            <partial name="_RoomFilters" model="Model" />
+        </form>
+    </div>
+</div>

@@ -1,0 +1,30 @@
+@model RoomPagerModel
+@* Room pager (Figma Navigation / Room pager), desktop toolbar: previous and next page of room columns.
+   A side with no more rooms is a disabled button, so with one page both sides are disabled.
+   The next arrow is the library's one chevron (Icon / Back) turned around. *@
+<div class="segmented room-pager">
+    @if (Model.PreviousHref != null)
+    {
+        <a class="segment" href="@Model.PreviousHref" aria-label="Previous rooms">
+            <partial name="_Icon" model='"back"' />
+        </a>
+    }
+    else
+    {
+        <button type="button" class="segment" disabled aria-label="Previous rooms">
+            <partial name="_Icon" model='"back"' />
+        </button>
+    }
+    @if (Model.NextHref != null)
+    {
+        <a class="segment icon-flip" href="@Model.NextHref" aria-label="Next rooms">
+            <partial name="_Icon" model='"back"' />
+        </a>
+    }
+    else
+    {
+        <button type="button" class="segment icon-flip" disabled aria-label="Next rooms">
+            <partial name="_Icon" model='"back"' />
+        </button>
+    }
+</div>

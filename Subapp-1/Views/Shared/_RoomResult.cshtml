@@ -1,0 +1,42 @@
+@using RoomBooking.Helpers
+@model RoomTimelineModel
+@{
+    // Ties "View room" to this room's name, so screen readers can tell the results' links apart.
+    var titleId = $"room-{Model.RoomId}-title";
+}
+@* Room result (Figma Room / Compact result): the room name, building and floor, seats, the room's own
+   equipment, then the link to the room page. The icons are decorative. *@
+<article class="room-result">
+    <div class="room-result-details">
+        <h2 class="room-result-title" id="@titleId">@Model.Name</h2>
+        <p class="icon-text">
+            <partial name="_Icon" model='"building-and-floor"' />
+            <span>@Model.Building · Floor @Model.Floor</span>
+        </p>
+        <p class="icon-text">
+            <partial name="_Icon" model='"seat"' />
+            <span>@Model.Seats @(Model.Seats == 1 ? "seat" : "seats")</span>
+        </p>
+
+        @* The same equipment row as _RoomSummary; the CSS draws the dot between items.
+           role="list" keeps the list semantics in Safari with VoiceOver, which drops them once the list style is reset. *@
+        @if (Model.Equipment.Count > 0)
+        {
+            <ul class="equipment-list" role="list" aria-label="Equipment">
+                @foreach (var item in Model.Equipment)
+                {
+                    <li class="equipment-item">
+                        <partial name="_Icon" model="EquipmentOptions.IconId(item)" />
+                        <span>@item</span>
+                    </li>
+                }
+            </ul>
+        }
+    </div>
+    <div class="room-result-action">
+        <a class="btn btn-secondary" href="@Model.DetailsHref" aria-describedby="@titleId">
+            View room
+            <partial name="_Icon" model='"forward"' />
+        </a>
+    </div>
+</article>

@@ -3,11 +3,11 @@
     ViewData["Title"] = "Dashboard";
 
     // 00b empty state: shown in place of the booking card when there is no upcoming booking.
-    // Its title is an h3, under the "Next booking" h2. Book a room arrives in a later build step.
+    // Its title is an h3, under the "Next booking" h2.
     var noUpcoming = new MessagePanelModel(MessagePanelType.EmptyState, "No upcoming bookings", "Book a room for your group.")
     {
         HeadingLevel = 3,
-        PrimaryAction = new MessageActionModel("Book a room", Url.Content("~/Rooms"))
+        PrimaryAction = new MessageActionModel("Book a room", Url.Action("Index", "Rooms")!)
     };
 }
 
@@ -23,7 +23,7 @@
 
             @* Main actions (Button, Icon=Top). They share the row on mobile and tablet and have a fixed width on desktop. *@
             <div class="dashboard-actions">
-                <a class="btn btn-primary btn-top" href="~/Rooms">
+                <a class="btn btn-primary btn-top" asp-controller="Rooms" asp-action="Index">
                     <partial name="_Icon" model='"calendar"' />
                     Book a room
                 </a>
