@@ -36,6 +36,12 @@
              reload opens at the Availability heading (the form's fragment) instead of the top of the page.
            The third EditorFor argument gives each field its short query name (date, start, end). *@
         <form method="get" asp-controller="Rooms" asp-action="Details" asp-route-id="@Model.RoomId" asp-fragment="availability" class="room-booking" data-room-time>
+            @* The encrypted create snapshot remains unchanged until Continue explicitly accepts this selection. *@
+            @if (Model.Input.Draft != null)
+            {
+                <input type="hidden" name="draft" value="@Model.Input.Draft" />
+                <input type="hidden" name="draftReturn" value="selection" />
+            }
             @if (Model.Input.BookingId is int bookingId)
             {
                 <input type="hidden" name="bookingId" value="@bookingId" />
@@ -59,6 +65,11 @@
                 Continue to booking
             </button>
             <p class="reserve-note">Nothing is reserved yet.</p>
+            @if (Model.Input.Draft != null)
+            {
+                <a class="btn btn-text" asp-controller="Bookings" asp-action="Create"
+                   asp-route-draft="@Model.Input.Draft" asp-route-draftReturn="restore">Cancel</a>
+            }
         </form>
     </div>
 </div>

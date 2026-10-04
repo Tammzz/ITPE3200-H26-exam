@@ -6,6 +6,8 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+// Request-carried booking drafts use MVC's built-in Data Protection; no draft/session database is needed.
+builder.Services.AddTransient<RoomBooking.Helpers.BookingDraftProtection>();
 
 builder.Services.AddDbContext<RoomBookingDbContext>(options =>
 {

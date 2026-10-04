@@ -22,6 +22,9 @@ public class RoomSearchInput
     public bool VacantOnly { get; set; } // Desktop switch: show free rooms only.
     public int? RoomId { get; set; } // The room selected on the desktop timeline.
     public int? BookingId { get; set; } // Set while a room is being changed for an existing booking.
+    // An opaque create-form snapshot travels separately from the search. Browsing never rewrites it.
+    public string? Draft { get; set; }
+    public string? DraftReturn { get; set; }
     public int Page { get; set; } = 1; // Desktop page of room columns.
     public string? Month { get; set; } // "yyyy-MM": the month the desktop calendar shows when it is not the chosen date's month. It never changes the search.
 

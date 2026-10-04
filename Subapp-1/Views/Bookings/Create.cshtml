@@ -1,0 +1,51 @@
+@model BookingFormViewModel
+@{
+    ViewData["Title"] = "Add booking details";
+}
+@* Back controls submit the current form, so newly typed text survives navigation without JavaScript. *@
+<div class="back-row">
+    <button class="back-link booking-back desktop:hidden" form="booking-form" type="submit" formnovalidate
+            formaction="@Url.Action("Navigate")" name="Command" value="edit-time">
+        <partial name="_Icon" model='"back"' /><span><span class="sr-only">Back to </span>Room @Model.Room.RoomName</span>
+    </button>
+    <button class="back-link booking-back max-desktop:hidden" form="booking-form" type="submit" formnovalidate
+            formaction="@Url.Action("Navigate")" name="Command" value="change-room">
+        <partial name="_Icon" model='"back"' /><span><span class="sr-only">Back to </span>Book a room</span>
+    </button>
+</div>
+<div class="page-content booking-page">
+    <div class="page-heading">
+        <h1>Add booking details</h1>
+        <p class="page-lead">Add a title and check your selected room and time.</p>
+    </div>
+
+    @* One form, one set of binding names. Grid areas change layout without duplicating inputs. *@
+    <form id="booking-form" asp-action="Review" method="post" class="booking-form" data-booking-form novalidate>
+        <input asp-for="Input.RoomId" type="hidden" />
+        <div class="booking-form-surface" aria-hidden="true"></div>
+        <div class="booking-text-fields">
+            @if (Model.Banner != null)
+            {
+                <partial name="_Banner" model="Model.Banner" />
+            }
+            @Html.EditorFor(m => m.Input.Title, "Field")
+            @Html.EditorFor(m => m.Input.Description, "Field", new { FieldKind = "textarea" })
+        </div>
+
+        <section class="booking-selected booking-panel" aria-labelledby="selected-room-heading">
+            <h2 id="selected-room-heading">Your selected room</h2>
+            <partial name="_RoomSummary" model="Model.Room" />
+            <button type="submit" class="btn btn-secondary w-full" formaction="@Url.Action("Navigate")"
+                    formnovalidate name="Command" value="change-room">@(Model.Clash ? "Choose another room" : "Change room")</button>
+        </section>
+
+        <partial name="_DateTimeSection" model="Model" />
+        <div class="booking-form-actions">
+            <p class="reserve-note">Nothing is reserved yet.</p>
+            <button type="submit" class="btn btn-primary">@(Model.Clash ? "Try again" : "Review booking")</button>
+        </div>
+    </form>
+</div>
+@section Scripts {
+    <script src="~/js/booking-form.js" asp-append-version="true"></script>
+}

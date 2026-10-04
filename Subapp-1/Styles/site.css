@@ -125,6 +125,9 @@
   --spacing-timeline-gutter: 3.125rem; /* 50px, size/timeline-gutter */
   --spacing-time-input-width: 6.5rem; /* 104px, size/time-input-width: the widest time ("09:00") must fit beside the caret */
   --spacing-selection-action-width: 14rem; /* 224px, size/selection-action-width */
+  --spacing-selected-room-width: 20rem; /* 320px, size/selected-room-width */
+  --spacing-success-badge: 3.5rem; /* 56px, size/success-badge */
+  --container-floor-plan-max: 33.125rem; /* 530px, size/floor-plan-max */
   --container-tablet-content-max: 37.5rem; /* 600px */
   --container-desktop-column-wide: 65rem; /* 1040px */
   --container-desktop-column-narrow: 42.5rem; /* 680px */
@@ -1841,5 +1844,282 @@
     flex-direction: column;
     align-items: center;
     gap: var(--spacing-8);
+  }
+}
+
+@layer components {
+  /* Create, Review and Confirmation share content spacing, with heights driven by their content. */
+  .booking-page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-24);
+  }
+  .booking-back {
+    cursor: pointer;
+    text-align: left;
+    border-radius: var(--radius-control);
+  }
+  .booking-panel {
+    padding: var(--spacing-24);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    background: var(--color-white);
+  }
+  .booking-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-16);
+  }
+  .booking-form-surface {
+    display: none;
+  }
+  .booking-text-fields, .booking-selected, .booking-time, .booking-time-read, .booking-time-fields {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-16);
+    min-width: 0;
+  }
+  .booking-time-summary {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-12);
+    font-size: var(--text-body-small);
+    line-height: var(--text-body-small--line-height);
+  }
+  .booking-time-fields {
+    display: none;
+  }
+  .booking-time .field-row {
+    gap: var(--spacing-16);
+  }
+  .booking-time.is-editing .booking-time-read {
+    display: none;
+  }
+  .booking-time.is-editing .booking-time-fields {
+    display: flex;
+  }
+  .booking-time-cancel {
+    align-self: flex-start;
+  }
+  .booking-form-actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-16);
+    min-width: 0;
+  }
+  .booking-form-actions .reserve-note {
+    margin: 0;
+  }
+  .booking-selected h2 {
+    overflow-wrap: anywhere;
+  }
+
+  /* Receipt labels use Caption; descriptions keep user line breaks and long text remains inside its column. */
+  .booking-overview {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-16);
+    overflow-wrap: anywhere;
+  }
+  .booking-overview > div {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-4);
+  }
+  .booking-overview dt, .booking-caption {
+    font-size: var(--text-caption);
+    line-height: var(--text-caption--line-height);
+    color: var(--color-muted);
+  }
+  .booking-description {
+    white-space: pre-wrap;
+  }
+  .booking-review-actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-12);
+  }
+  .booking-confirmation-heading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing-16);
+    text-align: center;
+  }
+  .booking-success {
+    display: grid;
+    place-items: center;
+    width: var(--spacing-success-badge);
+    height: var(--spacing-success-badge);
+    border-radius: var(--spacing-28);
+    border: 1px solid var(--color-border);
+    background: var(--color-panel);
+  }
+  .booking-confirmation-actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-16);
+  }
+
+  /* Ticket uses the approved spacing tokens for geometry; its 6/4 perforation is SVG stroke geometry. */
+  .booking-ticket {
+    border-radius: var(--radius-card);
+    background: var(--color-panel);
+    overflow: hidden;
+  }
+  .booking-ticket-room {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-4);
+    padding: var(--spacing-24);
+    overflow-wrap: anywhere;
+  }
+  .booking-ticket-location {
+    font-size: var(--text-body-small);
+    line-height: var(--text-body-small--line-height);
+  }
+  .booking-ticket-time {
+    margin-top: var(--spacing-8);
+    padding: var(--spacing-4) var(--spacing-12);
+    border: 1px solid var(--color-border);
+    border-radius: var(--spacing-14);
+    background: var(--color-white);
+    font-size: var(--text-body-small);
+    line-height: var(--text-body-small--line-height);
+    font-weight: var(--font-weight-bold);
+  }
+  .booking-ticket-details {
+    padding: var(--spacing-24);
+  }
+  .booking-perforation {
+    display: flex;
+    align-items: center;
+    position: relative;
+    height: var(--spacing-20);
+    padding-inline: var(--spacing-20);
+    color: var(--color-outline);
+  }
+  .booking-perforation::before, .booking-perforation::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    width: var(--spacing-20);
+    height: var(--spacing-20);
+    border-radius: 50%;
+    background: var(--color-white);
+  }
+  .booking-perforation::before {
+    left: calc(var(--spacing-20) / -2);
+  }
+  .booking-perforation::after {
+    right: calc(var(--spacing-20) / -2);
+  }
+
+  /* Library floor-plan SVGs scale proportionally inside the approved inset and maximum width. */
+  .booking-directions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-12);
+  }
+  .booking-directions h2 {
+    font-size: var(--text-heading-3);
+    line-height: var(--text-heading-3--line-height);
+  }
+  .booking-directions > p {
+    font-size: var(--text-body-small);
+    line-height: var(--text-body-small--line-height);
+  }
+  .booking-floor-plan {
+    padding-inline: var(--spacing-6);
+    border-radius: var(--radius-card);
+    background: var(--color-panel);
+  }
+  .booking-floor-plan img {
+    display: block;
+    width: 100%;
+    max-width: var(--container-floor-plan-max);
+    height: auto;
+    margin-inline: auto;
+  }
+
+  @variant desktop {
+    /* One field set is placed around a shared left-card surface; the selected room is the right column. */
+    .booking-form {
+      grid-template-columns: minmax(0, 1fr) var(--spacing-selected-room-width);
+      column-gap: var(--spacing-24);
+      row-gap: var(--spacing-16);
+      align-items: start;
+    }
+    .booking-form-surface {
+      display: block;
+      grid-column: 1;
+      grid-row: 1 / 4;
+      align-self: stretch;
+      background: var(--color-white);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-card);
+    }
+    .booking-text-fields {
+      grid-column: 1;
+      grid-row: 1;
+      z-index: 1;
+      padding: calc(var(--spacing-24) + 1px) calc(var(--spacing-24) + 1px) 0;
+    }
+    .booking-selected {
+      grid-column: 2;
+      grid-row: 1 / 4;
+    }
+    .booking-selected > h2 {
+      font-size: var(--text-heading-3);
+      line-height: var(--text-heading-3--line-height);
+    }
+    .booking-time {
+      grid-column: 1;
+      grid-row: 2;
+      z-index: 1;
+      border: 0;
+      border-radius: 0;
+      padding: 0 calc(var(--spacing-24) + 1px);
+      background: transparent;
+    }
+    .booking-time-read {
+      display: none;
+    }
+    .booking-time-fields, .booking-time.is-editing .booking-time-fields {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--spacing-16);
+    }
+    .booking-form-actions {
+      grid-column: 1;
+      grid-row: 3;
+      z-index: 1;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 calc(var(--spacing-24) + 1px) calc(var(--spacing-24) + 1px);
+    }
+    .booking-form-actions .btn {
+      width: var(--spacing-selection-action-width);
+    }
+    .booking-review-actions .btn {
+      align-self: flex-end;
+      width: var(--spacing-selection-action-width);
+    }
+    .booking-confirmation-actions {
+      flex-direction: row;
+    }
+    .booking-confirmation-actions .btn {
+      flex: 1;
+    }
+    .booking-ticket {
+      background: var(--color-white);
+      box-shadow: inset 0 0 0 1px var(--color-border);
+    }
+    .booking-perforation::before, .booking-perforation::after {
+      background: var(--color-panel);
+      border: 1px solid var(--color-border);
+    }
   }
 }

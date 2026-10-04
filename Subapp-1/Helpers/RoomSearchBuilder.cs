@@ -182,6 +182,8 @@ public static class RoomSearchBuilder
         Add("vacantOnly", input.VacantOnly ? "true" : null);
         Add("roomId", input.RoomId?.ToString());
         Add("bookingId", input.BookingId?.ToString());
+        Add("draft", input.Draft);
+        Add("draftReturn", input.DraftReturn);
         Add("month", input.Month);
         Add("page", input.Page > 1 ? input.Page.ToString() : null);
         return fields;

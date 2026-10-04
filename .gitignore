@@ -432,6 +432,7 @@ FodyWeavers.xsd
 /docs/**/my-*.md
 /docs/HANDOFF.md
 /CLAUDE.local.md
+/AGENTS.md
 
 # Tailwind standalone CLI (downloaded per machine; the built wwwroot/css/site.css is committed)
 /Subapp-1/tools/

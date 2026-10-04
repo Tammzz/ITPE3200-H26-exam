@@ -9,11 +9,13 @@ namespace RoomBooking.Controllers;
 public class RoomsController : Controller
 {
     private readonly IRoomRepository _roomRepository;
+    private readonly BookingDraftProtection _drafts;
     private readonly ILogger<RoomsController> _logger; // For the QA & Reliability owner's log calls (spec 03, Error hand-off).
 
-    public RoomsController(IRoomRepository roomRepository, ILogger<RoomsController> logger)
+    public RoomsController(IRoomRepository roomRepository, ILogger<RoomsController> logger, BookingDraftProtection drafts)
     {
         _roomRepository = roomRepository;
+        _drafts = drafts;
         _logger = logger;
     }
 
@@ -22,6 +24,7 @@ public class RoomsController : Controller
     // toolbar, room columns with their timeline, and the selection bar once a room is selected.
     public async Task<IActionResult> Index(RoomSearchInput q)
     {
+        if (!CheckDraft(q.Draft, q.DraftReturn)) return RedirectToAction("DraftUnavailable", "Bookings");
         // "Now" in campus time decides today's date and the default start time.
         var campusNow = CampusTimeConversion.TryToConvertToCampusTime(DateTime.UtcNow);
         var today = DateOnly.FromDateTime(campusNow);
@@ -138,7 +141,7 @@ public class RoomsController : Controller
                 NextHref: DayHref(date.AddDays(1)),
                 TodayHref: DayHref(today)),
             HasValidTime = hasValidTime,
-            CarriedFields = RoomSearchBuilder.Only(RoomSearchBuilder.Fields(q), "roomId", "bookingId", "month"),
+            CarriedFields = RoomSearchBuilder.Only(RoomSearchBuilder.Fields(q), "roomId", "bookingId", "month", "draft", "draftReturn"),
             Rooms = rooms,
             DesktopRooms = rooms.Where(room => pageRoomIds.Contains(room.RoomId)).ToList(),
             Pager = columns.Count == 0 ? null : new RoomPagerModel(
@@ -157,6 +160,7 @@ public class RoomsController : Controller
     // goes back there (GET /Rooms), so the chosen filters end up in the address like the date and times.
     public async Task<IActionResult> Filters(RoomSearchInput q)
     {
+        if (!CheckDraft(q.Draft, q.DraftReturn)) return RedirectToAction("DraftUnavailable", "Bookings");
         var campusNow = CampusTimeConversion.TryToConvertToCampusTime(DateTime.UtcNow);
         RoomSearchBuilder.ApplyDefaults(q, campusNow);
         var (campuses, buildings, floors) = await CheckLocationFilters(q);
@@ -181,6 +185,10 @@ public class RoomsController : Controller
     //   room is free. Problems show here with the values kept; otherwise it goes on to the booking form.
     public async Task<IActionResult> Details(int id, RoomPageInput q)
     {
+        if (!CheckDraft(q.Draft, q.DraftReturn)) return RedirectToAction("DraftUnavailable", "Bookings");
+        // Edit time stays with the original room even if a carried link is altered.
+        if (_drafts.Read(q.Draft) is { Purpose: "edit-time" } snapshot && snapshot.ToInput().RoomId != id)
+            return RedirectToAction("DraftUnavailable", "Bookings");
         var campusNow = CampusTimeConversion.TryToConvertToCampusTime(DateTime.UtcNow);
         var today = DateOnly.FromDateTime(campusNow);
 
@@ -228,7 +236,9 @@ public class RoomsController : Controller
                 new("roomId", room.RoomId.ToString()),
                 new("date", BookingTimeOptions.Value(q.Date!.Value)),
                 new("start", BookingTimeOptions.Value(q.Start!.Value)),
-                new("end", BookingTimeOptions.Value(q.End!.Value))
+                new("end", BookingTimeOptions.Value(q.End!.Value)),
+                new("draft", q.Draft),
+                new("draftReturn", q.DraftReturn)
             ]));
         }
 
@@ -263,6 +273,11 @@ public class RoomsController : Controller
         if (q.Start is TimeOnly backStart) backFields.Add(new("start", BookingTimeOptions.Value(backStart)));
         if (q.End is TimeOnly backEnd) backFields.Add(new("end", BookingTimeOptions.Value(backEnd)));
         if (q.BookingId is int bookingId) backFields.Add(new("bookingId", bookingId.ToString()));
+        if (q.Draft != null)
+        {
+            backFields.Add(new("draft", q.Draft));
+            backFields.Add(new("draftReturn", q.DraftReturn));
+        }
 
         return View(new RoomPageViewModel
         {
@@ -364,7 +379,7 @@ public class RoomsController : Controller
         var fields = RoomSearchBuilder.Fields(q);
         return BookingHref(q.BookingId, q.BookingId != null
             ? RoomSearchBuilder.Only(fields, "roomId")
-            : RoomSearchBuilder.Only(fields, "roomId", "date", "start", "end"));
+            : RoomSearchBuilder.Only(fields, "roomId", "date", "start", "end", "draft", "draftReturn"));
     }
 
     // Where Continue to booking leads, from the desktop selection bar and from the room page: Add booking details,
@@ -376,5 +391,13 @@ public class RoomsController : Controller
     // The room page for one room, with the chosen date and times (and the booking being changed, when there is one).
     private string RoomPageHref(int roomId, RoomSearchInput q) =>
         Url.Action(nameof(Details), new { id = roomId })
-        + QueryString.Create(RoomSearchBuilder.Only(RoomSearchBuilder.Fields(q), "date", "start", "end", "bookingId"));
+        + QueryString.Create(RoomSearchBuilder.Only(RoomSearchBuilder.Fields(q), "date", "start", "end", "bookingId", "draft", "draftReturn"));
+
+    // A draft return marker makes a lost payload distinguishable from an ordinary room-search visit.
+    private bool CheckDraft(string? draft, string? draftReturn)
+    {
+        if (draft == null && draftReturn == null) return true;
+        Response.Headers.CacheControl = "no-store";
+        return draftReturn == "selection" && _drafts.Read(draft) != null;
+    }
 }

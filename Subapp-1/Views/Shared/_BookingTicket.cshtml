@@ -1,0 +1,21 @@
+@model BookingReceiptModel
+@* Panel ticket on mobile/tablet; outlined ticket on desktop. Decorative perforation is hidden from AT. *@
+<div class="booking-ticket">
+    <div class="booking-ticket-room">
+        <p class="booking-caption">Room</p>
+        <h2>@Model.RoomName</h2>
+        <p class="booking-ticket-location">@Model.Location</p>
+        <p class="booking-ticket-time">@Model.TicketTime</p>
+    </div>
+    <div class="booking-perforation" aria-hidden="true">
+        <svg width="100%" height="1"><line x1="0" y1="0.5" x2="100%" y2="0.5" stroke="currentColor" stroke-dasharray="6 4" /></svg>
+    </div>
+    <dl class="booking-ticket-details booking-overview">
+        <div><dt>Booking</dt><dd>@Model.Title</dd></div>
+        @if (!string.IsNullOrWhiteSpace(Model.Description))
+        {
+            <div><dt>Description</dt><dd class="booking-description">@Model.Description</dd></div>
+        }
+        <div><dt>Booked by</dt><dd>@Model.BookedBy</dd></div>
+    </dl>
+</div>

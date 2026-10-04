@@ -31,8 +31,10 @@ Open the local address printed in the terminal; stop with Ctrl+C. For the templa
 ## Current status
 - MVC foundation: done ([spec 01](specs/01-mvc-foundation-tammzz.md)).
 - Backend alignment: entities, sample data and repository queries done and merged to `main` ([spec 02](specs/02-backend-alignment-tammzz.md)).
-- Views and forms: in progress ([spec 03](specs/03-views-and-forms-tammzz.md)). The foundation (Tailwind theme, layout, header, menu, back link, icons), the shared partials and the Dashboard are built. Book a room is built: the search, the filters, the mobile and tablet room list, and the desktop timeline with its selection bar. The room page (mobile and tablet) is built: the room, its equipment, the date and times with the day's timeline, and Continue to booking with its date, time and availability checks. The booking form is next, so a valid "Continue to booking" returns 404. My bookings is not built yet, so its link returns 404.
+- Views and forms: in progress ([spec 03](specs/03-views-and-forms-tammzz.md)). The foundation, shared partials, Dashboard, Book a room and room page are built. Step 6 adds Add booking details → Check your booking → Room reserved, with retained input, validation and clash handling. Review saves nothing; Confirm revalidates and saves through the existing repository, then redirects to confirmation. AI checks passed on disposable databases; the developer has completed testing, reported a clean build and marked step 6 complete. The commit remains pending. My bookings, booking details and editing are later steps, so those links still return 404.
 - No authentication.
+
+Step 6 follows the [approved design decisions](specs/03-views-and-forms-tammzz.md#step-6-design-decisions): confirmation has no back navigation, the clash state has one room-change action, and Try again returns through Review. Room changes and Review/back retain an encrypted, authenticated request-carried draft for two hours. Separate tabs carry separate drafts; missing or expired drafts show a recovery page. Without JavaScript, mobile Edit uses the room page with Continue and Cancel.
 
 ## Structure
 - `Subapp-1/Controllers`: MVC actions.
@@ -55,6 +57,12 @@ SQLite, file `Subapp-1/BookingRoom.db` (Git-ignored). SQLite also keeps `Booking
 - There are no accounts. New bookings are made in the demo student's name (`Helpers/DemoStudent.cs`), and My bookings lists only hers.
 - Times are stored in UTC and shown in campus time (Europe/Oslo) through `Helpers/CampusTimeConversion.cs`. Bookings start and end on :00 or :30.
 
+For save checks without touching the working database, start a separate app instance with a disposable absolute SQLite path and another port:
+```powershell
+dotnet run --no-launch-profile --project Subapp-1/RoomBooking.csproj -- --urls http://127.0.0.1:5266 --ConnectionStrings:RoomBookingDbContextConnection="Data Source=C:/Temp/room-booking-check.db"
+```
+Create the parent directory first. The usual seed initialises this separate database; do not reset the working database for these checks. Confirmation reads an actual saved row, whereas Review is only a preview.
+
 ## Styles
 Tailwind CSS v4, built with the standalone CLI (no Node install). Edit `Subapp-1/Styles/site.css`; never edit `Subapp-1/wwwroot/css/site.css`, which is the built file and is committed. You only need the CLI when you change styles or add class names to a view:
 1. Download the CLI for your system (v4.3.3) from the [Tailwind releases](https://github.com/tailwindlabs/tailwindcss/releases/tag/v4.3.3) into `Subapp-1/tools/` (Git-ignored):
@@ -71,3 +79,5 @@ DM Sans, self-hosted in `Subapp-1/wwwroot/fonts` (variable font, weights 100–1
 
 ## Collaboration
 Work in focused branches and hand over a buildable, reviewed milestone. Each member commits their own work. Don't commit, push or expand another member's scope without an explicit instruction.
+
+@Tammzz owns all views and their backend integration, including controllers, form contracts, entity/view-model mapping, repository calls and save/result handling. @Bhavan2001 owns repository internals and database checks; QA & Reliability remains @Tarmiya's.

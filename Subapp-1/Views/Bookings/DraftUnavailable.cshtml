@@ -1,0 +1,10 @@
+@{
+    ViewData["Title"] = "Booking draft unavailable";
+    ViewData["PageWidth"] = "narrow";
+}
+@* A failed draft return must be explicit; no empty form is presented as recovered input. *@
+<div class="page-content booking-page">
+    <h1>Booking draft unavailable</h1>
+    <p>This booking draft is unavailable or has expired. Choose a room to start again.</p>
+    <a class="btn btn-primary" asp-controller="Rooms" asp-action="Index">Book a room</a>
+</div>

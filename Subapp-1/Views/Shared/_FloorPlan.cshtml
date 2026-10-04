@@ -1,0 +1,13 @@
+@model BookingReceiptModel
+@* These exported library illustrations describe the seeded fictional campus, never a live navigation service. *@
+<section class="booking-panel booking-directions" aria-labelledby="directions-heading">
+    <h2 id="directions-heading" class="icon-text"><partial name="_Icon" model='"campus-and-area"' />Directions</h2>
+    <p>@Model.Location</p>
+    @if (Model.FloorPlan != null)
+    {
+        <div class="booking-floor-plan">
+            <img src="~/maps/@(Model.FloorPlan).svg" asp-append-version="true"
+                 alt="Illustrative floor plan, not to scale. Room @Model.RoomName highlighted. @Model.Location. Floor access via stairs or lift." />
+        </div>
+    }
+</section>

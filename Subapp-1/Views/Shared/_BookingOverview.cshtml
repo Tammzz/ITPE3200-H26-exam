@@ -1,0 +1,11 @@
+@model BookingReceiptModel
+@* A semantic description list keeps labels and values together as text wraps. *@
+<dl class="booking-panel booking-overview">
+    <div><dt>Title</dt><dd>@Model.Title</dd></div>
+    @if (!string.IsNullOrWhiteSpace(Model.Description))
+    {
+        <div><dt>Description</dt><dd class="booking-description">@Model.Description</dd></div>
+    }
+    <div><dt>Room</dt><dd>@Model.RoomName</dd></div>
+    <div><dt>Date &amp; time</dt><dd>@Model.DateText</dd><dd>@Model.TimeText</dd></div>
+</dl>
