@@ -120,6 +120,7 @@
   --spacing-icon-small: 1rem; /* 16px */
   --spacing-logo-width: 1.6875rem; /* 27px */
   --spacing-logo-height: 1.875rem; /* 30px */
+  --spacing-dashboard-action-width: 12.5rem; /* 200px */
   --container-tablet-content-max: 37.5rem; /* 600px */
   --container-desktop-column-wide: 65rem; /* 1040px */
   --container-desktop-column-narrow: 42.5rem; /* 680px */
@@ -950,5 +951,68 @@
     gap: var(--spacing-8);
     color: var(--color-ink);
     white-space: nowrap;
+  }
+
+  /* Page heading: the h1 with one muted line of Body text under it. */
+  .page-heading {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-8);
+  }
+
+  .page-lead {
+    color: var(--color-muted);
+  }
+
+  /* Section header: a section's h2 on the left and its text button on the right. */
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-item-gap);
+  }
+
+  /*
+    Dashboard (Figma MVC screens / dashboard). Mobile and tablet: the intro and Next booking are two item gaps
+    apart (Figma stacks two 16px paddings there). Desktop: every block is 24 apart.
+  */
+  .dashboard {
+    display: flex;
+    flex-direction: column;
+    gap: calc(2 * var(--spacing-item-gap));
+
+    @variant desktop {
+      gap: var(--spacing-24);
+    }
+  }
+
+  .dashboard-intro {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-page-title-gap);
+  }
+
+  /* The two main actions share the row equally on mobile and tablet; on desktop each has the fixed guide width. */
+  .dashboard-actions {
+    display: flex;
+    gap: var(--spacing-item-gap);
+
+    .btn {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+
+    @variant desktop {
+      .btn {
+        flex: none;
+        width: var(--spacing-dashboard-action-width);
+      }
+    }
+  }
+
+  .dashboard-next {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-item-gap);
   }
 }

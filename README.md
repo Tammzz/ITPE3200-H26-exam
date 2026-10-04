@@ -31,7 +31,7 @@ Open the local address printed in the terminal; stop with Ctrl+C. For the templa
 ## Current status
 - MVC foundation: done ([spec 01](specs/01-mvc-foundation-tammzz.md)).
 - Backend alignment: entities, sample data and repository queries done and merged to `main` ([spec 02](specs/02-backend-alignment-tammzz.md)).
-- Views and forms: in progress ([spec 03](specs/03-views-and-forms-tammzz.md)). The foundation (Tailwind theme, layout, header, menu, back link, icons) is built; Home is a placeholder until the Dashboard step.
+- Views and forms: in progress ([spec 03](specs/03-views-and-forms-tammzz.md)). The foundation (Tailwind theme, layout, header, menu, back link, icons), the shared partials and the Dashboard are built. Book a room and My bookings are not built yet, so their links return 404.
 - No authentication.
 
 ## Structure

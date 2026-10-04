@@ -2,7 +2,7 @@
 
 Author: @Tammzz
 
-Status: **in progress.** Build step 1 (Foundation) is built, checked and committed ([record](#step-1-record-foundation)). Step 2 (Shared partials) is built and checked, not yet committed ([record](#step-2-record-shared-partials)). Steps 3–10 are not started. Decisions confirmed (end of this spec). Built one step at a time when asked; the developer commits.
+Status: **in progress.** Build step 1 (Foundation) is built, checked and committed ([record](#step-1-record-foundation)). Step 2 (Shared partials) is built, checked and committed ([record](#step-2-record-shared-partials)). Step 3 (Dashboard) is built, checked and committed ([record](#step-3-record-dashboard)). Steps 4–10 are not started. Decisions confirmed (end of this spec). Built one step at a time when asked; the developer commits.
 
 ## Goal and boundary
 Build every Subapp 1 screen in Figma as server-rendered Razor views on the spec 02 repositories, matching the designs pixel for pixel at mobile, tablet and desktop widths.
@@ -178,7 +178,7 @@ Build each Figma component once and reuse it. Partials live in `Views/Shared/` a
 | Website header (37:203), mobile menu (659:9071) | `_Header` (mobile/tablet) | Hamburger opens the menu; `aria-expanded`. Subapp 1 has no notifications (Show notifications off). |
 | Navigation / Back link (436:1600), Navigation / Back row (169:4004) | `_BackLink` (label, href) | Label = destination page name. |
 | Brand / Alderwick logo (541:2290) | `_Logo` inline SVG + "Alderwick Study Spaces" | Links to the Dashboard. |
-| Icons (`Icon / …`) | SVG sprite `wwwroot/icons/sprite.svg`, `<use href>` through the `_Icon` partial | Export from the library; `aria-hidden="true"` unless the icon is the only label. |
+| Icons (`Icon / …`) | SVG sprite `wwwroot/icons/sprite.svg`, `<use href>` through the `_Icon` partial | Export from the library, then compare each icon with its Figma render: Figma's SVG export can leave out a sub-path (it dropped the location pin's inner circle). `aria-hidden="true"` unless the icon is the only label. |
 | Browser address bar (37:204) | not built | See ground rule 5. |
 
 ## Tokens → styles
@@ -214,7 +214,7 @@ These values are the current Figma variables. They become the Tailwind `@theme` 
 - Space scale (px): 0, 3, 4, 6, 8, 10, 12, 14, 15, 16, 18, 20, 24, 28, 32, 40, 44.
 - Density (Standard): screen padding 24, panel padding 12, section gap 24, item gap 16, control vertical padding 10, page-title gap 24, info row padding 8 (Comfortable) / 0 (Compact).
 - Radius: control 10, card 10; focus ring radius = control radius + 4.
-- Layout: breakpoints 768 and 1024; tablet content max 600; desktop columns 1040 and 680; desktop page content starts 40 below the header; Book a room sidebar 296 with a 24 gap. Guide sizes are the Figma `size/*` variables. Timeline: `layout/timeline-hour` 64 per hour, hour-label gutter 50 (so 2, 3 or 5 room columns are whole pixels).
+- Layout: breakpoints 768 and 1024; tablet content max 600; desktop columns 1040 and 680; desktop page content starts 40 below the header; Book a room sidebar 296 with a 24 gap; desktop Dashboard actions 200 wide each (`size/dashboard-action-width`). Guide sizes are the Figma `size/*` variables. Timeline: `layout/timeline-hour` 64 per hour, hour-label gutter 50 (so 2, 3 or 5 room columns are whole pixels).
 
 **Typography** (DM Sans; Figma text styles bound to the "Responsive" variables)
 | Element | Figma style | Mobile + tablet (size / line height) | Desktop, 64rem and up |
@@ -236,7 +236,7 @@ Headings are 700 and the rest 400; each has an emphasis variant at 700 (Body emp
 - Focus ring: 2px focus-ring colour with a 2px gap, on `:focus-visible` only. On dark surfaces (the toast's Dismiss) the ring is `focus-ring-on-dark`.
 
 ## Copy and validation
-All text comes from Figma; do not reword in code. Dates `ddd, d MMM yyyy` (Thu, 1 Oct 2026, en-GB); times `HH:mm`; ranges with an en dash (14:00–16:00).
+All text comes from Figma; do not reword in code. Dates `ddd, d MMM yyyy` (Thu, 1 Oct 2026); times `HH:mm`; both formatted with `InvariantCulture`, so day and month names are the same three-letter English names on every machine (en-GB shortens September to "Sept"); ranges with an en dash (14:00–16:00).
 
 Booking form fields: Booking title, Description (optional), Date, Start, End. On Add booking details and Edit booking the order is: any banner, Booking title, Description, then Your selected room, then the date and time (mobile and tablet: one column; desktop: the form column on the left, the selected room on the right).
 
@@ -273,8 +273,8 @@ Each step ends with a build, a check at 390, 768 and 1440px against the Figma no
 Status: 🟢 done · 🟠 pending. Update the dot when a step is built, checked and committed.
 
 1. 🟢 **Foundation:** Tailwind CLI setup with the tokens, DM Sans, base type and focus styles, `_Layout`, `_Header` (desktop nav and mobile/tablet menu), `_BackLink`, `_Logo`, icon sprite. Remove the template Privacy page.
-2. 🟠 **Shared partials:** buttons (all icon positions), `_Field`, `_Banner`, `_Toast`, `_MessagePanel`, `_InfoList`, `_RoomSummary`, `_BookingCard`.
-3. 🟠 **Dashboard:** `HomeController.Index`, both states.
+2. 🟢 **Shared partials:** buttons (all icon positions), `_Field`, `_Banner`, `_Toast`, `_MessagePanel`, `_InfoList`, `_RoomSummary`, `_BookingCard`.
+3. 🟢 **Dashboard:** `HomeController.Index`, both states.
 4. 🟠 **Book a room:** `Rooms/Index` and `Rooms/Filters`, filters, calendar, date stepper, timeline, selection bar, results list, no-match state, dependent dropdowns.
 5. 🟠 **Room page (mobile/tablet):** `Rooms/Details` with the one-room timeline, and its time and past-date errors on Continue to booking.
 6. 🟠 **Create booking:** Add booking details, validation states, Check your booking, Room unavailable, Room reserved (ticket and `_FloorPlan`).
@@ -342,6 +342,31 @@ Status: 🟢 done · 🟠 pending. Update the dot when a step is built, checked 
 - The developer built it after the review fixes and ran it: clean.
 
 **Not tested:** Firefox, Safari and real devices; a screen reader (so the banner and toast announcements and the `role="list"` fix in VoiceOver are unconfirmed); 200% zoom and larger browser text; a pixel overlay against Figma; the components inside real pages (they arrive from step 3).
+
+### Step 3 record (Dashboard)
+**Built**
+- `HomeController.Index` asks `GetBookings` for the demo student's upcoming bookings (soonest first, a booking in progress included) and builds `DashboardViewModel`: the first one as a `BookingCardModel`, and the count for "View all (n)".
+- `Helpers/BookingDisplay`: `DateText`, `TimeRangeText` and `ToCard` (Booking → `BookingCardModel`, UTC to campus time). Dates and times use `InvariantCulture` (see Copy and validation).
+- `Home/Index`: greeting, the two icon-top actions, "Next booking" with the text button, then `_BookingCard` or the 00b `_MessagePanel`. The card and panel titles are h3 under the "Next booking" h2.
+- Styles: `.page-heading` and `.page-lead` (h1 with one muted line), `.section-header` (h2 with a text button on the right), `.dashboard`, `.dashboard-intro`, `.dashboard-actions`, `.dashboard-next`. New guide size `--spacing-dashboard-action-width` (Figma `size/dashboard-action-width`, 200).
+- "View all" reads "View all upcoming bookings (n)" to screen readers; the visible text is "View all (n)". With no upcoming booking it is "View all" ("View all bookings" to screen readers), as on 00b.
+
+**For the next steps**
+- The Dashboard links to `/Rooms`, `/Bookings` and `/Bookings/Details/{id}` are written out and return 404 until steps 4, 7 and 8. Switch them to `asp-controller`/`asp-action` (or `Url.Action`) once those actions exist.
+- My bookings (step 7) maps its cards with `BookingDisplay.ToCard`; other pages reuse `DateText` and `TimeRangeText`.
+- `.page-heading` with `.page-lead` and `.section-header` are shared classes for later pages.
+
+**Checks run** (headless Chromium through Playwright, against the running app on scratch databases: one freshly seeded, one with the demo student's upcoming bookings removed; the project's own `BookingRoom.db` was not used)
+- Clean build: 0 warnings, 0 errors.
+- Both states at 390, 768 and 1440px, then 360, 767, 1023, 1024, 1280 and 1920px: computed sizes, spacing, colours and type equal the Figma values (heading 24 under the header on mobile and tablet, 40 on desktop; heading to actions 24; actions 86 high, 16 apart, half the column each below desktop and 200 wide on desktop; actions to Next booking 32 below desktop and 24 on desktop; heading row to card 16; card 170 and 206 high; empty panel 146 and 150 high); hover on both actions; heading order h1, h2, h3; Dashboard active in the nav and the menu; no console or network errors; no horizontal scroll; tab order and a focus ring on every stop; axe reports no violations. Screenshots at 390, 768 and 1440px were compared with the four Figma nodes by eye.
+- Live data: the seeded card showed the booking in progress (Database revision, 14:00–16:00, checked at 14:09 campus time) with "View all (3)".
+- The menu opens over the Dashboard and Escape closes it (390 and 768px). With JavaScript off (390 and 1440px) both states render the same content.
+- The built CSS only gained rules (67 lines added, none removed).
+- Icon fix and audit: the location pin (`campus-and-area`) had no inner circle, because Figma's SVG export of that master leaves the second sub-path out. The circle is now in the sprite, taken from the layer's vector path. All 31 sprite icons were then compared with the Figma icon set (node 229:5067 rendered at 4x, the sprite rendered at the same size in Chromium): no icon has ink the other render lacks within half a Figma pixel, and each master's vector layers have the same shapes as the sprite. The same comparison on the previous sprite flagged the pin and nothing else.
+
+- The developer built it after the icon fix, ran it and tested it: clean.
+
+**Not tested:** Firefox, Safari and real devices; a screen reader (the "View all" wording was read from the markup); 200% zoom and larger browser text; a pixel overlay of the pages against Figma; the tablet walkthrough frame was not opened, so tablet was checked against the breakpoint rule (mobile layout in the 600px column); the step 1 and 2 scripts were not rerun; the skill's rendered detector was not run.
 
 ## Checks for completion
 On a fresh database (delete `BookingRoom.db*` first):
