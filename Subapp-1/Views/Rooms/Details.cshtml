@@ -1,0 +1,64 @@
+@model RoomPageViewModel
+@{
+    ViewData["Title"] = Model.Title;
+    ViewData["PageWidth"] = "narrow"; // Desktop has no design for this page; it shows the same content in the 680px column.
+}
+
+<partial name="_BackLink" model="Model.Back" />
+
+@* Room page, mobile and tablet (Figma MVC screens / room, MVC validation / time and MVC validation / pastDate):
+   the room, its equipment, the date and times with the day's timeline, then Continue to booking.
+   The banner only shows after Continue to booking found a problem. *@
+<div class="page-content">
+    <div class="room-page">
+        @if (Model.Banner != null)
+        {
+            <partial name="_Banner" model="Model.Banner" />
+        }
+
+        @* Room identity (Figma Room / Identity): the name, then campus, building and floor, and seats. *@
+        <div class="room-identity">
+            <h1>@Model.Title</h1>
+            <partial name="_InfoList" model="Model.Location" />
+        </div>
+
+        @* The room's own equipment, one row each. A room without equipment has no section. *@
+        @if (Model.Equipment != null)
+        {
+            <partial name="_InfoList" model="Model.Equipment" />
+        }
+
+        @* One GET form: the date and times live in the address and nothing is saved, so it needs no antiforgery token.
+           - Continue to booking adds continue=true; the controller then checks the values and either shows the
+             errors here or goes on to the booking form. Its own address has no fragment, so an error page opens
+             at the top, where the banner is.
+           - A changed dropdown reloads the page without it (site.js), which only refreshes the timeline. That
+             reload opens at the Availability heading (the form's fragment) instead of the top of the page.
+           The third EditorFor argument gives each field its short query name (date, start, end). *@
+        <form method="get" asp-controller="Rooms" asp-action="Details" asp-route-id="@Model.RoomId" asp-fragment="availability" class="room-booking" data-room-time>
+            @if (Model.Input.BookingId is int bookingId)
+            {
+                <input type="hidden" name="bookingId" value="@bookingId" />
+            }
+
+            <section class="room-availability" id="availability" aria-labelledby="availability-title">
+                <h2 class="room-availability-title" id="availability-title">Availability</h2>
+
+                @Html.EditorFor(m => m.Input.Date, "Field", "date", new { FieldKind = "select", FieldOptions = Model.DateOptions })
+                <div class="field-row">
+                    @Html.EditorFor(m => m.Input.Start, "Field", "start", new { FieldKind = "select", FieldOptions = Model.StartOptions })
+                    @Html.EditorFor(m => m.Input.End, "Field", "end", new { FieldKind = "select", FieldOptions = Model.EndOptions })
+                </div>
+
+                @* The chosen day from 08:00 to 22:00 with this room's blocks; the Selected block is the chosen time. *@
+                <partial name="_TimelineGrid" model="Model.Timeline" />
+            </section>
+
+            <button type="submit" class="btn btn-primary w-full" name="continue" value="true"
+                    formaction="@Url.Action("Details", "Rooms", new { id = Model.RoomId })">
+                Continue to booking
+            </button>
+            <p class="reserve-note">Nothing is reserved yet.</p>
+        </form>
+    </div>
+</div>

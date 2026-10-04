@@ -1576,6 +1576,10 @@
     position: relative;
   }
 
+  .timeline-grid-plain .timeline-column {
+    box-shadow: none;
+  }
+
   .timeline-event {
     top: calc(var(--spacing-12) + var(--event-start) * var(--spacing-timeline-hour) + 3px);
     height: calc(var(--event-length) * var(--spacing-timeline-hour) - 7px);
@@ -1674,7 +1678,7 @@
     display: flex;
   }
 
-  .selection-bar-note {
+  .reserve-note {
     font-size: var(--text-caption);
     line-height: var(--text-caption--line-height);
     color: var(--color-muted);
@@ -1723,6 +1727,30 @@
   .room-result-action {
     justify-content: flex-end;
     display: flex;
+  }
+
+  .room-page, .room-booking {
+    gap: var(--spacing-section-gap);
+    flex-direction: column;
+    display: flex;
+  }
+
+  .room-identity {
+    gap: var(--spacing-page-title-gap);
+    flex-direction: column;
+    display: flex;
+  }
+
+  .room-availability {
+    gap: var(--spacing-12);
+    scroll-margin-top: var(--spacing-screen-padding);
+    flex-direction: column;
+    display: flex;
+  }
+
+  .room-availability-title {
+    font-size: var(--text-heading-3);
+    line-height: var(--text-heading-3--line-height);
   }
 
   .room-filters-page {

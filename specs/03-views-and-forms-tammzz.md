@@ -2,7 +2,7 @@
 
 Author: @Tammzz
 
-Status: **in progress.** Build step 1 (Foundation) is built, checked and committed ([record](#step-1-record-foundation)). Step 2 (Shared partials) is built, checked and committed ([record](#step-2-record-shared-partials)). Step 3 (Dashboard) is built, checked and committed ([record](#step-3-record-dashboard)). Step 4 (Book a room) is built, checked and committed ([record](#step-4-record-book-a-room)). Step 5 (Room page) is next; steps 5–10 are not started. Decisions confirmed (end of this spec). Built one step at a time when asked; the developer commits.
+Status: **in progress.** Build step 1 (Foundation) is built, checked and committed ([record](#step-1-record-foundation)). Step 2 (Shared partials) is built, checked and committed ([record](#step-2-record-shared-partials)). Step 3 (Dashboard) is built, checked and committed ([record](#step-3-record-dashboard)). Step 4 (Book a room) is built, checked and committed ([record](#step-4-record-book-a-room)). Step 5 (Room page) is built, checked and reviewed by the developer ([record](#step-5-record-room-page)); the commit comes next. Steps 6–10 are not started. Decisions confirmed (end of this spec). Built one step at a time when asked; the developer commits.
 
 ## Goal and boundary
 Build every Subapp 1 screen in Figma as server-rendered Razor views on the spec 02 repositories, matching the designs pixel for pixel at mobile, tablet and desktop widths.
@@ -107,7 +107,7 @@ Controllers call the spec 02 repositories through their interfaces. Times arrive
 |---|---|---|
 | `Index(RoomSearchInput q)` | `GetCampuses`, `GetBuildings`, `GetFloors`, `GetRoomsWithBookings(day, search)` | One query for every layout. The view model marks each room `IsFreeAtSelection` for the chosen start/end. Desktop shows all rooms, or free rooms only with `VacantOnly`, 5 room columns per page (`Page`, with the room pager); the mobile/tablet list shows free rooms only, all on one page. Default time: the next half hour, two hours long, clamped to 08:00–22:00. |
 | `Filters(RoomSearchInput q)` | dropdown options | Mobile/tablet filter page; submits `GET /Rooms` with the same fields. |
-| `Details(int id, date, start, end)` | `GetRoomWithBookings` | Mobile/tablet room page. Unknown id → 404. Continue to booking checks the date and times (past date, end after start, 08:00–22:00) and shows the errors here; when valid it opens `Create` with them. |
+| `Details(int id, RoomPageInput q)` | `GetRoomWithBookings` | Mobile/tablet room page, one GET form. Unknown id → 404. Continue to booking (`continue=true`) runs the shared validator (missing, past date, 08:00–22:00, 30-minute steps, end after start, start passed today), then checks that the room is free at that time, and shows the errors here. When valid and free it redirects to `Create` with the room, date and times, or to `Edit/{bookingId}` with the same values while a booking's room is being changed. A visit without `continue` cleans the date and times up like `Index` and shows no error (step 5 record). |
 | `Buildings(campus)`, `Floors(campus, building)` | dropdown options | Small JSON endpoints for the dependent dropdowns (site.js). Without JS, Apply filters re-renders with the options enabled. |
 
 **BookingsController**
@@ -140,7 +140,9 @@ In `ViewModels/`. Forms bind input models only; display models are built by the 
 | `RoomSearchViewModel` | the input, dropdown options, `List<RoomTimelineModel> Rooms`, `int TotalRooms`, `int MatchCount`, `SelectionModel? Selection`, `int ActiveFilterCount` for "Filters (n)", `int Page`, `int PageCount`. |
 | `RoomTimelineModel` | room fields, `bool IsFreeAtSelection`, `RoomAvailability State` (Available/Selected/Unavailable), `string? SelectHref`, `List<TimelineBlockModel> Blocks`, `string? BlocksLabel` (the name of the room's block list for screen readers). |
 | `TimelineBlockModel` | `TimelineBlockKind Kind` (Booked/Unavailable/Selected), `string Label`, `string TimeText`, `decimal OffsetHours` (after 08:00), `decimal LengthHours`. Every student booking → Booked, label "Booked", the demo student's own included. `Type != StudentBooking` → Unavailable, label = Title. The selection → Selected. |
-| `TimelineGridModel` | `List<RoomTimelineModel> Rooms`, `int ColumnCount` (columns after the last room stay empty). |
+| `TimelineGridModel` | `List<RoomTimelineModel> Rooms`, `int ColumnCount` (columns after the last room stay empty), `bool Dividers` (the line at each column's left edge; off on the room page). |
+| `RoomPageInput` | `DateOnly? Date`, `TimeOnly? Start`, `TimeOnly? End`, `int? BookingId` (edit mode), `bool Continue` (set by the Continue to booking button). The room id comes from the route. |
+| `RoomPageViewModel` | `int RoomId`, `string Title` ("Room A-204"), `BackLinkModel Back`, `BannerModel? Banner`, `InfoListModel Location`, `InfoListModel? Equipment` (null when the room has none), the input, the Date, Start and End options, `TimelineGridModel Timeline`. |
 | `SelectionModel` | `string Text` ("B-103 · Thu, 1 Oct 2026 · 14:00–16:00"), `string ContinueHref`. |
 | `BookingListViewModel` | `BookingTab Tab`, `string? Search`, `string Range` (`any`/`week`), `bool FiltersOpen`, `List<BookingCardModel> Items`, `string CountText`. |
 | `BookingDetailsModel` | title, organiser, room summary fields, campus/building/floor, date and time text, description, `bool ShowDeleteDialog`. |
@@ -251,7 +253,7 @@ Booking steps and buttons: "Add booking details" (sections "Your selected room" 
 | End not after start | "Choose an end time after {start}." | "The end time must be later than the start time." |
 | Date in the past | "Choose today or a future date." | "The selected date is in the past." |
 | Edit: title missing and end not after start | both field messages | "Enter a booking title and choose an end time after the start time." |
-| Room taken (Create → Clash) | — | "This room is unavailable for your selected time. Choose another time or room." |
+| Room taken (Create → Clash, and the room page's Continue to booking) | — | "This room is unavailable for your selected time. Choose another time or room." |
 | Edit conflict (Update → Clash) | — | "Your changes were not saved because this time is unavailable; choose another time." |
 | Several different errors at once | field messages | "Check the highlighted fields." |
 | Time outside 08:00–22:00 | "Choose a time between 08:00 and 22:00." | same as field |
@@ -263,6 +265,8 @@ Booking steps and buttons: "Add booking details" (sections "Your selected room" 
 Toasts: "Changes saved", "Booking deleted". Delete dialog: "Delete booking?", the booking line, "This deletes the booking and releases the room.", Delete booking / Keep booking. Empty, no-match, 404 and 500 texts: exactly as on screens 00b, 10, 05d, 01d, 13 and 14. Book a room has two empty states: no room passes the filters, "No rooms match your filters" / "Try fewer filters." (the panel has no button; Clear filters is in the summary line above it, and in the sidebar on desktop); rooms pass (or no filter is chosen) but none is free at the chosen time, also with Vacant only on, "No rooms are free at this time" / "Try another time or day."
 
 Validation is server-side (Data Annotations, ModelState and controller checks for end-after-start, past date and university hours). The date and time checks live in one shared validator (for example `Helpers/BookingTimeValidator.cs`) used by both the room page's Continue to booking (`Rooms/Details`) and every booking POST (`Review`, `Create`, `Edit`), so the rules and messages are identical everywhere; `Review` and `Create` re-check because values arrive as hidden fields (the mobile date and time, and everything posted from Check your booking). Client validation is a convenience only. On any error, re-render the same view with the submitted values.
+
+The room page has no title field, so a missing date or time there uses its field message as the banner (several missing values: "Check the highlighted fields."). This only happens with a typed address, because the dropdowns always send a value.
 
 ## Error hand-off (@Tarmiya)
 - This task provides `Views/Shared/NotFound.cshtml` (13) and `Views/Shared/Error.cshtml` (14) on the normal layout, nav state None.
@@ -284,7 +288,7 @@ Status: 🟢 done · 🟠 pending. Update the dot when a step is built, checked 
 7. 🟠 **My bookings:** tabs, search, filters, empty and no-match states, toasts. Extra check for this step: confirm a screen reader announces the toast on page load.
 8. 🟠 **Details, edit, delete:** recovery states, Change room, delete dialog, deleted and after-deletion states.
 9. 🟠 **Error pages:** NotFound and Error; hand over to Tara.
-10. 🟠 **Final pass:** keyboard, labels, contrast, focus, no horizontal scroll, the checks below. Extra check for this step: on Book a room, Enter in a field never opens Filters in Firefox or Safari.
+10. 🟠 **Final pass:** keyboard, labels, contrast, focus, no horizontal scroll, the checks below. Extra checks for this step: on Book a room, Enter in a field never opens Filters in Firefox or Safari. Arrow keys on a closed dropdown reload the page on desktop Book a room (Start, End) and on the room page (Date, Start, End), because a change submits the form; check how that behaves with the keyboard in Chrome, Firefox and Safari.
 
 ### Step 1 record (Foundation)
 **Built**
@@ -443,6 +447,77 @@ Built in four parts, each reviewed by the developer, and committed once at the e
 - Screenshots at 390, 768, 1024, 1280, 1440 and 1920px were compared by eye with the six Figma desktop frames; they differ only in live data (the date, and A-204's 14:00–16:00 being the seeded booking instead of the selection).
 
 **Not tested:** Firefox, Safari and real devices (sticky headers and the fixed bar were only run in Chromium); a screen reader and 200% zoom by the assistant; the tablet walkthrough frame; a pixel overlay against Figma; the room summary inside a real page (its markup was injected into a page to measure the changed classes); a machine with a Norwegian number format (the block values are written with `InvariantCulture`, checked by reading the code).
+
+### Step 5 record (Room page)
+Built in one part. Figma was changed before the build: the room page's timeline now uses the library grid (gutter 50, 16-high hour labels, lines from 50, blocks 6 inside the column), and the two error frames no longer show a Selected block.
+
+**Rules agreed for this step**
+- **One GET form.** `GET /Rooms/Details/{id}` with `date`, `start`, `end` and `bookingId`. Nothing is saved, so there is no POST and no antiforgery token. Continue to booking is the form's submit button and adds `continue=true`.
+- **Errors show after Continue to booking only.** The page is rendered again with the banner at the top of the content, the message under the field and the sent values kept. A visit without `continue` never shows an error.
+- **Valid and free:** a redirect to `/Bookings/Create?roomId=…&date=…&start=…&end=…`, or to `/Bookings/Edit/{bookingId}?roomId=…&date=…&start=…&end=…` while a booking's room is being changed. The room page sends the date and times to the edit form too, because they can be changed here; step 8 decides whether Edit reads them. The desktop selection bar still sends only `roomId` in edit mode.
+- **Taken at a valid time:** Continue to booking stays on the page with the banner "This room is unavailable for your selected time. Choose another time or room." and no field message. The check uses the day's bookings the page already loaded, with the same overlap rule as Book a room (touching ends are free). It stops the student early; the repository's check when the booking is saved stays the real one.
+- **Start already passed today** is checked on Continue to booking ("Choose a start time later than now."). Book a room still does not check it, so a room page can open on a passed start and show its Selected block until Continue.
+- **Selected block:** drawn only when the chosen time passed the checks, is a real range and is free. Otherwise the timeline shows the day's blocks without it.
+- **Values in the address, plain visit:** the same clean-up as Book a room (now `BookingTimeOptions.Resolve`): a missing, unreadable or past date becomes today; a start or end that is missing or off the 30-minute lists gives the default times; end not after start is kept, with no Selected block and no message.
+- **Values in the address, with `continue=true`:** validated as sent. A past date stays in the Date dropdown as an extra first option (as in 671:9241; the real path is a page left open past midnight). A time outside 08:00–22:00 stays as an extra option with the hours message. A missing or unreadable value, or a time inside the hours but off the lists, counts as missing: blank option, "Choose a date." / "Choose a start time." / "Choose an end time.". Without a usable date the timeline shows today.
+- **A date too far ahead to work with** counts as unreadable, on Book a room and on the room page: a visit falls back to today, and Continue to booking answers "Choose a date." with the blank option. The pages need the day and the month after the chosen date, so the last usable date is 30 Nov 9999 (`BookingTimeOptions.LatestDate`); the calendar's `month` value has the same limit. No new rule or copy.
+- **Unknown room id** (also missing or not a number): `NotFound()`, whatever else was sent.
+- **Reload on change:** with JavaScript a changed Date, Start or End submits the form without `continue`, so the timeline and the Selected block follow the dropdowns. That reload opens at the Availability heading (the form's `#availability` fragment); Continue to booking has its own address without the fragment, so an error page opens at the top, where the banner is. Without JavaScript the timeline stays as it is until Continue to booking, which checks the new values.
+- **Not on the page:** the timeline legend (the frames have none; every block has its own label).
+- **Desktop:** no design and no link leads here, but the address works at any width. It shows the same content in the narrow 680 column.
+- **Headings:** "Equipment" and "Availability" are h2 elements at Heading 3 size.
+
+**Built**
+- `RoomsController.Details`, with `RoomPageInput` and `RoomPageViewModel`. "View room" on Book a room now uses `Url.Action`. `BookingHref` builds the Continue to booking address for the desktop selection bar and the room page.
+- `BookingTimeValidator`: `Validate(date, start, end, campusNow)` returns the errors in field order, each with its field (`BookingTimeField`), rule (`BookingTimeRule`: Missing, PastDate, OutsideHours, EndNotAfterStart, StartPassed) and message. `Banner(errors)` gives the banner: one rule its own sentence, different rules "Check the highlighted fields.". `RoomUnavailable` holds the taken-room sentence. `EndAfterStartError` stays for Book a room. A field never gets two messages; a passed start and an end before it are both reported.
+- `BookingTimeOptions.Resolve` (the date and time defaults, moved out of `RoomSearchBuilder.ApplyDefaults` with the same behaviour), `IsInsideHours`, and `LatestDate` with `Readable` for the far-date rule. `Resolve`, `Validate`, `Details` and `RoomSearchBuilder.ShownMonth` use them.
+- `RoomSearchBuilder`: `DateOptions` also keeps a past date as the first option; `TimeOptions(times, submitted)` and `WithBlank` build the dropdowns for the error state.
+- `Rooms/Details.cshtml`: back link "Book a room" (date, times and `bookingId` kept), banner, room identity (`_InfoList`, compact, no dividers), Equipment (`_InfoList` with dividers; left out when the room has none), Availability (Date, Start, End, `_TimelineGrid` with one column), Continue to booking, "Nothing is reserved yet.".
+- `TimelineGridModel.Dividers` and `.timeline-grid-plain`: the room page's one column has no line at its left edge. Nothing else in `_TimelineGrid` changed.
+- Styles: `.room-page`, `.room-booking`, `.room-identity`, `.room-availability`, `.room-availability-title`. `.selection-bar-note` became the shared `.reserve-note` (selection bar and room page). No new token.
+- `site.js`: the room page's reload on change.
+
+**For the next steps**
+- Step 6: `Review`, `Create` POST and (step 8) `Edit` POST call `BookingTimeValidator.Validate(input.Date, input.Start, input.End, campusNow)` and add each error with `ModelState.AddModelError("Input." + error.Field, error.Message)`. `error.Rule` lets the form build the banners that include the title ("Enter a title and select a date, start time and end time.", "Enter a booking title and choose an end time after the start time."). `BookingTimeValidator.RoomUnavailable` is the banner for `Create` → `Clash`.
+- The clock-change rule ("This time doesn't exist on that date.") is not in the validator: a time inside 08:00–22:00 always exists in campus time. Step 6 decides whether it needs it when it converts to UTC.
+- Step 6's mobile form links back to the room page ("Room A-204") with `Url.Action("Details", "Rooms", new { id })` plus `date`, `start` and `end`; its Edit fallback without JavaScript goes to the same address.
+- Step 8: leaving the edited booking out of the room page's taken check and blocks, and whether Edit reads the date and times the room page sends.
+- `RoomSearchBuilder.TimeOptions(times, submitted)` and `WithBlank` are ready for the booking form's Start and End dropdowns; the desktop form's empty state (674:8217) shows blank Date, Start and End.
+- Continue to booking returns 404 until steps 6 (`Bookings/Create`) and 8 (`Bookings/Edit`).
+
+**Settled after the developer's review**
+- **Hour label colour:** the room page frames had muted hour labels and the desktop grid ink. Figma is aligned: the room page labels now use `color/ink`, as the code already showed. No code change.
+- **Far dates in a typed address:** `date=9999-12-31` gave a 500 on the room page, and any date in December 9999 or `month=9999-12` gave one on Book a room (already so in step 4). Fixed with the far-date rule above.
+- **Edit mode** (which values the edit form reads, and leaving the edited booking out of the taken check) stays with step 8.
+
+**Checks run** (headless Chromium through Playwright against the built app on scratch databases: one freshly seeded, one copy where B-105 has no equipment and A-206 has a 30-minute booking; the project's own `BookingRoom.db` was not opened and the seed was not changed)
+- Build: 0 warnings, 0 errors.
+- Rules, run against the built assembly with fixed clock times (06:30, 12:00, 12:10, 20:10, 21:30, 23:50): 26 `Validate` and `Banner` cases (each rule alone, both times outside the hours, off-step times, a start of 22:00 and an end of 08:00, everything missing, a passed start with and without an end before it, a past date with a bad range) and 11 `Resolve` cases. All 37 pass. The first run found that a passed start hid the end-before-start error; fixed.
+- Browser script, 149 checks, all pass (166 with the far-date checks below):
+  - 390px against 207:4930 (A-204 with today's seeded blocks and a free selection): identity at 24 (132 high), Equipment at 180 (119), Availability at 323 (1120), Date at 359, Start and End at 441 (165 wide, 12 apart), timeline at 523 (920), labels ending at 44 and 16 high at 4 + 64n, lines from 50 and 292 wide on 12 + 64n, one column with no divider, blocks at 56 and 280 wide at their Figma tops and heights, Continue to booking at 1467, the note at 1535, content 1575 high.
+  - 390px against 671:9169 and 671:9241: banner 66 and 46 high, the End field 108 and the Date field 92 with their messages, the sections 90 and 70 lower, content 1703 and 1667 high, no Selected block, `role="alert"`, `aria-invalid` and the message tied to its field.
+  - Continue to booking with JavaScript on and off: a free slot to `Bookings/Create` and, with `bookingId`, to `Bookings/Edit/{bookingId}`; a taken slot (B-103 tomorrow against the seeded Project planning, 10:00–11:30) with the banner, the values kept and no field message, then corrected and continued; End before Start through the dropdowns. With JavaScript the changed dropdown reloads without `continue`, at `#availability`, 24 below the window top; without it nothing changes until Continue.
+  - Overlap edges on B-103 tomorrow by address: 10:00–11:00, 11:00–12:00, 09:00–10:30 and 09:00–12:00 taken; 09:00–10:00 and 11:30–12:00 free.
+  - Start passed today (run at about 20:45 campus time): banner and Start message on Continue; a plain visit shows no error.
+  - Address values with `continue=true`: times outside the hours, an off-step start, nothing sent, unreadable values, a past date with a bad range. Plain visits: no values (the same default as Book a room), a past or unreadable date, a later day without times, end before start, a date 40 days ahead, a taken time.
+  - 404 for ids 999, 0, -1, `abc`, a missing id, and an unknown id with valid values and `continue=true`.
+  - Book a room → View room → back keeps the date, times and `bookingId`.
+  - The variant database: no Equipment section for a room without equipment; a 30-minute block 25 high with the title only and its time kept for screen readers.
+  - Widths 360, 390, 767, 768, 1023, 1024, 1280, 1440 and 1920, default and error state: no horizontal scroll, nothing outside its column; the 600 column at 768 with the back row full width; the 680 column on desktop with the 32/40 h1 and 20px section titles.
+  - Keyboard at 390: logo, menu, back link, Date, Start, End, Continue to booking, each with a focus ring.
+  - axe 4.10.2: no violations on five states (default, time error, past date, taken, everything missing) at 390, 768 and 1440px.
+  - No console errors, failed requests or error responses other than the expected 404 from the booking form's address.
+- Screenshots at 390, 768 and 1440px were compared by eye with the three Figma frames; they differed in live data and in the hour label colour, which Figma has since aligned.
+- Regression on Book a room, with the step 4 scripts: part 2 passes (95), part 4 passes (63, with the renamed note class), part 3 passes 91 of 94 with the same three intended differences as in the step 4 record.
+- The design skill's rendered detector on the time error state: two findings, both from the approved design (DM Sans, the 14px and 16px type steps); nothing to act on.
+- The developer reviewed, built, ran and tested the step: clean.
+- After the far-date fix (built into a separate output folder, because the developer's app was running; 0 warnings, 0 errors):
+  - Before the fix six of nine probed addresses gave a 500 (Book a room with 1, 30 and 31 Dec 9999 and with `month=9999-12`; the room page with 31 Dec 9999, with and without `continue`); after it none does.
+  - Rules: nine more cases (9999-12-01, -30 and -31 count as missing, 9999-11-30 is still usable, `Resolve` falls back to today). All 46 pass.
+  - Browser script, 17 more checks for `9999-12-30` and `9999-12-31`: Book a room shows today with the times kept (mobile list and desktop stepper); a room page visit shows today with no error; Continue to booking shows "Choose a date." as banner and field message with the blank option, the times kept and today's timeline; `date=9999-12-01`, `month=9999-12` and Filter rooms answer 200; `9999-11-30` still goes on to the booking form. All 166 pass.
+  - Regression rerun: part 2 passes (95), part 4 passes (63), part 3 passes 91 of 94 with the same three intended differences.
+
+**Not tested:** Firefox, Safari and real devices (so the reload on change with arrow keys and the fragment were only run in Chromium); a screen reader and 200% zoom; the tablet walkthrough frame (tablet was checked against the breakpoint rule); a pixel overlay against Figma; the past date through a page really left open past midnight (checked by address); a machine set to another time zone than the campus one.
 
 ## Checks for completion
 On a fresh database (delete `BookingRoom.db*` first):

@@ -34,4 +34,8 @@ public record TimelineBlockModel(
 
 // Model for the _TimelineGrid partial: the hour labels and one column of blocks per room.
 // ColumnCount is how many columns the grid has; the columns after the last room stay empty.
-public record TimelineGridModel(IReadOnlyList<RoomTimelineModel> Rooms, int ColumnCount);
+public record TimelineGridModel(IReadOnlyList<RoomTimelineModel> Rooms, int ColumnCount)
+{
+    // The line at each column's left edge. Off on the room page, where the one column has no neighbour.
+    public bool Dividers { get; init; } = true;
+}

@@ -172,6 +172,126 @@ public class RoomsController : Controller
             resultsHref: BookRoomHref(fields)));
     }
 
+    // Room page, mobile and tablet (screen 01f/g and its time and past-date error states): one room with the
+    // chosen date and times, the day's timeline and Continue to booking. Desktop has no link to it, but the
+    // address works at any width. The page is one GET form, so every state has its own address and nothing is saved.
+    // - A plain visit, or a reload after a changed dropdown, cleans the date and times up like Book a room does
+    //   and shows no error.
+    // - Continue to booking (continue=true) checks the values as sent with the shared validator, then that the
+    //   room is free. Problems show here with the values kept; otherwise it goes on to the booking form.
+    public async Task<IActionResult> Details(int id, RoomPageInput q)
+    {
+        var campusNow = CampusTimeConversion.TryToConvertToCampusTime(DateTime.UtcNow);
+        var today = DateOnly.FromDateTime(campusNow);
+
+        // A date too far ahead to work with counts as unreadable: the page treats it as not sent, so a visit
+        // falls back to today and Continue to booking answers "Choose a date." with the blank option.
+        q.Date = BookingTimeOptions.Readable(q.Date);
+
+        var errors = new List<BookingTimeError>();
+        if (q.Continue)
+        {
+            errors = BookingTimeValidator.Validate(q.Date, q.Start, q.End, campusNow);
+        }
+        else
+        {
+            (q.Date, q.Start, q.End) = BookingTimeOptions.Resolve(q.Date, q.Start, q.End, campusNow);
+        }
+
+        // The room with the chosen campus day's bookings. Without a usable date the timeline shows today.
+        // An unknown id (also a missing or unreadable one, which binds as 0) is a 404 whatever else was sent.
+        var day = q.Date ?? today;
+        var (dayStartUtc, dayEndUtc) = CampusTimeConversion.CampusDayTimelineRange(day);
+        var room = await _roomRepository.GetRoomWithBookings(id, dayStartUtc, dayEndUtc);
+        if (room == null)
+        {
+            return NotFound();
+        }
+
+        // The chosen time counts as a selection when it passed the checks and is a real range. Then it is
+        // compared with the day's bookings, with the same overlap rule as Book a room. This is for display and
+        // for stopping early; the repository checks again when the booking is saved.
+        (TimeOnly Start, TimeOnly End)? selection = errors.Count == 0 && q.Start is TimeOnly start && q.End is TimeOnly end && end > start
+            ? (start, end)
+            : null;
+        var isFree = selection is (var slotStart, var slotEnd)
+            && CampusTimeConversion.TryConvertToUtc(day.ToDateTime(slotStart), out var startUtc)
+            && CampusTimeConversion.TryConvertToUtc(day.ToDateTime(slotEnd), out var endUtc)
+            && RoomSearchBuilder.IsFree(room, startUtc, endUtc);
+
+        // Valid and free: on to Add booking details, or back to the edit form of the booking whose room is being
+        // changed. The date and times go along in both cases, because they may have been changed on this page.
+        if (q.Continue && errors.Count == 0 && isFree)
+        {
+            return LocalRedirect(BookingHref(q.BookingId,
+            [
+                new("roomId", room.RoomId.ToString()),
+                new("date", BookingTimeOptions.Value(q.Date!.Value)),
+                new("start", BookingTimeOptions.Value(q.Start!.Value)),
+                new("end", BookingTimeOptions.Value(q.End!.Value))
+            ]));
+        }
+
+        // The form helpers show what ModelState holds before they look at the model (see Index), so it is reset
+        // to the values this page uses. Then each error goes under its field.
+        ModelState.Clear();
+        ShowInForm(nameof(q.Date), q.Date is DateOnly shownDate ? BookingTimeOptions.Value(shownDate) : "");
+        ShowInForm(nameof(q.Start), q.Start is TimeOnly shownStart ? BookingTimeOptions.Value(shownStart) : "");
+        ShowInForm(nameof(q.End), q.End is TimeOnly shownEnd ? BookingTimeOptions.Value(shownEnd) : "");
+        foreach (var error in errors)
+        {
+            ModelState.AddModelError(error.Field.ToString(), error.Message);
+        }
+
+        // The banner: the date and time problem, or the room being taken at an otherwise valid time.
+        // A visit that is not Continue to booking has none.
+        var bannerText = errors.Count > 0 ? BookingTimeValidator.Banner(errors)
+            : q.Continue ? BookingTimeValidator.RoomUnavailable
+            : null;
+
+        // The timeline: this room as the one column, with the Selected block only while the chosen time is free.
+        var dateText = BookingDisplay.DateText(day.ToDateTime(TimeOnly.MinValue));
+        var roomModel = RoomSearchBuilder.ToRoomModel(room, isFree, Url.Action(nameof(Details), new { id = room.RoomId })!) with
+        {
+            Blocks = RoomSearchBuilder.ToBlocks(room, day, isFree ? selection : null),
+            BlocksLabel = $"{room.Name}, {dateText}"
+        };
+
+        // Back to Book a room with what this page holds; Book a room cleans the values up itself.
+        var backFields = new List<KeyValuePair<string, string?>>();
+        if (q.Date is DateOnly backDate) backFields.Add(new("date", BookingTimeOptions.Value(backDate)));
+        if (q.Start is TimeOnly backStart) backFields.Add(new("start", BookingTimeOptions.Value(backStart)));
+        if (q.End is TimeOnly backEnd) backFields.Add(new("end", BookingTimeOptions.Value(backEnd)));
+        if (q.BookingId is int bookingId) backFields.Add(new("bookingId", bookingId.ToString()));
+
+        return View(new RoomPageViewModel
+        {
+            RoomId = room.RoomId,
+            Title = $"Room {room.Name}",
+            Back = new BackLinkModel("Book a room", BookRoomHref(backFields)),
+            Banner = bannerText == null ? null : new BannerModel(BannerType.Error, bannerText),
+            Location = new InfoListModel(
+            [
+                new("campus-and-area", room.Campus),
+                new("building-and-floor", $"{room.Building} · Floor {room.Floor}"),
+                new("seat", $"{room.Capacity} {(room.Capacity == 1 ? "seat" : "seats")}")
+            ])
+            { Compact = true, Dividers = false },
+            Equipment = roomModel.Equipment.Count == 0 ? null : new InfoListModel(
+                roomModel.Equipment.Select(item => new InfoRowModel(EquipmentOptions.IconId(item), item)).ToList())
+            { Title = "Equipment" },
+            Input = q,
+            // After a failed Continue to booking the dropdowns keep what was sent: a past date and a time outside
+            // the hours stay as options, and a missing value shows the blank option.
+            DateOptions = q.Date is DateOnly chosenDate
+                ? RoomSearchBuilder.DateOptions(chosenDate, campusNow)
+                : RoomSearchBuilder.WithBlank(RoomSearchBuilder.DateOptions(today, campusNow)),
+            StartOptions = RoomSearchBuilder.TimeOptions(BookingTimeOptions.StartTimes, q.Start),
+            EndOptions = RoomSearchBuilder.TimeOptions(BookingTimeOptions.EndTimes, q.End),
+            Timeline = new TimelineGridModel([roomModel], 1) { Dividers = false }
+        });
+    }
+
     // The buildings on a campus, for the Building dropdown (site.js asks for them when Campus changes).
     // A JSON array of names; no ids or other room data leave the server.
     public async Task<IActionResult> Buildings(string? campus)
@@ -239,18 +359,22 @@ public class RoomsController : Controller
     // Continue to booking on the desktop selection bar. Desktop has no room page, so it goes straight to
     // Add booking details with the selected room, date and times; the form checks them (spec 03, validation).
     // While a room is being changed for an existing booking, it goes back to that booking's edit form with the room.
-    // Both arrive in later build steps (6 and 8), so the addresses are written out here for now.
     private string ContinueHref(RoomSearchInput q)
     {
         var fields = RoomSearchBuilder.Fields(q);
-        return q.BookingId is int bookingId
-            ? Url.Content($"~/Bookings/Edit/{bookingId}") + QueryString.Create(RoomSearchBuilder.Only(fields, "roomId"))
-            : Url.Content("~/Bookings/Create") + QueryString.Create(RoomSearchBuilder.Only(fields, "roomId", "date", "start", "end"));
+        return BookingHref(q.BookingId, q.BookingId != null
+            ? RoomSearchBuilder.Only(fields, "roomId")
+            : RoomSearchBuilder.Only(fields, "roomId", "date", "start", "end"));
     }
 
+    // Where Continue to booking leads, from the desktop selection bar and from the room page: Add booking details,
+    // or the edit form of the booking whose room is being changed. Both arrive in later build steps (6 and 8),
+    // so the addresses are written out here for now.
+    private string BookingHref(int? bookingId, IEnumerable<KeyValuePair<string, string?>> fields) =>
+        Url.Content(bookingId is int id ? $"~/Bookings/Edit/{id}" : "~/Bookings/Create") + QueryString.Create(fields);
+
     // The room page for one room, with the chosen date and times (and the booking being changed, when there is one).
-    // Rooms/Details arrives in build step 5, so the address is written out here for now.
     private string RoomPageHref(int roomId, RoomSearchInput q) =>
-        Url.Content($"~/Rooms/Details/{roomId}")
+        Url.Action(nameof(Details), new { id = roomId })
         + QueryString.Create(RoomSearchBuilder.Only(RoomSearchBuilder.Fields(q), "date", "start", "end", "bookingId"));
 }

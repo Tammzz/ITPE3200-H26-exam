@@ -6,8 +6,9 @@
      They are a visual scale, hidden from screen readers, because every block states its own time.
      Inside the desktop frame the CSS hides the last row (22:00), where the frame's bottom line ends the day.
    - Each room column is a list of its blocks, named after the room and date. A room with no blocks has no list.
-   - Columns after the last room are empty and keep their divider and the hour lines. *@
-<div class="timeline-grid">
+   - Columns after the last room are empty and keep their divider and the hour lines.
+   - Dividers = false (the room page) leaves out the line at each column's left edge. *@
+<div class="timeline-grid@(Model.Dividers ? null : " timeline-grid-plain")">
     <div class="timeline-hours" aria-hidden="true">
         @foreach (var hour in BookingTimeOptions.HourMarks)
         {

@@ -1509,6 +1509,11 @@
     box-shadow: inset 0.5px 0 0 var(--color-border);
   }
 
+  /* The room page's grid has one column and no line at its left edge. */
+  .timeline-grid-plain .timeline-column {
+    box-shadow: none;
+  }
+
   /*
     Block (Figma Timeline / Event). Booked is the base style. The view passes two numbers: --event-start
     (hours after 08:00) and --event-length (hours). A block stays 3px clear of the hour lines above and below
@@ -1633,7 +1638,9 @@
     min-width: 0;
   }
 
-  .selection-bar-note {
+  /* "Nothing is reserved yet.": the muted Caption note next to Continue to booking, on the selection bar
+     and on the room page. */
+  .reserve-note {
     font-size: var(--text-caption);
     line-height: var(--text-caption--line-height);
     color: var(--color-muted);
@@ -1687,6 +1694,39 @@
   .room-result-action {
     display: flex;
     justify-content: flex-end;
+  }
+
+  /*
+    Room page, mobile and tablet (Figma MVC screens / room): banner, room identity, Equipment, Availability,
+    Continue to booking and its note, a section gap apart. The form holds the last three, so it repeats the gap.
+  */
+  .room-page,
+  .room-booking {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-section-gap);
+  }
+
+  /* Room identity (Figma Room / Identity): the h1 with the location and seats rows under it. */
+  .room-identity {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-page-title-gap);
+  }
+
+  /* Availability: the heading, Date, Start and End, then the day's timeline. A reload after a changed dropdown
+     opens at this section (the form's fragment), a screen padding below the top of the window. */
+  .room-availability {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-12);
+    scroll-margin-top: var(--spacing-screen-padding);
+  }
+
+  /* An h2 that looks like Heading 3, the same as the Equipment title above it. */
+  .room-availability-title {
+    font-size: var(--text-heading-3);
+    line-height: var(--text-heading-3--line-height);
   }
 
   /* Filter rooms page (Figma MVC screens / room filters): the title, then the filters. */

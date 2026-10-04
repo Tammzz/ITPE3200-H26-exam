@@ -174,3 +174,16 @@ document.documentElement.classList.add("js");
         }
     });
 })();
+
+// Room page: Date, Start and End have no button of their own, so a change reloads the page and the timeline
+// shows the chosen day and time. The form is sent without a submit button, which leaves out Continue to
+// booking's own value: the reload only refreshes the page and checks nothing.
+// Without JavaScript the timeline stays as it is until Continue to booking, which checks the new values.
+(function () {
+    const form = document.querySelector("[data-room-time]");
+    if (!form) return;
+
+    form.addEventListener("change", function (event) {
+        if (event.target.matches("select")) form.requestSubmit();
+    });
+})();

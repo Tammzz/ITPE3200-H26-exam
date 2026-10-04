@@ -31,27 +31,9 @@ public static class RoomSearchBuilder
     {
         var today = DateOnly.FromDateTime(campusNow);
 
-        // A missing or past date becomes today. Past dates are never linked, so they only come from a typed address.
-        DateOnly? date = input.Date is DateOnly given && given >= today ? given : null;
-
-        // Times must be on the 30-minute lists. A time that is not counts as missing, like on the booking form.
-        var hasTimes = input.Start is TimeOnly start && BookingTimeOptions.StartTimes.Contains(start)
-            && input.End is TimeOnly end && BookingTimeOptions.EndTimes.Contains(end);
-
-        if (hasTimes)
-        {
-            input.Date = date ?? today;
-        }
-        else if (date > today)
-        {
-            // A later day with no times starts with that day's first two hours.
-            input.Date = date;
-            (input.Start, input.End) = BookingTimeOptions.FirstSlot;
-        }
-        else
-        {
-            (input.Date, input.Start, input.End) = BookingTimeOptions.DefaultSelection(campusNow);
-        }
+        // Date and times: the same clean-up as the room page (a past date becomes today, times off the
+        // 30-minute lists come from the default).
+        (input.Date, input.Start, input.End) = BookingTimeOptions.Resolve(input.Date, input.Start, input.End, campusNow);
 
         // Filters: blank text means "not chosen". Minimum seats must be one of the dropdown's choices and equipment
         // one of the known names (kept in their fixed order), so the filter controls can always show what is applied.
@@ -74,7 +56,8 @@ public static class RoomSearchBuilder
         var chosen = input.Date ?? today;
         var hasMonth = DateOnly.TryParseExact(input.Month, "yyyy-MM", CultureInfo.InvariantCulture, DateTimeStyles.None, out var month);
         var current = new DateOnly(today.Year, today.Month, 1);
-        return hasMonth && month >= current ? month : new DateOnly(chosen.Year, chosen.Month, 1);
+        // A month too far ahead to have a next month counts as unreadable, like the chosen date itself.
+        return hasMonth && month >= current && month <= BookingTimeOptions.LatestDate ? month : new DateOnly(chosen.Year, chosen.Month, 1);
     }
 
     // How a calendar month is written in the query string.
@@ -211,8 +194,10 @@ public static class RoomSearchBuilder
     public static List<KeyValuePair<string, string?>> Without(IEnumerable<KeyValuePair<string, string?>> fields, params string[] names) =>
         fields.Where(field => !names.Contains(field.Key)).ToList();
 
-    // Options for the Date dropdown: today and the following days, plus the chosen date when it lies further ahead
-    // (it can come from the desktop calendar or a typed address), so the dropdown always shows the date in use.
+    // Options for the Date dropdown: today and the following days, plus the chosen date when it lies outside them,
+    // so the dropdown always shows the date in use. A later date can come from the desktop calendar or a typed
+    // address. A past date only reaches the room page's error state (a page left open overnight), where the
+    // field keeps it next to its message.
     public static List<SelectListItem> DateOptions(DateOnly selected, DateTime campusNow)
     {
         var today = DateOnly.FromDateTime(campusNow);
@@ -220,6 +205,10 @@ public static class RoomSearchBuilder
         if (selected > dates[^1])
         {
             dates.Add(selected);
+        }
+        else if (selected < today)
+        {
+            dates.Insert(0, selected);
         }
 
         return dates
@@ -230,6 +219,28 @@ public static class RoomSearchBuilder
     // Options for a Start or End dropdown ("14:00").
     public static List<SelectListItem> TimeOptions(IReadOnlyList<TimeOnly> times) =>
         times.Select(time => new SelectListItem(BookingTimeOptions.Value(time), BookingTimeOptions.Value(time))).ToList();
+
+    // Options for a Start or End dropdown that must also show what was sent, after Continue to booking failed.
+    // A time on the list needs nothing extra. A time outside 08:00–22:00 is kept as an option, so the field
+    // shows the value its message is about. Anything else counts as missing and gets the blank option.
+    public static List<SelectListItem> TimeOptions(IReadOnlyList<TimeOnly> times, TimeOnly? submitted)
+    {
+        var options = TimeOptions(times);
+        if (submitted is not TimeOnly time || (!times.Contains(time) && BookingTimeOptions.IsInsideHours(time)))
+        {
+            return WithBlank(options);
+        }
+
+        if (!times.Contains(time))
+        {
+            var kept = new SelectListItem(BookingTimeOptions.Value(time), BookingTimeOptions.Value(time));
+            options.Insert(time < BookingTimeOptions.Opening ? 0 : options.Count, kept);
+        }
+        return options;
+    }
+
+    // A blank first option for a dropdown whose value is missing, as on the booking form's empty state.
+    public static List<SelectListItem> WithBlank(IEnumerable<SelectListItem> options) => WithPlaceholder("", options);
 
     // The model for the filter controls. The three lists come from the repository and are already narrowed to the
     // chosen campus and building, so a child list is empty until its parent is chosen.

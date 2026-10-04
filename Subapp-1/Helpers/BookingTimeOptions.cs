@@ -3,7 +3,7 @@ using System.Globalization;
 namespace RoomBooking.Helpers;
 
 // The times a booking can use, in campus time: 30-minute steps inside the university hours, 08:00 to 22:00
-// (spec 03, decision 4). Shared by Book a room now and by the room page and booking forms later.
+// (spec 03, decision 4). Shared by Book a room and the room page now, and by the booking forms later.
 public static class BookingTimeOptions
 {
     public static readonly TimeOnly Opening = new(8, 0);
@@ -51,6 +51,43 @@ public static class BookingTimeOptions
         var end = Math.Min(start + DefaultLengthMinutes, closing);
         return (today, TimeOnly.MinValue.AddMinutes(start), TimeOnly.MinValue.AddMinutes(end));
     }
+
+    // The last date the pages can work with. They need the day after it (where the day ends, Next day) and the
+    // month after it (the calendar's Next month), and neither exists at the very end of year 9999.
+    public static readonly DateOnly LatestDate = DateOnly.MaxValue.AddMonths(-1);
+
+    // A date from the address as the pages can use it. One later than LatestDate counts as unreadable, the same
+    // as a date that could not be read at all: a visit falls back to today and a booking gets "Choose a date.".
+    public static DateOnly? Readable(DateOnly? date) => date is DateOnly given && given <= LatestDate ? given : null;
+
+    // The date and times a page shows for what its address holds, so the dropdowns always have a matching option.
+    // Shared by Book a room and the room page (a visit, not Continue to booking, which validates instead).
+    // A missing, unreadable or past date becomes today. A start or end that is missing or not on the 30-minute lists
+    // counts as missing, and both times then come from the default: the first two hours on a later day,
+    // otherwise DefaultSelection. End not after start is kept; the pages handle that themselves.
+    public static (DateOnly Date, TimeOnly Start, TimeOnly End) Resolve(DateOnly? date, TimeOnly? start, TimeOnly? end, DateTime campusNow)
+    {
+        var today = DateOnly.FromDateTime(campusNow);
+
+        // Past dates are never linked, so they only come from a typed address.
+        DateOnly? usableDate = Readable(date) is DateOnly given && given >= today ? given : null;
+
+        if (start is TimeOnly chosenStart && StartTimes.Contains(chosenStart)
+            && end is TimeOnly chosenEnd && EndTimes.Contains(chosenEnd))
+        {
+            return (usableDate ?? today, chosenStart, chosenEnd);
+        }
+
+        if (usableDate is DateOnly laterDay && laterDay > today)
+        {
+            return (laterDay, FirstSlot.Start, FirstSlot.End);
+        }
+
+        return DefaultSelection(campusNow);
+    }
+
+    // Inside the university hours, 08:00 to 22:00 with both ends included.
+    public static bool IsInsideHours(TimeOnly time) => time >= Opening && time <= Closing;
 
     private static int MinutesIntoDay(TimeOnly time) => time.Hour * 60 + time.Minute;
 
