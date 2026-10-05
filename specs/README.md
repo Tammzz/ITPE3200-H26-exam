@@ -1,6 +1,11 @@
 # Specs
 
-One spec per task: its goal, what was built, and the checks that were run.
+A spec is a short document for one task. It says what the task is, who owns it, what was built and which checks were run.
+
+We write specs to keep ourselves accountable:
+- **Everyone's work is visible:** Each of us can see what the others did and how they did it.
+- **Nothing is done until it is checked:** A task counts as finished when the boxes in its checklist are ticked.
+- **The delivery is covered:** Together, the specs show that every requirement is met and that the quality gate is passed.
 
 ## Phase 01: Subapp 1 V1 · basic MVC
 

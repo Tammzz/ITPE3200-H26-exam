@@ -2,6 +2,11 @@
 
 Where each document is, what it holds and which part of the project it belongs to.
 
+How we work with them:
+- **Plan first:** each phase starts with a plan that sets the scope, the owners and the quality gate.
+- **One spec per task:** the owner writes down what was built and ticks each check as it is run.
+- **Close the phase:** the team reviews the result against the gate. What we leave for later goes on the full project checklist, so it is not forgotten.
+
 | Document | What it holds | Belongs to |
 | --- | --- | --- |
 | [README](../README.md) | How to run the app, the Figma links and the current status. | The whole project |
