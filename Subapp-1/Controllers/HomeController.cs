@@ -1,8 +1,6 @@
-using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using RoomBooking.DAL;
 using RoomBooking.Helpers;
-using RoomBooking.Models;
 using RoomBooking.ViewModels;
 
 namespace RoomBooking.Controllers;
@@ -38,9 +36,36 @@ public class HomeController : Controller
         return View(new DashboardViewModel(DemoStudent.Name, nextCard, upcoming.Count));
     }
 
+    // Something went wrong (screen 14), at /Home/Error. UseExceptionHandler runs a failed request again here.
+    // It keeps the original HTTP method, so the action has no [HttpGet]: a failed POST must reach it too.
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-    public IActionResult Error()
+    public IActionResult Error() => ErrorPage();
+
+    // The page for an error status that arrives without a page of its own, at /Home/StatusPage?code=404.
+    // UseStatusCodePagesWithReExecute sends the status here (spec 03, Error hand-off). 404 shows Page not
+    // found (screen 13); any other error status shows Something went wrong. No [HttpGet], as on Error.
+    // The code is read from the query only, so a field in a failed form post can never replace it.
+    [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+    public IActionResult StatusPage([FromQuery] int code)
     {
-        return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+        // A visit without an error status (the address typed by hand) is itself a page that doesn't exist.
+        if (code is < 400 or > 599) code = StatusCodes.Status404NotFound;
+
+        // The middleware keeps the original status; setting it here as well gives a direct visit the same answer.
+        Response.StatusCode = code;
+        return code == StatusCodes.Status404NotFound ? View("NotFound") : ErrorPage();
+    }
+
+    // The Something went wrong view with its "Try again" address: the page the student came from when it is
+    // a page on this site, otherwise My bookings (ReturnAddress).
+    private IActionResult ErrorPage()
+    {
+        // The exception handler has already set 500 and an error status keeps its own code. Only a direct
+        // visit to /Home/Error arrives without one; it answers 500 instead of 200.
+        if (Response.StatusCode < 400) Response.StatusCode = StatusCodes.Status500InternalServerError;
+
+        var tryAgain = ReturnAddress.FromReferrer(Request.Headers.Referer, Request.Scheme, Request.Host.Value ?? "",
+            fallback: Url.Action("Index", "Bookings")!);
+        return View("Error", new ErrorPageModel(tryAgain));
     }
 }

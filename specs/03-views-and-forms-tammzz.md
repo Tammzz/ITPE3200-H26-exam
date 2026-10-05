@@ -2,7 +2,7 @@
 
 Author: @Tammzz
 
-Status: **in progress.** Steps 1 (Foundation), 2 (Shared partials), 3 (Dashboard), 4 (Book a room), 5 (Room page), 6 (Create booking), 7 (My bookings) and 8 (Details, edit, delete) are built, checked and committed; each has a record below. Steps 9 and 10 are not started. Decisions confirmed (end of this spec). Built one step at a time when asked; the developer commits.
+Status: **in progress.** Steps 1 (Foundation), 2 (Shared partials), 3 (Dashboard), 4 (Book a room), 5 (Room page), 6 (Create booking), 7 (My bookings), 8 (Details, edit, delete) and 9 (Error pages) are built, checked and committed; each has a record below. Step 10 is not started. Decisions confirmed (end of this spec). Built one step at a time when asked; the developer commits.
 
 ## Goal and boundary
 Build every Subapp 1 screen in Figma as server-rendered Razor views on the spec 02 repositories, matching the designs pixel for pixel at mobile, tablet and desktop widths.
@@ -83,8 +83,8 @@ Figma file `ATUGcwwUfPj8JXYPEdyhM9`. Open a node with `https://www.figma.com/des
 | 10 | No bookings | 207:4937 | 761:21576 | `GET /Bookings` (empty) | `Bookings/Index` |
 | 11 | Room unavailable | 207:4938 | 761:21750 | `POST /Bookings/Create` (clash) | `Bookings/Create` |
 | 12 | After deletion | 857:41269 | 761:21988 | `/Bookings` after the toast is dismissed | `Bookings/Index` |
-| 13 | Page not found | 863:43907 | 863:43966 | any 404 | `Shared/NotFound` |
-| 14 | Something went wrong | 863:44014 | 863:44073 | unhandled exception | `Shared/Error` |
+| 13 | Page not found | 863:43907 | 863:43966 | any 404 (`/Home/StatusPage?code=404`) | `Shared/NotFound` |
+| 14 | Something went wrong | 863:44014 | 863:44073 | unhandled exception (`/Home/Error`), any other error status (`/Home/StatusPage?code=…`) | `Shared/Error` |
 | — | Mobile menu | 659:9071 | (top nav) | — | `_Header` |
 
 Remove the template Privacy page and its links.
@@ -102,6 +102,10 @@ Controllers call the spec 02 repositories through their interfaces. Times arrive
 | Action | Repository calls | Notes |
 |---|---|---|
 | `Index` (Dashboard) | `GetBookings` (Upcoming, `DemoStudent.Name`) | Greeting "Hi, Miya Cruz", the two actions, "Next booking" = the first upcoming booking, "View all (n)" = upcoming count. No upcoming → the 00b empty state. |
+| `Error` | — | Something went wrong (14) with status 500. The exception handler runs a failed request again here. "Try again" comes from `ReturnAddress` (step 9 record). |
+| `StatusPage(code)` | — | The page for an error status that has no page of its own: 404 → Page not found (13), any other error status → Something went wrong, each with its status kept. A `code` outside 400–599 counts as 404. |
+
+Neither error action has `[HttpGet]`: both middlewares run the request again with its original method, so a failed POST must reach them too.
 
 **RoomsController**
 | Action | Repository calls | Notes |
@@ -148,6 +152,7 @@ In `ViewModels/`. Forms bind input models only; display models are built by the 
 | `SelectionModel` | `string Text` ("B-103 · Thu, 1 Oct 2026 · 14:00–16:00"), `string ContinueHref`, `string Note` ("Nothing is reserved yet.", or the edit note). |
 | `BookingListViewModel` | `BookingTab Tab`, `string? Search`, `string Range` (`any`/`week`), `bool FiltersOpen`, `List<BookingCardModel> Items`, `string CountText`, `BookingTabsModel Tabs`, the Date range options, `FiltersHref`, `ClearSearchHref`, `ClearFiltersHref`, `MessagePanelModel? Empty`. |
 | `BookingDetailsModel` | `int BookingId`, `BackLinkModel Back`, `InfoListModel Info` (the booking title as its heading; organiser, room, location, date and time, and the description when there is one), `FloorPlanModel Directions`, `EditHref`, `DeleteHref`, `MessagePanelModel? DeleteDialog` with `KeepHref`, `bool ShowDeleteDialog`. |
+| `ErrorPageModel` | `string TryAgainHref` (the referring page on this site, otherwise My bookings). |
 | `BannerModel`, `MessagePanelModel`, `ToastModel` | text, type and actions for the shared partials. |
 
 ## Components → code
@@ -286,10 +291,38 @@ Validation is server-side (Data Annotations, ModelState and controller checks fo
 The room page has no title field, so a missing date or time there uses its field message as the banner (several missing values: "Check the highlighted fields."). This only happens with a typed address, because the dropdowns always send a value.
 
 ## Error hand-off (@Tarmiya)
-- This task provides `Views/Shared/NotFound.cshtml` (13) and `Views/Shared/Error.cshtml` (14) on the normal layout, nav state None.
-- Controllers return `NotFound()` for unknown ids and not-found results. Expected results (clash, validation) never throw.
-- Tara wires `UseStatusCodePagesWithReExecute` to NotFound, `UseExceptionHandler` to Error, and the logging. Controllers take `ILogger<T>` in the constructor so log calls can be added without changing signatures.
-- "Try again" on the 500 page goes back to the referring page when known, otherwise My bookings.
+The two error pages are built. What is left is one line in `Program.cs`, the logging and your tests.
+
+**What is ready**
+1. **Page not found** (`Views/Shared/NotFound.cshtml`) and **Something went wrong** (`Views/Shared/Error.cshtml`), as designed in Figma, on the normal layout with no nav item highlighted.
+2. Two actions in `HomeController` that show them:
+   - `/Home/Error` shows Something went wrong and answers 500.
+   - `/Home/StatusPage?code=404` shows Page not found and answers 404. Any other error code (`?code=400`, `?code=503`) shows Something went wrong and answers with that code.
+3. Both pages can be opened at those addresses today, before anything is wired.
+4. "Try again" leads back to the page the student came from (the `Referer` header), but only when that page is on our own site. Otherwise it leads to My bookings. The rule is one function, `ReturnAddress.FromReferrer` in `Helpers/ReturnAddress.cs`. It takes plain strings, so it can be unit tested without a web request.
+5. Controllers return `NotFound()` for unknown ids and not-found results. Expected results (a clash, a validation error) never throw. Every controller already takes an `ILogger<T>`.
+
+**What you wire**
+1. In `Program.cs`, add this line after the two `if` blocks and before `app.UseRouting()`, outside the `if`, so it runs in every environment:
+   `app.UseStatusCodePagesWithReExecute("/Home/StatusPage", "?code={0}");`
+   Until then every 404 is an empty page.
+2. Leave `app.UseExceptionHandler("/Home/Error");` as it is. Outside Development an exception already shows Something went wrong. In Development you still get the developer exception page, which is what we want while developing.
+3. Add the logging where you want it. `HomeController` has `_logger`. In `Error()`, `HttpContext.Features.Get<IExceptionHandlerPathFeature>()` gives the exception and the address that failed. In `StatusPage`, `HttpContext.Features.Get<IStatusCodeReExecuteFeature>()` gives the original address. I have not run these two calls.
+4. Do not add `[HttpGet]` to `Error` or `StatusPage`. The middleware runs a failed request again with its original method, so a failed POST has to reach them too.
+
+**How to check it**
+1. Run the app as usual and open `/Bookings/Details/999` and `/nope`. Each should show Page not found. In the browser's Network tab the status should be 404, not 200.
+2. Post a form without its antiforgery token (delete the hidden `__RequestVerificationToken` field in the developer tools, then submit). It should show Something went wrong with status 400.
+3. To see the 500 page from a real exception, add `throw new InvalidOperationException("test");` as the first line of an action (for example `RoomsController.Index`) and run outside Development:
+   `dotnet run --project Subapp-1/RoomBooking.csproj --launch-profile http -- --environment Production`
+   The terminal should say `Hosting environment: Production`. Open the Dashboard and click Book a room: you get Something went wrong with status 500, and Try again leads back to the Dashboard. Type the same address straight into the address bar instead and Try again leads to My bookings. Remove the `throw` afterwards.
+4. In that Production run the page can show without its styling, because `dotnet run` is not a published build. That is the run, not the page. For the real look, publish and run the published copy: `dotnet publish Subapp-1/RoomBooking.csproj -o <folder>`, then `dotnet RoomBooking.dll` inside that folder. It runs as Production and starts with its own new database.
+
+**Things to know**
+1. **"Nothing was saved" is not guaranteed.** The 500 page says "We couldn't finish your request, and nothing was saved." That is true when the request fails before or during the save. If an exception were thrown after a save had gone through, the text would be wrong. From reading the three saving actions (`Create`, `Edit` and `Delete` POST in `BookingsController`), only the toast message and the redirect follow a successful save, but I have not tested this case. Please check it, and tell me if you find a way to get the error page after a save.
+2. **A GET to an address that only accepts POST** (for example `/Bookings/Review` typed into the address bar) answers 404 with Page not found when run with `dotnet run`, and 405 with Something went wrong from a published build.
+3. A missing file under `wwwroot` also gets the Page not found page.
+4. "Try again" never points at Check your booking or at a booking form that was shown again after an error. Those pages only exist as the answer to a form post, so a link cannot open them. They lead to My bookings instead. If you add an action that only accepts POST, add its address to the list in `ReturnAddress`.
 
 ## Build steps
 Each step ends with a build, a check at 390, 768 and 1440px against the Figma nodes, and a short record in this spec. The developer commits after each step.
@@ -304,7 +337,7 @@ Status: 🟢 done · 🟠 pending. Update the dot when a step is built, checked 
 6. 🟢 **Create booking:** Add booking details, validation states, Check your booking, Room unavailable, Room reserved (ticket and `_FloorPlan`).
 7. 🟢 **My bookings:** tabs, search, filters, empty and no-match states, toasts. Extra check for this step: confirm a screen reader announces the toast on page load.
 8. 🟢 **Details, edit, delete:** recovery states, Change room, delete dialog, deleted and after-deletion states.
-9. 🟠 **Error pages:** NotFound and Error; hand over to Tara.
+9. 🟢 **Error pages:** NotFound and Error; hand over to Tara.
 10. 🟠 **Final pass:** keyboard, labels, contrast, focus, no horizontal scroll, the checks below. Extra checks for this step: on Book a room, Enter in a field never opens Filters in Firefox or Safari. Arrow keys on a closed dropdown reload the page on desktop Book a room (Start, End) and on the room page (Date, Start, End), because a change submits the form; check how that behaves with the keyboard in Chrome, Firefox and Safari. Enter in a field submits Add booking details and Edit booking in Firefox and Safari (their first submit button is hidden visually).
 
 ### Step 1 record (Foundation)
@@ -637,6 +670,40 @@ Built in four parts: (1) Booking details and ownership, (2) Edit booking, (3) Ch
 - 626 browser checks: Booking details, every Edit rule and banner, a real save and a conflict, both Change room journeys with Cancel, draft mismatches, the dialog's keyboard path, a real delete, the 404s and missing antiforgery tokens, JavaScript off, layout at 390, 768 and 1440 against the frames, nine widths, keyboard and axe.
 
 **Not tested:** Firefox, Safari and real devices; a screen reader; 200% zoom; a pixel overlay against Figma; the tablet walkthrough frames; a started booking in the browser; a draft expiring; two saves or deletes at the same moment.
+
+### Step 9 record (Error pages)
+Built in one part. Figma was updated first: the mobile 404 and 500 content starts 24 below the header like every other page, the four frame descriptions were corrected, and the nav layer in the desktop header is named "Primary navigation".
+
+**Rules agreed for this step**
+- **Who does what:** the views, the two actions and the "Try again" rule are part of this task. @Tarmiya adds the status-code line in `Program.cs`, the logging and the tests (Error hand-off).
+- **Addresses:** `/Home/Error` for an unhandled exception; `/Home/StatusPage?code={status}` for an error status without a page.
+- **Which page:** 404 shows Page not found. Any other error status (400 from a missing antiforgery token, 405, 503) shows Something went wrong.
+- **Status:** each page answers with the real status, also on a direct visit: `/Home/Error` answers 500, and a `code` outside 400–599 counts as 404.
+- **Try again:** the `Referer` header, used only when its scheme, host and port are the current request's. Only the path and query are kept. The error addresses, `/Bookings/Review`, `/Bookings/Navigate` and `/Bookings/Create` without a query (pages that only exist as the answer to a form post) give My bookings, and so does a missing or unreadable header. The view checks the address with `Url.IsLocalUrl` once more.
+- **The wording "nothing was saved"** stays as approved. It cannot be promised for an exception thrown after a save; that case is on Tarmiya's list.
+
+**Built**
+- Views `Shared/NotFound` and `Shared/Error` (the template's page is replaced): one `_MessagePanel` (Empty state) with its title as the h1, in the 680 column, nav state None, no back link. No new styles.
+- `HomeController`: `Error`, `StatusPage` and the shared `ErrorPage`. `Helpers/ReturnAddress.cs`. `ViewModels/ErrorPageModel`; the template's `Models/ErrorViewModel.cs` is deleted.
+- `Program.cs` is unchanged.
+
+**For the next steps**
+- Until Tarmiya adds the status-code line, every `NotFound()` is still an empty page. Outside Development an exception already shows the 500 page through the template's `UseExceptionHandler("/Home/Error")`.
+- Step 10: the header's menu panel has its own h1 ("Menu"), so every page has two h1 elements in the markup. It is hidden while the menu is closed, and axe reports nothing. Decide whether it stays an h1.
+
+**Checks run** (headless Chromium through Playwright, on throwaway databases; `BookingRoom.db` and the seed were not changed. The pages were reached through a temporary status-code line in `Program.cs` and a temporary preview controller; both were deleted before staging.)
+- Build: 0 warnings, 0 errors. The built CSS did not change.
+- 739 browser checks, all pass, run twice: against the build in Development and against a published build in Production.
+  - Status and content for 404s (unknown addresses, unknown booking and room ids, a missing static file), an exception, and statuses 400, 405, 503 and 599, each by GET, and an exception, a 404 and a missing antiforgery token by POST. A form field named `code` does not change the page.
+  - Texts, document title, one visible h1, button order and addresses, no active nav item, no-store.
+  - Try again: followed in the browser from a link and a form, and 34 `Referer` values (missing, unreadable, other site, other scheme, port or host, look-alike hosts, `//`, the error addresses, the POST-only pages, query kept, markup in the query). The view's own check with seven addresses and without a model.
+  - Layout at 390, 768 and 1440px against the frames: the panel at 24 below the header on mobile and tablet (342 × 242 and 342 × 222 at 390) and 40 below it on desktop (680 × 206), type, colours, gaps and button sizes. No horizontal scroll and nothing outside the window at ten widths from 320 to 1920px.
+  - Keyboard order with a focus ring on every stop and Enter on the primary link; axe 4.10 reports no violations on both pages at the three widths; the mobile menu opens; JavaScript off; no console errors or failed requests.
+- Screenshots at 390, 768 and 1440px were compared by eye with the Figma frames; the line breaks match.
+- After the temporary code was deleted: the build is clean, `/Home/Error` answers 500 and `/Home/StatusPage?code=404` answers 404 with their pages, and the preview addresses answer 404.
+- The first run found no fault in the pages. It found two things about the runs: a Production run of an unpublished build served the stylesheet, script and icon sprite empty to a browser (0 bytes with `Accept-Encoding: gzip`, from a build in a separate folder), so the pages were unstyled there; and a GET to `/Bookings/Review` answers 404 from a build and 405 from a published build. Both are in the hand-off.
+
+**Not tested:** Firefox, Safari and real devices; a screen reader; 200% zoom; a pixel overlay against Figma; the tablet walkthrough frames; an exception from the real repositories or after a save; the logging calls named in the hand-off; a Production `dotnet run` from the project's own `bin` folder (the developer's app was running from it).
 
 ## Checks for completion
 On a fresh database (a throwaway one through the connection string, or delete `BookingRoom.db*` first):

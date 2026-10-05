@@ -31,12 +31,12 @@ Open the local address printed in the terminal; stop with Ctrl+C. For the templa
 ## Current status
 - MVC foundation: done ([spec 01](specs/01-mvc-foundation-tammzz.md)).
 - Backend alignment: entities, sample data and repository queries done and merged to `main` ([spec 02](specs/02-backend-alignment-tammzz.md)).
-- Views and forms: in progress ([spec 03](specs/03-views-and-forms-tammzz.md)). Built: the foundation, shared partials, Dashboard, Book a room, the room page, Create booking (Add booking details → Check your booking → Room reserved), My bookings (Upcoming and Past, search, the This week filter), and Booking details with editing (Change room included) and deleting. The error pages come next, so an unknown address or booking still answers with an empty 404 page.
+- Views and forms: in progress ([spec 03](specs/03-views-and-forms-tammzz.md)). Built: the foundation, shared partials, Dashboard, Book a room, the room page, Create booking (Add booking details → Check your booking → Room reserved), My bookings (Upcoming and Past, search, the This week filter), Booking details with editing (Change room included) and deleting, and the Page not found and Something went wrong pages. The status-code handling in `Program.cs` is not wired yet, so an unknown address or booking still answers with an empty 404 page. The final pass comes next.
 - No authentication.
 
 ## Structure
 - `Subapp-1/Controllers`: MVC actions.
-- `Subapp-1/Models`: Room, Booking, BookingType and the error model.
+- `Subapp-1/Models`: Room, Booking and BookingType.
 - `Subapp-1/Views`: Razor views, shared layout and partials.
 - `Subapp-1/ViewModels`: input and display models for the views.
 - `Subapp-1/Styles`: `site.css`, the Tailwind input with the design tokens.
