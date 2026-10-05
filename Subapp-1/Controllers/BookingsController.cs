@@ -16,7 +16,7 @@ public class BookingsController : Controller
     private readonly IRoomRepository _rooms;
     private readonly IBookingRepository _bookings;
     private readonly BookingDraftProtection _drafts;
-    private readonly ILogger<BookingsController> _logger; // Reserved for the QA owner's logging integration.
+    private readonly ILogger<BookingsController> _logger; // Warning lines for refused requests: ids, result names and counts only.
 
     public BookingsController(IRoomRepository rooms, IBookingRepository bookings,
         BookingDraftProtection drafts, ILogger<BookingsController> logger)
@@ -107,7 +107,7 @@ public class BookingsController : Controller
             ShowValue("Description", snapshot.Description);
         }
         var room = await _rooms.GetById(input.RoomId);
-        return room == null ? NotFound() : Form(input, room);
+        return room == null ? RoomNotFound(input.RoomId) : Form(input, room);
     }
 
     // Navigation posts current controls even without JavaScript. It neither validates a booking nor saves one.
@@ -116,12 +116,23 @@ public class BookingsController : Controller
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Navigate(BookingNavigationInput navigation)
     {
-        if (navigation.Command is not ("change-room" or "edit-time")) return BadRequest();
+        // The posted command is free text, so the log says "unknown" instead of repeating it.
+        if (navigation.Command is not ("change-room" or "edit-time"))
+        {
+            _logger.LogWarning("[BookingsController] Navigation refused for the command {Command}", "unknown");
+            return BadRequest();
+        }
         // The edit form has its date and time fields at every width, so it only ever changes the room.
-        if (navigation.BookingId != null && navigation.Command != "change-room") return BadRequest();
-        if (navigation.BookingId is int editedId && await FindOwnBooking(editedId) == null) return NotFound();
+        // The command has passed the check above, so here it is a known value and safe to log.
+        if (navigation.BookingId != null && navigation.Command != "change-room")
+        {
+            _logger.LogWarning("[BookingsController] Navigation refused for the command {Command} on the BookingId {BookingId}",
+                navigation.Command, navigation.BookingId);
+            return BadRequest();
+        }
+        if (navigation.BookingId is int editedId && await FindOwnBooking(editedId) == null) return BookingNotFound(editedId);
         var room = await _rooms.GetById(navigation.Input.RoomId);
-        if (room == null) return NotFound();
+        if (room == null) return RoomNotFound(navigation.Input.RoomId);
         var payload = _drafts.Protect(Capture(navigation.Input, navigation.Command, navigation.BookingId));
         var values = new { id = room.RoomId, date = Attempted("Date"), start = Attempted("Start"),
             end = Attempted("End"), draft = payload, draftReturn = "selection" };
@@ -135,9 +146,15 @@ public class BookingsController : Controller
     public async Task<IActionResult> Review([Bind(Prefix = "Input")] BookingFormInput input)
     {
         var room = await _rooms.GetById(input.RoomId);
-        if (room == null) return NotFound();
+        if (room == null) return RoomNotFound(input.RoomId);
         var banner = Validate(input, out _, out _);
-        if (!ModelState.IsValid) return Form(input, room, banner);
+        if (!ModelState.IsValid)
+        {
+            // The count only: the messages and the typed values stay out of the log.
+            _logger.LogWarning("[BookingsController] Booking review failed validation with {ErrorCount} errors for the RoomId {RoomId}",
+                ModelState.ErrorCount, input.RoomId);
+            return Form(input, room, banner);
+        }
         var payload = _drafts.Protect(Capture(input, "return"));
         var back = Url.Action(nameof(Create), new { draft = payload, draftReturn = "restore" })!;
         ViewData["ActiveNav"] = "Rooms";
@@ -149,9 +166,14 @@ public class BookingsController : Controller
     public async Task<IActionResult> Create([Bind(Prefix = "Input")] BookingFormInput input)
     {
         var room = await _rooms.GetById(input.RoomId);
-        if (room == null) return NotFound();
+        if (room == null) return RoomNotFound(input.RoomId);
         var banner = Validate(input, out var startUtc, out var endUtc);
-        if (!ModelState.IsValid) return Form(input, room, banner);
+        if (!ModelState.IsValid)
+        {
+            _logger.LogWarning("[BookingsController] Booking creation failed validation with {ErrorCount} errors for the RoomId {RoomId}",
+                ModelState.ErrorCount, input.RoomId);
+            return Form(input, room, banner);
+        }
 
         var booking = new Booking
         {
@@ -160,15 +182,21 @@ public class BookingsController : Controller
             StartUtc = startUtc, EndUtc = endUtc, Name = DemoStudent.Name, Type = BookingType.StudentBooking
         };
         var result = await _bookings.Create(booking);
+        // A refused save writes one line with the result's name; a saved booking writes nothing.
+        const string refused = "[BookingsController] Booking creation failed with the result {Result} for the RoomId {RoomId}";
         switch (result)
         {
             case ResultsFromBooking.Success:
                 return RedirectToAction(nameof(Confirmation), new { id = booking.BookingId });
             case ResultsFromBooking.Clash:
+                _logger.LogWarning(refused, result, input.RoomId);
                 return Form(input, room, BookingTimeValidator.RoomUnavailable, clash: true);
             case ResultsFromBooking.NotFoundRoom:
+                _logger.LogWarning(refused, result, input.RoomId);
                 return NotFound();
             case ResultsFromBooking.InvalidTimeRange:
+                // The form rules should stop this first, so a line here points to a gap between them and the repository.
+                _logger.LogWarning(refused, result, input.RoomId);
                 ModelState.AddModelError("Input.End", $"Choose an end time after {BookingTimeOptions.Value(input.Start!.Value)}.");
                 return Form(input, room, "The end time must be later than the start time.");
             default:
@@ -182,7 +210,7 @@ public class BookingsController : Controller
     public async Task<IActionResult> Confirmation(int id)
     {
         var booking = await FindOwnBooking(id);
-        if (booking == null) return NotFound();
+        if (booking == null) return BookingNotFound(id);
         ViewData["ActiveNav"] = "Rooms";
         return View(Receipt(ToInput(booking), booking.Room) with { BookingId = booking.BookingId, BookedBy = booking.Name });
     }
@@ -204,9 +232,14 @@ public class BookingsController : Controller
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
         var booking = await FindOwnBooking(id);
-        if (booking == null) return NotFound();
+        if (booking == null) return BookingNotFound(id);
         var listHref = ListHrefFor(booking);
-        if (!await _bookings.Delete(id)) return NotFound();
+        // The booking was found a moment ago, so a false answer here means it went in between.
+        if (!await _bookings.Delete(id))
+        {
+            _logger.LogWarning("[BookingsController] Booking deletion failed for the BookingId {BookingId}", id);
+            return NotFound();
+        }
 
         TempData["Toast"] = "Booking deleted";
         return LocalRedirect(listHref);
@@ -216,7 +249,7 @@ public class BookingsController : Controller
     private async Task<IActionResult> DetailsPage(int id, bool deleteDialog)
     {
         var booking = await FindOwnBooking(id);
-        if (booking == null) return NotFound();
+        if (booking == null) return BookingNotFound(id);
 
         // Stored times are UTC; every text on the page is campus time.
         var start = CampusTimeConversion.TryToConvertToCampusTime(booking.StartUtc);
@@ -277,7 +310,7 @@ public class BookingsController : Controller
         string? draft, string? draftReturn)
     {
         var booking = await FindOwnBooking(id);
-        if (booking == null) return NotFound();
+        if (booking == null) return BookingNotFound(id);
 
         // The draft must have been taken on this booking's edit form.
         var input = ToInput(booking);
@@ -301,7 +334,7 @@ public class BookingsController : Controller
 
         // An unknown room (also an unreadable id, which is 0 here) is a 404, as on Add booking details.
         var room = input.RoomId == booking.RoomId ? booking.Room : await _rooms.GetById(input.RoomId);
-        if (room == null) return NotFound();
+        if (room == null) return RoomNotFound(input.RoomId);
 
         // The form helpers read ModelState before the model, so it starts empty: the binder's own messages for
         // the address values go, and Form() fills in the date and times.
@@ -336,12 +369,17 @@ public class BookingsController : Controller
     public async Task<IActionResult> Edit(int id, [Bind(Prefix = "Input")] BookingFormInput input)
     {
         var existing = await FindOwnBooking(id);
-        if (existing == null) return NotFound();
+        if (existing == null) return BookingNotFound(id);
         var room = await _rooms.GetById(input.RoomId);
-        if (room == null) return NotFound();
+        if (room == null) return RoomNotFound(input.RoomId);
 
         var banner = Validate(input, out var startUtc, out var endUtc, editing: existing);
-        if (!ModelState.IsValid) return Form(input, room, banner, editing: existing);
+        if (!ModelState.IsValid)
+        {
+            _logger.LogWarning("[BookingsController] Booking update failed validation with {ErrorCount} errors for the BookingId {BookingId} and RoomId {RoomId}",
+                ModelState.ErrorCount, id, input.RoomId);
+            return Form(input, room, banner, editing: existing);
+        }
 
         // Only what the form edits is sent. The repository keeps the organiser's name and the booking type.
         var result = await _bookings.Update(new Booking
@@ -349,6 +387,8 @@ public class BookingsController : Controller
             BookingId = id, RoomId = input.RoomId, Title = input.Title.Trim(), Description = input.Description,
             StartUtc = startUtc, EndUtc = endUtc
         });
+        // A refused save writes one line with the result's name; a saved booking writes nothing.
+        const string refused = "[BookingsController] Booking update failed with the result {Result} for the BookingId {BookingId} and RoomId {RoomId}";
         switch (result)
         {
             case ResultsFromBooking.Success:
@@ -356,11 +396,15 @@ public class BookingsController : Controller
                 TempData["Toast"] = "Changes saved";
                 return RedirectToAction(nameof(Details), new { id });
             case ResultsFromBooking.Clash:
+                _logger.LogWarning(refused, result, id, input.RoomId);
                 return Form(input, room, BookingTimeValidator.EditConflict, editing: existing);
             case ResultsFromBooking.BookingNotFound:
             case ResultsFromBooking.NotFoundRoom:
+                _logger.LogWarning(refused, result, id, input.RoomId);
                 return NotFound();
             case ResultsFromBooking.InvalidTimeRange:
+                // As on Create: the form rules should stop this first.
+                _logger.LogWarning(refused, result, id, input.RoomId);
                 ModelState.AddModelError("Input.End", $"Choose an end time after {BookingTimeOptions.Value(input.Start!.Value)}.");
                 return Form(input, room, "The end time must be later than the start time.", editing: existing);
             default:
@@ -374,8 +418,31 @@ public class BookingsController : Controller
     [HttpGet]
     public IActionResult DraftUnavailable(int? bookingId = null)
     {
-        if (bookingId == null) ViewData["ActiveNav"] = "Rooms";
+        // Every lost-draft path ends here, also the redirects from RoomsController, so this is the one place it is logged.
+        if (bookingId is int editedId)
+        {
+            _logger.LogWarning("[BookingsController] Booking draft unavailable for the BookingId {BookingId}", editedId);
+        }
+        else
+        {
+            _logger.LogWarning("[BookingsController] Booking draft unavailable for a new booking");
+            ViewData["ActiveNav"] = "Rooms";
+        }
         return View("DraftUnavailable", bookingId);
+    }
+
+    // Log, then answer, as the course's ItemController does. NotFound() has no text, because a text would
+    // show in place of the Page not found view.
+    private NotFoundResult BookingNotFound(int bookingId)
+    {
+        _logger.LogWarning("[BookingsController] Booking not found for the BookingId {BookingId}", bookingId);
+        return NotFound();
+    }
+
+    private NotFoundResult RoomNotFound(int roomId)
+    {
+        _logger.LogWarning("[BookingsController] Room not found for the RoomId {RoomId}", roomId);
+        return NotFound();
     }
 
     // The booking with this id when it is the demo student's own; otherwise null, which every caller answers

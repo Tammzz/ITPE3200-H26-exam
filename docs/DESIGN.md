@@ -15,7 +15,7 @@ Shared design record for the website. Frontend design and tooling decisions belo
 - **Responsive:** mobile-first, breakpoints at 768px (tablet) and 1024px (desktop). Design frames are 390, 768 and 1440px wide. Tablet uses the mobile layout with content capped at 600px.
 - **Reuse:** repeated information, controls and icons are built once (Razor partials and shared classes) and reused across pages and states. Icons come from the library as one SVG sprite.
 
-The full mapping from Figma to code (screens, routes, components, tokens, copy and validation) is in [spec 03](../specs/03-views-and-forms-tammzz.md).
+The full mapping from Figma to code (screens, routes, components, tokens, copy and validation) is in [spec 03](../specs/phase-01/03-views-and-forms-tammzz.md).
 
 ## Current implementation
 Every Subapp 1 screen is built (spec 03). The theme holds only the Figma tokens, in rem; DM Sans is self-hosted in `wwwroot/fonts` (variable, weights 100–1000, SIL Open Font License, no third-party requests) at optical size 14. Supported browsers: current Chrome, Edge, Firefox and Safari (Tailwind v4 baseline). Lines are 1px, and control outlines have at least 3:1 contrast on white.
