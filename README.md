@@ -14,13 +14,18 @@ Start with the [documentation guide](docs/README.md): it shows where each docume
 - [x] Reviewed and accepted by the team ([Phase 01 quality gate](docs/phases/phase-01.md#quality-gate))
 
 ## Run Subapp 1
-You need the .NET 10 SDK (`dotnet --list-sdks`). From the repository root:
+- **.NET:** you need the .NET 10 SDK (check with `dotnet --list-sdks`). The app is ASP.NET Core 10 MVC for both the backend and the frontend.
+- **Node.js:** not used. There is no `npm install` step; the CSS is already built and included.
+- **Login:** none. The app opens on the dashboard as the demo student, and every page is reachable from there.
+
+Open a terminal in the project root folder and run:
 ```powershell
-dotnet restore Subapp-1/RoomBooking.slnx
-dotnet build Subapp-1/RoomBooking.slnx --no-restore
-dotnet run --project Subapp-1/RoomBooking.csproj --launch-profile http
+cd Subapp-1
+dotnet run
 ```
-Open the address printed in the terminal; stop with Ctrl+C. For HTTPS, run `dotnet dev-certs https --trust` once and use `--launch-profile https`.
+`dotnet run` downloads the packages, builds the app and starts it. Open the address printed in the terminal (http://localhost:5242); stop with Ctrl+C. The other commands in this README are also run from the `Subapp-1` folder.
+
+For HTTPS, run `dotnet dev-certs https --trust` once and start with `dotnet run --launch-profile https`.
 
 ## Database
 SQLite, in `Subapp-1/BookingRoom.db` (Git-ignored, with its `-shm` and `-wal` files).
@@ -31,9 +36,9 @@ SQLite, in `Subapp-1/BookingRoom.db` (Git-ignored, with its `-shm` and `-wal` fi
 
 **How to reset db:** Stop the app, delete the database, and run the app again. It creates a new database with the original sample data (listed above).
 ```powershell
-Remove-Item Subapp-1/BookingRoom.db*
+Remove-Item BookingRoom.db*
 ```
-On macOS and Linux: `rm Subapp-1/BookingRoom.db*`
+On macOS and Linux: `rm BookingRoom.db*`
 
 Do this when:
 - the app shows an error after you pulled new code. The database does not update itself when `Room` or `Booking` changes.
@@ -43,7 +48,7 @@ Do this when:
 To test without touching your database, run a second instance on a throwaway one (create the folder first):
 ```powershell
 $env:ASPNETCORE_ENVIRONMENT = "Development"
-dotnet run --no-launch-profile --project Subapp-1/RoomBooking.csproj -- --urls http://127.0.0.1:5266 --ConnectionStrings:RoomBookingDbContextConnection="Data Source=C:/Temp/room-booking-check.db"
+dotnet run --no-launch-profile -- --urls http://127.0.0.1:5266 --ConnectionStrings:RoomBookingDbContextConnection="Data Source=C:/Temp/room-booking-check.db"
 ```
 
 ## Structure
