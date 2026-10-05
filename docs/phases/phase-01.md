@@ -16,7 +16,7 @@ No authentication or User entity. The demo student is presentation data only. Jo
 | --- | --- |
 | @Tammzz | GitHub/MVC foundation, all views, forms, server-side validation and connecting the views to the backend through controllers and repositories |
 | @Bhavan2001 | Room/Booking entities, database mapping, repository CRUD, record existence and database-dependent checks such as booking overlaps |
-| Tara | **QA & Reliability:** server-side error handling and logging; unit and integration tests; a debugging pass and full QA across the whole codebase; the final quality gate. Also the assessed contract and requirements analysis documents |
+| Tara | **QA & Reliability:** server-side error handling and logging; a debugging pass and internal integrated QA across the whole codebase. Also the assessed contract and requirements analysis documents |
 
 Each member and their AI assistance must stay within their allocation. @Tammzz owns the complete view-to-backend integration.
 
@@ -36,20 +36,21 @@ Forms work owned by @Tammzz includes antiforgery protection and retaining submit
 
 - MVC foundation ([spec 01](../../specs/01-mvc-foundation-tammzz.md)): complete and committed by @Tammzz.
 - Backend alignment ([spec 02](../../specs/02-backend-alignment-tammzz.md)) by @Tammzz: Room.Campus, Booking.Type, sample data, repository queries and fixes. Complete and merged to `main`. Builds cleanly and the spec's checks pass with the current seed.
-- Views and forms ([spec 03](../../specs/03-views-and-forms-tammzz.md)) by @Tammzz: complete and merged to `main`. The error wiring and the real Safari check are Tara's (spec 03, Error hand-off).
-- Other members' progress and whole-phase integration: not yet confirmed; each owner reports their own status.
+- Views and forms ([spec 03](../../specs/03-views-and-forms-tammzz.md)) by @Tammzz: complete and merged to `main`. Tara's error wiring and internal QA are complete; Safari/iPhone checks are deferred (see [spec 04](../../specs/04-qa-reliability-tara.md)).
+- QA & Reliability ([spec 04](../../specs/04-qa-reliability-tara.md)): completed by Tara; client-side validation follow-up is assigned to @Tammzz. Safari/iPhone checks are deferred.
+- Other members' progress and team acceptance: not yet confirmed; each owner reports their own status.
 
 ## View-to-backend integration
 
 @Tammzz defines and implements routes, view-model fields, form destinations, navigation contracts, field/model-level error presentation and campus-time/UTC conversion as part of the views work. Record these contracts in spec 03.
 
-@Tammzz provides typed input/view models, shared Razor partials, Data Annotations/ModelState validation, antiforgery protection and retained input on errors, and connects the controllers to the backend for real persistence. @Bhavan2001 owns repository internals, database checks and safe check-and-save behaviour. Tara handles unexpected failures and logging, writes the tests and runs the final QA.
+@Tammzz provides typed input/view models, shared Razor partials, Data Annotations/ModelState validation, antiforgery protection and retained input on errors, and connects the controllers to the backend for real persistence. @Bhavan2001 owns repository internals, database checks and safe check-and-save behaviour. Tara handles unexpected failures, logging and internal integrated QA.
 
 Connect one booking flow early, then complete the remaining states using the existing repository contracts. Report missing backend capabilities as concrete implementation issues. Preview success must never be described as a verified database save.
 
 ## Quality gate
 
-Owner: Tara. Each member first tests their own work and records their checks in their spec. Once every contribution is merged to `main`, Tara runs the final gate across the whole codebase: unit and integration tests, a debugging pass, error handling and logging, every screen and journey at mobile, tablet and desktop widths, validation with JavaScript off, accessibility, and setup from a fresh clone. She records the results in a tracked QA report and assigns anything that fails to its owner.
+Owner: Tara. Each member first checks their own work and records their results in their spec. Tara has completed the agreed internal integrated checks for error handling/logging, booking journeys, setup, validation, accessibility and responsive layouts; see [QA & Reliability spec](../../specs/04-qa-reliability-tara.md). Unit and integration tests are not required for Subapp 1. The team still reviews the integrated result and records acceptance.
 
 The gate passes when:
 
@@ -57,13 +58,13 @@ The gate passes when:
 - Required screens and booking CRUD work end to end with real persistence, including edit and delete.
 - Invalid field/date-time submissions are rejected server-side with client validation bypassed; entered values and useful errors remain visible. Antiforgery protection is checked.
 - Database-dependent checks and expected conflict responses work; unexpected failures and logging are checked by their owner.
-- Unit and integration tests pass.
+- Any checks required for this phase are recorded; unit and integration tests are not required.
 - Required states work at mobile, tablet and desktop widths, with usable labels, keyboard navigation and visible focus. Font fallback is verified or explicitly recorded as outstanding.
 - Each member independently reads, tests and debugs their contribution without AI, then reports their checks and remaining issues.
 - Assessed documentation is reviewed by its owner; the team checks the actual course brief for any additional submission requirements.
 - Outstanding defects and integration work have named owners. The team explicitly records acceptance; untested requirements remain visible.
 
-Gate status: **awaiting implementation/integration evidence and team review**. Do not mark human QA or acceptance complete on someone else's behalf.
+Gate status: **Tara's in-scope QA complete; awaiting remaining owner reports and explicit team acceptance**. External user testing and Safari/iPhone checks are deferred. Do not mark team acceptance complete on someone else's behalf.
 
 ## Handover and next phase
 

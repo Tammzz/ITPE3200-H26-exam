@@ -1,6 +1,7 @@
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using RoomBooking.DAL;
+using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -20,6 +21,11 @@ builder.Services.AddDbContext<RoomBookingDbContext>(options =>
 builder.Services.AddScoped<IBookingRepository, BookingRepository>(); 
 builder.Services.AddScoped<IRoomRepository, RoomRepository>(); 
 
+// Add Serilog logging, configured from appsettings.json and the DI container.
+builder.Host.UseSerilog((context, services, configuration) => configuration
+    .ReadFrom.Configuration(context.Configuration)
+    .ReadFrom.Services(services)
+    .Enrich.FromLogContext());
 
 var app = builder.Build();
 
@@ -37,6 +43,9 @@ if (app.Environment.IsDevelopment())
 
 DBInit.Seed(app);  
 
+// Re-execute failed requests to /Home/Error or /Home/StatusPage, so the controller can log and show them.
+app.UseStatusCodePagesWithReExecute("/Home/StatusPage", "?code={0}");
+app.UseSerilogRequestLogging();
 
 app.UseHttpsRedirection();
 app.UseRouting();
