@@ -28,11 +28,11 @@ The aim is to prevent conflicting or unused reservations and make group coordina
 - No authentication or User entity. The demo student is presentation data only.
 - Accounts, joining, invitations, attendance, chat, notifications and management features are outside this phase.
 
-The MVC foundation, backend alignment and views are complete according to their task specs. Error handling, logging, tests and the final quality gate are still open, so the phase is not complete. Check the current phase documents and specs for progress; do not copy status into several documents.
+The MVC foundation, backend alignment, views, and Tara's error-handling, logging and internal QA work are recorded complete in their task specs. Unit/integration tests are not required for Subapp 1. The phase still awaits remaining owner reports and explicit team acceptance; external user testing and Safari/iPhone checks are deferred. Check the current phase documents and specs for progress.
 
 ## Team ownership and handover
 
-The current allocation separates MVC foundation/views/forms/server input validation, entities/database CRUD and database-dependent checks, and QA & Reliability (error handling, logging, tests and the final quality gate across the whole codebase) plus assessed contract/requirements writing. Each member works only on their assigned part, recorded in their personal phase document.
+The current allocation separates MVC foundation/views/forms/server input validation, entities/database CRUD and database-dependent checks, and QA & Reliability (error handling, logging and internal integrated QA across the whole codebase) plus assessed contract/requirements writing. Each member works only on their assigned part, recorded in their personal phase document.
 
 Agree routes, view-model fields, form destinations, date/time handling and error conventions before integration. Label sample data clearly. Hand over tested behaviour, outstanding connections and the next owner. This product brief does not replace the assessed requirements analysis.
 

@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using RoomBooking.DAL;
 using RoomBooking.Helpers;
@@ -39,7 +40,18 @@ public class HomeController : Controller
     // Something went wrong (screen 14), at /Home/Error. UseExceptionHandler runs a failed request again here.
     // It keeps the original HTTP method, so the action has no [HttpGet]: a failed POST must reach it too.
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-    public IActionResult Error() => ErrorPage();
+    public IActionResult Error()
+    {
+        // Log once at the exception, where middleware exposes the original failure and request path.
+        var exceptionFeature = HttpContext.Features.Get<IExceptionHandlerPathFeature>();
+        if (exceptionFeature?.Error is Exception exception)
+        {
+            _logger.LogError(exception, "Unhandled exception for {RequestMethod} {OriginalPath}",
+                Request.Method, exceptionFeature.Path);
+        }
+
+        return ErrorPage();
+    }
 
     // The page for an error status that arrives without a page of its own, at /Home/StatusPage?code=404.
     // UseStatusCodePagesWithReExecute sends the status here (spec 03, Error hand-off). 404 shows Page not
@@ -53,6 +65,25 @@ public class HomeController : Controller
 
         // The middleware keeps the original status; setting it here as well gives a direct visit the same answer.
         Response.StatusCode = code;
+        // Only middleware re-execution has the original request details; avoid logging the error-page URL instead.
+        if (HttpContext.Features.Get<IStatusCodeReExecuteFeature>() is { } statusFeature)
+        {
+            // Keep status, method and original path structured; severity distinguishes server and client failures.
+            const string message = "Request returned HTTP {StatusCode} for {RequestMethod} {OriginalPath}";
+            if (code >= StatusCodes.Status500InternalServerError)
+            {
+                _logger.LogError(message, code, Request.Method, statusFeature.OriginalPath);
+            }
+            else if (code >= StatusCodes.Status400BadRequest && code != StatusCodes.Status404NotFound)
+            {
+                _logger.LogWarning(message, code, Request.Method, statusFeature.OriginalPath);
+            }
+            else
+            {
+                _logger.LogInformation(message, code, Request.Method, statusFeature.OriginalPath);
+            }
+        }
+
         return code == StatusCodes.Status404NotFound ? View("NotFound") : ErrorPage();
     }
 

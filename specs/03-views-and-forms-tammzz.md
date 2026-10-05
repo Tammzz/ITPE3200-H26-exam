@@ -291,23 +291,22 @@ Validation is server-side (Data Annotations, ModelState and controller checks fo
 The room page has no title field, so a missing date or time there uses its field message as the banner (several missing values: "Check the highlighted fields."). This only happens with a typed address, because the dropdowns always send a value.
 
 ## Error hand-off (Tara)
-The two error pages are built. What is left is one line in `Program.cs`, the logging and your tests.
+The two error pages, middleware and Serilog wiring are complete. Tara's in-scope checks are recorded below and in [spec 04](04-qa-reliability-tara.md); Safari/iPhone checks are deferred.
 
 **What is ready**
 1. **Page not found** (`Views/Shared/NotFound.cshtml`) and **Something went wrong** (`Views/Shared/Error.cshtml`), as designed in Figma, on the normal layout with no nav item highlighted.
 2. Two actions in `HomeController` that show them:
    - `/Home/Error` shows Something went wrong and answers 500.
    - `/Home/StatusPage?code=404` shows Page not found and answers 404. Any other error code (`?code=400`, `?code=503`) shows Something went wrong and answers with that code.
-3. Both pages can be opened at those addresses today, before anything is wired.
+3. Both pages also work directly; status-code middleware now re-executes error responses through `StatusPage`.
 4. "Try again" leads back to the page the student came from (the `Referer` header), but only when that page is on our own site. Otherwise it leads to My bookings. The rule is one function, `ReturnAddress.FromReferrer` in `Helpers/ReturnAddress.cs`. It takes plain strings, so it can be unit tested without a web request.
 5. Controllers return `NotFound()` for unknown ids and not-found results. Expected results (a clash, a validation error) never throw. Every controller already takes an `ILogger<T>`.
 
-**What you wire**
-1. In `Program.cs`, add this line after the two `if` blocks and before `app.UseRouting()`, outside the `if`, so it runs in every environment:
+**Wiring**
+1. `Program.cs` adds this line after the environment-specific blocks and before `app.UseRouting()`, outside the `if`, so it runs in every environment:
    `app.UseStatusCodePagesWithReExecute("/Home/StatusPage", "?code={0}");`
-   Until then every 404 is an empty page.
 2. Leave `app.UseExceptionHandler("/Home/Error");` as it is. Outside Development an exception already shows Something went wrong. In Development you still get the developer exception page, which is what we want while developing.
-3. Add the logging where you want it. `HomeController` has `_logger`. In `Error()`, `HttpContext.Features.Get<IExceptionHandlerPathFeature>()` gives the exception and the address that failed. In `StatusPage`, `HttpContext.Features.Get<IStatusCodeReExecuteFeature>()` gives the original address. I have not run these two calls.
+3. Serilog is configured as the provider behind `ILogger<T>`. `Error()` logs the exception and original path from `IExceptionHandlerPathFeature`; `StatusPage` logs the status, method and original path from `IStatusCodeReExecuteFeature`. Query strings are not included in these events.
 4. Do not add `[HttpGet]` to `Error` or `StatusPage`. The middleware runs a failed request again with its original method, so a failed POST has to reach them too.
 
 **How to check it**
@@ -317,13 +316,20 @@ The two error pages are built. What is left is one line in `Program.cs`, the log
    `dotnet run --project Subapp-1/RoomBooking.csproj --launch-profile http -- --environment Production`
    The terminal should say `Hosting environment: Production`. Open the Dashboard and click Book a room: you get Something went wrong with status 500, and Try again leads back to the Dashboard. Type the same address straight into the address bar instead and Try again leads to My bookings. Remove the `throw` afterwards.
 4. In that Production run the page can show without its styling, because `dotnet run` is not a published build. That is the run, not the page. For the real look, publish and run the published copy: `dotnet publish Subapp-1/RoomBooking.csproj -o <folder>`, then `dotnet RoomBooking.dll` inside that folder. It runs as Production and starts with its own new database.
-5. Real Safari on a Mac and an iPhone (the only check not run on Windows). On the Mac, first turn on Safari Settings → Advanced → "Press Tab to highlight each item"; Safari skips links on Tab by default. Then check: Tab and Shift+Tab with a visible focus ring; Enter submits Add booking details and Edit booking, and never opens Filters on Book a room; Space on button-style links; focus comes back to the control after filters, tabs and calendar days; the delete dialog (focus on its title, Escape, Keep booking); the sticky room headers and the selection bar on Book a room; no zoom when a field is tapped on iPhone. Tell me what fails.
+5. **Deferred:** real Safari on a Mac and iPhone, including keyboard focus, form submission, dialog, sticky room headers, selection bar and iPhone input zoom. Revisit after the full project; do not count this as a passed Subapp 1 check.
 
 **Things to know**
-1. **"Nothing was saved" is not guaranteed.** The 500 page says "We couldn't finish your request, and nothing was saved." That is true when the request fails before or during the save. If an exception were thrown after a save had gone through, the text would be wrong. From reading the three saving actions (`Create`, `Edit` and `Delete` POST in `BookingsController`), only the toast message and the redirect follow a successful save, but I have not tested this case. Please check it, and tell me if you find a way to get the error page after a save.
+1. **“Nothing was saved” check:** Tara reports checking whether an exception after a successful save can lead to this page. See [spec 04](04-qa-reliability-tara.md) for the QA status and hand-off; any copy change remains the view owner's decision.
 2. **A GET to an address that only accepts POST** (for example `/Bookings/Review` typed into the address bar) answers 404 with Page not found when run with `dotnet run`, and 405 with Something went wrong from a published build.
 3. A missing file under `wwwroot` also gets the Page not found page.
 4. "Try again" never points at Check your booking or at a booking form that was shown again after an error. Those pages only exist as the answer to a form post, so a link cannot open them. They lead to My bookings instead. If you add an action that only accepts POST, add its address to the list in `ReturnAddress`.
+
+**Tara implementation and verification (5 Oct 2026)**
+- `Serilog.AspNetCore`, the configuration package, and console/file sinks are installed. `appsettings.json` sets Information as the default level, suppresses routine ASP.NET Core and EF Core command logs below Warning, and writes console logs plus daily rolling files under `Logs/` with 14 files retained. `UseSerilogRequestLogging()` records request method, path, status and duration.
+- Build passed with 0 warnings and 0 errors. Runtime checks used isolated temporary SQLite databases: unknown routes and unknown booking ids rendered the 404 page with status 404; a POST without an antiforgery token rendered the error page with status 400; the 503 status page preserved status 503.
+- A Production run with the `Bookings` table removed from its throwaway database caused a repository exception. The app rendered the 500 page, returned status 500, and the rolling log contained the SQLite exception and original `GET /Home` path. The database and server were temporary.
+- Direct POST checks confirmed server-side title/description length, missing date/time, past-date and invalid-range messages, and retained submitted values. An invalid direct `Create` POST did not change the booking count. These rules were already implemented; the checks exercised server validation, not client-side JavaScript behavior.
+- Unit/integration tests are not required for Subapp 1. The post-save wording check is complete; real Safari/iPhone checks are deferred until the full project.
 
 ## Build steps
 Each step ends with a build, a check at 390, 768 and 1440px against the Figma nodes, and a short record in this spec. The developer commits after each step.
