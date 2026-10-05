@@ -1,0 +1,19 @@
+@model HeadingModel
+@{
+    // A heading that takes focus on load gets tabindex="-1" and autofocus; any other heading gets neither.
+    var tabindex = Model.TakesFocus ? "-1" : null;
+}
+@* A real heading element at the level the caller asks for; the class sets how it looks.
+   Levels other than 1 and 3 render an h2. *@
+@switch (Model.Level)
+{
+    case 1:
+        <h1 class="@Model.CssClass" id="@Model.Id" tabindex="@tabindex" autofocus="@Model.TakesFocus">@Model.Text</h1>
+        break;
+    case 3:
+        <h3 class="@Model.CssClass" id="@Model.Id" tabindex="@tabindex" autofocus="@Model.TakesFocus">@Model.Text</h3>
+        break;
+    default:
+        <h2 class="@Model.CssClass" id="@Model.Id" tabindex="@tabindex" autofocus="@Model.TakesFocus">@Model.Text</h2>
+        break;
+}

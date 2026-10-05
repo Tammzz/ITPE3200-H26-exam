@@ -1,0 +1,65 @@
+@model MonthCalendarModel
+@{
+    // Column headings: the short name on screen, the full name for screen readers.
+    var weekdays = new[]
+    {
+        ("Mon", "Monday"), ("Tue", "Tuesday"), ("Wed", "Wednesday"), ("Thu", "Thursday"),
+        ("Fri", "Friday"), ("Sat", "Saturday"), ("Sun", "Sunday")
+    };
+}
+@* Month calendar (Figma Calendar / Month and Calendar / Day), desktop sidebar. Every day that can still be
+   booked is a link to Book a room on that day; days that have passed are plain text. The arrows turn the
+   month without changing the chosen date. A real table, so screen readers announce the weekday with each day. *@
+<div class="calendar">
+    <div class="calendar-nav">
+        @if (Model.PreviousHref != null)
+        {
+            <a class="calendar-nav-button" href="@Model.PreviousHref" id="calendar-previous-month" aria-label="Previous month">
+                <partial name="_Icon" model='"back"' />
+            </a>
+        }
+        else
+        {
+            @* The current month: earlier months have no day to choose. *@
+            <button type="button" class="calendar-nav-button" disabled id="calendar-previous-month" aria-label="Previous month">
+                <partial name="_Icon" model='"back"' />
+            </button>
+        }
+        <p class="calendar-title" id="calendar-title">@Model.Title</p>
+        @* The library has one chevron (Icon / Back); the next arrow is the same icon turned around. *@
+        <a class="calendar-nav-button icon-flip" href="@Model.NextHref" id="calendar-next-month" aria-label="Next month">
+            <partial name="_Icon" model='"back"' />
+        </a>
+    </div>
+
+    <table class="calendar-grid" aria-labelledby="calendar-title">
+        <thead>
+            <tr>
+                @foreach (var (shortName, fullName) in weekdays)
+                {
+                    <th scope="col"><span aria-hidden="true">@shortName</span><span class="sr-only">@fullName</span></th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var week in Model.Weeks)
+            {
+                <tr>
+                    @foreach (var day in week)
+                    {
+                        <td>
+                            @if (day?.Href != null)
+                            {
+                                <a id="calendar-day-@day.Day" class="calendar-day" href="@day.Href" aria-label="@day.Label" aria-current="@(day.IsSelected ? "date" : null)">@day.Day</a>
+                            }
+                            else if (day != null)
+                            {
+                                <span class="calendar-day" aria-disabled="true"><span class="sr-only">@day.Label, not available</span><span aria-hidden="true">@day.Day</span></span>
+                            }
+                        </td>
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

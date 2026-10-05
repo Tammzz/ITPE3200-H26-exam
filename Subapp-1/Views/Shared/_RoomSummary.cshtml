@@ -1,0 +1,53 @@
+@using RoomBooking.Helpers
+@model RoomSummaryModel
+@* Selected room summary (Figma Booking / Room summary, Layout=Plain): the room name, then icon rows.
+   The icons are decorative, so each row carries a label that only screen readers get.
+   The section heading ("Your selected room") and Change room belong to the page that shows it. *@
+<div class="room-summary">
+    <partial name="_Heading" model='new HeadingModel(Model.HeadingLevel, "Room " + Model.RoomName, "room-summary-title")' />
+
+    @* Date and time only where the page has no other place for them. *@
+    @if (Model.DateText != null)
+    {
+        <p class="icon-text">
+            <partial name="_Icon" model='"calendar"' />
+            <span><span class="sr-only">Date: </span>@Model.DateText</span>
+        </p>
+    }
+    @if (Model.TimeText != null)
+    {
+        <p class="icon-text">
+            <partial name="_Icon" model='"clock"' />
+            <span><span class="sr-only">Time: </span>@Model.TimeText</span>
+        </p>
+    }
+
+    <p class="icon-text">
+        <partial name="_Icon" model='"seat"' />
+        <span>@Model.Seats @(Model.Seats == 1 ? "seat" : "seats")</span>
+    </p>
+
+    @* The room's own equipment, each with its icon; the CSS draws the dot between items.
+       role="list" keeps the list semantics in Safari with VoiceOver, which drops them once the list style is reset. *@
+    @if (Model.Equipment.Count > 0)
+    {
+        <ul class="equipment-list" role="list" aria-label="Equipment">
+            @foreach (var item in Model.Equipment)
+            {
+                <li class="equipment-item">
+                    <partial name="_Icon" model="EquipmentOptions.IconId(item)" />
+                    <span>@item</span>
+                </li>
+            }
+        </ul>
+    }
+
+    <p class="icon-text">
+        <partial name="_Icon" model='"campus-and-area"' />
+        <span><span class="sr-only">Campus: </span>@Model.Campus</span>
+    </p>
+    <p class="icon-text">
+        <partial name="_Icon" model='"building-and-floor"' />
+        <span>@Model.Building · Floor @Model.Floor</span>
+    </p>
+</div>

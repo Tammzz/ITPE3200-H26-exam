@@ -1,0 +1,38 @@
+@using RoomBooking.Helpers
+@model RoomFiltersModel
+@* Room filters (Figma Room / Mobile filters): Campus, Building, Floor, Minimum seats, Equipment, then the actions.
+   The page that renders it provides the GET form around it. Building and Floor depend on their parent:
+   the server renders them disabled until the parent is chosen, and site.js fills them in when the parent
+   changes (the two addresses below). Without JavaScript, Apply filters reloads the page with them enabled. *@
+<div class="room-filters" data-room-filters
+     data-buildings-url="@Url.Action("Buildings", "Rooms")" data-floors-url="@Url.Action("Floors", "Rooms")">
+    @Html.EditorFor(m => m.Input.Campus, "Field", "campus", new { FieldKind = "select", FieldOptions = Model.CampusOptions })
+    @Html.EditorFor(m => m.Input.Building, "Field", "building", new { FieldKind = "select", FieldOptions = Model.BuildingOptions, FieldDisabled = Model.BuildingDisabled })
+    @Html.EditorFor(m => m.Input.Floor, "Field", "floor", new { FieldKind = "select", FieldOptions = Model.FloorOptions, FieldDisabled = Model.FloorDisabled })
+    @Html.EditorFor(m => m.Input.MinSeats, "Field", "minSeats", new { FieldKind = "select", FieldOptions = Model.MinSeatsOptions })
+
+    @* Equipment (Figma Filter / Checkbox row): one checkbox per item in the fixed EquipmentOptions order.
+       The room must have every ticked item. The equipment icons are decorative. *@
+    <div class="filter-group" role="group" aria-labelledby="equipment-title">
+        <h2 id="equipment-title">Equipment</h2>
+        <div class="checkbox-grid">
+            @foreach (var item in EquipmentOptions.All)
+            {
+                var id = "equipment-" + EquipmentOptions.IconId(item);
+                <label class="checkbox-row" for="@id">
+                    <span class="checkbox">
+                        <input type="checkbox" id="@id" name="equipment" value="@item" checked="@Model.Input.Equipment.Contains(item)" />
+                        <partial name="_Icon" model='"checkbox-check"' />
+                    </span>
+                    <partial name="_Icon" model="EquipmentOptions.IconId(item)" />
+                    <span>@item</span>
+                </label>
+            }
+        </div>
+    </div>
+
+    <div class="filter-actions">
+        <button id="room-apply-filters" type="submit" class="btn btn-primary w-full">Apply filters</button>
+        <a id="room-clear-filters" class="btn-text" href="@Model.ClearFiltersHref">Clear filters</a>
+    </div>
+</div>

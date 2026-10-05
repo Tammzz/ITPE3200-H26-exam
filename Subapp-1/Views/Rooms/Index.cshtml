@@ -1,0 +1,154 @@
+@model RoomSearchViewModel
+@{
+    ViewData["Title"] = "Book a room";
+    ViewData["PageWidth"] = "full"; // Desktop: the sidebar and the room columns use the whole window width.
+
+    // Empty states, shown in place of the rooms. No match: the filters leave no room at all.
+    // None free: rooms pass the filters (or no filter is chosen) but all are taken at the chosen time.
+    // Neither has a button: Clear filters is in the summary line (mobile and tablet) and in the sidebar (desktop).
+    var noMatch = new MessagePanelModel(MessagePanelType.EmptyState, "No rooms match your filters", "Try fewer filters.");
+    var noneFree = new MessagePanelModel(MessagePanelType.EmptyState, "No rooms are free at this time", "Try another time or day.");
+}
+
+<partial name="_BackLink" model='new BackLinkModel("Dashboard", Url.Action("Index", "Home")!)' />
+
+@* Book a room (Figma MVC screens / rooms and Desktop / 01 · Book a room, 01 to 01g). One page for every width:
+   - Mobile and tablet: the search fields, Filters, Find available rooms, then the rooms that are free.
+   - Desktop: a sidebar with the month calendar and the filters, and a card with the toolbar, the legend and
+     the room columns with the day's timeline. Once a room is selected, the selection bar shows at the bottom.
+   Classes ending in "hidden" pick the pieces: desktop:hidden shows on mobile and tablet only,
+   max-desktop:hidden on desktop only. *@
+<div class="page-content">
+    <div class="room-search">
+        <div class="page-heading">
+            <h1>Book a room</h1>
+            <p class="page-lead">Compare availability before choosing a room.</p>
+            @* Cancel restores all original booking fields, not the current search selection. It goes back to
+               Add booking details, or to the edit form while a booking's room is being changed. *@
+            @if (Model.CancelHref != null)
+            {
+                <a class="btn btn-text" href="@Model.CancelHref">Cancel</a>
+            }
+        </div>
+
+        @* One GET form holds the whole search, so it lives in the address. Controls that a layout hides still
+           travel with the form, which keeps the filters on mobile and the date on desktop. *@
+        <form method="get" asp-controller="Rooms" asp-action="Index" class="book-layout" data-room-search>
+            @foreach (var field in Model.CarriedFields)
+            {
+                <input type="hidden" name="@field.Key" value="@field.Value" />
+            }
+
+            @* Desktop sidebar: calendar and filters. On mobile and tablet the filters have their own page. *@
+            <div class="book-sidebar">
+                <partial name="_MonthCalendar" model="Model.Calendar" />
+                <partial name="_RoomFilters" model="Model.Filters" />
+            </div>
+
+            <div class="book-main">
+                @* Date and time. Desktop: day stepper, Today, Start, End, Vacant only and the room pager in one row.
+                   Mobile and tablet: Date, Start and End fields, then the two buttons.
+                   The third EditorFor argument gives each field its short query name (date, start, end). *@
+                <div class="book-toolbar">
+                    <div class="book-toolbar-day max-desktop:hidden">
+                        <partial name="_DateStepper" model="Model.Stepper" />
+                        <a id="date-today" class="btn btn-secondary" href="@Model.Stepper.TodayHref">Today</a>
+                    </div>
+
+                    <div class="desktop:hidden">
+                        @Html.EditorFor(m => m.Input.Date, "Field", "date", new { FieldKind = "select", FieldOptions = Model.DateOptions })
+                    </div>
+                    <div class="field-row">
+                        @Html.EditorFor(m => m.Input.Start, "Field", "start", new { FieldKind = "select", FieldOptions = Model.StartOptions })
+                        @Html.EditorFor(m => m.Input.End, "Field", "end", new { FieldKind = "select", FieldOptions = Model.EndOptions })
+                    </div>
+
+                    @* Vacant only (Figma Filter / Vacant only): a checkbox shown as a switch. Desktop only; mobile and
+                       tablet always list free rooms. *@
+                    <label class="switch max-desktop:hidden">
+                        <input id="vacant-only" type="checkbox" role="switch" name="vacantOnly" value="true" checked="@Model.Input.VacantOnly" />
+                        <span>Vacant only</span>
+                    </label>
+
+                    @if (Model.Pager != null)
+                    {
+                        <div class="book-toolbar-pager max-desktop:hidden">
+                            <partial name="_RoomPager" model="Model.Pager" />
+                        </div>
+                    }
+
+                    @* Filters opens the Filter rooms page. It is a submit button with its own address, so a date or
+                       time changed just before goes along. The number is the count of chosen filters. *@
+                    <button id="room-filters-button" type="submit" class="btn btn-secondary w-full desktop:hidden" formaction="@Url.Action("Filters", "Rooms")">
+                        <partial name="_Icon" model='"filters"' />
+                        @(Model.ActiveFilterCount > 0 ? $"Filters ({Model.ActiveFilterCount})" : "Filters")
+                    </button>
+
+                    <button type="submit" class="btn btn-primary w-full desktop:hidden">Find available rooms</button>
+                </div>
+
+                @* Results. With an end time that is not after the start, the form shows the message and nothing is listed. *@
+                @if (Model.HasValidTime)
+                {
+                    @* Desktop: the legend for the timeline, only while there are room columns to read it against. *@
+                    if (Model.DesktopRooms.Count > 0)
+                    {
+                        <div class="max-desktop:hidden">
+                            <partial name="_TimelineLegend" />
+                        </div>
+                    }
+
+                    @* The count describes what each layout lists: free rooms on mobile and tablet, the room columns
+                       on desktop. Shown only while a filter is chosen. *@
+                    if (Model.ActiveFilterCount > 0)
+                    {
+                        <div class="search-summary">
+                            <p class="search-summary-count"><span class="desktop:hidden">@Model.FreeCount</span><span class="max-desktop:hidden">@Model.DesktopCount</span> of @Model.TotalRooms rooms match your filters.</p>
+                            <a id="room-summary-clear-filters" class="btn-text desktop:hidden" href="@Model.ClearFiltersHref">Clear filters</a>
+                        </div>
+                    }
+
+                    if (Model.NoMatch)
+                    {
+                        <partial name="_MessagePanel" model="noMatch" />
+                    }
+                    else
+                    {
+                        @* Mobile and tablet: the free rooms, or the none-free state. Desktop shows that state only
+                           when it has no column to show (Vacant only with nothing free). *@
+                        if (Model.FreeCount > 0)
+                        {
+                            <ul class="room-results desktop:hidden" role="list" aria-label="Available rooms">
+                                @foreach (var room in Model.FreeRooms)
+                                {
+                                    <li><partial name="_RoomResult" model="room" /></li>
+                                }
+                            </ul>
+                        }
+                        else
+                        {
+                            <div class="@(Model.DesktopRooms.Count > 0 ? "desktop:hidden" : null)">
+                                <partial name="_MessagePanel" model="noneFree" />
+                            </div>
+                        }
+
+                        @* Desktop: the room columns for this page of rooms, with the day's timeline under them. *@
+                        if (Model.DesktopRooms.Count > 0)
+                        {
+                            <div class="max-desktop:hidden">
+                                <partial name="_RoomTimeline" model="Model.DesktopRooms" />
+                            </div>
+                        }
+                    }
+                }
+
+                @* Desktop: the selection bar, once a room is selected. A first visit has none.
+                   It is fixed to the window, so it takes no space in the card. *@
+                @if (Model.Selection != null)
+                {
+                    <partial name="_SelectionBar" model="Model.Selection" />
+                }
+            </div>
+        </form>
+    </div>
+</div>

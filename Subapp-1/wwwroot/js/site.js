@@ -1,4 +1,331 @@
-﻿// Please see documentation at https://learn.microsoft.com/aspnet/core/client-side/bundling-and-minification
-// for details on configuring this project to bundle and minify static web assets.
+// Site scripts for Subapp 1: small enhancements on top of the server-rendered pages.
 
-// Write your JavaScript code.
+// Tells the CSS that scripts run, so it drops the no-JavaScript menu fallback (:target).
+document.documentElement.classList.add("js");
+
+// Button-shaped links also accept Space. Text links and native buttons keep their own keyboard behaviour.
+document.addEventListener("keydown", function (event) {
+    const link = event.target.closest("a.btn[href]:not(.btn-text)");
+    if (event.defaultPrevented || event.key !== " " || !link || event.ctrlKey || event.metaKey || event.altKey) return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+});
+
+// Same-page navigation keeps focus on its source control. Explicit IDs cover the search controls;
+// other links and buttons get an ID from their name or label, stable across query-string changes.
+const pageReloadFocus = (function () {
+    const key = "page-reload-focus";
+    document.querySelectorAll("a[href], button, input:not([type=hidden]), select, textarea").forEach(function (control) {
+        if (control.id) return;
+        const label = control.name || control.getAttribute("aria-label") || control.textContent.trim() || control.type;
+        const stem = "focus-" + control.tagName.toLowerCase() + "-" + label.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+        let id = stem;
+        let number = 2;
+        while (document.getElementById(id)) id = stem + "-" + number++;
+        control.id = id;
+    });
+
+    let saved;
+    try {
+        const value = sessionStorage.getItem(key);
+        sessionStorage.removeItem(key);
+        saved = JSON.parse(value);
+    } catch {
+        // Restricted storage or an invalid old record must not break navigation.
+    }
+
+    // Let the browser finish its own load/fragment focus before returning to a control.
+    window.addEventListener("pageshow", function () {
+        window.setTimeout(function () {
+            if (!saved || saved.path !== location.pathname) return;
+            const visible = element => element && element.getClientRects().length && !element.closest("[inert]");
+            let target = document.getElementById(saved.id);
+            if (!visible(target)) target = saved.fallback ? document.getElementById(saved.fallback) : null;
+            if (!visible(target)) target = document.querySelector('.calendar-day[aria-current="date"]');
+            if (!visible(target)) target = document.querySelector("main h1");
+            if (!visible(target)) return;
+
+            // At a paging boundary the same arrow is now disabled. Keep its disabled appearance and
+            // no-action behaviour, but allow this one focus return outside the normal Tab order.
+            if (target.disabled) {
+                target.disabled = false;
+                target.setAttribute("aria-disabled", "true");
+                target.setAttribute("tabindex", "-1");
+                target.addEventListener("blur", function () { target.disabled = true; }, { once: true });
+            }
+            // Selected room labels and the heading are programmatic fallbacks, not extra Tab stops.
+            if (target.tabIndex < 0) target.setAttribute("tabindex", "-1");
+            target.classList.add("reload-focus");
+            target.addEventListener("blur", function () { target.classList.remove("reload-focus"); }, { once: true });
+            target.focus();
+        }, 0);
+    }, { once: true });
+
+    function remember(control, destination) {
+        try {
+            sessionStorage.removeItem(key);
+            const url = new URL(destination, location.href);
+            if (!control || url.origin !== location.origin || url.pathname !== location.pathname) return;
+            sessionStorage.setItem(key, JSON.stringify({ path: url.pathname, id: control.id, fallback: control.dataset.focusFallback }));
+        } catch {
+            // Links and forms still work when storage is blocked.
+        }
+    }
+
+    // Enter in a field can have an implicit submit button. Keep the field as the focus source;
+    // a button activated by pointer or keyboard instead keeps that button as the source.
+    let submitSource;
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Enter") submitSource = event.target.closest("input, select, textarea, button");
+    });
+    document.addEventListener("click", function (event) {
+        if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        const link = event.target.closest("a[href]");
+        if (link && !link.target && !link.hasAttribute("download")) {
+            const url = new URL(link.href);
+            // In-page anchors (menu and dialog focus) retain their existing behaviour.
+            if (url.pathname !== location.pathname || url.search !== location.search || !url.hash) remember(link, url.href);
+        }
+        const button = event.target.closest("button, input[type=submit]");
+        if (button) submitSource = button;
+    });
+    document.addEventListener("submit", function (event) {
+        if (event.defaultPrevented || event.target.target) return;
+        const form = event.target;
+        const source = submitSource && submitSource.form === form ? submitSource : event.submitter || document.activeElement;
+        submitSource = null;
+        const destination = event.submitter?.getAttribute("formaction") || form.action;
+        if (source && source.form === form) remember(source, destination);
+    });
+    return remember;
+})();
+
+// Mobile and tablet menu. _Header renders the menu button as a link to #site-menu; this turns it into
+// a toggle button for the panel: focus moves into the panel on open and back to the button on close,
+// and Escape closes it.
+(function () {
+    const toggle = document.querySelector("[data-menu-toggle]");
+    const menu = document.getElementById("site-menu");
+    if (!toggle || !menu) return;
+
+    const root = document.documentElement;
+
+    // Desktop shows the top nav instead of the menu. The breakpoint is read from the theme token.
+    const breakpoint = getComputedStyle(root).getPropertyValue("--breakpoint-desktop").trim();
+    const desktop = window.matchMedia(`(min-width: ${breakpoint})`);
+
+    toggle.setAttribute("role", "button");
+    toggle.setAttribute("aria-controls", menu.id);
+    toggle.setAttribute("aria-expanded", "false");
+
+    const isOpen = () => root.classList.contains("menu-open");
+
+    // The .menu-open class on <html> drives the CSS: it shows the panel and hides the page content.
+    function setOpen(open) {
+        root.classList.toggle("menu-open", open);
+        toggle.setAttribute("aria-expanded", String(open));
+    }
+
+    function openMenu() {
+        setOpen(true);
+        menu.focus();
+    }
+
+    function closeMenu(returnFocus) {
+        setOpen(false);
+        if (returnFocus) toggle.focus();
+    }
+
+    toggle.addEventListener("click", function (event) {
+        event.preventDefault();
+        if (isOpen()) closeMenu(true);
+        else openMenu();
+    });
+
+    // A link only reacts to Enter; as a button it must react to Space as well.
+    toggle.addEventListener("keydown", function (event) {
+        if (event.key === " ") {
+            event.preventDefault();
+            toggle.click();
+        }
+    });
+
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && isOpen()) closeMenu(true);
+    });
+
+    // Widening to desktop while the menu is open closes it, so the page content is not left hidden.
+    desktop.addEventListener("change", function (event) {
+        if (event.matches && isOpen()) closeMenu(false);
+    });
+
+    // A page opened at #site-menu (the no-JavaScript link) starts with the menu open.
+    if (location.hash === "#" + menu.id && !desktop.matches) openMenu();
+})();
+
+// Success toast: the announcement on page load, then Dismiss.
+// _Toast renders Dismiss as a link that reloads the page (the toast is gone by then). The script removes
+// the toast in place instead and moves focus to the page content, so keyboard and screen reader users
+// are not left on an element that no longer exists.
+(function () {
+    // The toast is already on the page when it loads, and screen readers only announce a live region
+    // (role="status") when it changes afterwards. So shortly after load the message is added to the toast
+    // once more as hidden text, which is announced, and taken out again so it is not read twice later.
+    // The visible text is never touched. Without JavaScript the toast is still the first thing in the content.
+    document.querySelectorAll("[data-toast]").forEach(function (toast) {
+        const message = toast.querySelector(".toast-message");
+        if (!message) return;
+
+        window.setTimeout(function () {
+            if (!toast.isConnected) return;
+            const announcement = document.createElement("span");
+            announcement.className = "sr-only";
+            announcement.textContent = message.textContent;
+            toast.append(announcement);
+            window.setTimeout(function () { announcement.remove(); }, 5000);
+        }, 500);
+    });
+
+    document.querySelectorAll("[data-toast-dismiss]").forEach(function (dismiss) {
+        dismiss.setAttribute("role", "button");
+
+        dismiss.addEventListener("click", function (event) {
+            event.preventDefault();
+            dismiss.closest("[data-toast]").remove();
+
+            const main = document.querySelector("main");
+            main.setAttribute("tabindex", "-1");
+            main.focus();
+        });
+
+        // A link only reacts to Enter; as a button it must react to Space as well.
+        dismiss.addEventListener("keydown", function (event) {
+            if (event.key === " ") {
+                event.preventDefault();
+                dismiss.click();
+            }
+        });
+    });
+})();
+
+// Modal dialog (the delete confirmation on Booking details). The server renders it open, with the page
+// behind it inert and the dialog's title marked autofocus, so it works without this script.
+// The script adds two things:
+// - Escape closes the dialog by going where Keep booking goes (the address is on the overlay).
+// - Focus: the title is focused again in case the browser skipped autofocus, and after the dialog is closed
+//   the page opens at the button that opened it (#delete-booking), which then gets focus.
+(function () {
+    const modal = document.querySelector("[data-modal]");
+    if (modal) {
+        const title = modal.querySelector("[autofocus]");
+        if (title && document.activeElement !== title) title.focus();
+
+        document.addEventListener("keydown", function (event) {
+            if (event.key === "Escape") location.assign(modal.dataset.modalCloseHref);
+        });
+    }
+
+    const returnTarget = location.hash.length > 1 ? document.getElementById(location.hash.slice(1)) : null;
+    if (returnTarget && returnTarget.hasAttribute("data-return-focus")) returnTarget.focus();
+})();
+
+// Room filters: Building depends on Campus, and Floor on Building. The server renders a child dropdown
+// disabled until its parent is chosen. Here a changed parent empties its children and fetches the new
+// options (a JSON array of names) for the next one. If the fetch fails the child stays disabled, and
+// Apply filters reloads the page with it enabled, which is also how the filters work without JavaScript.
+(function () {
+    const filters = document.querySelector("[data-room-filters]");
+    if (!filters) return;
+
+    const campus = filters.querySelector("select[name='campus']");
+    const building = filters.querySelector("select[name='building']");
+    const floor = filters.querySelector("select[name='floor']");
+    if (!campus || !building || !floor) return;
+
+    // Back to the "Choose …" option only, and disabled until options arrive.
+    function reset(select) {
+        select.length = 1;
+        select.value = "";
+        select.disabled = true;
+    }
+
+    function fill(select, values, label) {
+        values.forEach(function (value) {
+            select.add(new Option(label(value), value));
+        });
+        select.disabled = values.length === 0;
+    }
+
+    async function load(url, query) {
+        const response = await fetch(url + "?" + new URLSearchParams(query), { headers: { Accept: "application/json" } });
+        if (!response.ok) throw new Error("Options request failed: " + response.status);
+        return response.json();
+    }
+
+    campus.addEventListener("change", async function () {
+        reset(building);
+        reset(floor);
+        const chosen = campus.value;
+        if (!chosen) return;
+
+        try {
+            const names = await load(filters.dataset.buildingsUrl, { campus: chosen });
+            // Ignore an answer that arrives after the campus was changed again.
+            if (campus.value === chosen) fill(building, names, function (name) { return name; });
+        } catch {
+            // Building stays disabled; Apply filters brings it back from the server.
+        }
+    });
+
+    building.addEventListener("change", async function () {
+        reset(floor);
+        const chosenCampus = campus.value;
+        const chosen = building.value;
+        if (!chosen) return;
+
+        try {
+            const numbers = await load(filters.dataset.floorsUrl, { campus: chosenCampus, building: chosen });
+            if (campus.value === chosenCampus && building.value === chosen) {
+                fill(floor, numbers, function (number) { return "Floor " + number; });
+            }
+        } catch {
+            // Floor stays disabled; Apply filters brings it back from the server.
+        }
+    });
+})();
+
+// Book a room on desktop: Start, End and Vacant only have no button of their own in the toolbar, so a change
+// submits the search straight away. On mobile and tablet the form waits for Find available rooms.
+// Without JavaScript, Apply filters in the sidebar submits them, because they are part of the same form.
+(function () {
+    const form = document.querySelector("[data-room-search]");
+    if (!form) return;
+
+    // The breakpoint is read from the theme token, as for the menu.
+    const breakpoint = getComputedStyle(document.documentElement).getPropertyValue("--breakpoint-desktop").trim();
+    const desktop = window.matchMedia(`(min-width: ${breakpoint})`);
+
+    form.addEventListener("change", function (event) {
+        if (desktop.matches && event.target.matches("#start, #end, [name='vacantOnly']")) {
+            pageReloadFocus(event.target, form.action);
+            form.requestSubmit();
+        }
+    });
+})();
+
+// Room page: Date, Start and End have no button of their own, so a change reloads the page and the timeline
+// shows the chosen day and time. The form is sent without a submit button, which leaves out Continue to
+// booking's own value: the reload only refreshes the page and checks nothing.
+// Without JavaScript the timeline stays as it is until Continue to booking, which checks the new values.
+(function () {
+    const form = document.querySelector("[data-room-time]");
+    if (!form) return;
+
+    form.addEventListener("change", function (event) {
+        if (event.target.matches("select")) {
+            pageReloadFocus(event.target, form.action);
+            form.action = form.action.split("#")[0];
+            form.requestSubmit();
+        }
+    });
+})();

@@ -1,0 +1,60 @@
+@using RoomBooking.Helpers
+@model IReadOnlyList<RoomTimelineModel>
+@* Room columns (Figma Room comparison and hourly availability), desktop: a row of room headers, then the day's grid.
+   One header per room (Figma Room / Timeline header): name, building and floor, seats, equipment as icons,
+   then Select room when the room is free at the chosen time, or the Selected label on the chosen room.
+   A room that is taken has no button. The header row stays at the top of the window while the grid scrolls
+   under it; its empty first column lines up with the hour labels.
+   There are always five columns: with fewer rooms (a short last page, filters, Vacant only) the rooms keep
+   their width and the remaining columns stay empty, with their divider lines. *@
+<div class="timeline">
+    <div class="timeline-headers">
+        <div class="timeline-gutter"></div>
+        @foreach (var room in Model)
+        {
+            var titleId = $"room-header-{room.RoomId}";
+            <section class="room-header" aria-labelledby="@titleId">
+                <h2 class="room-header-title" id="@titleId">@room.Name</h2>
+
+                @* Building and floor, and seats: the shared icon + text row in its compact mode. *@
+                <div class="room-header-details info-list-compact">
+                    <partial name="_InfoRow" model='new InfoRowModel("building-and-floor", $"{room.Building} · Floor {room.Floor}")' />
+                    <partial name="_InfoRow" model='new InfoRowModel("seat", $"{room.Seats} {(room.Seats == 1 ? "seat" : "seats")}")' />
+
+                    @* Equipment as icons only, with the name as a tooltip and as text for screen readers. *@
+                    @if (room.Equipment.Count > 0)
+                    {
+                        <ul class="equipment-list equipment-list-icons" role="list" aria-label="Equipment">
+                            @foreach (var item in room.Equipment)
+                            {
+                                <li class="equipment-item" title="@item">
+                                    <partial name="_Icon" model="EquipmentOptions.IconId(item)" />
+                                    <span class="sr-only">@item</span>
+                                </li>
+                            }
+                        </ul>
+                    }
+                </div>
+
+                @if (room.State == RoomAvailability.Available)
+                {
+                    <a id="select-room-@room.RoomId" class="btn btn-primary btn-compact" href="@room.SelectHref" aria-describedby="@titleId">Select room</a>
+                }
+                else if (room.State == RoomAvailability.Selected)
+                {
+                    @* A status label in the shape of the compact secondary button; it is not a link. *@
+                    <p id="select-room-@room.RoomId" class="btn btn-secondary btn-compact btn-static">Selected</p>
+                }
+            </section>
+        }
+
+        @* Empty columns up to a full page. They hold nothing, so screen readers skip them. *@
+        @for (var column = Model.Count; column < RoomSearchBuilder.RoomsPerPage; column++)
+        {
+            <div class="room-header-empty" aria-hidden="true"></div>
+        }
+    </div>
+
+    @* The hour grid, with the same number of columns as the header row. *@
+    <partial name="_TimelineGrid" model="new TimelineGridModel(Model, RoomSearchBuilder.RoomsPerPage)" />
+</div>

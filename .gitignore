@@ -428,14 +428,16 @@ FodyWeavers.xsd
 *.msm
 *.msp
 
-# Personal documents; shared product, design and phase plans remain tracked
+# admin docs
 /docs/**/my-*.md
-
-/docs/ai-workflow-guide.md
-# Personal Claude project rules, shared manually with teammates
+/docs/HANDOFF.md
 /CLAUDE.local.md
+/AGENTS.md
 
-# Db 
+# Tailwind standalone CLI (downloaded per machine; the built wwwroot/css/site.css is committed)
+/Subapp-1/tools/
+
+# Db
 *.db
 *.db-shm
 *.db-wal

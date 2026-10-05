@@ -1,54 +1,44 @@
+@{
+    // Desktop column width: wide (1040px) unless the view sets ViewData["PageWidth"] to "narrow" (680px)
+    // or "full" (the whole window width, Book a room).
+    var pageClass = (ViewData["PageWidth"] as string) switch
+    {
+        "narrow" => "page page-narrow",
+        "full" => "page page-full",
+        _ => "page"
+    };
+
+    // A view that shows a modal dialog (the Overlay section) sets ViewData["ModalOpen"]. The header and the
+    // page content then get the inert attribute, so they cannot be clicked, focused or read by a screen
+    // reader while the dialog is open, with or without JavaScript, and the page behind does not scroll.
+    var modalOpen = ViewData["ModalOpen"] is true;
+}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - RoomBooking</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,100..1000&amp;display=swap" rel="stylesheet" />
-    <script type="importmap"></script>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <title>@ViewData["Title"] – Alderwick Study Spaces</title>
+    @* DM Sans is self-hosted (wwwroot/fonts, SIL Open Font License), so no request goes to a third party.
+       The Latin file covers English and Norwegian text; it is preloaded so the first paint uses DM Sans. *@
+    <link rel="preload" href="~/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
+    @* Built by the Tailwind CLI from Styles/site.css. *@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/RoomBooking.styles.css" asp-append-version="true" />
 </head>
-<body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">RoomBooking</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div id="navbarSupportedContent" class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
+<body class="@(modalOpen ? "modal-open" : null)">
+    <partial name="_Header" />
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - RoomBooking - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-        </div>
-    </footer>
+    @* Page shell: views put _BackLink first (when the page has one), then their content in .page-content. *@
+    <main class="@pageClass" inert="@modalOpen">
+        @RenderBody()
+    </main>
+
+    @* A modal dialog, outside the header and main, so it stays usable while they are inert. *@
+    @await RenderSectionAsync("Overlay", required: false)
+
+    @* jQuery stays for the validation scripts, which forms load through the Scripts section. *@
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
-

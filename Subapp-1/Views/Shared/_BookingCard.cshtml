@@ -1,0 +1,41 @@
+@model BookingCardModel
+@{
+    // Ties "View booking" to this card's title, so screen readers can tell the cards' links apart.
+    var titleId = $"booking-{Model.BookingId}-title";
+}
+@* Booking card (Figma Booking / Booking card, Surface=Outlined): title, room and campus on the left,
+   time and date on the right, then the link to the booking. The icons are decorative, so each detail
+   carries a label that only screen readers get. *@
+<article class="booking-card">
+    <div class="booking-card-summary">
+        <partial name="_Heading" model='new HeadingModel(Model.HeadingLevel, Model.Title, "booking-card-title", titleId)' />
+        <div class="booking-card-details">
+            <div class="booking-card-place">
+                <p class="booking-card-detail">
+                    <partial name="_Icon" model='"room"' />
+                    <span><span class="sr-only">Room: </span>@Model.RoomName</span>
+                </p>
+                <p class="booking-card-detail">
+                    <partial name="_Icon" model='"campus-and-area"' />
+                    <span><span class="sr-only">Campus: </span>@Model.Campus</span>
+                </p>
+            </div>
+            <div class="booking-card-schedule">
+                <p class="booking-card-detail booking-card-time">
+                    <partial name="_Icon" model='"clock"' />
+                    <span><span class="sr-only">Time: </span>@Model.TimeText</span>
+                </p>
+                <p class="booking-card-detail">
+                    <partial name="_Icon" model='"calendar"' />
+                    <span><span class="sr-only">Date: </span>@Model.DateText</span>
+                </p>
+            </div>
+        </div>
+    </div>
+    <div class="booking-card-actions">
+        <a class="btn btn-secondary" href="@Model.DetailsHref" aria-describedby="@titleId">
+            View booking
+            <partial name="_Icon" model='"forward"' />
+        </a>
+    </div>
+</article>

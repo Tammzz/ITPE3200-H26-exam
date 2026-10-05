@@ -1,0 +1,4 @@
+@model string
+@* One icon from the shared sprite (wwwroot/icons/sprite.svg); the model is the symbol id, for example "calendar".
+   Decorative: the text or aria-label of the surrounding control names it. *@
+<svg class="icon" aria-hidden="true" focusable="false"><use href="@Url.Content("~/icons/sprite.svg")#@Model"></use></svg>

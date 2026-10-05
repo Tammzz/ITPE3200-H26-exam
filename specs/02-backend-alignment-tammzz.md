@@ -1,12 +1,13 @@
 # Task 02 — Backend alignment with the Subapp 1 ERD and prototypes
 
 Author: @Tammzz
-Status: **implemented on branch `fix/backend-alignment`, not committed.** Builds cleanly; checks pass with the current seed (see Checks).
+
+Status: **complete, merged to `main`.** Builds cleanly; checks pass with the current seed (see Checks).
 
 ## Goal and boundary
 Bring the Room/Booking backend (branched from `foundation-for-backend`, commit `f45f350`) in line with the ERD and the Subapp 1 prototypes, so the views task can use real data.
 
-Changed: entities, sample data, repositories and the booking result enum. Not changed: controllers, views and form validation (spec 03), and logging and exception handling (@Tara99). The `try`/`catch` + `throw` blocks and transactions are left as they were for the logging work.
+Changed: entities, sample data, repositories and the booking result enum. Not changed: controllers, views and form validation (spec 03), and logging and exception handling (Tara). The `try`/`catch` + `throw` blocks and transactions are left as they were for the logging work.
 
 ## What changed and why
 | Problem in `f45f350` | Change |
@@ -38,10 +39,10 @@ Created once, on the first run, by `DBInit`. Days are relative to the campus dat
 | Room | Building | Floor | Seats | Equipment |
 |---|---|---|---|---|
 | A-204 | Building A | 2 | 6 | Whiteboard, Display |
-| A-206 | Building A | 2 | 8 | Whiteboard |
-| B-101 | Building B | 1 | 4 | Display |
-| B-103 | Building B | 1 | 10 | Whiteboard, Display |
-| B-105 | Building B | 1 | 6 | Whiteboard, Display |
+| A-206 | Building A | 2 | 8 | Whiteboard, Projector |
+| B-101 | Building B | 1 | 4 | Display, Power outlets |
+| B-103 | Building B | 1 | 10 | Whiteboard, Projector |
+| B-105 | Building B | 1 | 6 | Power outlets, Blackboard |
 
 | Title | Room | Day | Time | Organiser |
 |---|---|---|---|---|
@@ -65,7 +66,7 @@ At the prototype's selected time (today 14:00–16:00), B-103 and B-105 are free
 - Show `Type != StudentBooking` as an Unavailable block with its title; other students' bookings as Booked without their title.
 - Always send both date bounds or neither; `VacantOnly` needs both times.
 - SQLite `LIKE` ignores case only for A–Z (`Øving` does not match `øving`).
-- No ownership check: Edit and Delete are only linked from the demo student's own bookings. Ownership belongs with accounts in a later phase.
+- No ownership check: Edit and Delete are only linked from the demo student's own bookings. Ownership belongs with accounts in a later phase. (Spec 03 step 8 adds a check in the controllers, `DemoStudent.Owns`.)
 
 ## Checks
 - Build: 0 warnings, 0 errors (.NET SDK 10.0.203). A fresh run creates the database with 5 rooms and 12 bookings, and a second run adds nothing. Every repository method above was called against a copy of the seeded database and returned the expected rows and results (`Success`, `Clash`, `InvalidTimeRange`, `NotFoundRoom`, `BookingNotFound`, Delete true/false).

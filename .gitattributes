@@ -1,0 +1,11 @@
+# Line endings: Git stores text files with LF. Each machine checks them out in its own style
+# (CRLF on Windows, LF on macOS and Linux), so a commit never contains line-ending-only changes.
+* text=auto
+
+# Binary files are never converted.
+*.ico binary
+*.png binary
+*.jpg binary
+*.woff2 binary
+*.db binary
+*.exe binary

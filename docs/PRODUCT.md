@@ -20,7 +20,7 @@ The main routes are **Book a room** and **Join a room**:
 
 The aim is to prevent conflicting or unused reservations and make group coordination easier. These are product goals, not claims that the current code implements them.
 
-## Current phase: Subapp 1, basic MVC
+## Current phase: Subapp 1 V1: basic MVC
 
 - ASP.NET Core 10 MVC with server-rendered Razor views.
 - 2 entities: Room and Booking. Equipment is simple Room data.
@@ -28,11 +28,11 @@ The aim is to prevent conflicting or unused reservations and make group coordina
 - No authentication or User entity. The demo student is presentation data only.
 - Accounts, joining, invitations, attendance, chat, notifications and management features are outside this phase.
 
-The MVC foundation has been completed according to the current task record. That does not mean the views, database integration or whole phase are complete. Check the current phase documents and specs for progress; do not copy status into several documents.
+The MVC foundation, backend alignment and views are complete according to their task specs. Error handling, logging, tests and the final quality gate are still open, so the phase is not complete. Check the current phase documents and specs for progress; do not copy status into several documents.
 
 ## Team ownership and handover
 
-The current allocation separates MVC foundation/views/forms/server input validation, entities/database CRUD and database-dependent checks, and server error handling/logging plus assessed contract/requirements writing. Each member works only on their assigned part, recorded in their personal phase document.
+The current allocation separates MVC foundation/views/forms/server input validation, entities/database CRUD and database-dependent checks, and QA & Reliability (error handling, logging, tests and the final quality gate across the whole codebase) plus assessed contract/requirements writing. Each member works only on their assigned part, recorded in their personal phase document.
 
 Agree routes, view-model fields, form destinations, date/time handling and error conventions before integration. Label sample data clearly. Hand over tested behaviour, outstanding connections and the next owner. This product brief does not replace the assessed requirements analysis.
 

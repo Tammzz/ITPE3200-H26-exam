@@ -1,0 +1,14 @@
+@using RoomBooking.DAL
+@model BookingTabsModel
+@* Upcoming and Past (Figma Tabs / Icon with Navigation / Icon tab). The tabs are links, so each has its own
+   address and works without JavaScript; the open one is marked with aria-current. The icons are decorative. *@
+<nav class="tabs" aria-label="Bookings">
+    <a id="bookings-upcoming" class="tab" href="@Model.UpcomingHref" aria-current="@(Model.Active == BookingTab.Upcoming ? "page" : null)">
+        <partial name="_Icon" model='"calendar"' />
+        Upcoming
+    </a>
+    <a id="bookings-past" class="tab" href="@Model.PastHref" aria-current="@(Model.Active == BookingTab.Past ? "page" : null)">
+        <partial name="_Icon" model='"clock"' />
+        Past
+    </a>
+</nav>

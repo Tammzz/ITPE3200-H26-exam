@@ -1,0 +1,55 @@
+@model BookingDetailsModel
+@{
+    ViewData["Title"] = Model.ShowDeleteDialog ? "Delete booking?" : "Booking details";
+    ViewData["PageWidth"] = "narrow";
+    // With the dialog open the layout makes the header and this page inert (see _Layout).
+    ViewData["ModalOpen"] = Model.ShowDeleteDialog;
+}
+
+<partial name="_BackLink" model="Model.Back" />
+
+@* Booking details (Figma MVC screens / details and Desktop / 04 · View booking; screens 04 and 07):
+   the booking as an icon + text list, Edit booking and Delete booking, then the directions.
+   Mobile and tablet show the list and the buttons straight on the page; desktop puts them in a card. *@
+<div class="page-content booking-page">
+    @* Success toast ("Changes saved"). TempData is read once, so a reload shows the page without it.
+       Under the dialog it is left unread, so it is not used up where nobody can see or hear it. *@
+    @if (!Model.ShowDeleteDialog && TempData["Toast"] is string toast)
+    {
+        <partial name="_Toast" model="new ToastModel(toast)" />
+    }
+
+    <div class="page-heading">
+        <h1>Booking details</h1>
+        <p class="page-lead">Review your reservation, make changes or delete the booking.</p>
+    </div>
+
+    @* The booking title is the list's heading. Both actions are links: Edit opens the form, and Delete
+       opens this page again with the confirmation dialog, so nothing is deleted from here. *@
+    <div class="booking-details">
+        <partial name="_InfoList" model="Model.Info" />
+        <div class="booking-details-actions">
+            <a class="btn btn-primary" href="@Model.EditHref">Edit booking</a>
+            @* Keep booking and Escape in the dialog come back to #delete-booking; site.js then puts focus here. *@
+            <a class="btn btn-secondary" id="delete-booking" href="@Model.DeleteHref" data-return-focus>Delete booking</a>
+        </div>
+    </div>
+
+    <partial name="_FloorPlan" model="Model.Directions" />
+</div>
+
+@* Delete confirmation (Figma Panel / Modal overlay with Panel / Message, Type=Dialog; screen 08).
+   Rendered by GET /Bookings/Delete/{id}, so it needs no JavaScript:
+   - the page behind is inert and does not scroll (layout), and the dialog's title takes focus on load;
+   - Delete booking is a POST form with the antiforgery token (_MessagePanel); Keep booking is a link;
+   - site.js adds Escape, which goes where Keep booking goes. A click on the backdrop does nothing. *@
+@section Overlay {
+    @if (Model.DeleteDialog != null)
+    {
+        <div class="modal-overlay" data-modal data-modal-close-href="@Model.KeepHref">
+            <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="@Model.DeleteDialog.TitleId">
+                <partial name="_MessagePanel" model="Model.DeleteDialog" />
+            </div>
+        </div>
+    }
+}

@@ -1,0 +1,11 @@
+@model BackLinkModel
+@* Back navigation (Figma Navigation / Back row and Back link). One link for every width:
+   a full-width row with a divider on mobile and tablet, a plain link above the page title on desktop.
+   Render it as the first element of a view, before the page content. *@
+<div class="back-row">
+    <a class="back-link" href="@Model.Href">
+        <partial name="_Icon" model='"back"' />
+        @* The label on screen is the destination's name; screen readers also hear that it goes back. *@
+        <span><span class="sr-only">Back to </span>@Model.Label</span>
+    </a>
+</div>

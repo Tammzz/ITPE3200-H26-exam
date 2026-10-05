@@ -1,0 +1,21 @@
+@model BookingReceiptModel
+@{
+    ViewData["Title"] = "Room reserved";
+    ViewData["PageWidth"] = "narrow";
+}
+@* Confirmation intentionally has no back navigation at any width (approved step 6 design). *@
+<div class="page-content booking-page">
+    <div class="booking-confirmation-heading">
+        <div class="booking-success" aria-hidden="true"><partial name="_Icon" model='"success"' /></div>
+        <div class="page-heading">
+            <h1>Room reserved</h1>
+            <p class="page-lead">Your booking is confirmed. You can view or manage it in My bookings.</p>
+        </div>
+    </div>
+    <partial name="_BookingTicket" model="Model" />
+    <partial name="_FloorPlan" model="Model.Directions" />
+    <div class="booking-confirmation-actions">
+        <a class="btn btn-primary" asp-controller="Bookings" asp-action="Details" asp-route-id="@Model.BookingId">View booking</a>
+        <a class="btn btn-secondary" asp-controller="Bookings" asp-action="Index">My bookings</a>
+    </div>
+</div>

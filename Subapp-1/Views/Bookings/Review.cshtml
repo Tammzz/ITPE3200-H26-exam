@@ -1,0 +1,24 @@
+@model BookingReviewViewModel
+@{
+    ViewData["Title"] = "Check your booking";
+    ViewData["PageWidth"] = "narrow";
+}
+<partial name="_BackLink" model='new BackLinkModel("Add booking details", Model.BackHref)' />
+<div class="page-content booking-page">
+    <div class="page-heading">
+        <h1>Check your booking</h1>
+        <p class="page-lead">Make sure everything is right. Nothing is reserved until you confirm.</p>
+    </div>
+    <partial name="_BookingOverview" model="Model.Receipt" />
+    @* Review saves nothing. Every hidden value below is checked again by Create before calling the repository. *@
+    <form asp-action="Create" method="post" class="booking-review-actions">
+        <input asp-for="Input.Title" type="hidden" />
+        <input asp-for="Input.Description" type="hidden" />
+        <input asp-for="Input.RoomId" type="hidden" />
+        <input name="Input.Date" type="hidden" value="@Model.Input.Date?.ToString("yyyy-MM-dd")" />
+        <input name="Input.Start" type="hidden" value="@Model.Input.Start?.ToString("HH:mm")" />
+        <input name="Input.End" type="hidden" value="@Model.Input.End?.ToString("HH:mm")" />
+        <p class="booking-note">Availability is checked when you confirm.</p>
+        <button class="btn btn-primary" type="submit">Confirm booking</button>
+    </form>
+</div>
