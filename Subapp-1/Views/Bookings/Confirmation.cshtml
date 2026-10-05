@@ -13,9 +13,9 @@
         </div>
     </div>
     <partial name="_BookingTicket" model="Model" />
-    <partial name="_FloorPlan" model="Model" />
+    <partial name="_FloorPlan" model="Model.Directions" />
     <div class="booking-confirmation-actions">
-        <a class="btn btn-primary" href="@Url.Content($"~/Bookings/Details/{Model.BookingId}")">View booking</a>
+        <a class="btn btn-primary" asp-controller="Bookings" asp-action="Details" asp-route-id="@Model.BookingId">View booking</a>
         <a class="btn btn-secondary" asp-controller="Bookings" asp-action="Index">My bookings</a>
     </div>
 </div>

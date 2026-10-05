@@ -111,6 +111,27 @@ document.documentElement.classList.add("js");
     });
 })();
 
+// Modal dialog (the delete confirmation on Booking details). The server renders it open, with the page
+// behind it inert and the dialog's title marked autofocus, so it works without this script.
+// The script adds two things:
+// - Escape closes the dialog by going where Keep booking goes (the address is on the overlay).
+// - Focus: the title is focused again in case the browser skipped autofocus, and after the dialog is closed
+//   the page opens at the button that opened it (#delete-booking), which then gets focus.
+(function () {
+    const modal = document.querySelector("[data-modal]");
+    if (modal) {
+        const title = modal.querySelector("[autofocus]");
+        if (title && document.activeElement !== title) title.focus();
+
+        document.addEventListener("keydown", function (event) {
+            if (event.key === "Escape") location.assign(modal.dataset.modalCloseHref);
+        });
+    }
+
+    const returnTarget = location.hash.length > 1 ? document.getElementById(location.hash.slice(1)) : null;
+    if (returnTarget && returnTarget.hasAttribute("data-return-focus")) returnTarget.focus();
+})();
+
 // Room filters: Building depends on Campus, and Floor on Building. The server renders a child dropdown
 // disabled until its parent is chosen. Here a changed parent empties its children and fetches the new
 // options (a JSON array of names) for the next one. If the fetch fails the child stays disabled, and

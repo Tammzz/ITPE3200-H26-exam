@@ -9,12 +9,15 @@ namespace RoomBooking.Controllers;
 public class RoomsController : Controller
 {
     private readonly IRoomRepository _roomRepository;
+    private readonly IBookingRepository _bookingRepository; // Only to check the booking whose room is being changed (bookingId).
     private readonly BookingDraftProtection _drafts;
     private readonly ILogger<RoomsController> _logger; // For the QA & Reliability owner's log calls (spec 03, Error hand-off).
 
-    public RoomsController(IRoomRepository roomRepository, ILogger<RoomsController> logger, BookingDraftProtection drafts)
+    public RoomsController(IRoomRepository roomRepository, IBookingRepository bookingRepository,
+        ILogger<RoomsController> logger, BookingDraftProtection drafts)
     {
         _roomRepository = roomRepository;
+        _bookingRepository = bookingRepository;
         _drafts = drafts;
         _logger = logger;
     }
@@ -22,9 +25,12 @@ public class RoomsController : Controller
     // Book a room (screens 01 to 01g). The search arrives in the query string, so every state has its own address.
     // One model serves both layouts: the mobile and tablet list of free rooms, and the desktop sidebar,
     // toolbar, room columns with their timeline, and the selection bar once a room is selected.
+    // With bookingId the page is in edit mode: Change room on Edit booking opened it. The edited booking is
+    // left out of the free check and the timeline, and Continue to booking goes back to its edit form.
     public async Task<IActionResult> Index(RoomSearchInput q)
     {
-        if (!CheckDraft(q.Draft, q.DraftReturn)) return RedirectToAction("DraftUnavailable", "Bookings");
+        if (!await IsOwnBooking(q.BookingId)) return NotFound();
+        if (!CheckDraft(q.Draft, q.DraftReturn, q.BookingId)) return RedirectToAction("DraftUnavailable", "Bookings", new { bookingId = q.BookingId });
         // "Now" in campus time decides today's date and the default start time.
         var campusNow = CampusTimeConversion.TryToConvertToCampusTime(DateTime.UtcNow);
         var today = DateOnly.FromDateTime(campusNow);
@@ -54,6 +60,8 @@ public class RoomsController : Controller
         // One query serves every layout: the rooms that pass the filters, each with that campus day's bookings.
         var (dayStartUtc, dayEndUtc) = CampusTimeConversion.CampusDayTimelineRange(date);
         var matches = (await _roomRepository.GetRoomsWithBookings(dayStartUtc, dayEndUtc, RoomSearchBuilder.ToRoomSearch(q))).ToList();
+        // Edit mode: the booking being changed does not count against its own room or show as a block.
+        RoomSearchBuilder.LeaveOut(matches, q.BookingId);
         var totalRooms = (await _roomRepository.GetAllRooms()).Count();
 
         // The chosen campus times in UTC, to compare with the stored bookings. The conversion only fails inside a
@@ -110,7 +118,8 @@ public class RoomsController : Controller
         var selectedRoom = rooms.FirstOrDefault(room => room.State == RoomAvailability.Selected);
         var selection = selectedRoom == null ? null : new SelectionModel(
             $"{selectedRoom.Name} · {dateText} · {BookingDisplay.TimeRangeText(date.ToDateTime(start), date.ToDateTime(end))}",
-            ContinueHref(q));
+            ContinueHref(q),
+            RoomSearchBuilder.ReserveNote(q.BookingId));
 
         // Another day keeps the times, filters and selected room; it starts on the first page of rooms and
         // puts the calendar back on that day's month.
@@ -152,7 +161,8 @@ public class RoomsController : Controller
             MatchCount = rooms.Count,
             FreeCount = freeRoomIds.Count,
             ActiveFilterCount = RoomSearchBuilder.ActiveFilterCount(q),
-            ClearFiltersHref = clearFiltersHref
+            ClearFiltersHref = clearFiltersHref,
+            CancelHref = CancelHref(q.BookingId, q.Draft)
         });
     }
 
@@ -160,7 +170,8 @@ public class RoomsController : Controller
     // goes back there (GET /Rooms), so the chosen filters end up in the address like the date and times.
     public async Task<IActionResult> Filters(RoomSearchInput q)
     {
-        if (!CheckDraft(q.Draft, q.DraftReturn)) return RedirectToAction("DraftUnavailable", "Bookings");
+        if (!await IsOwnBooking(q.BookingId)) return NotFound();
+        if (!CheckDraft(q.Draft, q.DraftReturn, q.BookingId)) return RedirectToAction("DraftUnavailable", "Bookings", new { bookingId = q.BookingId });
         var campusNow = CampusTimeConversion.TryToConvertToCampusTime(DateTime.UtcNow);
         RoomSearchBuilder.ApplyDefaults(q, campusNow);
         var (campuses, buildings, floors) = await CheckLocationFilters(q);
@@ -183,9 +194,12 @@ public class RoomsController : Controller
     //   and shows no error.
     // - Continue to booking (continue=true) checks the values as sent with the shared validator, then that the
     //   room is free. Problems show here with the values kept; otherwise it goes on to the booking form.
+    // - With bookingId (edit mode) the edited booking is left out of the free check and the timeline, so its
+    //   own time can be chosen again, and Continue to booking goes back to its edit form.
     public async Task<IActionResult> Details(int id, RoomPageInput q)
     {
-        if (!CheckDraft(q.Draft, q.DraftReturn)) return RedirectToAction("DraftUnavailable", "Bookings");
+        if (!await IsOwnBooking(q.BookingId)) return NotFound();
+        if (!CheckDraft(q.Draft, q.DraftReturn, q.BookingId)) return RedirectToAction("DraftUnavailable", "Bookings", new { bookingId = q.BookingId });
         // Edit time stays with the original room even if a carried link is altered.
         if (_drafts.Read(q.Draft) is { Purpose: "edit-time" } snapshot && snapshot.ToInput().RoomId != id)
             return RedirectToAction("DraftUnavailable", "Bookings");
@@ -215,6 +229,7 @@ public class RoomsController : Controller
         {
             return NotFound();
         }
+        RoomSearchBuilder.LeaveOut([room], q.BookingId);
 
         // The chosen time counts as a selection when it passed the checks and is a real range. Then it is
         // compared with the day's bookings, with the same overlap rule as Book a room. This is for display and
@@ -303,7 +318,9 @@ public class RoomsController : Controller
                 : RoomSearchBuilder.WithBlank(RoomSearchBuilder.DateOptions(today, campusNow)),
             StartOptions = RoomSearchBuilder.TimeOptions(BookingTimeOptions.StartTimes, q.Start),
             EndOptions = RoomSearchBuilder.TimeOptions(BookingTimeOptions.EndTimes, q.End),
-            Timeline = new TimelineGridModel([roomModel], 1) { Dividers = false }
+            Timeline = new TimelineGridModel([roomModel], 1) { Dividers = false },
+            ReserveNote = RoomSearchBuilder.ReserveNote(q.BookingId),
+            CancelHref = CancelHref(q.BookingId, q.Draft)
         });
     }
 
@@ -373,20 +390,40 @@ public class RoomsController : Controller
 
     // Continue to booking on the desktop selection bar. Desktop has no room page, so it goes straight to
     // Add booking details with the selected room, date and times; the form checks them (spec 03, validation).
-    // While a room is being changed for an existing booking, it goes back to that booking's edit form with the room.
-    private string ContinueHref(RoomSearchInput q)
-    {
-        var fields = RoomSearchBuilder.Fields(q);
-        return BookingHref(q.BookingId, q.BookingId != null
-            ? RoomSearchBuilder.Only(fields, "roomId")
-            : RoomSearchBuilder.Only(fields, "roomId", "date", "start", "end", "draft", "draftReturn"));
-    }
+    // While a room is being changed for an existing booking, it goes back to that booking's edit form with the
+    // same values, because the day and the times can be changed here too.
+    private string ContinueHref(RoomSearchInput q) =>
+        BookingHref(q.BookingId, RoomSearchBuilder.Only(RoomSearchBuilder.Fields(q), "roomId", "date", "start", "end", "draft", "draftReturn"));
 
     // Where Continue to booking leads, from the desktop selection bar and from the room page: Add booking details,
-    // or the edit form of the booking whose room is being changed. Both arrive in later build steps (6 and 8),
-    // so the addresses are written out here for now.
+    // or the edit form of the booking whose room is being changed.
     private string BookingHref(int? bookingId, IEnumerable<KeyValuePair<string, string?>> fields) =>
-        Url.Content(bookingId is int id ? $"~/Bookings/Edit/{id}" : "~/Bookings/Create") + QueryString.Create(fields);
+        (bookingId is int id ? Url.Action("Edit", "Bookings", new { id }) : Url.Action("Create", "Bookings")) + QueryString.Create(fields);
+
+    // Cancel on Book a room and the room page: back to the booking form the student came from, as it was.
+    // A draft brings the typed values back; an edit without one opens the saved booking. Null on an ordinary visit.
+    private string? CancelHref(int? bookingId, string? draft)
+    {
+        if (bookingId == null && draft == null) return null;
+
+        var values = new RouteValueDictionary();
+        if (bookingId is int id) values["id"] = id;
+        if (draft != null)
+        {
+            values["draft"] = draft;
+            values["draftReturn"] = "restore";
+        }
+        return Url.Action(bookingId == null ? "Create" : "Edit", "Bookings", values);
+    }
+
+    // Edit mode is only for the demo student's own bookings: another student's booking, a campus block or an
+    // unknown id answers 404, like the booking pages. Without a booking id there is nothing to check.
+    private async Task<bool> IsOwnBooking(int? bookingId)
+    {
+        if (bookingId is not int id) return true;
+        var booking = await _bookingRepository.FindBookingById(id);
+        return booking != null && DemoStudent.Owns(booking);
+    }
 
     // The room page for one room, with the chosen date and times (and the booking being changed, when there is one).
     private string RoomPageHref(int roomId, RoomSearchInput q) =>
@@ -394,10 +431,12 @@ public class RoomsController : Controller
         + QueryString.Create(RoomSearchBuilder.Only(RoomSearchBuilder.Fields(q), "date", "start", "end", "bookingId", "draft", "draftReturn"));
 
     // A draft return marker makes a lost payload distinguishable from an ordinary room-search visit.
-    private bool CheckDraft(string? draft, string? draftReturn)
+    // The draft must also belong to this journey: one taken on Edit booking only travels with its own
+    // booking id, and one from Add booking details only without a booking id.
+    private bool CheckDraft(string? draft, string? draftReturn, int? bookingId)
     {
         if (draft == null && draftReturn == null) return true;
         Response.Headers.CacheControl = "no-store";
-        return draftReturn == "selection" && _drafts.Read(draft) != null;
+        return draftReturn == "selection" && _drafts.Read(draft) is { } snapshot && snapshot.IsFor(bookingId);
     }
 }

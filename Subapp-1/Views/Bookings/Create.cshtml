@@ -2,6 +2,12 @@
 @{
     ViewData["Title"] = "Add booking details";
 }
+@* Enter in a field presses the form's first submit button, which would be the back control below.
+   This button comes first and has no address of its own, so Enter goes to Check your booking like
+   Review booking does. It is hidden visually only (a button that is not rendered at all may be skipped by
+   Safari), is not a tab stop and is not announced. *@
+<button type="submit" form="booking-form" class="sr-only" tabindex="-1" aria-hidden="true"></button>
+
 @* Back controls submit the current form, so newly typed text survives navigation without JavaScript. *@
 <div class="back-row">
     <button class="back-link booking-back desktop:hidden" form="booking-form" type="submit" formnovalidate

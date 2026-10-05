@@ -64,11 +64,11 @@
                     formaction="@Url.Action("Details", "Rooms", new { id = Model.RoomId })">
                 Continue to booking
             </button>
-            <p class="reserve-note">Nothing is reserved yet.</p>
-            @if (Model.Input.Draft != null)
+            <p class="reserve-note">@Model.ReserveNote</p>
+            @* Back to the booking form as it was: Add booking details, or the edit form of the booking being changed. *@
+            @if (Model.CancelHref != null)
             {
-                <a class="btn btn-text" asp-controller="Bookings" asp-action="Create"
-                   asp-route-draft="@Model.Input.Draft" asp-route-draftReturn="restore">Cancel</a>
+                <a class="btn btn-text" href="@Model.CancelHref">Cancel</a>
             }
         </form>
     </div>

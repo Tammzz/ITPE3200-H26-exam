@@ -13,7 +13,7 @@
 }
 @* Website header (Figma Website header and Navigation / Desktop header). Mobile and tablet show the brand
    and the menu button; desktop shows the brand and the top nav. *@
-<header class="site-header">
+<header class="site-header" inert="@(ViewData["ModalOpen"] is true)">
     <div class="site-header-bar">
         <partial name="_Logo" />
 

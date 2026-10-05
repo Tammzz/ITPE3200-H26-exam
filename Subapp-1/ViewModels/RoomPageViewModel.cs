@@ -30,4 +30,11 @@ public class RoomPageViewModel
 
     // The chosen day's timeline with this room as its one column.
     public required TimelineGridModel Timeline { get; init; }
+
+    // The line under Continue to booking: "Nothing is reserved yet.", or that the current booking stays
+    // reserved while a booking's room is being changed.
+    public required string ReserveNote { get; init; }
+
+    // Back to the booking form the student came from, with what was typed there. Null on an ordinary visit.
+    public string? CancelHref { get; init; }
 }

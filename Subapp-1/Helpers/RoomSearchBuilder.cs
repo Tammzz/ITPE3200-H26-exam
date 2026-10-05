@@ -89,6 +89,25 @@ public static class RoomSearchBuilder
     public static bool IsFree(Room room, DateTime startUtc, DateTime endUtc) =>
         !room.Bookings.Any(booking => booking.StartUtc < endUtc && booking.EndUtc > startUtc);
 
+    // While a booking's room is being changed (bookingId), that booking is taken out of the loaded rooms'
+    // bookings. Doing it once, right after the query, keeps the free check, the counts, the Selected block and
+    // the timeline blocks in agreement: the booking's own time reads as free, which is also how the repository
+    // judges it when the changes are saved. Without a booking id nothing changes.
+    public static void LeaveOut(IEnumerable<Room> rooms, int? bookingId)
+    {
+        if (bookingId is not int id) return;
+        foreach (var room in rooms)
+        {
+            room.Bookings = room.Bookings.Where(booking => booking.BookingId != id).ToList();
+        }
+    }
+
+    // The line under the selection on Book a room and the room page. A new booking reserves nothing until it
+    // is confirmed; an edited booking keeps its old room and time until the changes are saved.
+    public static string ReserveNote(int? bookingId) => bookingId == null
+        ? "Nothing is reserved yet."
+        : "Your current booking stays reserved until changes are saved.";
+
     // Room -> the model for a room result or room header, with its equipment in the fixed EquipmentOptions order.
     public static RoomTimelineModel ToRoomModel(Room room, bool isFreeAtSelection, string detailsHref) => new(
         room.RoomId,

@@ -1,22 +1,37 @@
 @model BookingFormViewModel
-@* Collapsed controls remain enabled and submit their values. Server errors always expose the same controls. *@
-<section class="booking-time booking-panel @(Model.EditTime ? "is-editing" : "")" data-booking-time aria-labelledby="booking-time-heading">
-    <h2 id="booking-time-heading" class="desktop:hidden">Date &amp; time</h2>
-    <div class="booking-time-read">
-        <div class="booking-time-summary">
-            <p class="icon-text"><partial name="_Icon" model='"calendar"' /><span data-date-summary>@Model.DateText</span></p>
-            <p class="icon-text"><partial name="_Icon" model='"clock"' /><span data-time-summary>@Model.TimeText</span></p>
+@{
+    // Add booking details: a card on mobile and tablet that opens when the times need correcting.
+    // Edit booking: the fields only, always shown, with no card around them.
+    var modeClass = Model.IsEdit ? "booking-time-plain is-editing"
+        : "booking-panel" + (Model.EditTime ? " is-editing" : "");
+}
+@* Collapsed controls remain enabled and submit their values. Server errors always expose the same controls.
+   Edit booking keeps Date, Start and End as plain fields at every width, so it has no heading, summary,
+   Edit or Cancel, and booking-form.js does not run on it. data-booking-time, the script's hook, is written
+   out only for Add booking details (Razor always renders a data attribute, even with a null value). *@
+<section class="booking-time @modeClass" @(Model.IsEdit ? null : Html.Raw("data-booking-time")) aria-labelledby="@(Model.IsEdit ? null : "booking-time-heading")">
+    @if (!Model.IsEdit)
+    {
+        <h2 id="booking-time-heading" class="desktop:hidden">Date &amp; time</h2>
+        <div class="booking-time-read">
+            <div class="booking-time-summary">
+                <p class="icon-text"><partial name="_Icon" model='"calendar"' /><span data-date-summary>@Model.DateText</span></p>
+                <p class="icon-text"><partial name="_Icon" model='"clock"' /><span data-time-summary>@Model.TimeText</span></p>
+            </div>
+            <button type="submit" class="btn btn-secondary w-full" formaction="@Url.Action("Navigate", "Bookings")"
+                    formnovalidate name="Command" value="edit-time" data-edit-time aria-expanded="false" aria-controls="booking-time-fields">Edit</button>
         </div>
-        <button type="submit" class="btn btn-secondary w-full" formaction="@Url.Action("Navigate", "Bookings")"
-                formnovalidate name="Command" value="edit-time" data-edit-time aria-expanded="false" aria-controls="booking-time-fields">Edit</button>
-    </div>
+    }
     <div id="booking-time-fields" class="booking-time-fields">
         @Html.EditorFor(m => m.Input.Date, "Field", new { FieldKind = "select", FieldOptions = Model.DateOptions })
         <div class="field-row">
             @Html.EditorFor(m => m.Input.Start, "Field", new { FieldKind = "select", FieldOptions = Model.StartOptions })
             @Html.EditorFor(m => m.Input.End, "Field", new { FieldKind = "select", FieldOptions = Model.EndOptions })
         </div>
-        @* JS reveals Cancel only after taking a snapshot. On a server error, correction stays open. *@
-        <button type="button" class="btn btn-text booking-time-cancel desktop:hidden" data-cancel-time hidden>Cancel</button>
+        @if (!Model.IsEdit)
+        {
+            @* JS reveals Cancel only after taking a snapshot. On a server error, correction stays open. *@
+            <button type="button" class="btn btn-text booking-time-cancel desktop:hidden" data-cancel-time hidden>Cancel</button>
+        }
     </div>
 </section>

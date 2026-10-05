@@ -10,7 +10,7 @@
 }
 @* Message panel (Figma Panel / Message): empty states, no matches, the 404 and 500 pages and the delete dialog. *@
 <div class="message-panel @typeClass">
-    <partial name="_Heading" model='new HeadingModel(Model.HeadingLevel, Model.Title, "message-panel-title")' />
+    <partial name="_Heading" model='new HeadingModel(Model.HeadingLevel, Model.Title, "message-panel-title", Model.TitleId) { TakesFocus = Model.FocusTitle }' />
 
     @* Optional detail lines (the booking a dialog is about), then the description. *@
     <div class="message-panel-body">

@@ -23,11 +23,11 @@
         <div class="page-heading">
             <h1>Book a room</h1>
             <p class="page-lead">Compare availability before choosing a room.</p>
-            @* Cancel restores all original booking fields, not the current search selection. *@
-            @if (Model.Input.Draft != null)
+            @* Cancel restores all original booking fields, not the current search selection. It goes back to
+               Add booking details, or to the edit form while a booking's room is being changed. *@
+            @if (Model.CancelHref != null)
             {
-                <a class="btn btn-text" asp-controller="Bookings" asp-action="Create"
-                   asp-route-draft="@Model.Input.Draft" asp-route-draftReturn="restore">Cancel</a>
+                <a class="btn btn-text" href="@Model.CancelHref">Cancel</a>
             }
         </div>
 

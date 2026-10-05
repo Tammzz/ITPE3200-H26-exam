@@ -7,9 +7,16 @@ using RoomBooking.ViewModels;
 namespace RoomBooking.Helpers;
 
 // A self-contained navigation snapshot, not a database record. Raw strings preserve unfinished fields.
+// BookingId is set when the snapshot was taken on Edit booking (Change room): it names the booking being
+// edited, so the draft only returns to that booking's edit form and never becomes a new booking.
 public record BookingDraft(string Purpose, string Title, string Description, string RoomId,
-    string Date, string Start, string End)
+    string Date, string Start, string End, string? BookingId = null)
 {
+    // True when the draft belongs to the journey the address describes: the same booking id for an edit,
+    // and no booking id at all for a new booking.
+    public bool IsFor(int? bookingId) =>
+        BookingId == bookingId?.ToString(CultureInfo.InvariantCulture);
+
     // Parsing here does not approve a booking; both booking POSTs still run all validation.
     public BookingFormInput ToInput() => new()
     {

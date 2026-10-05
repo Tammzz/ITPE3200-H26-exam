@@ -126,9 +126,11 @@
   --spacing-time-input-width: 6.5rem; /* 104px, size/time-input-width: the widest time ("09:00") must fit beside the caret */
   --spacing-selection-action-width: 14rem; /* 224px, size/selection-action-width */
   --spacing-selected-room-width: 20rem; /* 320px, size/selected-room-width */
+  --spacing-booking-time-width: 9.5rem; /* 152px: Start and End on the desktop booking forms (Desktop / 02 and 06); Date takes the rest */
   --spacing-success-badge: 3.5rem; /* 56px, size/success-badge */
   --spacing-booking-search-width: 20rem; /* 320px, size/booking-search-width */
   --container-floor-plan-max: 33.125rem; /* 530px, size/floor-plan-max */
+  --container-dialog-width: 32.5rem; /* 520px, size/dialog-width: the desktop dialog in Panel / Modal overlay */
   --container-tablet-content-max: 37.5rem; /* 600px */
   --container-desktop-column-wide: 65rem; /* 1040px */
   --container-desktop-column-narrow: 42.5rem; /* 680px */
@@ -754,6 +756,39 @@
     background-color: var(--color-white);
   }
 
+  /* Modal overlay (Figma Panel / Modal overlay): the backdrop over the whole window with the dialog centred
+     inside the screen padding. The dialog fills the width on mobile and tablet and has its guide width on desktop.
+     The auto margin centres it and still lets a dialog taller than the window scroll from its top. */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10; /* above the sticky room headers and the selection bar */
+    display: flex;
+    padding: var(--spacing-screen-padding);
+    overflow-y: auto;
+    background-color: var(--color-backdrop);
+  }
+
+  .modal-dialog {
+    width: 100%;
+    margin: auto;
+    overflow-wrap: anywhere; /* a long booking title breaks instead of widening the dialog */
+
+    @variant desktop {
+      max-width: var(--container-dialog-width);
+    }
+  }
+
+  /* The title takes focus when the dialog opens. It is a heading, not a control, so it shows no ring. */
+  .modal-dialog .message-panel-title:focus {
+    outline: none;
+  }
+
+  /* The page behind an open dialog does not scroll (the layout sets the class). */
+  .modal-open {
+    overflow: hidden;
+  }
+
   /* Icon + text list (Figma Information / Icon + text list): rows between 1px dividers. */
   .info-list {
     display: flex;
@@ -785,6 +820,11 @@
 
   .info-list-rows > li {
     border-bottom: 1px solid var(--color-border);
+  }
+
+  /* A row whose text keeps the line breaks the student typed (a booking description). */
+  .info-row-text-lines {
+    white-space: pre-wrap;
   }
 
   /* The two Figma modes: Compact (no row padding) and dividers off. */
@@ -2158,6 +2198,23 @@
   .booking-form-actions .reserve-note {
     margin: 0;
   }
+
+  /* Edit booking (Figma MVC screens / edit): Date, Start and End are plain fields at every width, with no
+     Date & time card around them, and Start and End keep the field row's own 12 gap on mobile and tablet. */
+  .booking-time-plain .field-row {
+    gap: var(--spacing-12);
+  }
+  /* The two notes above Save changes: Body small, muted. */
+  .booking-note {
+    font-size: var(--text-body-small);
+    line-height: var(--text-body-small--line-height);
+    color: var(--color-muted);
+  }
+  .booking-edit-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-16);
+  }
   .booking-selected h2 {
     overflow-wrap: anywhere;
   }
@@ -2207,6 +2264,18 @@
     display: flex;
     flex-direction: column;
     gap: var(--spacing-16);
+  }
+
+  /* Booking details (Figma MVC screens / details): the list and the two buttons, 20 apart, straight on the page.
+     A long word in the title or description breaks instead of widening the page. */
+  .booking-details, .booking-details-actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-20);
+    min-width: 0;
+  }
+  .booking-details {
+    overflow-wrap: anywhere;
   }
 
   /* Ticket uses the approved spacing tokens for geometry; its 6/4 perforation is SVG stroke geometry. */
@@ -2270,9 +2339,9 @@
     flex-direction: column;
     gap: var(--spacing-12);
   }
+  /* "Directions" is Heading 2, the h2 default; the pin sits at the top of its line, as in the Figma component. */
   .booking-directions h2 {
-    font-size: var(--text-heading-3);
-    line-height: var(--text-heading-3--line-height);
+    align-items: flex-start;
   }
   .booking-directions > p {
     font-size: var(--text-body-small);
@@ -2318,10 +2387,6 @@
       grid-column: 2;
       grid-row: 1 / 4;
     }
-    .booking-selected > h2 {
-      font-size: var(--text-heading-3);
-      line-height: var(--text-heading-3--line-height);
-    }
     .booking-time {
       grid-column: 1;
       grid-row: 2;
@@ -2334,10 +2399,19 @@
     .booking-time-read {
       display: none;
     }
+    /* Date takes the rest of the row; Start and End have the fixed guide width (310, 152 and 152 at 1440). */
     .booking-time-fields, .booking-time.is-editing .booking-time-fields {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: start;
       gap: var(--spacing-16);
+    }
+    .booking-time .field-row {
+      gap: var(--spacing-16);
+    }
+    .booking-time .field-row > * {
+      flex: none;
+      width: var(--spacing-booking-time-width);
     }
     .booking-form-actions {
       grid-column: 1;
@@ -2351,6 +2425,16 @@
     .booking-form-actions .btn {
       width: var(--spacing-selection-action-width);
     }
+    /* Edit booking: the notes stack above the buttons, which sit at the right end of their row:
+       Discard changes, then Save changes (Desktop / 06 · Edit booking). */
+    .booking-form-actions-edit {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .booking-edit-buttons {
+      flex-direction: row;
+      justify-content: flex-end;
+    }
     .booking-review-actions .btn {
       align-self: flex-end;
       width: var(--spacing-selection-action-width);
@@ -2359,6 +2443,21 @@
       flex-direction: row;
     }
     .booking-confirmation-actions .btn {
+      flex: 1;
+    }
+    /* Desktop / 04 · View booking: the list and the buttons share a white card; the buttons split one row. */
+    .booking-details {
+      gap: var(--spacing-24);
+      padding: var(--spacing-24);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-card);
+      background: var(--color-white);
+    }
+    .booking-details-actions {
+      flex-direction: row;
+      gap: var(--spacing-16);
+    }
+    .booking-details-actions .btn {
       flex: 1;
     }
     .booking-ticket {

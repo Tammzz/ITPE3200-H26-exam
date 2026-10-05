@@ -22,6 +22,11 @@ public record MessagePanelModel(MessagePanelType Type, string Title, string Desc
     // Lines shown above the description, for example the booking a dialog is about.
     public IReadOnlyList<string> Details { get; init; } = [];
 
+    // For a dialog: the title's id, which names the dialog (aria-labelledby), and whether the title takes
+    // focus when the page loads.
+    public string? TitleId { get; init; }
+    public bool FocusTitle { get; init; }
+
     public MessageActionModel? PrimaryAction { get; init; }
     public MessageActionModel? SecondaryAction { get; init; }
 }

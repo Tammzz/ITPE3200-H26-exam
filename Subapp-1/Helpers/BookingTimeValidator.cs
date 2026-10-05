@@ -25,7 +25,8 @@ public record BookingTimeError(BookingTimeField Field, BookingTimeRule Rule, str
 // The date and time rules for a booking, kept in one place so Book a room, the room page and the booking
 // forms give the same messages (spec 03, Copy and validation).
 // Book a room only checks that the end is after the start. The room page's Continue to booking runs every
-// rule through Validate, and the booking POST actions (Review, Create, Edit) call the same method.
+// rule through Validate, and so do the booking POST actions Review and Create. Edit goes through ValidateEdit,
+// which runs the same rules and leaves an unchanged date or start out of the rules about the past.
 // Whether the room is free is not a rule here: it needs the room's bookings, which the caller has.
 // The clock-change rule is not here either: a time inside 08:00–22:00 always exists in campus time.
 public static class BookingTimeValidator
@@ -33,6 +34,10 @@ public static class BookingTimeValidator
     // The banner when the date and times are fine but the room is taken at that time. It sits here so the
     // room page and the booking form's clash state use the same sentence.
     public const string RoomUnavailable = "This room is unavailable for your selected time. Choose another time or room.";
+
+    // The banner when Save changes on Edit booking finds the room taken at the new time. Nothing was saved,
+    // so the booking keeps its old room and time.
+    public const string EditConflict = "Your changes were not saved because this time is unavailable; choose another time.";
 
     // The message for the End field when the end is not after the start, or null when the range is fine.
     public static string? EndAfterStartError(TimeOnly start, TimeOnly end) =>
@@ -79,6 +84,27 @@ public static class BookingTimeValidator
         if (startError != null) errors.Add(startError);
         if (endError != null) errors.Add(endError);
         return errors;
+    }
+
+    // Edit booking: the same rules, except that a rule about the past only judges a value the student changed.
+    // A booking that has started, or an older one, would otherwise fail on a date or start it already had,
+    // even when only the title was edited.
+    // - The past-date rule applies only when the date differs from the saved one.
+    // - The start-passed rule applies only when the date or the start differs from the saved ones.
+    // savedCampusStart is the booking's saved start in campus time.
+    public static List<BookingTimeError> ValidateEdit(DateOnly? date, TimeOnly? start, TimeOnly? end, DateTime campusNow, DateTime savedCampusStart)
+    {
+        var dateChanged = date != DateOnly.FromDateTime(savedCampusStart);
+        var startChanged = start != TimeOnly.FromDateTime(savedCampusStart);
+
+        return Validate(date, start, end, campusNow)
+            .Where(error => error.Rule switch
+            {
+                BookingTimeRule.PastDate => dateChanged,
+                BookingTimeRule.StartPassed => dateChanged || startChanged,
+                _ => true
+            })
+            .ToList();
     }
 
     // The banner for a list of date and time errors, or null when there are none.

@@ -31,7 +31,7 @@ Open the local address printed in the terminal; stop with Ctrl+C. For the templa
 ## Current status
 - MVC foundation: done ([spec 01](specs/01-mvc-foundation-tammzz.md)).
 - Backend alignment: entities, sample data and repository queries done and merged to `main` ([spec 02](specs/02-backend-alignment-tammzz.md)).
-- Views and forms: in progress ([spec 03](specs/03-views-and-forms-tammzz.md)). Built: the foundation, shared partials, Dashboard, Book a room, the room page, Create booking (Add booking details → Check your booking → Room reserved) and My bookings (Upcoming and Past, search, the This week filter). Booking details, editing and deleting come next, so the View booking links return 404.
+- Views and forms: in progress ([spec 03](specs/03-views-and-forms-tammzz.md)). Built: the foundation, shared partials, Dashboard, Book a room, the room page, Create booking (Add booking details → Check your booking → Room reserved), My bookings (Upcoming and Past, search, the This week filter), and Booking details with editing (Change room included) and deleting. The error pages come next, so an unknown address or booking still answers with an empty 404 page.
 - No authentication.
 
 ## Structure
@@ -55,8 +55,9 @@ SQLite, file `Subapp-1/BookingRoom.db` (Git-ignored). SQLite also keeps `Booking
 - There are no accounts. New bookings are made in the demo student's name (`Helpers/DemoStudent.cs`), and My bookings lists only hers.
 - Times are stored in UTC and shown in campus time (Europe/Oslo) through `Helpers/CampusTimeConversion.cs`. Bookings start and end on :00 or :30.
 
-To test saves without touching your database, run a second instance on a throwaway database (create the folder first):
+To test saves without touching your database, run a second instance on a throwaway database (create the folder first). The first line sets the Development environment, which the launch profile normally does: without it the app runs as Production from source and the browser gets an empty stylesheet.
 ```powershell
+$env:ASPNETCORE_ENVIRONMENT = "Development"
 dotnet run --no-launch-profile --project Subapp-1/RoomBooking.csproj -- --urls http://127.0.0.1:5266 --ConnectionStrings:RoomBookingDbContextConnection="Data Source=C:/Temp/room-booking-check.db"
 ```
 

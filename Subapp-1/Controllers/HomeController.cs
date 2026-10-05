@@ -30,11 +30,10 @@ public class HomeController : Controller
 
         var next = upcoming.FirstOrDefault();
 
-        // The Bookings controller arrives in a later build step, so the details address is written out here for now.
-        // The card title is an h3, under the page's "Next booking" h2.
+        // View booking opens Booking details. The card title is an h3, under the page's "Next booking" h2.
         var nextCard = next == null
             ? null
-            : BookingDisplay.ToCard(next, Url.Content($"~/Bookings/Details/{next.BookingId}"), headingLevel: 3);
+            : BookingDisplay.ToCard(next, Url.Action("Details", "Bookings", new { id = next.BookingId })!, headingLevel: 3);
 
         return View(new DashboardViewModel(DemoStudent.Name, nextCard, upcoming.Count));
     }

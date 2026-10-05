@@ -1,10 +1,21 @@
+@model int?
 @{
     ViewData["Title"] = "Booking draft unavailable";
     ViewData["PageWidth"] = "narrow";
 }
-@* A failed draft return must be explicit; no empty form is presented as recovered input. *@
+@* A failed draft return must be explicit; no empty form is presented as recovered input.
+   The model is the booking id when the draft belonged to an edit (Change room on Edit booking):
+   the saved booking is unchanged, so the page leads back to it instead of to a new booking. *@
 <div class="page-content booking-page">
     <h1>Booking draft unavailable</h1>
-    <p>This booking draft is unavailable or has expired. Choose a room to start again.</p>
-    <a class="btn btn-primary" asp-controller="Rooms" asp-action="Index">Book a room</a>
+    @if (Model is int bookingId)
+    {
+        <p>Your unsaved changes are unavailable or have expired. Your booking has not changed.</p>
+        <a class="btn btn-primary" asp-controller="Bookings" asp-action="Details" asp-route-id="@bookingId">Booking details</a>
+    }
+    else
+    {
+        <p>This booking draft is unavailable or has expired. Choose a room to start again.</p>
+        <a class="btn btn-primary" asp-controller="Rooms" asp-action="Index">Book a room</a>
+    }
 </div>

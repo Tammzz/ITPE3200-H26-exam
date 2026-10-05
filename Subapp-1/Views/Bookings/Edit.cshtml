@@ -1,0 +1,63 @@
+@model BookingFormViewModel
+@{
+    ViewData["Title"] = "Edit booking";
+}
+
+<partial name="_BackLink" model='new BackLinkModel("Booking details", Url.Action("Details", "Bookings", new { id = Model.BookingId })!)' />
+
+@* Edit booking (Figma MVC screens / edit and Desktop / 06 · Edit booking; screen 06 and the edit recovery states).
+   The same field set, grid and partials as Add booking details, with the saved values filled in.
+   Mobile and tablet: one column. Desktop: the fields in the card on the left, the selected room on the right. *@
+<div class="page-content booking-page">
+    <div class="page-heading">
+        <h1>Edit booking</h1>
+        <p class="page-lead">Update your booking details, then save your changes.</p>
+    </div>
+
+    @* One POST form to Edit/{id}; the booking id travels in the route, never as a field. There is no review
+       step: Save changes checks the values and saves. Validation is server-side, so the browser's own is off. *@
+    <form id="booking-form" asp-action="Edit" asp-route-id="@Model.BookingId" method="post" class="booking-form" novalidate>
+        @* Enter in a field presses the form's first submit button. Change room comes before Save changes on the
+           page, so this button is first and makes Enter save. It is hidden visually only (a button that is not
+           rendered at all may be skipped by Safari), is not a tab stop and is not announced. *@
+        <button type="submit" class="sr-only" tabindex="-1" aria-hidden="true"></button>
+        <input asp-for="Input.RoomId" type="hidden" />
+        <div class="booking-form-surface" aria-hidden="true"></div>
+
+        @* The banner covers invalid values and the conflict when the room is taken at the new time. *@
+        <div class="booking-text-fields">
+            @if (Model.Banner != null)
+            {
+                <partial name="_Banner" model="Model.Banner" />
+            }
+            @Html.EditorFor(m => m.Input.Title, "Field")
+            @Html.EditorFor(m => m.Input.Description, "Field", new { FieldKind = "textarea" })
+        </div>
+
+        @* Change room submits this form to Navigate instead of saving: what is typed here travels along as a
+           protected draft, and Book a room opens for this booking (bookingId in the button's address).
+           It works the same without JavaScript. Nothing is validated or saved by it. *@
+        <section class="booking-selected booking-panel" aria-labelledby="selected-room-heading">
+            <h2 id="selected-room-heading">Your selected room</h2>
+            <partial name="_RoomSummary" model="Model.Room" />
+            <button type="submit" class="btn btn-secondary w-full" formnovalidate name="Command" value="change-room"
+                    formaction="@Url.Action("Navigate", "Bookings", new { bookingId = Model.BookingId })">Change room</button>
+        </section>
+
+        <partial name="_DateTimeSection" model="Model" />
+
+        @* The buttons follow the frames at each width, and the markup order is the order on screen:
+           Save changes then Discard changes on mobile and tablet, Discard changes then Save changes on desktop.
+           So Save changes is written twice and each width shows one of them.
+           Discard changes is a link back to Booking details, so it saves nothing. *@
+        <div class="booking-form-actions booking-form-actions-edit">
+            <p class="booking-note">Availability is checked when you save. If the room is no longer free, you can choose another time.</p>
+            <p class="booking-note">Your current booking stays reserved until changes are saved.</p>
+            <div class="booking-edit-buttons">
+                <button type="submit" class="btn btn-primary desktop:hidden">Save changes</button>
+                <a class="btn btn-secondary" asp-action="Details" asp-route-id="@Model.BookingId">Discard changes</a>
+                <button type="submit" class="btn btn-primary max-desktop:hidden">Save changes</button>
+            </div>
+        </div>
+    </form>
+</div>

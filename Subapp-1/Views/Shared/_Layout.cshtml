@@ -7,6 +7,11 @@
         "full" => "page page-full",
         _ => "page"
     };
+
+    // A view that shows a modal dialog (the Overlay section) sets ViewData["ModalOpen"]. The header and the
+    // page content then get the inert attribute, so they cannot be clicked, focused or read by a screen
+    // reader while the dialog is open, with or without JavaScript, and the page behind does not scroll.
+    var modalOpen = ViewData["ModalOpen"] is true;
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -20,13 +25,16 @@
     @* Built by the Tailwind CLI from Styles/site.css. *@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
-<body>
+<body class="@(modalOpen ? "modal-open" : null)">
     <partial name="_Header" />
 
     @* Page shell: views put _BackLink first (when the page has one), then their content in .page-content. *@
-    <main class="@pageClass">
+    <main class="@pageClass" inert="@modalOpen">
         @RenderBody()
     </main>
+
+    @* A modal dialog, outside the header and main, so it stays usable while they are inert. *@
+    @await RenderSectionAsync("Overlay", required: false)
 
     @* jQuery stays for the validation scripts, which forms load through the Scripts section. *@
     <script src="~/lib/jquery/dist/jquery.min.js"></script>

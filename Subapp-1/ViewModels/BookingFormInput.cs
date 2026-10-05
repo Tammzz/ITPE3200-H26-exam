@@ -23,8 +23,11 @@ public class BookingFormInput
 }
 
 // Navigation captures unfinished input without requiring a valid booking.
+// BookingId is set by Change room on Edit booking (it travels in the button's address, not as a field);
+// Add booking details leaves it out.
 public class BookingNavigationInput
 {
     public BookingFormInput Input { get; set; } = new();
     public string Command { get; set; } = "";
+    public int? BookingId { get; set; }
 }
