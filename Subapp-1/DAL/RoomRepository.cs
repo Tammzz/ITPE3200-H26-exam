@@ -6,11 +6,12 @@ public class RoomRepository : IRoomRepository
 {
 
     private readonly RoomBookingDbContext _db;
+    private readonly ILogger<RoomRepository> _logger;
 
-    public RoomRepository(RoomBookingDbContext db) //Constructur which is used for getting the relevant DI's 
+    public RoomRepository(RoomBookingDbContext db, ILogger<RoomRepository> logger) //Constructur which is used for getting the relevant DI's 
     {
         _db = db;
-        //logger needed 
+        _logger = logger;
     }
     public async Task<IEnumerable<Room>> GetAllRooms() //Rooms only. Use GetRoomsWithBookings when a day's bookings are needed.
     {
