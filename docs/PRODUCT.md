@@ -28,7 +28,7 @@ The aim is to prevent conflicting or unused reservations and make group coordina
 - No authentication or User entity. The demo student is presentation data only.
 - Accounts, joining, invitations, attendance, chat, notifications and management features are outside this phase.
 
-The MVC foundation has been completed according to the current task record. That does not mean the views, database integration or whole phase are complete. Check the current phase documents and specs for progress; do not copy status into several documents.
+The MVC foundation, backend alignment and views are complete according to their task specs. Error handling, logging, tests and the final quality gate are still open, so the phase is not complete. Check the current phase documents and specs for progress; do not copy status into several documents.
 
 ## Team ownership and handover
 

@@ -31,7 +31,7 @@ Open the local address printed in the terminal; stop with Ctrl+C. For the templa
 ## Current status
 - MVC foundation: done ([spec 01](specs/01-mvc-foundation-tammzz.md)).
 - Backend alignment: entities, sample data and repository queries done and merged to `main` ([spec 02](specs/02-backend-alignment-tammzz.md)).
-- Views and forms: steps 1–10 are built, checked and committed ([spec 03](specs/03-views-and-forms-tammzz.md)). The final-pass record lists the remaining manual checks. Status-code handling and logging still need integration; an unknown address or booking currently answers with an empty 404 page.
+- Views and forms: complete and merged to `main` ([spec 03](specs/03-views-and-forms-tammzz.md)). The final-pass record lists the remaining manual checks. Status-code handling and logging still need integration; an unknown address or booking currently answers with an empty 404 page.
 - No authentication.
 
 ## Structure

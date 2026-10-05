@@ -2,7 +2,7 @@
 
 Author: @Tammzz
 
-Status: **built and checked.** Steps 1–10 are committed; each has a record below. The remaining manual checks and team integration work are listed in step 10 and the Error hand-off.
+Status: **complete, merged to `main`.** Steps 1–10 are built, checked and committed; each has a record below. The remaining manual check and the error wiring are Tara's (step 10 and the Error hand-off).
 
 ## Goal and boundary
 Build every Subapp 1 screen in Figma as server-rendered Razor views on the spec 02 repositories, matching the designs pixel for pixel at mobile, tablet and desktop widths.
@@ -14,8 +14,8 @@ In scope:
 - Razor layout, partials, styles from the Figma tokens, icons and the 404/500 page markup.
 
 Out of scope:
-- Exception middleware and logging. @Tarmiya wires these to the views this task provides (see Error hand-off).
-- Unit and integration tests and the final whole-codebase QA (@Tarmiya, QA & Reliability). This task still tests its own screens (Checks for completion).
+- Exception middleware and logging. Tara wires these to the views this task provides (see Error hand-off).
+- Unit and integration tests and the final whole-codebase QA (Tara, QA & Reliability). This task still tests its own screens (Checks for completion).
 - Branding (final colours and type). v1 uses the current grayscale tokens.
 - Full-project screens, accounts and anything listed as later scope in PRODUCT.md.
 
@@ -180,7 +180,7 @@ Build each Figma component once and reuse it. Partials live in `Views/Shared/` a
 | Navigation / Room pager (963:24135) | `_RoomPager` | Desktop only, at the right end of the date and time toolbar. Previous/next links to `/Rooms?page=n` keeping the other query values; a side with no more rooms is a disabled button. `aria-label` "Previous rooms" / "Next rooms". Hidden when no rooms match. Five rooms per page; a page with fewer rooms keeps the column width and the remaining columns stay empty. |
 | Filter / Checkbox row (739:13364) | equipment checkboxes in `_RoomFilters` | Values from `EquipmentOptions`. Checkbox, the equipment icon (decorative, `aria-hidden`), then the label, 6px apart; two equal columns. |
 | Filter / Vacant only (587:5947) | checkbox styled as a switch, `role="switch"` | Desktop only. |
-| Room / Timeline header (446:11995), Timeline / Event (434:1333), Timeline / Legend (436:1481) | `_RoomTimeline` (header row), `_TimelineGrid` (hours and columns), `_TimelineEvent` (one block), `_TimelineLegend` | Room header: room name, icon + text rows (`_InfoRow`, compact, no dividers) for building and floor and seats ("6 seats"), then the equipment as icons only, separated by a dot, in `EquipmentOptions.All` order (each icon has a `title` and `aria-label` with the name), then the select button. All headers in a row share the tallest height. 08:00–22:00, 64px per hour (`layout/timeline-hour`), 12px padding above the first mark and below the last. Hour labels (Caption) are right-aligned in a 50px gutter, 6 from the first column, and centred on their line. Each hour line is a 0.5px `color/border` hairline in the 1px row just above its mark. Inside the desktop frame the grid ends on the last mark (22:00) with no padding below it: the frame's bottom line lies where the 22:00 hour line would be and closes the day, so the mark's own label and line are not drawn and the end time is implied. A block ending at 22:00 is then as clear of that line as of any hour line. Blocks: top = 12 + minutes since 08:00 × 64/60 + 3, height = duration × 64/60 − 7, 6px clear of the column dividers. 30-minute blocks show the title only (`Show time` off); the time stays in the markup for screen readers. Unavailable blocks carry the hatch (Hatch · 45° · 10 px step: 1px `color/border` lines, 10 apart along the top edge, the same at any block height); the legend swatch has it with lines 7 apart. Desktop room columns have a 0.5px `color/border` left divider from the header down through the grid. The header row sticks to the top of the window while the page scrolls. The legend shows only while there are room columns. |
+| Room / Timeline header (446:11995), Timeline / Event (434:1333), Timeline / Legend (436:1481) | `_RoomTimeline` (header row), `_TimelineGrid` (hours and columns), `_TimelineEvent` (one block), `_TimelineLegend` | Room header: room name, icon + text rows (`_InfoRow`, compact, no dividers) for building and floor and seats ("6 seats"), then the equipment as icons only, separated by a dot, in `EquipmentOptions.All` order (each icon has a `title` and `aria-label` with the name), then the select button. All headers in a row share the tallest height. 08:00–22:00, 64px per hour (`layout/timeline-hour`), 12px padding above the first mark and below the last. Hour labels (Caption) are right-aligned in a 50px gutter, 6 from the first column, and centred on their line. Each hour line is a 1px `color/subtle` line in the 1px row just above its mark. Inside the desktop frame the grid ends on the last mark (22:00) with no padding below it: the frame's bottom line lies where the 22:00 hour line would be and closes the day, so the mark's own label and line are not drawn and the end time is implied. A block ending at 22:00 is then as clear of that line as of any hour line. Blocks: top = 12 + minutes since 08:00 × 64/60 + 3, height = duration × 64/60 − 7, 6px clear of the column dividers. 30-minute blocks show the title only (`Show time` off); the time stays in the markup for screen readers. Unavailable blocks carry the hatch (Hatch · 45° · 10 px step: 1px `color/border` lines, 10 apart along the top edge, the same at any block height); the legend swatch has it with lines 7 apart. Desktop room columns have a 1px `color/subtle` left divider from the header down through the grid. The header row sticks to the top of the window while the page scrolls. The legend shows only while there are room columns. |
 | Booking / Selection bar (436:1507) | `_SelectionBar` | Desktop only, once a room is selected: fixed 16 above the window bottom, as wide as the card's content. Room, date and time, "Nothing is reserved yet." (while a booking's room is being changed: "Your current booking stays reserved until changes are saved."), and Continue to booking (224 wide), which opens `Bookings/Create`, or `Bookings/Edit/{bookingId}` while a booking's room is being changed, with the room, date and times. |
 | Room / Compact result (176:4162), Room / Identity (436:1349), Room / Mobile filters (570:3533) | `_RoomResult`, room page header, `Rooms/Filters` | Room result rows (all text in ink): building and floor, seats ("6 seats"), then equipment on its own row with an icon per item and a dot between items (the same equipment row as `_RoomSummary`; only the room's own equipment is shown). Equipment is always listed in `EquipmentOptions.All` order (Whiteboard, Display, Power outlets, Blackboard, Projector), the same order as the filter checkboxes. |
 | Booking / Filter panel (749:33513) | `_BookingFilters` | Date range dropdown (Any time, This week), Apply filters (Primary), Clear filters (Secondary). 296 wide (`size/book-sidebar`). Mobile and tablet: in the page under the count line. Desktop: over the page, 8 below the search row and right-aligned with the filter button. |
@@ -290,7 +290,7 @@ Validation is server-side (Data Annotations, ModelState and controller checks fo
 
 The room page has no title field, so a missing date or time there uses its field message as the banner (several missing values: "Check the highlighted fields."). This only happens with a typed address, because the dropdowns always send a value.
 
-## Error hand-off (@Tarmiya)
+## Error hand-off (Tara)
 The two error pages are built. What is left is one line in `Program.cs`, the logging and your tests.
 
 **What is ready**
@@ -676,12 +676,12 @@ Built in four parts: (1) Booking details and ownership, (2) Edit booking, (3) Ch
 Built in one part. Figma was updated first: the mobile 404 and 500 content starts 24 below the header like every other page, the four frame descriptions were corrected, and the nav layer in the desktop header is named "Primary navigation".
 
 **Rules agreed for this step**
-- **Who does what:** the views, the two actions and the "Try again" rule are part of this task. @Tarmiya adds the status-code line in `Program.cs`, the logging and the tests (Error hand-off).
+- **Who does what:** the views, the two actions and the "Try again" rule are part of this task. Tara adds the status-code line in `Program.cs`, the logging and the tests (Error hand-off).
 - **Addresses:** `/Home/Error` for an unhandled exception; `/Home/StatusPage?code={status}` for an error status without a page.
 - **Which page:** 404 shows Page not found. Any other error status (400 from a missing antiforgery token, 405, 503) shows Something went wrong.
 - **Status:** each page answers with the real status, also on a direct visit: `/Home/Error` answers 500, and a `code` outside 400–599 counts as 404.
 - **Try again:** the `Referer` header, used only when its scheme, host and port are the current request's. Only the path and query are kept. The error addresses, `/Bookings/Review`, `/Bookings/Navigate` and `/Bookings/Create` without a query (pages that only exist as the answer to a form post) give My bookings, and so does a missing or unreadable header. The view checks the address with `Url.IsLocalUrl` once more.
-- **The wording "nothing was saved"** stays as approved. It cannot be promised for an exception thrown after a save; that case is on Tarmiya's list.
+- **The wording "nothing was saved"** stays as approved. It cannot be promised for an exception thrown after a save; that case is on Tara's list.
 
 **Built**
 - Views `Shared/NotFound` and `Shared/Error` (the template's page is replaced): one `_MessagePanel` (Empty state) with its title as the h1, in the 680 column, nav state None, no back link. No new styles.
@@ -689,7 +689,7 @@ Built in one part. Figma was updated first: the mobile 404 and 500 content start
 - `Program.cs` is unchanged.
 
 **For the next steps**
-- Until Tarmiya adds the status-code line, every `NotFound()` is still an empty page. Outside Development an exception already shows the 500 page through the template's `UseExceptionHandler("/Home/Error")`.
+- Until Tara adds the status-code line, every `NotFound()` is still an empty page. Outside Development an exception already shows the 500 page through the template's `UseExceptionHandler("/Home/Error")`.
 - Step 10: the header's menu panel has its own h1 ("Menu"), so every page has two h1 elements in the markup. It is hidden while the menu is closed, and axe reports nothing. Decide whether it stays an h1.
 
 **Checks run** (headless Chromium through Playwright, on throwaway databases; `BookingRoom.db` and the seed were not changed. The pages were reached through a temporary status-code line in `Program.cs` and a temporary preview controller; both were deleted before staging.)
@@ -732,7 +732,7 @@ Built in one part. Figma was updated first: the mobile 404 and 500 content start
 By hand:
 - [x] A screen reader, including menu, dialog, errors and toast announcements (the developer).
 - [x] 200% zoom across the screens and booking journey (the developer).
-- [ ] Real Safari on a Mac or iPhone: handed to @Tarmiya (Error hand-off, How to check it).
+- [ ] Real Safari on a Mac or iPhone: handed to Tara (Error hand-off, How to check it).
 
 ## Checks for completion
 On a fresh database (a throwaway one through the connection string, or delete `BookingRoom.db*` first):

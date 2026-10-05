@@ -18,7 +18,7 @@ Shared design record for the website. Frontend design and tooling decisions belo
 The full mapping from Figma to code (screens, routes, components, tokens, copy and validation) is in [spec 03](../specs/03-views-and-forms-tammzz.md).
 
 ## Current implementation
-The Tailwind setup is in place (spec 03, step 1). The theme holds only the Figma tokens, in rem; DM Sans is self-hosted in `wwwroot/fonts` (variable, weights 100–1000, SIL Open Font License, no third-party requests) at optical size 14. Supported browsers: current Chrome, Edge, Firefox and Safari (Tailwind v4 baseline). The layout, header, menu, back link, logo and icon sprite are built; the pages follow in later steps.
+Every Subapp 1 screen is built (spec 03). The theme holds only the Figma tokens, in rem; DM Sans is self-hosted in `wwwroot/fonts` (variable, weights 100–1000, SIL Open Font License, no third-party requests) at optical size 14. Supported browsers: current Chrome, Edge, Firefox and Safari (Tailwind v4 baseline). Lines are 1px, and control outlines have at least 3:1 contrast on white.
 
 Source: [site.css](../Subapp-1/Styles/site.css) (the built file is `wwwroot/css/site.css`) and [shared layout](../Subapp-1/Views/Shared/_Layout.cshtml).
 
