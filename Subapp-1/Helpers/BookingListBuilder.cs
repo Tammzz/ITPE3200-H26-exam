@@ -73,8 +73,8 @@ public static class BookingListBuilder
     // the screen 10 empty state; otherwise it says what found nothing and offers to clear it.
     public static MessagePanelModel EmptyPanel(BookingListState state, string bookRoomHref, string clearSearchHref, string clearFiltersHref)
     {
-        var clearSearch = new MessageActionModel("Clear search", clearSearchHref);
-        var clearFilters = new MessageActionModel("Clear filters", clearFiltersHref);
+        var clearSearch = new MessageActionModel("Clear search", clearSearchHref) { FocusFallbackId = "booking-search" };
+        var clearFilters = new MessageActionModel("Clear filters", clearFiltersHref) { FocusFallbackId = "booking-filter-toggle" };
 
         return (state.Search, state.ThisWeek) switch
         {

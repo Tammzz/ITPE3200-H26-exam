@@ -3,6 +3,103 @@
 // Tells the CSS that scripts run, so it drops the no-JavaScript menu fallback (:target).
 document.documentElement.classList.add("js");
 
+// Button-shaped links also accept Space. Text links and native buttons keep their own keyboard behaviour.
+document.addEventListener("keydown", function (event) {
+    const link = event.target.closest("a.btn[href]:not(.btn-text)");
+    if (event.defaultPrevented || event.key !== " " || !link || event.ctrlKey || event.metaKey || event.altKey) return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+});
+
+// Same-page navigation keeps focus on its source control. Explicit IDs cover the search controls;
+// other links and buttons get an ID from their name or label, stable across query-string changes.
+const pageReloadFocus = (function () {
+    const key = "page-reload-focus";
+    document.querySelectorAll("a[href], button, input:not([type=hidden]), select, textarea").forEach(function (control) {
+        if (control.id) return;
+        const label = control.name || control.getAttribute("aria-label") || control.textContent.trim() || control.type;
+        const stem = "focus-" + control.tagName.toLowerCase() + "-" + label.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+        let id = stem;
+        let number = 2;
+        while (document.getElementById(id)) id = stem + "-" + number++;
+        control.id = id;
+    });
+
+    let saved;
+    try {
+        const value = sessionStorage.getItem(key);
+        sessionStorage.removeItem(key);
+        saved = JSON.parse(value);
+    } catch {
+        // Restricted storage or an invalid old record must not break navigation.
+    }
+
+    // Let the browser finish its own load/fragment focus before returning to a control.
+    window.addEventListener("pageshow", function () {
+        window.setTimeout(function () {
+            if (!saved || saved.path !== location.pathname) return;
+            const visible = element => element && element.getClientRects().length && !element.closest("[inert]");
+            let target = document.getElementById(saved.id);
+            if (!visible(target)) target = saved.fallback ? document.getElementById(saved.fallback) : null;
+            if (!visible(target)) target = document.querySelector('.calendar-day[aria-current="date"]');
+            if (!visible(target)) target = document.querySelector("main h1");
+            if (!visible(target)) return;
+
+            // At a paging boundary the same arrow is now disabled. Keep its disabled appearance and
+            // no-action behaviour, but allow this one focus return outside the normal Tab order.
+            if (target.disabled) {
+                target.disabled = false;
+                target.setAttribute("aria-disabled", "true");
+                target.setAttribute("tabindex", "-1");
+                target.addEventListener("blur", function () { target.disabled = true; }, { once: true });
+            }
+            // Selected room labels and the heading are programmatic fallbacks, not extra Tab stops.
+            if (target.tabIndex < 0) target.setAttribute("tabindex", "-1");
+            target.classList.add("reload-focus");
+            target.addEventListener("blur", function () { target.classList.remove("reload-focus"); }, { once: true });
+            target.focus();
+        }, 0);
+    }, { once: true });
+
+    function remember(control, destination) {
+        try {
+            sessionStorage.removeItem(key);
+            const url = new URL(destination, location.href);
+            if (!control || url.origin !== location.origin || url.pathname !== location.pathname) return;
+            sessionStorage.setItem(key, JSON.stringify({ path: url.pathname, id: control.id, fallback: control.dataset.focusFallback }));
+        } catch {
+            // Links and forms still work when storage is blocked.
+        }
+    }
+
+    // Enter in a field can have an implicit submit button. Keep the field as the focus source;
+    // a button activated by pointer or keyboard instead keeps that button as the source.
+    let submitSource;
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Enter") submitSource = event.target.closest("input, select, textarea, button");
+    });
+    document.addEventListener("click", function (event) {
+        if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        const link = event.target.closest("a[href]");
+        if (link && !link.target && !link.hasAttribute("download")) {
+            const url = new URL(link.href);
+            // In-page anchors (menu and dialog focus) retain their existing behaviour.
+            if (url.pathname !== location.pathname || url.search !== location.search || !url.hash) remember(link, url.href);
+        }
+        const button = event.target.closest("button, input[type=submit]");
+        if (button) submitSource = button;
+    });
+    document.addEventListener("submit", function (event) {
+        if (event.defaultPrevented || event.target.target) return;
+        const form = event.target;
+        const source = submitSource && submitSource.form === form ? submitSource : event.submitter || document.activeElement;
+        submitSource = null;
+        const destination = event.submitter?.getAttribute("formaction") || form.action;
+        if (source && source.form === form) remember(source, destination);
+    });
+    return remember;
+})();
+
 // Mobile and tablet menu. _Header renders the menu button as a link to #site-menu; this turns it into
 // a toggle button for the panel: focus moves into the panel on open and back to the button on close,
 // and Escape closes it.
@@ -210,6 +307,7 @@ document.documentElement.classList.add("js");
 
     form.addEventListener("change", function (event) {
         if (desktop.matches && event.target.matches("#start, #end, [name='vacantOnly']")) {
+            pageReloadFocus(event.target, form.action);
             form.requestSubmit();
         }
     });
@@ -224,6 +322,10 @@ document.documentElement.classList.add("js");
     if (!form) return;
 
     form.addEventListener("change", function (event) {
-        if (event.target.matches("select")) form.requestSubmit();
+        if (event.target.matches("select")) {
+            pageReloadFocus(event.target, form.action);
+            form.action = form.action.split("#")[0];
+            form.requestSubmit();
+        }
     });
 })();

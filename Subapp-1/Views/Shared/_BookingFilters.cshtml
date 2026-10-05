@@ -6,6 +6,6 @@
 <div class="booking-filters" id="booking-filters">
     <h2 class="booking-filters-title">Filters</h2>
     @Html.EditorFor(m => m.Range, "Field", "range", new { FieldKind = "select", FieldOptions = Model.RangeOptions })
-    <button type="submit" class="btn btn-primary w-full">Apply filters</button>
-    <a class="btn btn-secondary w-full" href="@Model.ClearFiltersHref">Clear filters</a>
+    <button id="booking-apply-filters" data-focus-fallback="booking-filter-toggle" type="submit" class="btn btn-primary w-full">Apply filters</button>
+    <a id="booking-panel-clear-filters" data-focus-fallback="booking-filter-toggle" class="btn btn-secondary w-full" href="@Model.ClearFiltersHref">Clear filters</a>
 </div>

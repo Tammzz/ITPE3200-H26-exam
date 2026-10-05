@@ -5,25 +5,25 @@
 <div class="segmented room-pager">
     @if (Model.PreviousHref != null)
     {
-        <a class="segment" href="@Model.PreviousHref" aria-label="Previous rooms">
+        <a class="segment" href="@Model.PreviousHref" id="rooms-previous" aria-label="Previous rooms">
             <partial name="_Icon" model='"back"' />
         </a>
     }
     else
     {
-        <button type="button" class="segment" disabled aria-label="Previous rooms">
+        <button type="button" class="segment" disabled id="rooms-previous" aria-label="Previous rooms">
             <partial name="_Icon" model='"back"' />
         </button>
     }
     @if (Model.NextHref != null)
     {
-        <a class="segment icon-flip" href="@Model.NextHref" aria-label="Next rooms">
+        <a class="segment icon-flip" href="@Model.NextHref" id="rooms-next" aria-label="Next rooms">
             <partial name="_Icon" model='"back"' />
         </a>
     }
     else
     {
-        <button type="button" class="segment icon-flip" disabled aria-label="Next rooms">
+        <button type="button" class="segment icon-flip" disabled id="rooms-next" aria-label="Next rooms">
             <partial name="_Icon" model='"back"' />
         </button>
     }

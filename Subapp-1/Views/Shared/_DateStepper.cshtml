@@ -4,13 +4,13 @@
 <div class="segmented date-stepper">
     @if (Model.PreviousHref != null)
     {
-        <a class="segment" href="@Model.PreviousHref" aria-label="Previous day">
+        <a class="segment" href="@Model.PreviousHref" id="date-previous" aria-label="Previous day">
             <partial name="_Icon" model='"back"' />
         </a>
     }
     else
     {
-        <button type="button" class="segment" disabled aria-label="Previous day">
+        <button type="button" class="segment" disabled id="date-previous" aria-label="Previous day">
             <partial name="_Icon" model='"back"' />
         </button>
     }
@@ -19,7 +19,7 @@
         <span><span class="sr-only">Date: </span>@Model.DateText</span>
     </p>
     @* The library has one chevron (Icon / Back); the next arrow is the same icon turned around. *@
-    <a class="segment icon-flip" href="@Model.NextHref" aria-label="Next day">
+    <a class="segment icon-flip" href="@Model.NextHref" id="date-next" aria-label="Next day">
         <partial name="_Icon" model='"back"' />
     </a>
 </div>

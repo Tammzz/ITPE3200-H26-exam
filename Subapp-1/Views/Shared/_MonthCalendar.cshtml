@@ -14,20 +14,20 @@
     <div class="calendar-nav">
         @if (Model.PreviousHref != null)
         {
-            <a class="calendar-nav-button" href="@Model.PreviousHref" aria-label="Previous month">
+            <a class="calendar-nav-button" href="@Model.PreviousHref" id="calendar-previous-month" aria-label="Previous month">
                 <partial name="_Icon" model='"back"' />
             </a>
         }
         else
         {
             @* The current month: earlier months have no day to choose. *@
-            <button type="button" class="calendar-nav-button" disabled aria-label="Previous month">
+            <button type="button" class="calendar-nav-button" disabled id="calendar-previous-month" aria-label="Previous month">
                 <partial name="_Icon" model='"back"' />
             </button>
         }
         <p class="calendar-title" id="calendar-title">@Model.Title</p>
         @* The library has one chevron (Icon / Back); the next arrow is the same icon turned around. *@
-        <a class="calendar-nav-button icon-flip" href="@Model.NextHref" aria-label="Next month">
+        <a class="calendar-nav-button icon-flip" href="@Model.NextHref" id="calendar-next-month" aria-label="Next month">
             <partial name="_Icon" model='"back"' />
         </a>
     </div>
@@ -50,7 +50,7 @@
                         <td>
                             @if (day?.Href != null)
                             {
-                                <a class="calendar-day" href="@day.Href" aria-label="@day.Label" aria-current="@(day.IsSelected ? "date" : null)">@day.Day</a>
+                                <a id="calendar-day-@day.Day" class="calendar-day" href="@day.Href" aria-label="@day.Label" aria-current="@(day.IsSelected ? "date" : null)">@day.Day</a>
                             }
                             else if (day != null)
                             {

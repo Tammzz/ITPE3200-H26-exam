@@ -39,12 +39,12 @@
                 <label class="booking-search">
                     <partial name="_Icon" model='"search"' />
                     <span class="sr-only">Search bookings</span>
-                    <input type="search" name="search" value="@Model.Search" placeholder="Search bookings" autocomplete="off" />
+                    <input id="booking-search" type="search" name="search" value="@Model.Search" placeholder="Search bookings" autocomplete="off" />
                 </label>
 
                 @* The filter button is a link, not a submit button: as the form's first submit button it
                    would answer Enter in the search field by opening the filters instead of searching. *@
-                <a class="btn btn-secondary btn-icon" href="@Model.FiltersHref" aria-label="Filters"
+                <a id="booking-filter-toggle" class="btn btn-secondary btn-icon" href="@Model.FiltersHref" aria-label="Filters"
                    aria-expanded="@(Model.FiltersOpen ? "true" : "false")">
                     <partial name="_Icon" model='"filters"' />
                 </a>
@@ -58,11 +58,11 @@
                     <span class="search-summary-links">
                         @if (Model.Search != null)
                         {
-                            <a class="btn-text" href="@Model.ClearSearchHref">Clear search</a>
+                            <a id="booking-clear-search" data-focus-fallback="booking-search" class="btn-text" href="@Model.ClearSearchHref">Clear search</a>
                         }
                         @if (weekApplied)
                         {
-                            <a class="btn-text" href="@Model.ClearFiltersHref">Clear filters</a>
+                            <a id="booking-clear-filters" data-focus-fallback="booking-filter-toggle" class="btn-text" href="@Model.ClearFiltersHref">Clear filters</a>
                         }
                     </span>
                 }

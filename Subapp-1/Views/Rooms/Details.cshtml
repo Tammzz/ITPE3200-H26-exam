@@ -33,7 +33,7 @@
              errors here or goes on to the booking form. Its own address has no fragment, so an error page opens
              at the top, where the banner is.
            - A changed dropdown reloads the page without it (site.js), which only refreshes the timeline. That
-             reload opens at the Availability heading (the form's fragment) instead of the top of the page.
+             reload returns focus to the changed field. The fragment remains the no-script fallback.
            The third EditorFor argument gives each field its short query name (date, start, end). *@
         <form method="get" asp-controller="Rooms" asp-action="Details" asp-route-id="@Model.RoomId" asp-fragment="availability" class="room-booking" data-room-time>
             @* The encrypted create snapshot remains unchanged until Continue explicitly accepts this selection. *@

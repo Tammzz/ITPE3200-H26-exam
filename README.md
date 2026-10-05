@@ -31,7 +31,7 @@ Open the local address printed in the terminal; stop with Ctrl+C. For the templa
 ## Current status
 - MVC foundation: done ([spec 01](specs/01-mvc-foundation-tammzz.md)).
 - Backend alignment: entities, sample data and repository queries done and merged to `main` ([spec 02](specs/02-backend-alignment-tammzz.md)).
-- Views and forms: in progress ([spec 03](specs/03-views-and-forms-tammzz.md)). Built: the foundation, shared partials, Dashboard, Book a room, the room page, Create booking (Add booking details → Check your booking → Room reserved), My bookings (Upcoming and Past, search, the This week filter), Booking details with editing (Change room included) and deleting, and the Page not found and Something went wrong pages. The status-code handling in `Program.cs` is not wired yet, so an unknown address or booking still answers with an empty 404 page. The final pass comes next.
+- Views and forms: steps 1–10 are built, checked and committed ([spec 03](specs/03-views-and-forms-tammzz.md)). The final-pass record lists the remaining manual checks. Status-code handling and logging still need integration; an unknown address or booking currently answers with an empty 404 page.
 - No authentication.
 
 ## Structure

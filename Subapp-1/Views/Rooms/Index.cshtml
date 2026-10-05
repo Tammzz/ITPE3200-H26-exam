@@ -52,7 +52,7 @@
                 <div class="book-toolbar">
                     <div class="book-toolbar-day max-desktop:hidden">
                         <partial name="_DateStepper" model="Model.Stepper" />
-                        <a class="btn btn-secondary" href="@Model.Stepper.TodayHref">Today</a>
+                        <a id="date-today" class="btn btn-secondary" href="@Model.Stepper.TodayHref">Today</a>
                     </div>
 
                     <div class="desktop:hidden">
@@ -66,7 +66,7 @@
                     @* Vacant only (Figma Filter / Vacant only): a checkbox shown as a switch. Desktop only; mobile and
                        tablet always list free rooms. *@
                     <label class="switch max-desktop:hidden">
-                        <input type="checkbox" role="switch" name="vacantOnly" value="true" checked="@Model.Input.VacantOnly" />
+                        <input id="vacant-only" type="checkbox" role="switch" name="vacantOnly" value="true" checked="@Model.Input.VacantOnly" />
                         <span>Vacant only</span>
                     </label>
 
@@ -79,7 +79,7 @@
 
                     @* Filters opens the Filter rooms page. It is a submit button with its own address, so a date or
                        time changed just before goes along. The number is the count of chosen filters. *@
-                    <button type="submit" class="btn btn-secondary w-full desktop:hidden" formaction="@Url.Action("Filters", "Rooms")">
+                    <button id="room-filters-button" type="submit" class="btn btn-secondary w-full desktop:hidden" formaction="@Url.Action("Filters", "Rooms")">
                         <partial name="_Icon" model='"filters"' />
                         @(Model.ActiveFilterCount > 0 ? $"Filters ({Model.ActiveFilterCount})" : "Filters")
                     </button>
@@ -104,7 +104,7 @@
                     {
                         <div class="search-summary">
                             <p class="search-summary-count"><span class="desktop:hidden">@Model.FreeCount</span><span class="max-desktop:hidden">@Model.DesktopCount</span> of @Model.TotalRooms rooms match your filters.</p>
-                            <a class="btn-text desktop:hidden" href="@Model.ClearFiltersHref">Clear filters</a>
+                            <a id="room-summary-clear-filters" class="btn-text desktop:hidden" href="@Model.ClearFiltersHref">Clear filters</a>
                         </div>
                     }
 

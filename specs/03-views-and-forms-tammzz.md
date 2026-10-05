@@ -2,7 +2,7 @@
 
 Author: @Tammzz
 
-Status: **in progress.** Steps 1 (Foundation), 2 (Shared partials), 3 (Dashboard), 4 (Book a room), 5 (Room page), 6 (Create booking), 7 (My bookings), 8 (Details, edit, delete) and 9 (Error pages) are built, checked and committed; each has a record below. Step 10 is not started. Decisions confirmed (end of this spec). Built one step at a time when asked; the developer commits.
+Status: **built and checked.** Steps 1–10 are committed; each has a record below. The remaining manual checks and team integration work are listed in step 10 and the Error hand-off.
 
 ## Goal and boundary
 Build every Subapp 1 screen in Figma as server-rendered Razor views on the spec 02 repositories, matching the designs pixel for pixel at mobile, tablet and desktop widths.
@@ -197,7 +197,7 @@ These values are the current Figma variables. They become the Tailwind `@theme` 
 
 **Units.** Figma is in px; code uses rem (px ÷ 16), so the layout scales with the reader's browser text size and matches Figma at the default size. The full conversion table is in the library: [DS · Foundations · px to rem](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=957-17717).
 - rem: font sizes, spacing, padding and gaps, layout widths, control and icon sizes, radii, breakpoints. Define them as rem in `@theme` with the Figma px value in a comment.
-- px: hairlines and borders (0.5, 1), the active tab underline (3), the focus ring (2 wide, 2 offset), shadows, SVG stroke widths, the switch pill.
+- px: hairlines and borders (1), the active tab underline (3), the focus ring (2 wide, 2 offset), shadows, SVG stroke widths, the switch pill.
 - Icons use `currentColor`, so an icon takes its button's text colour (white on primary, disabled grey when disabled). Figma does the same with the `icon/color` variable and its Default, On dark and Disabled modes.
 - Line height: rem, per style from the Responsive variables (every line height is on a 4px grid).
 - Timeline: hour = `4rem`; gaps and hairlines stay px, so block height = `calc(hours × 4rem − 7px)`.
@@ -207,10 +207,10 @@ These values are the current Figma variables. They become the Tailwind `@theme` 
 **Colour**
 | Name | Figma variable | Value |
 |---|---|---|
-| neutral-0 … neutral-800 | neutral/0, 50, 100, 200, 400, 600, 800 | #FFFFFF, #F1F2F3, #E5E6E8, #D7D9DD, #999FA7, #535860, #272C32 |
+| neutral-0 … neutral-800 | neutral/0, 50, 100, 200, 400, 500, 600, 800 | #FFFFFF, #F1F2F3, #E5E6E8, #D7D9DD, #999FA7, #80868F, #535860, #272C32 |
 | ink, muted | color/ink, color/muted | neutral-800, neutral-600 |
 | white, panel, subtle | color/white, color/panel, color/subtle | neutral-0, neutral-50, neutral-100 |
-| border, outline | color/border, color/outline | neutral-200, neutral-400 |
+| border, outline | color/border, color/outline | neutral-200, neutral-500 |
 | error, error-bg | color/error, color/error-background | #AC312A, #FFEFED |
 | warning, warning-bg | color/warning, color/warning-background | #8E5300, #FEF1E4 |
 | info, info-bg | color/information, color/information-background | #355BBD, #EEF4FF |
@@ -317,6 +317,7 @@ The two error pages are built. What is left is one line in `Program.cs`, the log
    `dotnet run --project Subapp-1/RoomBooking.csproj --launch-profile http -- --environment Production`
    The terminal should say `Hosting environment: Production`. Open the Dashboard and click Book a room: you get Something went wrong with status 500, and Try again leads back to the Dashboard. Type the same address straight into the address bar instead and Try again leads to My bookings. Remove the `throw` afterwards.
 4. In that Production run the page can show without its styling, because `dotnet run` is not a published build. That is the run, not the page. For the real look, publish and run the published copy: `dotnet publish Subapp-1/RoomBooking.csproj -o <folder>`, then `dotnet RoomBooking.dll` inside that folder. It runs as Production and starts with its own new database.
+5. Real Safari on a Mac and an iPhone (the only check not run on Windows). On the Mac, first turn on Safari Settings → Advanced → "Press Tab to highlight each item"; Safari skips links on Tab by default. Then check: Tab and Shift+Tab with a visible focus ring; Enter submits Add booking details and Edit booking, and never opens Filters on Book a room; Space on button-style links; focus comes back to the control after filters, tabs and calendar days; the delete dialog (focus on its title, Escape, Keep booking); the sticky room headers and the selection bar on Book a room; no zoom when a field is tapped on iPhone. Tell me what fails.
 
 **Things to know**
 1. **"Nothing was saved" is not guaranteed.** The 500 page says "We couldn't finish your request, and nothing was saved." That is true when the request fails before or during the save. If an exception were thrown after a save had gone through, the text would be wrong. From reading the three saving actions (`Create`, `Edit` and `Delete` POST in `BookingsController`), only the toast message and the redirect follow a successful save, but I have not tested this case. Please check it, and tell me if you find a way to get the error page after a save.
@@ -338,7 +339,7 @@ Status: 🟢 done · 🟠 pending. Update the dot when a step is built, checked 
 7. 🟢 **My bookings:** tabs, search, filters, empty and no-match states, toasts. Extra check for this step: confirm a screen reader announces the toast on page load.
 8. 🟢 **Details, edit, delete:** recovery states, Change room, delete dialog, deleted and after-deletion states.
 9. 🟢 **Error pages:** NotFound and Error; hand over to Tara.
-10. 🟠 **Final pass:** keyboard, labels, contrast, focus, no horizontal scroll, the checks below. Extra checks for this step: on Book a room, Enter in a field never opens Filters in Firefox or Safari. Arrow keys on a closed dropdown reload the page on desktop Book a room (Start, End) and on the room page (Date, Start, End), because a change submits the form; check how that behaves with the keyboard in Chrome, Firefox and Safari. Enter in a field submits Add booking details and Edit booking in Firefox and Safari (their first submit button is hidden visually).
+10. 🟢 **Final pass:** keyboard, labels, contrast, focus, no horizontal scroll, the checks below. Extra checks for this step: on Book a room, Enter in a field never opens Filters in Firefox or Safari. Arrow keys on a closed dropdown reload the page on desktop Book a room (Start, End) and on the room page (Date, Start, End), because a change submits the form; check how that behaves with the keyboard in Chrome, Firefox and Safari. Enter in a field submits Add booking details and Edit booking in Firefox and Safari (their first submit button is hidden visually).
 
 ### Step 1 record (Foundation)
 **Built**
@@ -704,6 +705,34 @@ Built in one part. Figma was updated first: the mobile 404 and 500 content start
 - The first run found no fault in the pages. It found two things about the runs: a Production run of an unpublished build served the stylesheet, script and icon sprite empty to a browser (0 bytes with `Accept-Encoding: gzip`, from a build in a separate folder), so the pages were unstyled there; and a GET to `/Bookings/Review` answers 404 from a build and 405 from a published build. Both are in the hand-off.
 
 **Not tested:** Firefox, Safari and real devices; a screen reader; 200% zoom; a pixel overlay against Figma; the tablet walkthrough frames; an exception from the real repositories or after a save; the logging calls named in the hand-off; a Production `dotnet run` from the project's own `bin` folder (the developer's app was running from it).
+
+### Step 10 record (Final pass)
+**Checks run**
+- Clean build: 0 warnings and 0 errors. All checks used fresh throwaway databases and copies for extra states. `BookingRoom.db` was not opened or changed.
+- Chromium, Firefox and WebKit (Playwright, Windows): screens and states from steps 1–9 at 390, 768 and 1440px, compared with their Figma nodes. Labels, headings, focus, contrast and horizontal overflow checked, including breakpoint edges, long inputs, empty lists, past-only bookings and twelve-room paging.
+- Dashboard through booking, review, confirmation, editing and deleting passed with JavaScript on and off. Room changes, retained input, clashes before confirmation, validation rules, missing antiforgery tokens, ownership checks, refreshes and toasts passed. Both error pages were opened directly.
+- Enter on Book a room did not open Filters. Enter submitted Add booking details and Edit booking. Closed dropdown arrows changed one option and reloaded the page, leaving focus on the document; this interaction is unchanged.
+- The menu exposed exactly one h1 when closed, open and opened through `:target`. The delete dialog kept the page behind it inert, focused its title and returned focus to Delete booking after Keep. Escape worked with JavaScript. Full Tab traversal passed in Chromium and Firefox. WebKit skipped plain links in both the app and an isolated page.
+- Timeline dimensions were compared before and after the line changes at device scales 1, 1.25, 1.5 and 2 in all three engines. The lines remained visible; fractional scales can soften their edges differently.
+- Contrast on white: outline 3.67:1, focus ring 6.21:1, checked controls and active underline 14.07:1, placeholder 7.16:1, decorative border 1.41:1. Outline on the grey panel is 3.27:1. Disabled text on that panel is 2.38:1 and is exempt.
+- Tablet Figma frame limits: the frames reuse mobile screens. Two Filter rooms frames show a wider column; the delete frame shows a mobile-width page behind the dialog. The app keeps the specified 600px column and responsive background.
+- Fixed-time validation checks passed for started and ended bookings. A blocked font, larger default text and another browser locale/time zone were also checked.
+
+**Fixed**
+- The review note uses the existing 14px/20px style.
+- Outline uses neutral-500 (`#80868F`), matching the Figma token.
+- All former 0.5px lines are 1px. Timeline hours and column dividers use subtle; card and frame edges use border. Painted lines take no layout space. This replaces the earlier 0.5px descriptions; timeline and booking-block sizes are unchanged.
+- Button-style links now accept Space without scrolling. Text links, native buttons and checkboxes keep their existing keys.
+- Same-page navigation now restores focus once, with a visible ring and fallbacks for removed controls. Different-page navigation starts at the top. Both fixes passed in all three engines at 390 and 1440px.
+
+**Not tested**
+- Real Safari on a Mac or iPhone, and full link Tab traversal in WebKit. Figma comparisons were visual, without pixel overlays.
+- Live sessions crossing a booking start, midnight, Sunday, a clock change or draft expiry; simultaneous saves/deletes; host locale/time-zone changes; real repository failures or exceptions after saving; logging and Production startup. These remain separate from the fixed-time and browser simulations.
+
+By hand:
+- [x] A screen reader, including menu, dialog, errors and toast announcements (the developer).
+- [x] 200% zoom across the screens and booking journey (the developer).
+- [ ] Real Safari on a Mac or iPhone: handed to @Tarmiya (Error hand-off, How to check it).
 
 ## Checks for completion
 On a fresh database (a throwaway one through the connection string, or delete `BookingRoom.db*` first):

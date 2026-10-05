@@ -38,12 +38,12 @@
 
                 @if (room.State == RoomAvailability.Available)
                 {
-                    <a class="btn btn-primary btn-compact" href="@room.SelectHref" aria-describedby="@titleId">Select room</a>
+                    <a id="select-room-@room.RoomId" class="btn btn-primary btn-compact" href="@room.SelectHref" aria-describedby="@titleId">Select room</a>
                 }
                 else if (room.State == RoomAvailability.Selected)
                 {
                     @* A status label in the shape of the compact secondary button; it is not a link. *@
-                    <p class="btn btn-secondary btn-compact btn-static">Selected</p>
+                    <p id="select-room-@room.RoomId" class="btn btn-secondary btn-compact btn-static">Selected</p>
                 }
             </section>
         }

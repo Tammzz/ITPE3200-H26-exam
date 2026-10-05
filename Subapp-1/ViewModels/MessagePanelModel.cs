@@ -11,7 +11,11 @@ public enum MessagePanelType
 
 // One action in a message panel. A link by default; IsPost makes it a form that posts to Href
 // with the antiforgery token (the dialog's "Delete booking").
-public record MessageActionModel(string Label, string Href, bool IsPost = false);
+public record MessageActionModel(string Label, string Href, bool IsPost = false)
+{
+    // A disappearing empty-state action can return focus to the control that replaces it.
+    public string? FocusFallbackId { get; init; }
+}
 
 // Model for the _MessagePanel partial. The first action is shown as the primary button, the second as secondary.
 public record MessagePanelModel(MessagePanelType Type, string Title, string Description)
