@@ -38,7 +38,7 @@ Where the areas meet:
 ## Confirmed progress
 
 - [x] MVC foundation ([spec 01](../../specs/phase-01/01-mvc-foundation-tammzz.md)), by @Tammzz.
-- [x] Backend alignment ([spec 02](../../specs/phase-01/02-backend-alignment-tammzz.md)), by @Tammzz: Room.Campus, Booking.Type, sample data, repository queries and fixes.
+- [x] Backend ([spec 02](../../specs/phase-01/02-backend-bhavan-tammzz.md)): the data layer by @Bhavan, then its alignment with the ERD and prototypes by @Tammzz.
 - [x] Views and forms ([spec 03](../../specs/phase-01/03-views-and-forms-tammzz.md)), by @Tammzz.
 - [x] QA & Reliability ([spec 04](../../specs/phase-01/04-qa-reliability-tara.md)), by @Tara: error handling, logging and integrated QA.
 

@@ -22,4 +22,4 @@ Course patterns: [MVC starter](https://github.com/Baifan-Zhou/ITPE3200-26H/tree/
 - Not tested: the font fallback with Google Fonts blocked.
 
 ## Next
-Backend alignment is [spec 02](02-backend-alignment-tammzz.md); views and forms are [spec 03](03-views-and-forms-tammzz.md).
+Backend alignment is [spec 02](02-backend-bhavan-tammzz.md); views and forms are [spec 03](03-views-and-forms-tammzz.md).

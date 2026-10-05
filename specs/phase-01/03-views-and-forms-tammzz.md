@@ -7,7 +7,7 @@ Status: **complete, merged to `main`.** All 10 build steps are built, checked an
 This is the short version. The full step-by-step record (the rules agreed for each step, every check and every measurement) is in Git history: `specs/03-views-and-forms-tammzz.md` at commit `edd3d2f`.
 
 ## Goal and boundary
-Build every Subapp 1 screen from Figma as server-rendered Razor views on the [spec 02](02-backend-alignment-tammzz.md) repositories, at mobile, tablet and desktop widths.
+Build every Subapp 1 screen from Figma as server-rendered Razor views on the [spec 02](02-backend-bhavan-tammzz.md) repositories, at mobile, tablet and desktop widths.
 
 - [x] Controllers and routes for the dashboard, rooms and bookings.
 - [x] Connecting the views to the repositories: mapping, campus time, saves, result handling, redirects.
@@ -143,5 +143,5 @@ What was not run is listed in the [full project checklist](../../docs/FULL_PROJE
 6. **Limits:** title 80 characters, description 300.
 
 ## References
-- [Spec 02](02-backend-alignment-tammzz.md): repository methods and sample data.
+- [Spec 02](02-backend-bhavan-tammzz.md): repository methods and sample data.
 - [Design decisions](../../docs/DESIGN.md), [Figma references](../../docs/DESIGN_REFERENCES.md), [Phase 01](../../docs/phases/phase-01.md).

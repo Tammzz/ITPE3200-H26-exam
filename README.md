@@ -8,7 +8,7 @@ Start with the [documentation guide](docs/README.md): it shows where each docume
 
 ### Subapp 1 V1 · Basic MVC
 - [x] MVC foundation ([spec 01](specs/phase-01/01-mvc-foundation-tammzz.md))
-- [x] Backend alignment: entities, sample data, repository queries ([spec 02](specs/phase-01/02-backend-alignment-tammzz.md))
+- [x] Backend: data layer, sample data and repository queries ([spec 02](specs/phase-01/02-backend-bhavan-tammzz.md))
 - [x] Views and forms ([spec 03](specs/phase-01/03-views-and-forms-tammzz.md))
 - [x] Error handling, logging and integrated QA ([spec 04](specs/phase-01/04-qa-reliability-tara.md))
 - [x] Reviewed and accepted by the team ([Phase 01 quality gate](docs/phases/phase-01.md#quality-gate))
@@ -25,7 +25,7 @@ Open the address printed in the terminal; stop with Ctrl+C. For HTTPS, run `dotn
 ## Database
 SQLite, in `Subapp-1/BookingRoom.db` (Git-ignored, with its `-shm` and `-wal` files).
 - **First run:** creates the database and adds the sample data. After that your changes are kept.
-- **Sample data:** five rooms on Willow Campus, four bookings for the demo student (Miya Cruz), five for other students and three campus blocks. Details in [spec 02](specs/phase-01/02-backend-alignment-tammzz.md#sample-data).
+- **Sample data:** five rooms on Willow Campus, four bookings for the demo student (Miya Cruz), five for other students and three campus blocks. Details in [spec 02](specs/phase-01/02-backend-bhavan-tammzz.md#sample-data).
 - **No accounts:** All new bookings are made in the demo student's name (`Helpers/DemoStudent.cs`).
 - **Times** are stored in UTC and shown in campus time (Europe/Oslo). Bookings start and end on :00 or :30.
 
