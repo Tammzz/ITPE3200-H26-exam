@@ -6,11 +6,12 @@ namespace RoomBooking.DAL;
 public class BookingRepository : IBookingRepository
 {
     private readonly RoomBookingDbContext _db;
+    private readonly ILogger<BookingRepository> _logger;
 
-    public BookingRepository(RoomBookingDbContext db) //Constructur which is used for getting the relevant DI's 
+    public BookingRepository(RoomBookingDbContext db, ILogger<BookingRepository> logger) //Constructur which is used for getting the relevant DI's 
     {
         _db = db;
-        //logger needed 
+        _logger = logger;
     }
     
     public async Task<IEnumerable<Booking>> GetAll()
