@@ -11,7 +11,7 @@ public class RoomsController : Controller
     private readonly IRoomRepository _roomRepository;
     private readonly IBookingRepository _bookingRepository; // Only to check the booking whose room is being changed (bookingId).
     private readonly BookingDraftProtection _drafts;
-    private readonly ILogger<RoomsController> _logger; // For the QA & Reliability owner's log calls (spec 03, Error hand-off).
+    private readonly ILogger<RoomsController> _logger; // Warning lines for refused requests: ids, result names and counts only.
 
     public RoomsController(IRoomRepository roomRepository, IBookingRepository bookingRepository,
         ILogger<RoomsController> logger, BookingDraftProtection drafts)
@@ -29,7 +29,7 @@ public class RoomsController : Controller
     // left out of the free check and the timeline, and Continue to booking goes back to its edit form.
     public async Task<IActionResult> Index(RoomSearchInput q)
     {
-        if (!await IsOwnBooking(q.BookingId)) return NotFound();
+        if (q.BookingId is int editedId && !await IsOwnBooking(editedId)) return BookingNotFound(editedId);
         if (!CheckDraft(q.Draft, q.DraftReturn, q.BookingId)) return RedirectToAction("DraftUnavailable", "Bookings", new { bookingId = q.BookingId });
         // "Now" in campus time decides today's date and the default start time.
         var campusNow = CampusTimeConversion.TryToConvertToCampusTime(DateTime.UtcNow);
@@ -170,7 +170,7 @@ public class RoomsController : Controller
     // goes back there (GET /Rooms), so the chosen filters end up in the address like the date and times.
     public async Task<IActionResult> Filters(RoomSearchInput q)
     {
-        if (!await IsOwnBooking(q.BookingId)) return NotFound();
+        if (q.BookingId is int editedId && !await IsOwnBooking(editedId)) return BookingNotFound(editedId);
         if (!CheckDraft(q.Draft, q.DraftReturn, q.BookingId)) return RedirectToAction("DraftUnavailable", "Bookings", new { bookingId = q.BookingId });
         var campusNow = CampusTimeConversion.TryToConvertToCampusTime(DateTime.UtcNow);
         RoomSearchBuilder.ApplyDefaults(q, campusNow);
@@ -198,7 +198,7 @@ public class RoomsController : Controller
     //   own time can be chosen again, and Continue to booking goes back to its edit form.
     public async Task<IActionResult> Details(int id, RoomPageInput q)
     {
-        if (!await IsOwnBooking(q.BookingId)) return NotFound();
+        if (q.BookingId is int editedId && !await IsOwnBooking(editedId)) return BookingNotFound(editedId);
         if (!CheckDraft(q.Draft, q.DraftReturn, q.BookingId)) return RedirectToAction("DraftUnavailable", "Bookings", new { bookingId = q.BookingId });
         // Edit time stays with the original room even if a carried link is altered.
         if (_drafts.Read(q.Draft) is { Purpose: "edit-time" } snapshot && snapshot.ToInput().RoomId != id)
@@ -227,7 +227,7 @@ public class RoomsController : Controller
         var room = await _roomRepository.GetRoomWithBookings(id, dayStartUtc, dayEndUtc);
         if (room == null)
         {
-            return NotFound();
+            return RoomNotFound(id);
         }
         RoomSearchBuilder.LeaveOut([room], q.BookingId);
 
@@ -423,6 +423,20 @@ public class RoomsController : Controller
         if (bookingId is not int id) return true;
         var booking = await _bookingRepository.FindBookingById(id);
         return booking != null && DemoStudent.Owns(booking);
+    }
+
+    // Log, then answer, as the course's ItemController does. NotFound() has no text, because a text would
+    // show in place of the Page not found view.
+    private NotFoundResult BookingNotFound(int bookingId)
+    {
+        _logger.LogWarning("[RoomsController] Booking not found for the BookingId {BookingId}", bookingId);
+        return NotFound();
+    }
+
+    private NotFoundResult RoomNotFound(int roomId)
+    {
+        _logger.LogWarning("[RoomsController] Room not found for the RoomId {RoomId}", roomId);
+        return NotFound();
     }
 
     // The room page for one room, with the chosen date and times (and the booking being changed, when there is one).

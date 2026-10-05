@@ -30,6 +30,10 @@ builder.Host.UseSerilog((context, services, configuration) => configuration
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
+// The request logger comes first, before the exception handler and the status-code pages, so every request,
+// a crash or a 404 included, is logged once, under its own address.
+app.UseSerilogRequestLogging();
+
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
@@ -45,7 +49,6 @@ DBInit.Seed(app);
 
 // Re-execute failed requests to /Home/Error or /Home/StatusPage, so the controller can log and show them.
 app.UseStatusCodePagesWithReExecute("/Home/StatusPage", "?code={0}");
-app.UseSerilogRequestLogging();
 
 app.UseHttpsRedirection();
 app.UseRouting();

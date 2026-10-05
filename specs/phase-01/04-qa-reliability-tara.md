@@ -1,7 +1,7 @@
 # Task 04 — QA & Reliability
 
-Owner: Tara  
-Status: **Completed (5 Oct 2026).** Tara confirms the in-scope error-handling, logging and integrated QA checks below have been run; findings and deferred checks are recorded here and in [spec 03](03-views-and-forms-tammzz.md#error-hand-off-tara).
+Owner: @Tara  
+Status: **Completed** @Tara confirms the in-scope error-handling, logging and integrated QA checks below have been run. Findings and deferred checks are recorded here and in [spec 03](03-views-and-forms-tammzz.md#error-hand-off-tara).
 
 ## Goal and scope
 
@@ -16,9 +16,8 @@ Verify Subapp 1's unexpected-failure handling and logging, then perform internal
 ## Boundaries
 
 - Unit/integration tests are not required for Subapp 1. Assessed contract and requirements documents are complete and handled separately.
-- External user testing and Safari/iPhone manual checks are deferred until the full project; record them as not required.
-- Do not take over other members' implementation. Reproduce issues, document evidence and assign each to its owner.
-- Use disposable databases for destructive/fault-injection checks; never modify the developer's `BookingRoom.db`.
+- Safari/iPhone manual checks are deferred until the full project. Record them as not required.
+- Use disposable databases for destructive/fault-injection checks, never modify the developer's `BookingRoom.db`.
 
 ## Completed checks and hand-offs
 
@@ -28,10 +27,10 @@ Verify Subapp 1's unexpected-failure handling and logging, then perform internal
 - Structured status logs, query omission, log levels, console/file sinks, rolling and retention checked.
 - Create, edit and delete journeys and the post-save error-copy risk checked; any copy decision is handed to @Tammzz.
 - Integrated booking journeys, real persistence, empty/validation/conflict/success/error states, JavaScript-disabled validation and retained values checked.
-- Responsive layouts, labels, keyboard access, focus and contrast checked. The client-side validation gap is recorded for @Tammzz; it is outside this task.
+- Responsive layouts, labels, keyboard access, focus and contrast checked. The client-side validation gap is recorded for @Tammzz, it's outside this task.
 - Team acceptance remains a team decision. External user testing and Safari/iPhone checks are deferred, not passed.
 
 ## References
 
-- [Phase 01](../docs/phases/phase-01.md) · [My Phase 01](../docs/phases/my-phase-01.md) · [Design](../docs/DESIGN.md)
+- [Phase 01](../../docs/phases/phase-01.md) · [My Phase 01](../../docs/phases/my-phase-01.md) · [Design](../../docs/DESIGN.md)
 - [Spec 03 Error hand-off](03-views-and-forms-tammzz.md#error-hand-off-tara)

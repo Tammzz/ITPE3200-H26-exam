@@ -7,7 +7,7 @@ Status: **complete, merged to `main`.** Builds cleanly; checks pass with the cur
 ## Goal and boundary
 Bring the Room/Booking backend (branched from `foundation-for-backend`, commit `f45f350`) in line with the ERD and the Subapp 1 prototypes, so the views task can use real data.
 
-Changed: entities, sample data, repositories and the booking result enum. Not changed: controllers, views and form validation (spec 03), and logging and exception handling (Tara). The `try`/`catch` + `throw` blocks and transactions are left as they were for the logging work.
+Changed: entities, sample data, repositories and the booking result enum. Not changed: controllers, views and form validation (spec 03), and logging and exception handling (@Tara). The `try`/`catch` + `throw` blocks and transactions are left as they were for the logging work.
 
 ## What changed and why
 | Problem in `f45f350` | Change |
@@ -72,7 +72,7 @@ At the prototype's selected time (today 14:00–16:00), B-103 and B-105 are free
 - Build: 0 warnings, 0 errors (.NET SDK 10.0.203). A fresh run creates the database with 5 rooms and 12 bookings, and a second run adds nothing. Every repository method above was called against a copy of the seeded database and returned the expected rows and results (`Success`, `Clash`, `InvalidTimeRange`, `NotFoundRoom`, `BookingNotFound`, Delete true/false).
 - With the current seed: Vacant only for 14:00–16:00 returns B-103 and B-105; A-204 12:00–13:00 and 12:30–13:30 return `Clash`; 16:00–17:00 after Database revision returns `Success`; moving Project planning onto A-206 10:00–12:00 returns `Clash`; the day timeline returns 5 rooms with 9 bookings in start order.
 - Half-hour rule: 14:00–14:30 passes; 14:00–14:15 and 13:45–15:30 return `InvalidTimeRange` (console test).
-- **Not tested:** controllers and views (not built yet), two simultaneous bookings for the same slot, a first run in winter time.
+- **Not tested:** controllers and views (not built yet), two simultaneous bookings for the same slot.
 
 ## Open questions for the team
 - Should search also match the description? It currently matches the title and room name.

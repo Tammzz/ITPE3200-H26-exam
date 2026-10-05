@@ -20,7 +20,7 @@ The main routes are **Book a room** and **Join a room**:
 
 The aim is to prevent conflicting or unused reservations and make group coordination easier. These are product goals, not claims that the current code implements them.
 
-## Current phase: Subapp 1 V1: basic MVC
+## Current phase: Subapp 1 V1 · basic MVC
 
 - ASP.NET Core 10 MVC with server-rendered Razor views.
 - 2 entities: Room and Booking. Equipment is simple Room data.
@@ -28,20 +28,16 @@ The aim is to prevent conflicting or unused reservations and make group coordina
 - No authentication or User entity. The demo student is presentation data only.
 - Accounts, joining, invitations, attendance, chat, notifications and management features are outside this phase.
 
-The MVC foundation, backend alignment, views, and Tara's error-handling, logging and internal QA work are recorded complete in their task specs. Unit/integration tests are not required for Subapp 1. The phase still awaits remaining owner reports and explicit team acceptance; external user testing and Safari/iPhone checks are deferred. Check the current phase documents and specs for progress.
+- [x] Built, checked and accepted by the team. The plan, the owners and the quality gate are in the [Phase 01 plan](phases/phase-01.md).
 
-## Team ownership and handover
-
-The current allocation separates MVC foundation/views/forms/server input validation, entities/database CRUD and database-dependent checks, and QA & Reliability (error handling, logging and internal integrated QA across the whole codebase) plus assessed contract/requirements writing. Each member works only on their assigned part, recorded in their personal phase document.
-
-Agree routes, view-model fields, form destinations, date/time handling and error conventions before integration. Label sample data clearly. Hand over tested behaviour, outstanding connections and the next owner. This product brief does not replace the assessed requirements analysis.
+This product brief does not replace the assessed requirements analysis.
 
 ## Later deliveries
 
-Subapp 2 and the final delivery remain provisional until their course briefs and allocations are confirmed. Accept the current phase's quality gate before opening the next: record check results, independent human QA, integration issues and team acceptance. Do not infer future requirements from the broader Figma designs or permanently carry Subapp 1's restrictions into later phases.
+Later deliveries stay provisional until their course briefs and team allocations are confirmed. Do not read future requirements out of the broader Figma designs, and do not carry Subapp 1's limits into later phases by habit. What Subapp 1 V1 left for later is in the [full project checklist](FULL_PROJECT_CHECKLIST.md).
 
 ## References
 
 - [Design decisions](DESIGN.md) and [Figma references](DESIGN_REFERENCES.md).
 - [Current shared phase](phases/phase-01.md); each member maintains their ignored personal copy.
-- [Foundation spec](../specs/01-mvc-foundation-tammzz.md) and subsequent task specs.
+- [Foundation spec](../specs/phase-01/01-mvc-foundation-tammzz.md) and subsequent task specs.
