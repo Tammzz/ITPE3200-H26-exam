@@ -22,6 +22,7 @@ Which document belongs to which phase is in the [documentation guide](README.md)
 ## Design
 
 - [ ] **Branding pass:** final colours and type. Subapp 1 V1 uses grayscale placeholders. Source: [DESIGN.md](DESIGN.md), [spec 03, Goal and boundary](../specs/phase-01/03-views-and-forms-tammzz.md#goal-and-boundary).
+- [ ] **Dark mode with a toggle.** The app has light colours only. To explore once the branding pass has settled the light colours. It needs a dark value for every colour token, with the status colours, focus rings and each text and control pair measured again; dark versions of the floor plans in `wwwroot/maps`, whose greys are fixed in the files; and a toggle, with a decision on where it sits and how the choice is kept. Owner: @Tammzz.
 
 ## Checks that were not run
 

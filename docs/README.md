@@ -12,6 +12,8 @@ How we work with them:
 | [README](../README.md) | How to run the app, the Figma links and the current status. | The whole project |
 | [PRODUCT.md](PRODUCT.md) | What the product is for and what the current phase covers. | The whole project |
 | [DESIGN.md](DESIGN.md), [DESIGN_REFERENCES.md](DESIGN_REFERENCES.md) | Design decisions and the Figma pages behind them. | The whole project |
+| [HEURISTIC_EVALUATION.md](HEURISTIC_EVALUATION.md) | The app checked against Nielsen's ten usability heuristics, with a list of what needs fixing. | The whole project |
+| [ACCESSIBILITY.md](ACCESSIBILITY.md), `lighthouse tests/` | What was done for accessibility, how it was checked and the Lighthouse reports. | The whole project |
 | [phases/phase-01.md](phases/phase-01.md) | The plan, the delivery requirements, who owns what and the quality gate. | **Phase 01: Subapp 1 V1 · basic MVC** |
 | [Specs 01 to 04](../specs/README.md), in `specs/phase-01/` | One per task: what was built and the checks that were run. | **Phase 01: Subapp 1 V1 · basic MVC** |
 | [FULL_PROJECT_CHECKLIST.md](FULL_PROJECT_CHECKLIST.md) | Everything Subapp 1 V1 left for later. | The bridge between phases |
