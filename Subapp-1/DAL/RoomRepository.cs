@@ -17,9 +17,11 @@ public class RoomRepository : IRoomRepository
     {
         try
         {
-            return await _db.Rooms.AsNoTracking().OrderBy(i => i.Name).ToListAsync();    
-        }catch(Exception)
+            return await _db.Rooms.AsNoTracking().OrderBy(i => i.Name).ToListAsync();
+        }
+        catch (Exception e)
         {
+            _logger.LogError("[RoomRepository] ToListAsync() failed in GetAllRooms(), error message: {ErrorMessage}", e.Message);
             throw;
         }
     }
@@ -28,10 +30,12 @@ public class RoomRepository : IRoomRepository
     {
         try
         {
-         return await _db.Rooms.AsNoTracking().FirstOrDefaultAsync(i=> i.RoomId == id);    
-        }catch(Exception)
+            return await _db.Rooms.AsNoTracking().FirstOrDefaultAsync(i => i.RoomId == id);
+        }
+        catch (Exception e)
         {
-            throw;   
+            _logger.LogError("[RoomRepository] FirstOrDefaultAsync() failed in GetById(id) for the RoomId {RoomId}, error message: {ErrorMessage}", id, e.Message);
+            throw;
         }
     }
 
@@ -42,8 +46,9 @@ public class RoomRepository : IRoomRepository
             return await _db.Rooms.AsNoTracking().Where(i => !i.Bookings.Any(b => endUtc > b.StartUtc && startUtc < b.EndUtc))
             .OrderBy(i => i.Name).ToListAsync();
         }
-        catch(Exception)
+        catch (Exception e)
         {
+            _logger.LogError("[RoomRepository] ToListAsync() failed in GetAvailableRooms(startUtc, endUtc) between {StartUtc} and {EndUtc}, error message: {ErrorMessage}", startUtc, endUtc, e.Message);
             throw;
         }
     }
@@ -55,8 +60,9 @@ public class RoomRepository : IRoomRepository
             .OrderBy(i => i.StartUtc))
             .FirstOrDefaultAsync(i => i.RoomId == roomId);
         }
-        catch(Exception)
+        catch (Exception e)
         {
+            _logger.LogError("[RoomRepository] FirstOrDefaultAsync() failed in GetRoomWithBookings(roomId, startUtc, endUtc) for the RoomId {RoomId} between {StartUtc} and {EndUtc}, error message: {ErrorMessage}", roomId, startUtc, endUtc, e.Message);
             throw;
         }
         
@@ -68,8 +74,9 @@ public class RoomRepository : IRoomRepository
         {
             return await _db.Rooms.AsNoTracking().Select(i => i.Campus).Distinct().OrderBy(c => c).ToListAsync();
         }
-        catch(Exception)
+        catch (Exception e)
         {
+            _logger.LogError("[RoomRepository] ToListAsync() failed in GetCampuses(), error message: {ErrorMessage}", e.Message);
             throw;
         }
     }
@@ -81,8 +88,9 @@ public class RoomRepository : IRoomRepository
             return await _db.Rooms.AsNoTracking().Where(i => i.Campus == campus)
             .Select(i => i.Building).Distinct().OrderBy(b => b).ToListAsync();
         }
-        catch(Exception)
+        catch (Exception e)
         {
+            _logger.LogError("[RoomRepository] ToListAsync() failed in GetBuildings(campus) for the Campus {Campus}, error message: {ErrorMessage}", campus, e.Message);
             throw;
         }
     }
@@ -94,8 +102,9 @@ public class RoomRepository : IRoomRepository
             return await _db.Rooms.AsNoTracking().Where(i => i.Campus == campus && i.Building == building)
             .Select(i => i.Floor).Distinct().OrderBy(f => f).ToListAsync();
         }
-        catch(Exception)
+        catch (Exception e)
         {
+            _logger.LogError("[RoomRepository] ToListAsync() failed in GetFloors(campus, building) for the Campus {Campus} and Building {Building}, error message: {ErrorMessage}", campus, building, e.Message);
             throw;
         }
     }
@@ -106,8 +115,9 @@ public class RoomRepository : IRoomRepository
         {
             return await ApplyFilters(_db.Rooms.AsNoTracking(), search).OrderBy(i => i.Name).ToListAsync();
         }
-        catch(Exception)
+        catch (Exception e)
         {
+            _logger.LogError("[RoomRepository] ToListAsync failed in SearchRooms(search) for the Search {@Search}, error message: {ErrorMessage}",search,e.Message);
             throw;
         }
     }
@@ -120,8 +130,9 @@ public class RoomRepository : IRoomRepository
             .Include(i => i.Bookings.Where(b => b.StartUtc < dayEndUtc && b.EndUtc > dayStartUtc).OrderBy(b => b.StartUtc))
             .OrderBy(i => i.Name).ToListAsync();
         }
-        catch(Exception)
+        catch (Exception e)
         {
+            _logger.LogError("[RoomRepository] ToListAsync() failed in GetRoomsWithBookings(dayStartUtc, dayEndUtc, search) for the Search {@Search}, between {DayStartUtc} and {DayEndUtc}, error message: {ErrorMessage}", search, dayStartUtc, dayEndUtc, e.Message);
             throw;
         }
     }

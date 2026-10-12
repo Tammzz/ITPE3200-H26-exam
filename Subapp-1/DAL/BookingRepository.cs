@@ -21,8 +21,10 @@ public class BookingRepository : IBookingRepository
             return await _db.Bookings.AsNoTracking().Include(b =>
             b.Room).
             OrderBy(i => i.StartUtc).ToListAsync(); //double check 
-        }catch(Exception)
+        }
+        catch (Exception e)
         {
+            _logger.LogError("[BookingRepository] ToListAsync() failed in GetAll(), error message: {ErrorMessage}", e.Message);
             throw;
         }
     }
@@ -54,8 +56,9 @@ public class BookingRepository : IBookingRepository
                 ? await bookings.OrderBy(b => b.StartUtc).ToListAsync()
                 : await bookings.OrderByDescending(b => b.StartUtc).ToListAsync();
         }
-        catch(Exception)
+        catch (Exception e)
         {
+            _logger.LogError("[BookingRepository] ToListAsync() failed in GetBookings() for the Tab {Tab} between {FromUtc} and {ToUtc}, error message: {ErrorMessage}", query.Tab, query.FromUtc, query.ToUtc, e.Message);
             throw;
         }
     }
@@ -67,8 +70,9 @@ public class BookingRepository : IBookingRepository
             return await _db.Bookings.AsNoTracking().Include(b => b.Room)
             .FirstOrDefaultAsync(b => b.BookingId == id);
         }
-        catch (Exception)
+        catch (Exception e)
         {
+            _logger.LogError("[BookingRepository] FirstOrDefaultAsync() failed in FindBookingById(id) for the BookingId {BookingId}, error message: {ErrorMessage}", id, e.Message);
             throw;
         }
     }
@@ -104,8 +108,9 @@ public class BookingRepository : IBookingRepository
             await transaction.CommitAsync(); //the staged data is actually applied to the db 
             return ResultsFromBooking.Success;
         }
-        catch (Exception)
-        {            
+        catch (Exception e)
+        {
+            _logger.LogError("[BookingRepository] Booking Create() failed for the BookingId{BookingId} between {StartUtc} and {EndUtc}, error message:  {ErrorMessage}", booking.BookingId, booking.StartUtc, booking.EndUtc, e.Message);
             throw;
         }
     }
@@ -134,8 +139,9 @@ public class BookingRepository : IBookingRepository
             await transaction.CommitAsync();
             return ResultsFromBooking.Success; 
         }
-        catch(Exception)
+        catch (Exception e)
         {
+            _logger.LogError("[BookingRepository] Update() failed for the BookingId {BookingId} and {RoomId}, between {StartUtc} and {EndUtc}  error meesage:{ErrorMessage}", booking.BookingId,booking.RoomId,  booking.StartUtc, booking.EndUtc, e.Message);
             throw; 
         }
     }
@@ -152,8 +158,9 @@ public class BookingRepository : IBookingRepository
             await _db.SaveChangesAsync();
             return true;
         }
-        catch (Exception)
+        catch (Exception e)
         {
+            _logger.LogError("[BookingRepository] Delete() failed for the BookingId {BookingId}, error message: {ErrorMessage}", id, e.Message);
             throw;
         }
     }
