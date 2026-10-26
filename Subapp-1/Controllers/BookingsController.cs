@@ -4,25 +4,28 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using RoomBooking.DAL;
 using RoomBooking.Helpers;
 using RoomBooking.Models;
+using RoomBooking.Service;
 using RoomBooking.ViewModels;
 
 namespace RoomBooking.Controllers;
 
 // My bookings, the create journey and Booking details. The controller owns address clean-up, input validation,
-// mapping and the check that a booking is the demo student's own; repositories own existence and overlap checks.
+// mapping and the check that a booking is the demo student's own; services own existence and overlap checks.
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public class BookingsController : Controller
 {
     private readonly IRoomRepository _rooms;
     private readonly IBookingRepository _bookings;
+    private readonly IBookingService _bookingService;
     private readonly BookingDraftProtection _drafts;
     private readonly ILogger<BookingsController> _logger; // Warning lines for refused requests: ids, result names and counts only.
 
     public BookingsController(IRoomRepository rooms, IBookingRepository bookings,
-        BookingDraftProtection drafts, ILogger<BookingsController> logger)
+        BookingDraftProtection drafts, ILogger<BookingsController> logger, IBookingService bookingService)
     {
         _rooms = rooms;
         _bookings = bookings;
+        _bookingService = bookingService;
         _drafts = drafts;
         _logger = logger;
     }
@@ -181,7 +184,7 @@ public class BookingsController : Controller
             RoomId = input.RoomId, Title = input.Title.Trim(), Description = input.Description,
             StartUtc = startUtc, EndUtc = endUtc, Name = DemoStudent.Name, Type = BookingType.StudentBooking
         };
-        var result = await _bookings.Create(booking);
+        var result = await _bookingService.TryCreateBooking(booking);
         // A refused save writes one line with the result's name; a saved booking writes nothing.
         const string refused = "[BookingsController] Booking creation failed with the result {Result} for the RoomId {RoomId}";
         switch (result)
@@ -382,7 +385,7 @@ public class BookingsController : Controller
         }
 
         // Only what the form edits is sent. The repository keeps the organiser's name and the booking type.
-        var result = await _bookings.Update(new Booking
+        var result = await _bookingService.TryUpdateBooking(new Booking
         {
             BookingId = id, RoomId = input.RoomId, Title = input.Title.Trim(), Description = input.Description,
             StartUtc = startUtc, EndUtc = endUtc

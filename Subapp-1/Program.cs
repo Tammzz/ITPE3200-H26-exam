@@ -1,6 +1,7 @@
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using RoomBooking.DAL;
+using RoomBooking.Service;
 using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -19,7 +20,9 @@ builder.Services.AddDbContext<RoomBookingDbContext>(options =>
 });
 
 builder.Services.AddScoped<IBookingRepository, BookingRepository>(); 
-builder.Services.AddScoped<IRoomRepository, RoomRepository>(); 
+builder.Services.AddScoped<IRoomRepository, RoomRepository>();
+builder.Services.AddScoped<IBookingService, BookingService>();
+
 
 // Add Serilog logging, configured from appsettings.json and the DI container.
 builder.Host.UseSerilog((context, services, configuration) => configuration

@@ -1,0 +1,72 @@
+namespace RoomBooking.Service;
+
+using RoomBooking.DAL;
+using RoomBooking.Models;
+using RoomBooking.Helpers;
+
+
+public class BookingService : IBookingService
+{
+    private readonly IBookingRepository _bookingDb;
+    private readonly IRoomRepository _roomDb;
+
+    public BookingService(IBookingRepository bookingDb, IRoomRepository roomDb)
+    {
+        _bookingDb = bookingDb;
+        _roomDb = roomDb;
+
+    }
+
+    //Bookings start and end on the hour or half hour, so the shortest booking is 30 minutes.
+    //Oslo is a whole number of hours from UTC, so checking the UTC minutes is the same as checking campus time.
+    private static bool IsValidTimeRange(DateTime startUtc, DateTime endUtc)
+    {
+        static bool OnHalfHour(DateTime t) => t.Minute % 30 == 0 && t.Second == 0 && t.Millisecond == 0;
+        return endUtc > startUtc && OnHalfHour(startUtc) && OnHalfHour(endUtc);
+    }
+
+
+    public async Task<ResultsFromBooking> TryCreateBooking(Booking booking)
+    {
+
+        if (!IsValidTimeRange(booking.StartUtc, booking.EndUtc)) return ResultsFromBooking.InvalidTimeRange; ////The overlap check below only works for a valid range. 
+        
+        // if(booking.StartUtc <= currentUtc) return ResultsFromBooking.InPast() the currentUtc would be a value passed from the controller to the service. 
+        //Not necessary to implement how the view handles this now, this can be done after the more imperative tasks are done. 
+
+        await using var transaction = await _bookingDb.StartTransaction(); //used to start and can use the var later to commit transaction. Transaction is for avoiding raceconflict situations when booking
+        var room = await _roomDb.GetRoomWithBookings(booking.RoomId, booking.StartUtc, booking.EndUtc);
+        if (room == null) return ResultsFromBooking.NotFoundRoom;
+        bool checkBookingOverlap = room.Bookings.Any(b =>
+             b.StartUtc < booking.EndUtc && b.EndUtc > booking.StartUtc
+            );
+        if (checkBookingOverlap) return ResultsFromBooking.Clash;
+
+        await _bookingDb.Create(booking);
+        await transaction.CommitAsync(); // the staged data is actually applied to the db 
+        return ResultsFromBooking.Success;
+    }
+    
+    public async Task<ResultsFromBooking> TryUpdateBooking(Booking booking)
+    {
+        if (!IsValidTimeRange(booking.StartUtc, booking.EndUtc)) return ResultsFromBooking.InvalidTimeRange;
+        
+        // if(booking.StartUtc <= currentUtc) return ResultsFromBooking.InPast() the currentUtc would be a value passed from the controller to the service. 
+        //Not necessary to implement how the view handles this now, this can be done after the more imperative tasks are done. 
+        
+        await using var transaction = await _bookingDb.StartTransaction(); //used to start and can use the var later to commit transaction. Transaction is for avoiding raceconflict situations when booking
+        var isExisting = await _bookingDb.FindBookingById(booking.BookingId);
+        if (isExisting == null) return ResultsFromBooking.BookingNotFound;
+        var room = await _roomDb.GetRoomWithBookings(booking.RoomId, booking.StartUtc, booking.EndUtc);
+        if (room == null) return ResultsFromBooking.NotFoundRoom;
+          bool checkBookingOverlap = room.Bookings.Any(b => booking.BookingId!=b.BookingId &&  // skips the booking being edited so we do not get clash for a say description change  
+             b.StartUtc < booking.EndUtc && b.EndUtc > booking.StartUtc
+            );
+        if (checkBookingOverlap) return ResultsFromBooking.Clash;
+
+        await _bookingDb.Update(booking);
+        await transaction.CommitAsync();
+        return ResultsFromBooking.Success;
+    }
+}
+

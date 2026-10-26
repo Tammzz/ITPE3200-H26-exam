@@ -1,4 +1,6 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
+using RoomBooking.Helpers;
 using RoomBooking.Models;
 
 namespace RoomBooking.DAL;
@@ -77,57 +79,28 @@ public class BookingRepository : IBookingRepository
         }
     }
     
-  public async Task<bool> BookingHasOverlap(int roomId, int? bookingId, DateTime startUtc, DateTime endUtc)
+    public async Task Create(Booking booking) 
     {
-        return  await _db.Bookings.AnyAsync(b =>
-            b.RoomId == roomId && bookingId!=b.BookingId && b.StartUtc < endUtc && b.EndUtc > startUtc 
-            );
-    }
-
-
-    //Bookings start and end on the hour or half hour, so the shortest booking is 30 minutes.
-    //Oslo is a whole number of hours from UTC, so checking the UTC minutes is the same as checking campus time.
-    private static bool IsValidTimeRange(DateTime startUtc, DateTime endUtc)
-    {
-        static bool OnHalfHour(DateTime t) => t.Minute % 30 == 0 && t.Second == 0 && t.Millisecond == 0;
-        return endUtc > startUtc && OnHalfHour(startUtc) && OnHalfHour(endUtc);
-    }
-
-    public async Task<ResultsFromBooking> Create( Booking booking) //need to check overlap domain rule 
-    {
-        if (!IsValidTimeRange(booking.StartUtc, booking.EndUtc)) return ResultsFromBooking.InvalidTimeRange; //The overlap check below only works for a valid range.
-
-        await using var transaction = await _db.Database.BeginTransactionAsync(); //Transaction is for avoiding raceconflict situations when booking
-
         try
         {
-            if (!await _db.Rooms.AnyAsync(b => b.RoomId == booking.RoomId)) return ResultsFromBooking.NotFoundRoom;
-            if (await BookingHasOverlap(booking.RoomId, bookingId: null, booking.StartUtc, booking.EndUtc)) return ResultsFromBooking.Clash;
             _db.Bookings.Add(booking); //not async because does not persist to db currently.
             await _db.SaveChangesAsync();
-            await transaction.CommitAsync(); //the staged data is actually applied to the db 
-            return ResultsFromBooking.Success;
         }
         catch (Exception e)
         {
-            _logger.LogError("[BookingRepository] Booking Create() failed for the BookingId{BookingId} between {StartUtc} and {EndUtc}, error message:  {ErrorMessage}", booking.BookingId, booking.StartUtc, booking.EndUtc, e.Message);
+            _logger.LogError("[BookingRepository] Booking Create() failed for the RoomId {RoomId} between {StartUtc} and {EndUtc}, error message:  {ErrorMessage}", booking.RoomId, booking.StartUtc, booking.EndUtc, e.Message);
             throw;
         }
     }
+    public Task<IDbContextTransaction> StartTransaction() => _db.Database.BeginTransactionAsync(); //transaction the service will use
     
-    public async Task<ResultsFromBooking> Update(Booking booking) //Overlap domain rule.. 
+    public async Task Update(Booking booking) 
     {
-        if (!IsValidTimeRange(booking.StartUtc, booking.EndUtc)) return ResultsFromBooking.InvalidTimeRange;
-
-        await using var transaction = await _db.Database.BeginTransactionAsync();
-
         try
         {
-            var existing = await _db.Bookings.FirstOrDefaultAsync(b => b.BookingId == booking.BookingId); //Tracked, so only the copied fields below are saved.
-            if (existing == null) return ResultsFromBooking.BookingNotFound;
-            if (!await _db.Rooms.AnyAsync(b => b.RoomId == booking.RoomId)) return ResultsFromBooking.NotFoundRoom;
-            if (await BookingHasOverlap(booking.RoomId, booking.BookingId, booking.StartUtc, booking.EndUtc)) return ResultsFromBooking.Clash;
-
+            var existing = await _db.Bookings.FirstOrDefaultAsync(b => b.BookingId == booking.BookingId)  //Tracked, so only the copied fields below are saved.
+            ?? throw new InvalidOperationException($"Booking for bookingID:{booking.BookingId} was not found");
+            
             //Only the fields the edit form changes. Name and BookingId are never taken from a form.
             existing.RoomId = booking.RoomId;
             existing.Title = booking.Title;
@@ -136,12 +109,10 @@ public class BookingRepository : IBookingRepository
             existing.EndUtc = booking.EndUtc;
 
             await _db.SaveChangesAsync();
-            await transaction.CommitAsync();
-            return ResultsFromBooking.Success; 
         }
         catch (Exception e)
         {
-            _logger.LogError("[BookingRepository] Update() failed for the BookingId {BookingId} and {RoomId}, between {StartUtc} and {EndUtc}  error meesage:{ErrorMessage}", booking.BookingId,booking.RoomId,  booking.StartUtc, booking.EndUtc, e.Message);
+            _logger.LogError("[BookingRepository] Update() failed for the BookingId {BookingId} and {RoomId}, between {StartUtc} and {EndUtc}  error message:{ErrorMessage}", booking.BookingId,booking.RoomId,  booking.StartUtc, booking.EndUtc, e.Message);
             throw; 
         }
     }
