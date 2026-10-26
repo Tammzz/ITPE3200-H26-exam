@@ -15,9 +15,10 @@ public static class DBInit
     {
         using var serviceScope = appBuilder.ApplicationServices.CreateScope();
         RoomBookingDbContext db = serviceScope.ServiceProvider.GetRequiredService<RoomBookingDbContext>();
-        bool isCreated = db.Database.EnsureCreated();
-        if (!isCreated) return; // This means sample data are created on the first run, and after that if its deleted, in the next run it is not there anymore like normal data.
-                                //What users do now is not undone, and only way sample data is recreated is if we delete the .db file. 
+        db.Database.Migrate();
+        if (db.Rooms.Any()) return; //Check Rooms because it only is R out of the CRUD, the other entities can be CUD so doing it for them can create duplicates
+       // This means sample data for rooom are created on the first run. 
+       //What users do now is not undone, and only way sample data is recreated is if we delete the .db file. 
 
         //The following are SAMPLE DATA for both Room and Bookings entities. They match the Subapp 1 prototypes in Figma.
         var a204 = new Room { Name = "A-204", Campus = Campus, Building = "Building A", Floor = 2, Capacity = 6, Equipment = [EquipmentOptions.Whiteboard, EquipmentOptions.Display] };

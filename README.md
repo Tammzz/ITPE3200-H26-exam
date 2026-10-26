@@ -29,7 +29,7 @@ For HTTPS, run `dotnet dev-certs https --trust` once and start with `dotnet run 
 
 ## Database
 SQLite, in `Subapp-1/BookingRoom.db` (Git-ignored, with its `-shm` and `-wal` files).
-- **First run:** creates the database and adds the sample data. After that your changes are kept.
+- **First run:** `Database.Migrate()` creates database tables and the DBInit adds the necessary sample data. After that your changes are kept.
 - **Sample data:** five rooms on Willow Campus, four bookings for the demo student (Miya Cruz), five for other students and three campus blocks. Details in [spec 02](specs/phase-01/02-backend-bhavan-tammzz.md#sample-data).
 - **No accounts:** All new bookings are made in the demo student's name (`Helpers/DemoStudent.cs`).
 - **Times** are stored in UTC and shown in campus time (Europe/Oslo). Bookings start and end on :00 or :30.
@@ -41,7 +41,8 @@ Remove-Item BookingRoom.db*
 On macOS and Linux: `rm BookingRoom.db*`
 
 Do this when:
-- the app shows an error after you pulled new code. The database does not update itself when `Room` or `Booking` changes.
+- the app shows an error after you pulled new code.
+- If you still have the database files from before the switch over to migrations. App will fail when started. 
 - the sample bookings look old. Their dates are set on the day the database is created, so start fresh before a demo.
 - If you've tinkered with the data during your dev runs, and want to start afresh.
 
@@ -50,6 +51,12 @@ To test without touching your database, run a second instance on a throwaway one
 $env:ASPNETCORE_ENVIRONMENT = "Development"
 dotnet run --no-launch-profile -- --urls http://127.0.0.1:5266 --ConnectionStrings:RoomBookingDbContextConnection="Data Source=C:/Temp/room-booking-check.db"
 ```
+
+**Updating migrations for model change:** 
+- Run `dotnet tool restore` once per machine, and again only if dotnet-tools.json changes.   
+- Make sure to pull any changes before adding any migration. When changing an entity class or the DbContext, you run `dotnet ef migrations add <name>` name it after the change you've done. This is run from Subapp-1 only needed when you change a model then to update that change you will run this command. 
+- If you want to undo a migration, run `dotnet ef migrations remove`, do not delete the migration files manually but use this command instead.
+
 
 ## Structure
 | Folder in `Subapp-1/` | Holds |
@@ -63,8 +70,9 @@ dotnet run --no-launch-profile -- --urls http://127.0.0.1:5266 --ConnectionStrin
 | `Styles` | `site.css`, the Tailwind input with the design tokens |
 | `wwwroot` | Built CSS, scripts, icons, fonts and client libraries |
 | `Program.cs` | Application setup, logging and routing |
+| `Migrations` | EF Migrations, contains database schemas | 
 
-NuGet packages: EF Core SQLite and Serilog. Logs go to the console and to `Logs/`.
+NuGet packages: EF Core SQLite, Serilog and EF Core Design (migrations). Logs go to the console and to `Logs/`.
 
 ## Styles
 Tailwind CSS v4 with the standalone CLI (no Node install). DM Sans is self-hosted in `wwwroot/fonts`.

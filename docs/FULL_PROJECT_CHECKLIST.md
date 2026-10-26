@@ -39,6 +39,6 @@ Which document belongs to which phase is in the [documentation guide](README.md)
 ## Noted during Subapp 1, not yet discussed
 
 - [ ] **Repository error handling.** Each repository method catches an exception and throws it again unchanged. Decide whether repositories should log and return a result. Source: [spec 02, Goal and boundary](../specs/phase-01/02-backend-bhavan-tammzz.md#goal-and-boundary). Owner: @Bhavan.
-- [ ] **Database changes.** The database is created once with `EnsureCreated`, so an entity change means deleting the database file. Decide whether to use EF Core migrations. Source: [README, Database](../README.md#database).
+- [x] **Database changes.** The database was created once with `EnsureCreated`, so an entity change means deleting the database file. Decided to use EF Core migrations, applied at DBInit. Source: [README, Database](../README.md#database).
 - [ ] **Unused client files.** Bootstrap is no longer used but its files are still in `wwwroot/lib`. jQuery is loaded on every page and is only needed by the validation scripts, which no page loads yet. Remove them or put them to use.
 - [ ] **Log folder.** `Logs/` is created in the folder the app is started from, which is the project folder with the README's run command.
