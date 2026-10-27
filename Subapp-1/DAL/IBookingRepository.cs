@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore.Storage;
 using RoomBooking.Models;
 
 namespace RoomBooking.DAL;
@@ -6,9 +7,9 @@ public interface IBookingRepository
 {
     Task<IEnumerable<Booking>> GetAll();
     Task<IEnumerable<Booking>> GetBookings(BookingListQuery query);
-    Task<bool> BookingHasOverlap(int roomId, int? bookingId, DateTime startUtc, DateTime endUtc);
+    Task<IDbContextTransaction> StartTransaction();
     Task<Booking?> FindBookingById(int id);
-    Task<ResultsFromBooking> Create(Booking booking);
-    Task<ResultsFromBooking> Update(Booking booking);
+    Task Create(Booking booking);
+    Task Update(Booking booking);
     Task<bool> Delete(int id);
 }
