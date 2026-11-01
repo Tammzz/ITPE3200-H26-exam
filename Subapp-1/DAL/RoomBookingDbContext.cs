@@ -14,5 +14,7 @@ public class RoomBookingDbContext : DbContext
     public DbSet<Booking> Bookings { get; set; }
     public DbSet<Room> Rooms { get; set; }
 
+    //public DbSet<Message> Messages { get; set; }
+
 
 }
