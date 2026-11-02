@@ -1,11 +1,20 @@
 # Task 04 — QA & Reliability
 
-Owner: @Tara  
-Status: **Completed** @Tara confirms the in-scope error-handling, logging and integrated QA checks below have been run. Findings and deferred checks are recorded here and in [spec 03](03-views-and-forms-tammzz.md#error-hand-off-tara).
+Owner: @Tara
+
+Status: Implemented.
+
+Branches: `error-handling-logging`.
+
+Integration: Merged to `main` through PR #2.
+
+Outstanding: External user testing and real Safari/iPhone checks are deferred. The client-validation and error-copy follow-ups are recorded below and in the [full project checklist](../../docs/planning/FULL_PROJECT_CHECKLIST.md).
 
 ## Goal and scope
 
-Verify Subapp 1's unexpected-failure handling and logging, then perform internal integrated QA, record evidence, and assign defects to their owners.
+Verify unexpected-failure handling and logging for Phase 01 — Subapp 1 · basic app. Run integrated QA, record evidence and assign defects to their owners for the early progress delivery.
+
+The results below cover that milestone. Phase 02's final MVC app and Phase 03's React/API app need their own tests and delivery gates.
 
 - Use Serilog via `ILogger<T>`, with central exception logging (exception, method, original path), structured status logs, console/file sinks and filtering. Expected validation, clashes and not-found results remain normal flow.
 - Production exceptions should show the generic 500 page; status responses retain their code, with 404 showing Page not found. Development retains developer exception details.
@@ -15,8 +24,8 @@ Verify Subapp 1's unexpected-failure handling and logging, then perform internal
 
 ## Boundaries
 
-- Unit/integration tests are not required for Subapp 1. Assessed contract and requirements documents are complete and handled separately.
-- Safari/iPhone manual checks are deferred until the full project. Record them as not required.
+- Unit/integration tests were outside Phase 01's requirements. The final MVC app has its own test requirements in Phase 02. Assessed contract and requirements documents for the early milestone were handled separately.
+- Safari/iPhone checks were deferred from Phase 01. They remain open in the full-app checklist and must not be reported as passed.
 - Use disposable databases for destructive/fault-injection checks, never modify the developer's `BookingRoom.db`.
 
 ## Completed checks and hand-offs
@@ -32,5 +41,5 @@ Verify Subapp 1's unexpected-failure handling and logging, then perform internal
 
 ## References
 
-- [Phase 01](../../docs/phases/phase-01.md) · [My Phase 01](../../docs/phases/my-phase-01.md) · [Design](../../docs/DESIGN.md)
+- [Phase 01](../../docs/planning/phase-01.md) · [Design](../../docs/design/DESIGN.md)
 - [Spec 03 Error hand-off](03-views-and-forms-tammzz.md#error-hand-off-tara)

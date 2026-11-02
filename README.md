@@ -1,17 +1,27 @@
 # ITPE3200-H26-exam
 
-Team campus room-booking project. The current delivery is Subapp 1 V1, built with ASP.NET Core 10 MVC.
+Team campus room-booking project. We are building the full Subapp 1 in ASP.NET Core MVC. Its basic app was the early progress delivery for TA feedback. The current code still has the basic app's screens.
 
-Start with the [documentation guide](docs/README.md): it shows where each document is and which phase it belongs to. New team members then read the [product context](docs/PRODUCT.md), the [design decisions](docs/DESIGN.md) and the [Phase 01 plan](docs/phases/phase-01.md). Personal `my-*` notes stay local and Git-ignored.
+Start with the [documentation guide](docs/README.md): it shows where each document is and which phase it belongs to. New team members then read the [product context](docs/product/PRODUCT.md), the [design decisions](docs/design/DESIGN.md) and the [Phase 01 record](docs/planning/phase-01.md). Personal `my-*` notes stay local and Git-ignored.
 
-## Status
+## Deliveries and status
 
-### Subapp 1 V1 · Basic MVC
+| Phase | Delivery | Purpose and architecture |
+| --- | --- | --- |
+| 01 | Subapp 1 · basic app | Early progress delivery for TA feedback. A simplified ASP.NET Core MVC app. |
+| 02 | Subapp 1 · full app | Final MVC implementation with server-rendered Razor views. In progress. |
+| 03 | Subapp 2 · full app | The same full product with a separate React frontend and .NET API. Not started. |
+
+The two final subapps share the agreed features, behaviour and design. Their architecture differs. See the [documentation guide](docs/README.md) for phase boundaries.
+
+### Phase 01 · Subapp 1 · basic app
 - [x] MVC foundation ([spec 01](specs/phase-01/01-mvc-foundation-tammzz.md))
 - [x] Backend: data layer, sample data and repository queries ([spec 02](specs/phase-01/02-backend-bhavan-tammzz.md))
 - [x] Views and forms ([spec 03](specs/phase-01/03-views-and-forms-tammzz.md))
 - [x] Error handling, logging and integrated QA ([spec 04](specs/phase-01/04-qa-reliability-tara.md))
-- [x] Reviewed and accepted by the team ([Phase 01 quality gate](docs/phases/phase-01.md#quality-gate))
+- [x] Reviewed and accepted by the team ([Phase 01 quality gate](docs/planning/phase-01.md#quality-gate))
+
+The team accepted this early milestone. It is the foundation for the final Subapp 1 delivery.
 
 ## Run Subapp 1
 - **.NET:** you need the .NET 10 SDK (check with `dotnet --list-sdks`). The app is ASP.NET Core 10 MVC for both the backend and the frontend.
@@ -82,12 +92,12 @@ Tailwind CSS v4 with the standalone CLI (no Node install). DM Sans is self-hoste
 - Supported browsers: current Chrome, Edge, Firefox and Safari.
 
 ## Figma pages
-- Subapp 1: [canvas with wireframes and ERD](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=0-1), [mobile](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=211-4918), [tablet](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=876-45862) and [desktop](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=459-1909) walkthroughs.
+- Subapp 1 · basic app: [canvas with wireframes and ERD](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=0-1), [mobile](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=211-4918), [tablet](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=876-45862) and [desktop](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=459-1909) walkthroughs. Figma still calls these pages “Subapp 1”.
 - [Project library](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=286-5113): shared components, icons and variables.
-- Full project, for context only (still under development): [wireframes and flows](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=286-5112), [mobile walkthrough](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=106-2001), [sitemap](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=286-5114).
+- Full project, active redesign for both final subapps (legacy frames remain provisional): [wireframes and flows](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=286-5112), [mobile walkthrough](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=106-2001), [sitemap](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=286-5114).
 - [Explorations](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=955-48820): active or archived ideas, not decisions.
 
 Use Present on a walkthrough page to run its prototype (they're interactive).
 
 ## Collaboration
-Work in focused branches, then create PR and hand over a buildable, reviewed milestone. Each member commits their own work and stays within their own scope.
+Work in focused branches, then create PR and hand over a buildable, reviewed milestone. Use the [branch naming convention and inventory](docs/README.md#branches) when creating a branch. Each member commits their own work and stays within their own scope.

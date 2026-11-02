@@ -2,7 +2,7 @@ using RoomBooking.Models;
 
 namespace RoomBooking.Helpers;
 
-//PRESENTATION DATA: Subapp 1 has no accounts or User entity (see docs/PRODUCT.md).
+// Presentation data for the basic-app screens until full-app accounts are implemented (see docs/product/PRODUCT.md).
 //The booking form has no name field, so new bookings are made in this demo student's name,
 //and My bookings only lists this student's bookings.
 public static class DemoStudent

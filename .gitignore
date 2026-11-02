@@ -430,7 +430,7 @@ FodyWeavers.xsd
 
 # admin docs
 /docs/**/my-*.md
-/docs/HANDOFF.md
+/docs/local/
 /CLAUDE.local.md
 /AGENTS.md
 

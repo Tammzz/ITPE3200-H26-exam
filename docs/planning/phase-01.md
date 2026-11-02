@@ -1,6 +1,8 @@
-# Phase 01 — Subapp 1: basic MVC
+# Phase 01 — Subapp 1 · basic app
 
-Shared delivery plan for Subapp 1 V1 only. Its specs are numbers 01 to 04, in `specs/phase-01/`. Work left for the full project is not planned here; it is collected in the [full project checklist](../FULL_PROJECT_CHECKLIST.md).
+The early MVC progress delivery for TA review and feedback on direction. It established the foundation for Subapp 1, with a deliberately smaller feature set than the final app. Older records call this version V1.
+
+Specs 01–04 in `specs/phase-01/` record this milestone. Phase 02 completes Subapp 1 · full app in MVC. Phase 03 delivers the same full product through React and a .NET API. Carried-over work is in the [full project checklist](FULL_PROJECT_CHECKLIST.md).
 
 ## Scope
 
@@ -10,7 +12,7 @@ No authentication and no User entity. A demo student stands in for the signed-in
 
 ### Delivery requirements
 
-Subapp 1 V1 is the basic MVC delivery. It must have:
+The basic app required:
 
 - [x] GitHub setup.
 - [x] Database operation with entities, including views and CRUD. Entities: Room and Booking. Views: room search, room selection, booking form, booking confirmation, my bookings and view booking.
@@ -18,7 +20,7 @@ Subapp 1 V1 is the basic MVC delivery. It must have:
 - [x] Error handling and logging, server-side.
 - [x] The contract and requirements analysis documents.
 
-Anything beyond this list belongs to the full project unless the team agrees otherwise. That includes client-side validation, authentication, and unit and integration tests.
+Client-side validation, authentication and unit/integration tests were outside this early milestone. The final MVC app has its own requirements in Phase 02.
 
 ## Team allocation
 
@@ -48,7 +50,7 @@ The client-side validation follow-up is assigned to @Tammzz for the full project
 
 Owner: @Tara.
 
-Each member first checked their own work and recorded the results in their spec. @Tara then ran the integrated checks ([spec 04](../../specs/phase-01/04-qa-reliability-tara.md)), and the team reviewed the result together. Unit and integration tests are not required for Subapp 1.
+Each member first checked their own work and recorded the results in their spec. @Tara then ran the integrated checks ([spec 04](../../specs/phase-01/04-qa-reliability-tara.md)), and the team reviewed the result together. Unit and integration tests were not required for Phase 01.
 
 The gate passes when:
 
@@ -60,17 +62,17 @@ The gate passes when:
 - [x] **Everyone has checked their own part.** Each member read, tested and debugged their own work without AI and recorded the checks in their spec. The documents to hand in were reviewed by their owner and checked against the course brief.
 - [x] **Nothing is hidden.** What was not tested or not finished is written down with an owner, and the team has recorded its acceptance.
 
-Gate status: **Complete. Team reviewed the integrated codebase together and accepted Subapp 1 V1 for hand-in.**
+Gate status: **Complete. The team reviewed the integrated codebase and accepted the basic app for the early hand-in.** The final MVC app remains the Phase 02 delivery.
 
-- [ ] Safari/iPhone checks were not run. They are deferred and listed in the [full project checklist](../FULL_PROJECT_CHECKLIST.md).
+- [ ] Safari/iPhone checks were not run. They are deferred and listed in the [full project checklist](FULL_PROJECT_CHECKLIST.md).
 
 ## Handover and next phase
 
 Each member reviews and commits their own work. AI must not commit or push.
 
-After this gate is accepted, confirm the Subapp 1 V2 and Subapp 2 brief and team allocation before creating its plan. Later requirements remain provisional; keep Phase 01 evidence intact.
+Phase 02 — Subapp 1 · full app is now in progress. Its scope includes design, backend development, MVC views, integration and final verification. Phase 03 — Subapp 2 · full app follows with React and a .NET API. Their delivery scope is agreed. Confirm remaining task allocation and detailed contracts before implementation, and keep this milestone's evidence intact.
 
 ## References
 
-- [Documentation guide](../README.md), [product context](../PRODUCT.md) and [design decisions](../DESIGN.md)
+- [Documentation guide](../README.md), [product context](../product/PRODUCT.md) and [design decisions](../design/DESIGN.md)
 - [Specs](../../specs/README.md)
