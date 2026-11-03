@@ -1,30 +1,48 @@
 # Product
 
-Shared product context. Use the current phase plan for delivery requirements and your personal phase document for assigned work and progress.
+Product scope. The current phase plan records delivery requirements and task ownership.
 
 ## Purpose and users
 
-A responsive website for university students to reserve group rooms, join public bookings and coordinate activities before and after meeting. Students can book for an existing group or find an open activity to join. A management user maintains rooms, equipment and teaching/exam reservations in the broader product.
+A responsive website for students to book group rooms, join open activities and coordinate through chat. Accounts are student-only. Rooms remain campus data, without a management interface.
 
-The prototype uses a fictional university and test student accounts where accounts are part of the delivery. The design starts with mobile and also covers tablet and desktop browsers; mobile wireframes on figma use a website header and hamburger menu.
+Use a fictional university and demo accounts. Support mobile, tablet and desktop browsers, with a header/hamburger menu on compact layouts.
 
 ## Delivery structure
 
-[Phase 01 — Subapp 1 · basic app](../planning/phase-01.md) was the early MVC progress delivery for TA feedback. Phase 02 — Subapp 1 · full app completes the final MVC app. Phase 03 — Subapp 2 · full app delivers the same product through React and a separate .NET API.
+[Phase 01 — Subapp 1 · basic app](../planning/phase-01.md) was the early MVC progress delivery for TA feedback. [Phase 02 — Subapp 1 · full app](../planning/phase-02.md) completes the final MVC app. [Phase 03 — Subapp 2 · full app](../planning/phase-03.md) delivers the same product through React and a separate .NET API.
 
-Both final subapps use the same agreed features, behaviour and design. The basic app is a smaller milestone on the way to the full MVC delivery. Older records call it V1 and the full MVC app V2.
+Both final apps share features, behaviour and design. Older records call the basic app V1 and the full MVC app V2.
 
-## Long-term direction
+## Agreed full-app direction
 
 The main routes are **Book a room** and **Join a room**:
 
 1. Find a room by date and time, including a Now option.
 2. Reserve immediately with activity details, public/private visibility and invitations. Confirmation checks availability and booking limits; invitees can respond later without delaying the reservation.
-3. Join an available seat in a public booking or enter its waitlist.
+3. Join an available seat in a public booking after viewing its summary; filter by the activity's course/programme and location. The activity label is independent of the organiser's studies. Waitlists are deferred.
 4. At least two members must check in within 15 minutes of the scheduled start to retain the room. The organiser need not be one of them; otherwise the room is released.
-5. After the booking, authorised chat is read-only. Contact sharing is voluntary; personal statistics and Book again support returning with a new date and fresh invitations.
+5. After the booking, authorised chat is read-only. Students manage their own profiles. Account/profile deletion requires check-out and resolution of bookings they organise, while shared booking/chat/attendance history remains labelled “Deleted user”. Contact sharing, statistics and Book again are deferred.
 
-The aim is to prevent conflicting or unused reservations and make group coordination easier. These are product goals, not claims that the current code implements them.
+These are planned features. Current implementation is recorded below.
+
+## Access and MVP identity limitation
+
+Guests can search/filter rooms, open details and see availability without activity or student details. Sign-in is required to discover public bookings. Private bookings stay out of discovery. Booking creation, management, chat, invitations and attendance require the relevant permissions.
+
+Book this room preserves room/date/time through sign-in or registration and returns to the form. Reserve only at confirmation, after rechecking availability.
+
+Phase 02 will use Identity and cookies, with automatic sign-in after registration. There is no email delivery, confirmation or email-based recovery. Registration verifies neither email ownership nor student eligibility. Include this limitation in the assessed report. The [auth spec](../../specs/phase-02/05-authentication-authorisation-tara-tammzz.md) records the planned implementation.
+
+Identity owns email/credentials. Student has a required unique UserId link. Accept any valid email format and keep email read-only in the profile. Login/registration opens Dashboard unless continuing a booking. Logout opens Book a room. The [group review](../reviews/authentication-review.md) holds demo data and open choices. A landing page and expiry dialog remain proposals.
+
+## Current phase: Subapp 1 · full app
+
+Phase 02 includes design, development and verification. Approve each journey before building its views.
+
+`main` has migrations, a booking service, basic screens and the demo student. Message/participant models remain on a draft branch. See the [phase plan](../planning/phase-02.md) for remaining work.
+
+The scope adds student registration/sign-in, own profiles and deletion, public/private bookings, invitations, joining/leaving, chat and attendance. Early check-in requires availability. Only the organiser may manually end a session. A check-out that leaves one attendee ends it automatically. At ending, checked-in members without a check-out time receive the effective session end as their check-out time. The initial check-in-window edge cases, retained deletion links and future membership/invitation effects still need agreement.
 
 ## Early delivery: Subapp 1 · basic app
 
@@ -32,7 +50,7 @@ The aim is to prevent conflicting or unused reservations and make group coordina
 - 2 entities: Room and Booking. Equipment is simple Room data.
 - Room browsing and booking CRUD across the agreed six page families: room exploration, room details, booking form, confirmation, booking list and booking details, with their required edit, delete, empty, validation and success states.
 - No authentication or User entity. The demo student is presentation data only.
-- Accounts, joining, invitations, attendance, chat, notifications and management features were outside Phase 01.
+- Accounts, joining, invitations, attendance and chat were outside Phase 01. Their agreed full-app scope belongs to Phases 02 and 03. Notifications and management features remain deferred or excluded as listed above.
 
 - [x] Built, checked and accepted by the team. The plan, the owners and the quality gate are in the [Phase 01 plan](../planning/phase-01.md).
 
@@ -40,10 +58,10 @@ This product brief does not replace the assessed requirements analysis.
 
 ## Full-app boundaries
 
-The final subapps share features, behaviour and design. Their architecture differs. The basic app's two-entity limit does not constrain either final app. Carried-over work is in the [full project checklist](../planning/FULL_PROJECT_CHECKLIST.md).
+Legacy Figma screens remain proposals until approved. The basic app's two-entity limit does not constrain the full apps. Phase 03 implementation has not started. The [checklist](../planning/FULL_PROJECT_CHECKLIST.md) tracks follow-ups and deferred ideas.
 
 ## References
 
 - [Design decisions](../design/DESIGN.md) and [Figma references](../design/DESIGN_REFERENCES.md).
-- [Early delivery record](../planning/phase-01.md); each member maintains their ignored personal copy.
+- [Current shared phase](../planning/phase-02.md); each member maintains their ignored personal copy.
 - [Foundation spec](../../specs/phase-01/01-mvc-foundation-tammzz.md) and subsequent task specs.

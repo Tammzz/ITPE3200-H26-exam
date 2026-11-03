@@ -14,12 +14,12 @@ The final subapps share features, behaviour and design. Their architecture diffe
 
 ## Documents
 
-Keep this guide as the entry point. Product scope lives in `product/`, design decisions in `design/`, phase plans and the backlog in `planning/`, delivery evidence in `quality/`, and team discussion in `meetings/`. Task specs remain under the repository's `specs/` folder.
+Use `product/` for scope, `design/` for design decisions, `planning/` for plans/backlog, `reviews/` for team proposals and feedback, `quality/` for delivery evidence and `meetings/` for meeting records. Task specs live in `specs/`.
 
 How we work with them:
 
 - **Plan first:** each phase starts with a plan that sets the scope, the owners and the quality gate.
-- **One spec per task:** the owner writes down what was built and ticks each check as it is run.
+- **Record work in specs:** related tasks may share one, with each contribution listed in the phase allocation. Tick checks only after running them.
 - **Close the phase:** the team reviews the result against the gate. What we leave for later goes on the full project checklist, so it is not forgotten.
 
 | Document                                                                                 | What it holds                                                                                                | Belongs to                                |
@@ -31,21 +31,28 @@ How we work with them:
 | [ACCESSIBILITY.md](quality/phase-01/ACCESSIBILITY.md), `quality/phase-01/lighthouse/`                      | Basic-app accessibility checks and the original Lighthouse reports. New full-app journeys need fresh checks. | Phase 01 evidence                         |
 | [planning/phase-01.md](planning/phase-01.md)                                                  | Early delivery scope, allocation and recorded quality gate.                                                  | **Phase 01: Subapp 1 · basic app** |
 | [Specs 01 to 04](../specs/README.md#phase-01-subapp-1--basic-app), in `specs/phase-01/` | What was built and checked for the early delivery.                                                           | **Phase 01: Subapp 1 · basic app** |
+| [planning/phase-02.md](planning/phase-02.md)                                                  | Full MVC scope, task boundaries, branch/commit evidence and quality gates.                                  | **Phase 02: Subapp 1 · full app**  |
+| [Phase 02 Figma spec](../specs/phase-02/01-full-project-figma-tammzz.md)                  | Shared full-app journey decisions, component reuse and design verification.                                  | A design task within Phase 02             |
+| [Phase 02 backend specs 02–04](../specs/README.md#phase-02-subapp-1--full-app)           | Migrations, booking service and draft message/participant models.                                            | Backend tasks within Phase 02             |
+| [Phase 02 auth spec](../specs/phase-02/05-authentication-authorisation-tara-tammzz.md) | Account foundation, auth MVC integration, access rules, MVP limits and open contracts. | Auth planning within Phase 02 |
+| [Auth group review](reviews/authentication-review.md) | Standalone account/security proposal, supplied demo profiles, journey rules and remaining group decisions. | Phase 02 review, not implementation evidence |
+| [planning/phase-03.md](planning/phase-03.md)                                                  | React/API delivery scope and what must be agreed before implementation.                                      | **Phase 03: Subapp 2 · full app**  |
 | [FULL_PROJECT_CHECKLIST.md](planning/FULL_PROJECT_CHECKLIST.md)                                    | Carried-over work, open decisions and deferred ideas.                                                        | Across the full-app deliveries            |
+| [Meeting notes](meetings/2026-10-22.md), in `meetings/` | Discussion and task allocation. Carry confirmed decisions into the phase plan and task specs. Unresolved or conflicting notes remain questions. | Team coordination |
 
 ## How the phases are kept apart
 
 - **Phase 01 records the early milestone.** Clarify its labels when needed, but keep the original implementation scope, results and remaining checks intact.
-- **Phase 02 delivers the full MVC app.** The Figma and backend specs cover individual tasks. Their completion does not complete the phase. Follow the phase plan for ownership and agree detailed contracts before implementation.
+- **Phase 02 delivers the full MVC app.** Follow its allocation and final gate. Finishing a design/backend task does not finish the phase.
 - **Phase 03 delivers the React/API app.** Its scope is agreed. Detailed planning and implementation still need approval.
 - **Whole-project documents grow with the project.** They are updated in every phase.
 - **The checklist connects the phases.** Items link to the new phase's spec when picked up; completion remains unticked until the work is verified.
 - **Personal notes** (`my-*.md`) stay on each member's machine and are not in Git.
-- **Shared docs describe the project.** Record agreed scope, ownership, decisions and verification evidence. Keep personal workflow, checkout state and uncommitted-work details in personal notes.
+- **Shared docs describe the project.** Keep personal workflow, checkout state and uncommitted-work details in personal notes.
 
 ## Branches
 
-Use `main` as the shared integration branch and a focused task branch for each set of related changes. Branch names describe the work. They do not assign ownership or prove that checks passed.
+Use `main` for integration and a focused branch for related work. Allocation and specs record ownership and checks.
 
 ### Naming new branches
 
@@ -59,10 +66,10 @@ Use `<type>/<short-topic>`:
 | `chore/`   | Tooling, setup and workspace housekeeping | `chore/project-organisation` |
 
 - Use lowercase words separated by hyphens. Keep one slash between the type and topic.
-- Name the task, not the person or tool doing it. Add `mvc`, `react` or `api` to the topic only when the implementation would otherwise be unclear.
-- Keep each branch focused. Create a new task branch for unrelated work instead of reusing a general branch indefinitely.
+- Name the task, not the person/tool. Add `mvc`, `react` or `api` only to avoid ambiguity.
+- Use a new branch for unrelated work.
 - Reserve the bare type names. A branch named `docs` blocks `docs/<topic>` in the same local or remote namespace.
-- Start from updated `main`, following the project workflow. Check local and remote names before creating or renaming a branch. Avoid overwriting an existing branch.
+- Start from updated `main`. Check local/remote names before creating or renaming branches, without overwriting existing work.
 - Keep existing names while their work is active. Renaming or removing published branches needs coordination with their owner.
 - Retire finished branches after confirming their tips are included in `main` and no open pull request uses them. Keep their source branch names in the specs as historical evidence.
 - Update this inventory when a branch is created, renamed, merged or retired. Update the relevant spec's Branches field when its task branch changes.
@@ -72,7 +79,7 @@ These prefixes are our team convention. GitHub's [branch workflow guidance](http
 
 ### Existing branches
 
-This inventory records the integration branch and agreed task branches, including work awaiting publication. It describes their purpose and task status. **Merged** means the branch tip is included in the shared `main` branch. Runtime checks and review are recorded separately in the task spec. Check the published branches before starting work:
+This inventory includes agreed branches awaiting publication. **Merged** means the tip is included in shared `main`; specs record checks/review separately. Check published branches before starting:
 
 ```powershell
 git fetch origin
@@ -101,13 +108,13 @@ git branch -r
 
 | Branch | Purpose | State |
 | --- | --- | --- |
-| None | — | No listed task branches. |
+| `docs/phase-02-planning` | Phase 02 plan, allocation, task specs and auth review, plus the Phase 03 outline. | Ready for review. Based on the organisation changes. Not merged to `main`. |
 
 #### Housekeeping (`chore/`)
 
 | Branch | Purpose | State |
 | --- | --- | --- |
-| `chore/project-organisation` | Repository documentation and task planning, branch conventions and Figma workspace organisation. | In progress. Figma organisation awaits approval. |
+| `chore/project-organisation` | Repository documentation layout, branch conventions and Figma workspace organisation. | Documentation organisation committed. Not merged to `main`. Figma organisation awaits approval. |
 
 #### Legacy names
 

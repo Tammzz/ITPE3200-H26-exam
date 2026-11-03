@@ -180,7 +180,7 @@ Controllers and views were not built yet at this point; they are checked in spec
 | `TryToConvertToCampusTime` has a `Try` name but can't fail | @Bhavan, with @Tammzz | A rename touches 17 call sites in the controllers and helpers, so agree first.                                                                                             |
 | Leftovers                                                      | @Bhavan               | The empty `if (app.Environment.IsDevelopment()) { }` in `Program.cs`, and the "Potentially add an Error" note in `ResultsFromBooking.cs`. The team decided to throw. |
 | `EnsureCreated` instead of migrations                        | Team                  | A schema change means deleting the database.                                                                                                                               |
-| Domain rules live in the repositories | @Bhavan | A later phase can move them to a service layer when more rules arrive (booking limits, check-in, waitlists). |
+| Domain rules live in the repositories | @Bhavan | Phase 01 kept these rules in repositories. [Phase 02 spec 03](../phase-02/03-booking-service-bhavan.md) records the service extraction. Further rules need agreement. Waitlists remain deferred. |
 
 ## Open questions for the team
 
