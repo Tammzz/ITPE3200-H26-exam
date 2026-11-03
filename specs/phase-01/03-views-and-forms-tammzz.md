@@ -2,7 +2,7 @@
 
 Owner: @Tammzz
 
-Status: Implemented.
+Status: Implemented
 
 Branches: `feature/views-and-forms`.
 
@@ -10,13 +10,13 @@ Integration: Merged to `main` through PRs #1 and #4.
 
 Outstanding: Real Safari/iPhone and the deferred checks in the [full project checklist](../../docs/planning/FULL_PROJECT_CHECKLIST.md#checks-that-were-not-run).
 
-This is the short version. The full step-by-step record (the rules agreed for each step, every check and every measurement) is in Git history: `specs/03-views-and-forms-tammzz.md` at commit `edd3d2f`.
+Full step-by-step evidence is in Git history: `specs/03-views-and-forms-tammzz.md` at commit `edd3d2f`.
 
-## Goal and boundary
+## Scope
 
 Build the Phase 01 basic-app screens from Figma as server-rendered Razor views on the [spec 02](02-backend-bhavan-tammzz.md) repositories, at mobile, tablet and desktop widths.
 
-These screens were the early MVC progress delivery for TA feedback. This spec preserves their implementation and checks. The full MVC app belongs to Phase 02. Its shared full-app design also serves the React/API implementation in Phase 03.
+This records the basic-app implementation and checks. Full-app changes belong to Phase 02.
 
 - [X] Controllers and routes for the dashboard, rooms and bookings.
 - [X] Connecting the views to the repositories: mapping, campus time, saves, result handling, redirects.
@@ -25,14 +25,14 @@ These screens were the early MVC progress delivery for TA feedback. This spec pr
 
 Not in this task: repository internals (@Bhavan), exception middleware and logging (@Tara, [spec 04](04-qa-reliability-tara.md)), branding, accounts and the full-app screens for Phases 02 and 03.
 
-## Ground rules
+## Requirements and contracts
 
 1. **One codebase:** Every page is one Razor view; only the layout changes between widths.
 2. **Figma is the source:** Every colour, space, radius and text size comes from a token. No invented sizes.
 3. **The prototypes show examples:** The app shows live data and starts from the default state.
 4. **Comments:** one short comment per class, method, Razor section and CSS block.
 
-## Breakpoints
+### Breakpoints
 
 | Range   | Width         | Layout                                                                                |
 | ------- | ------------- | ------------------------------------------------------------------------------------- |
@@ -42,7 +42,7 @@ Not in this task: repository internals (@Bhavan), exception middleware and loggi
 
 Mobile-first CSS. No horizontal scroll at any width from 320 to 1920px.
 
-## Screen map - figma to codebase
+### Screen map - figma to codebase
 
 Each screen's Figma frame is on the walkthrough pages linked in the [README](../../README.md#figma-pages).
 
@@ -64,7 +64,7 @@ Each screen's Figma frame is on the walkthrough pages linked in the [README](../
 | Page not found                                                       | any 404                                             | `Shared/NotFound`                |
 | Something went wrong                                                 | an exception or another error status                | `Shared/Error`                   |
 
-## How it's built
+### How it's built
 
 - **Controllers call repositories through their interfaces.** They map entities to view models; views never receive an entity.
 - **Forms bind `BookingFormInput`** (room, title, description, date, start, end). The organiser's name and the booking type are set on the server.
@@ -76,7 +76,7 @@ Each screen's Figma frame is on the walkthrough pages linked in the [README](../
 - **Times** are stored in UTC and shown in campus time through `Helpers/CampusTimeConversion.cs`. Options run from 08:00 to 22:00 in 30-minute steps.
 - **Without JavaScript** every journey still works. Scripts only add conveniences (menu toggle, Escape in the dialog, dependent dropdowns, focus).
 
-## Shared pieces
+### Shared pieces
 
 Each Figma component is built once in `Views/Shared/` and reused.
 
@@ -90,7 +90,7 @@ Each Figma component is built once in `Views/Shared/` and reused.
 
 **Styles.** The Figma variables are the `@theme` block in [Styles/site.css](../../Subapp-1/Styles/site.css), under the same names. Sizes are in rem with the Figma pixel value in a comment; lines and the focus ring stay in px. Typeface: DM Sans, self-hosted.
 
-## Validation
+### Validation
 
 All checks run on the server. On an error the same view is shown again with the submitted values. Date and time rules are in `Helpers/BookingTimeValidator.cs`, used by the room page and by every booking POST, so the messages are the same everywhere.
 
@@ -109,7 +109,7 @@ All checks run on the server. On an error the same view is shown again with the 
 
 On Edit booking, a rule about the past only applies to a value the student changed, so a booking that has started can still be edited.
 
-## Error hand-off (@Tara)
+### Error hand-off (@Tara)
 
 - [X] **Views:** `Shared/NotFound` and `Shared/Error`, with `HomeController.StatusPage` and `HomeController.Error` to show them. Each answers with the real status code.
 - [X] **Try again** leads back to the page the student came from, only when it is a page on this site (`Helpers/ReturnAddress.cs`).
@@ -122,7 +122,7 @@ Good to know:
 - A GET to a POST-only address (for example `/Bookings/Review`) shows Page not found.
 - The 500 page says "nothing was saved". That holds for a failure before or during a save.
 
-## Build steps
+## Work
 
 Each step ended with a clean build (0 warnings, 0 errors) and a check against Figma at 390, 768 and 1440px.
 
@@ -152,7 +152,7 @@ Run with Playwright against the running app on throwaway databases; `BookingRoom
 
 What was not run is listed in the [full project checklist](../../docs/planning/FULL_PROJECT_CHECKLIST.md#checks-that-were-not-run).
 
-## Decisions
+### Recorded decisions
 
 1. **Styling:** Tailwind CSS v4 with the standalone CLI. Bootstrap is out of the layout; jQuery and the validation scripts stay in `wwwroot/lib`.
 2. **Typeface:** DM Sans in Figma and in the app.

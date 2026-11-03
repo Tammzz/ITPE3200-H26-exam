@@ -6,9 +6,9 @@ Number shared specs consecutively within each phase. Personal plans stay outside
 
 Use spec numbers in the allocation. Label unwritten work (spec needed), without separate task IDs. A task is finished only when its required checks and owner review are complete.
 
-## Spec intro
+## Spec format
 
-Use these five fields below the task title, in this order, with a blank line between them:
+Start from [TEMPLATE.md](TEMPLATE.md). Keep these five intro fields in order:
 
 ```text
 Owner: @handle
@@ -30,6 +30,20 @@ Outstanding: Runtime checks and independent owner review. See [Checks](#checks).
 
 Keep build results, commits and checklists in the body. Intro edits never mark checks or independent review as passed. Preserve Phase 01's historical scope and results.
 
+## Body sections
+
+Use the same core headings, in this order:
+
+| Section | What belongs here |
+| --- | --- |
+| Scope | Outcome, phase, owner boundaries and exclusions that matter. Link the allocation. |
+| Requirements and contracts | Agreed behaviour, inputs/results, dependencies and failure cases. Use task-specific subheadings only where useful. |
+| Work | Implementation steps and progress, with source commits or design evidence. Keep checks below. |
+| Checks | Acceptance criteria, recorded results, limitations and independent owner review. |
+
+Add **Open decisions** only for unresolved questions, with an owner and the work they block. Add **References** only for useful sources not already linked in the text. Small completed specs may omit Work when Requirements and contracts already records the implementation. Keep historical ownership and evidence sections where merging them would obscure contributions.
+
+Give each fact one home. Link shared rules rather than repeating them in the scope, checklist and status. Checks must still state what to verify. Keep completed milestone evidence, exact contracts and quoted UI messages intact. Avoid sections that merely restate the title or recap the document.
 ## Phase 01: Subapp 1 · basic app
 
 Four specs, in the [phase-01](phase-01/) folder, record the early MVC progress delivery for TA feedback. The phase's plan is [docs/planning/phase-01.md](../docs/planning/phase-01.md).

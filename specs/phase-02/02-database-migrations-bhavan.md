@@ -2,7 +2,7 @@
 
 Owner: @Bhavan
 
-Status: Implemented.
+Status: Implemented
 
 Branches: `switch-to-migrations`.
 
@@ -10,13 +10,21 @@ Integration: Merged to `main` through PR #7.
 
 Outstanding: Tool setup, migration/seed runtime checks, old-database recovery checks and independent owner review. See [Checks](#checks).
 
-## Goal and boundary
+## Scope
 
 Replace `EnsureCreated()` with versioned EF migrations in Phase 02. Existing screens remain from the basic app.
 
 Evidence: `01015cd`, merged through PR #7. Prepared from code/history for @Bhavan's review. See the [allocation](../../docs/planning/phase-02.md#task-allocation).
 
-## What was built
+## Requirements and contracts
+
+Run migration commands from `Subapp-1`. `dotnet tool restore` restores the declared tool. `dotnet ef migrations add <name>` creates a migration after a model change. Application startup applies pending migrations. The [README](../../README.md#database) holds the shared run instructions.
+
+The old `EnsureCreated()` database has no migration history. This change provides no conversion that preserves its data. The commit's reset instructions apply to disposable sample databases. Keep a backup before replacing a database whose bookings matter. No database was reset while preparing this spec.
+
+The rooms-based guard should prevent reseeding after all bookings are deleted. Runtime verification is pending.
+
+## Work
 
 - [X] Add `Microsoft.EntityFrameworkCore.Design` to the MVC project.
 - [X] Add the local `dotnet-ef` tool manifest at `Subapp-1/dotnet-tools.json`, pinned to 10.0.13.
@@ -26,14 +34,6 @@ Evidence: `01015cd`, merged through PR #7. Prepared from code/history for @Bhava
 - [X] Update the README with migration setup and model-change commands.
 
 The initial migration creates Rooms and Bookings, their keys, the RoomId index and the required booking-to-room relationship. It adds no Student, Message or participant tables.
-
-## Setup and existing data
-
-Run migration commands from `Subapp-1`. `dotnet tool restore` restores the declared tool. `dotnet ef migrations add <name>` creates a migration after a model change. Application startup applies pending migrations. The [README](../../README.md#database) holds the shared run instructions.
-
-The old `EnsureCreated()` database has no migration history. This change provides no conversion that preserves its data. The commit's reset instructions apply to disposable sample databases. Keep a backup before replacing a database whose bookings matter. No database was reset while preparing this spec.
-
-The rooms-based guard should prevent reseeding after all bookings are deleted. Runtime verification is pending.
 
 ## Checks
 

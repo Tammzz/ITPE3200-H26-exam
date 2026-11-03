@@ -1,7 +1,5 @@
 # Product
 
-Product scope. The current phase plan records delivery requirements and task ownership.
-
 ## Purpose and users
 
 A responsive website for students to book group rooms, join open activities and coordinate through chat. Accounts are student-only. Rooms remain campus data, without a management interface.
@@ -24,7 +22,7 @@ The main routes are **Book a room** and **Join a room**:
 4. At least two members must check in within 15 minutes of the scheduled start to retain the room. The organiser need not be one of them; otherwise the room is released.
 5. After the booking, authorised chat is read-only. Students manage their own profiles. Account/profile deletion requires check-out and resolution of bookings they organise, while shared booking/chat/attendance history remains labelled “Deleted user”. Contact sharing, statistics and Book again are deferred.
 
-These are planned features. Current implementation is recorded below.
+These features are planned. Legacy Figma screens remain proposals until approved. The [checklist](../planning/FULL_PROJECT_CHECKLIST.md) tracks deferred ideas.
 
 ## Access and MVP identity limitation
 
@@ -55,10 +53,6 @@ The scope adds student registration/sign-in, own profiles and deletion, public/p
 - [x] Built, checked and accepted by the team. The plan, the owners and the quality gate are in the [Phase 01 plan](../planning/phase-01.md).
 
 This product brief does not replace the assessed requirements analysis.
-
-## Full-app boundaries
-
-Legacy Figma screens remain proposals until approved. The basic app's two-entity limit does not constrain the full apps. Phase 03 implementation has not started. The [checklist](../planning/FULL_PROJECT_CHECKLIST.md) tracks follow-ups and deferred ideas.
 
 ## References
 

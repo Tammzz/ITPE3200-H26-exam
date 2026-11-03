@@ -2,7 +2,7 @@
 
 Owner: @Bhavan
 
-Status: Implemented.
+Status: Implemented
 
 Branches: `backend-booking-service-layer`.
 
@@ -10,23 +10,13 @@ Integration: Merged to `main` through PR #8.
 
 Outstanding: Booking journeys, service results, concurrency/failure checks and independent owner review. See [Checks](#checks).
 
-## Goal and boundary
+## Scope
 
 Move Create/Update existence, time-range and overlap checks from repositories to a service. Preserve existing journeys and results.
 
 Evidence: `bc212e1`, merged through PR #8. Prepared from code/history for @Bhavan's review. Controller edits connect existing saves to the service. The [Phase 02 allocation](../../docs/planning/phase-02.md#task-allocation) records current ownership. Joining and attendance are separate tasks.
 
-## What was built
-
-- [X] Add `IBookingService` and `BookingService` under `Subapp-1/Service/`.
-- [X] Move `ResultsFromBooking` from the DAL namespace into the service namespace.
-- [X] Register the service in `Program.cs` and inject it into `BookingsController`.
-- [X] Route booking creation and editing through `TryCreateBooking` and `TryUpdateBooking`.
-- [X] Make repository `Create` and `Update` return `Task`. The service returns the expected result.
-- [X] Expose `StartTransaction()` on `IBookingRepository`. Commit from the service after a successful save.
-- [X] Remove the separate `BookingHasOverlap` repository method. The service checks bookings loaded with the room.
-
-## Integration contract
+## Requirements and contracts
 
 | Call                               | Behaviour                                                                                                                                  |
 | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -42,6 +32,16 @@ Inputs use UTC. End must be after start. Both times must be on :00 or :30, with 
 The controllers still handle form validation, campus-time conversion, input/entity mapping and the demo-student ownership check. A proposed `InPast` result appears only in comments. It is not implemented. Accounts and new booking rules need their own agreed contracts.
 
 Only Create/Update operations exist here. Joining, attendance, manual/automatic ending and effective-end availability remain unimplemented under the shared phase allocation.
+
+## Work
+
+- [X] Add `IBookingService` and `BookingService` under `Subapp-1/Service/`.
+- [X] Move `ResultsFromBooking` from the DAL namespace into the service namespace.
+- [X] Register the service in `Program.cs` and inject it into `BookingsController`.
+- [X] Route booking creation and editing through `TryCreateBooking` and `TryUpdateBooking`.
+- [X] Make repository `Create` and `Update` return `Task`. The service returns the expected result.
+- [X] Expose `StartTransaction()` on `IBookingRepository`. Commit from the service after a successful save.
+- [X] Remove the separate `BookingHasOverlap` repository method. The service checks bookings loaded with the room.
 
 ## Checks
 

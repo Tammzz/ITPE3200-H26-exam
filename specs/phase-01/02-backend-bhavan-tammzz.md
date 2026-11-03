@@ -10,11 +10,11 @@ Integration: Merged to `main`.
 
 Outstanding: None for the Phase 01 delivery. Later follow-ups are recorded under Known limitations and follow-ups and in the [full project checklist](../../docs/planning/FULL_PROJECT_CHECKLIST.md).
 
-## Goal and boundary
+## Scope
 
 Give Phase 01 — Subapp 1 · basic app a persistent SQLite data layer for exactly two entities, Room and Booking. Provide repositories the controllers can call, database-side booking rules and shared campus-time/UTC conversion. Then align that layer with the basic-app ERD and prototypes so the views task can use real data.
 
-This spec records the early MVC progress delivery for TA feedback. Its two-entity limit and repository contracts describe that milestone. Phase 02 completes the full MVC app, including the later migrations and service layer. Phase 03 delivers the same full product through React and a .NET API.
+These are Phase 01 contracts. Phase 02 replaces database creation with migrations and moves Create/Update rules into the booking service.
 
 - **Part 1, @Bhavan:** entities and database mapping, database setup, repository CRUD, record-existence checks, the overlap check, and the results the views display.
 - **Part 2, @Tammzz:** Figma to codebase pass. Edits to the database layer so it matches the Figma prototypes; `Room.Campus`, `Booking.Type`, the half-hour rule, sample rooms and bookings from the prototypes, and the queries for filters, the timeline and My bookings. Built on Part 1, from commit `f45f350`.
@@ -23,7 +23,7 @@ Not in this task: controllers, view models and form validation ([spec 03](03-vie
 
 ## Part 1 — Data layer (@Bhavan)
 
-### What was built
+### Work
 
 - [X] **`f11f5f8`:** `Room` and `Booking` entities and `RoomBookingDbContext`. EF Core SQLite and the connection string. `DBInit` with sample data. `IBookingRepository`/`BookingRepository` with CRUD and the overlap check inside a transaction. `IRoomRepository`/`RoomRepository` reads. DI registration. `*.db` files Git-ignored.
 - [X] **`bc9668e`, after @Tammzz's review:** data persists across restarts, sample data only on first creation, one database location, setup in every environment, the `ResultsFromBooking` enum, room-existence checks, the return/throw contract, `GetRoomWithBookings` for the room timeline, `Helpers/CampusTimeConversion`, and the README database section.
@@ -96,7 +96,7 @@ The setup checks used a backup of the developer database, which was restored aft
 
 ## Part 2 — Figma to codebase pass (@Tammzz)
 
-After the views were designed in Figma, the database layer was compared with the ERD and the prototypes and edited where they differed.
+Aligned the data layer with the Figma ERD and prototypes.
 
 ### What changed and why
 
@@ -179,7 +179,7 @@ Controllers and views were not built yet at this point; they are checked in spec
 | Times read from SQLite have `Kind = Unspecified`             | @Bhavan               | `CampusTimeConversion` relabels them, so display is correct. A UTC `ValueConverter` in `RoomBookingDbContext` would fix it at the source.                            |
 | `TryToConvertToCampusTime` has a `Try` name but can't fail | @Bhavan, with @Tammzz | A rename touches 17 call sites in the controllers and helpers, so agree first.                                                                                             |
 | Leftovers                                                      | @Bhavan               | The empty `if (app.Environment.IsDevelopment()) { }` in `Program.cs`, and the "Potentially add an Error" note in `ResultsFromBooking.cs`. The team decided to throw. |
-| `EnsureCreated` instead of migrations                        | Team                  | A schema change means deleting the database.                                                                                                                               |
+| `EnsureCreated` instead of migrations                        | Team                  | Phase 01 required a reset for schema changes. Replaced by [Phase 02 migrations](../phase-02/02-database-migrations-bhavan.md).                                                                                                                               |
 | Domain rules live in the repositories | @Bhavan | Phase 01 kept these rules in repositories. [Phase 02 spec 03](../phase-02/03-booking-service-bhavan.md) records the service extraction. Further rules need agreement. Waitlists remain deferred. |
 
 ## Open questions for the team

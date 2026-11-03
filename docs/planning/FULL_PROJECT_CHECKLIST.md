@@ -24,7 +24,7 @@ Use the [documentation guide](../README.md) for phase boundaries and link picked
 - [ ] Shared full-app Figma design: started. Structural audit recorded in the [Phase 02 spec](../../specs/phase-02/01-full-project-figma-tammzz.md). Screen redesign and approval remain outstanding.
 - [ ] Full-app ERD: @Tammzz updates the diagrams after agreeing account, Student, participation, Booking and Message relationships with the backend owners.
 - [ ] Own profile and account/profile deletion: in design scope. Check-out first and retained “Deleted user” history are agreed. Retained database links, future membership/invitation effects and Student CRUD coverage need backend confirmation.
-- [ ] Guest room browsing and signed-in activity discovery: enforce the [agreed access boundary](../../specs/phase-02/05-authentication-authorisation-tara-tammzz.md#agreed-behaviour). Preserve room/date/time selections through authentication without reserving a booking, then recheck availability at confirmation.
+- [ ] Guest room browsing and signed-in activity discovery: enforce the [agreed access boundary](../../specs/phase-02/05-authentication-authorisation-tara-tammzz.md#requirements-and-contracts). Preserve room/date/time selections through authentication without reserving a booking, then recheck availability at confirmation.
 - Deferred: waitlists, public profiles, contact sharing, statistics and Book again.
 - Proposals only: a guest landing page and login-expiry dialog. Login lasts eight hours without an inactivity timeout. Login/registration opens Dashboard unless continuing a booking; logout opens Book a room.
 
@@ -50,7 +50,7 @@ Use the [documentation guide](../README.md) for phase boundaries and link picked
 
 ## Implementation follow-ups
 
-- [ ] **Repository error handling.** Repositories already log and rethrow unexpected failures; BookingService returns expected outcomes. Review duplicate logs/missing context while preserving the central exception handler. Source: [spec 02, Goal and boundary](../../specs/phase-01/02-backend-bhavan-tammzz.md#goal-and-boundary). Owner: @Bhavan.
+- [ ] **Repository error handling.** Repositories already log and rethrow unexpected failures; BookingService returns expected outcomes. Review duplicate logs/missing context while preserving the central exception handler. Source: [spec 02, Goal and boundary](../../specs/phase-01/02-backend-bhavan-tammzz.md#scope). Owner: @Bhavan.
 - [x] **Database changes.** Replaced `EnsureCreated` with EF Core migrations, applied at startup. Implementation is merged; runtime checks and owner review are listed in [Phase 02 spec 02](../../specs/phase-02/02-database-migrations-bhavan.md).
 - [ ] **Booking service verification.** The service now handles existence, time-range and overlap checks for Create/Update. Implementation is merged; booking journeys, failure paths and simultaneous saves still need recorded checks in [Phase 02 spec 03](../../specs/phase-02/03-booking-service-bhavan.md). Owner: @Bhavan.
 - [ ] **Unused client files.** Bootstrap is no longer used but its files are still in `wwwroot/lib`. jQuery is loaded on every page and is only needed by the validation scripts, which no page loads yet. Remove them or put them to use.

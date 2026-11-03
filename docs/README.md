@@ -19,8 +19,8 @@ Use `product/` for scope, `design/` for design decisions, `planning/` for plans/
 How we work with them:
 
 - **Plan first:** each phase starts with a plan that sets the scope, the owners and the quality gate.
-- **Record work in specs:** related tasks may share one, with each contribution listed in the phase allocation. Tick checks only after running them.
-- **Close the phase:** the team reviews the result against the gate. What we leave for later goes on the full project checklist, so it is not forgotten.
+- **Record work in specs:** use the [spec template](../specs/TEMPLATE.md). Related tasks may share one, with each contribution listed in the phase allocation. Tick checks only after running them.
+- **Close the phase:** the team reviews the result against the gate. Carry unfinished work into the full project checklist.
 
 | Document                                                                                 | What it holds                                                                                                | Belongs to                                |
 | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ----------------------------------------- |
@@ -108,13 +108,13 @@ git branch -r
 
 | Branch | Purpose | State |
 | --- | --- | --- |
-| `docs/phase-02-planning` | Phase 02 plan, allocation, task specs and auth review, plus the Phase 03 outline. | Ready for review. Based on the organisation changes. Not merged to `main`. |
+| `docs/phase-02-planning` | Phase 02 plan, allocation, task specs and auth review, plus the Phase 03 outline. | Planning merged to `main` at `977629e`. Implementation and unresolved decisions remain in the task specs. |
 
 #### Housekeeping (`chore/`)
 
 | Branch | Purpose | State |
 | --- | --- | --- |
-| `chore/project-organisation` | Repository documentation layout, branch conventions and Figma workspace organisation. | Documentation organisation committed. Not merged to `main`. Figma organisation awaits approval. |
+| `chore/project-organisation` | Documentation layout, spec template, branch conventions and Figma workspace organisation. | Repository organisation merged to `main` via `eeea5ef`. Figma organisation implemented. Independent review and integration of its documentation update remain pending. |
 
 #### Legacy names
 

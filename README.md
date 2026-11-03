@@ -68,7 +68,7 @@ Remove-Item -LiteralPath BookingRoom.db, BookingRoom.db-shm, BookingRoom.db-wal 
 ```
 On macOS and Linux: `rm -f BookingRoom.db BookingRoom.db-shm BookingRoom.db-wal`.
 
-The migration change has no data-preserving conversion for an old `EnsureCreated()` database. See [spec 02](specs/phase-02/02-database-migrations-bhavan.md#setup-and-existing-data) before replacing one.
+The migration change has no data-preserving conversion for an old `EnsureCreated()` database. See [spec 02](specs/phase-02/02-database-migrations-bhavan.md#requirements-and-contracts) before replacing one.
 
 To test without touching your database, run a second instance on a throwaway one (create the folder first):
 ```powershell
@@ -110,10 +110,10 @@ Tailwind CSS v4 with the standalone CLI (no Node install). DM Sans is self-hoste
 
 ## Figma pages
 
-- Subapp 1 · basic app: [canvas with wireframes and ERD](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=0-1), [mobile](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=211-4918), [tablet](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=876-45862) and [desktop](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=459-1909) walkthroughs. Figma still calls these pages “Subapp 1”.
-- [Project library](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=286-5113): shared components, icons and variables.
-- Full project, active redesign for both final subapps (legacy frames remain provisional): [wireframes and flows](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=286-5112), [mobile walkthrough](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=106-2001), [sitemap](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=286-5114).
-- [Explorations](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=955-48820): active or archived ideas, not decisions.
+- [Shared · Design system & components](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=286-5113): tokens, typography, icons and approved reusable controls. Unvetted components stay on Explorations.
+- Full app, shared by Phase 02 MVC and Phase 03 React/API: [screen masters](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=1247-27675), [documentation and project guide](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=286-5112), [sitemap](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=23-185) and [mobile walkthrough](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=106-2001). The walkthrough still contains legacy 408px examples. Tablet/desktop walkthrough pages follow approved journeys.
+- [Explorations · Proposals & archive](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=1254-16969): proposals, draft source components, review notes and prototypes stay here until vetted. Now contains active work, Parked is added when needed, and Archive keeps recorded decisions and historical references. Move sources to master/shared component pages only after explicit approval.
+- Basic app (Phase 01): [screen masters](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=1247-27674), [documentation and ERD](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=0-1), and [mobile](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=211-4918), [tablet](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=876-45862) and [desktop](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=459-1909) walkthroughs. Former canvas state specimens are retained beside the walkthroughs pending duplicate cleanup.
 
 Use Present on a walkthrough page to run its prototype (they're interactive).
 

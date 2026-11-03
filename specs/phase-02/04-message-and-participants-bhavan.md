@@ -2,25 +2,23 @@
 
 Owner: @Bhavan
 
-Status: In progress.
+Status: In progress
 
 Branches: `participants-students-message`.
 
 Integration: Not merged to `main`.
 
-Outstanding: Student integration, agreed feature contracts, EF mapping/migration, build and runtime checks, independent owner review and merge. See [Steps and evidence](#steps-and-evidence) and [Checks](#checks).
+Outstanding: Student integration, agreed feature contracts, EF mapping/migration, build and runtime checks, independent owner review and merge. See [Steps and evidence](#work) and [Checks](#checks).
 
-## Goal and boundary
+## Scope
 
 Prepare models for booking chat and the Student–Booking many-to-many relationship, including invitation status and attendance times.
-
-This Phase 02 model work extends the basic app beyond Room and Booking.
 
 Evidence: [commit `27cfdc1`](https://github.com/Tammzz/ITPE3200-H26-exam/commit/27cfdc1625a27ba22ba036eaf222837fcf1991e2), inspected for @Bhavan's review. These drafts do not implement chat, joining, invitations or attendance.
 
 The [allocation](../../docs/planning/phase-02.md#task-allocation) separates both models under this spec. The participant repository and feature operations need their own specs.
 
-## What is on the branch
+## Requirements and contracts
 
 | Model                  | Fields present                                                                       | Pending integration                                                               |
 | ---------------------- | ------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
@@ -32,7 +30,7 @@ The [allocation](../../docs/planning/phase-02.md#task-allocation) separates both
 
 The existing organiser is still `Booking.Name`. An organiser Student relationship is planned, but its field and mapping are not implemented. A waitlist comment in the enum does not add waitlists to the agreed scope.
 
-## Comparison with post-meeting decisions
+### Comparison with post-meeting decisions
 
 Code inspection covers fetched `origin/main` at `f87c668` and the model branch at `27cfdc1`. The [meeting follow-up](../../docs/meetings/2026-10-22.md#post-meeting-clarifications--2326-october) records the intended behaviour.
 
@@ -50,11 +48,11 @@ Code inspection covers fetched `origin/main` at `f87c668` and the model branch a
 
 The migration change merged on 26 October, the service on 27 October, and the later model work remains on its own branch. This matches the proposed integration order. The migration commit itself was authored before the meeting. Git commit and merge dates do not establish the exact push times.
 
-This matches Bhavan's reported partial progress. Tara owns attendance/ending; Tammzz owns their MVC integration. Runtime behaviour and concurrency remain to verify.
+Tara owns attendance/ending and Tammzz owns MVC integration. Runtime and concurrency checks remain open.
 
 The initial organiser proposal used `CheckedInAtUtc`/`CheckedOutAtUtc`; the draft model uses `CheckedInUtc`/`CheckedOutUtc`. Agree one naming contract before integration. Optional membership timestamps and early-start fields from that proposal are not implemented or accepted requirements merely because they were discussed. The later check-out decisions supersede its earlier suggestions to leave missing check-out times empty and avoid automatic ending after departure.
 
-## Steps and evidence
+## Work
 
 - [X] Add the three draft model files in `27cfdc1`.
 - [X] Record the pending navigations in Booking and the DbContext as comments.
@@ -78,7 +76,7 @@ The key and deletion mapping are proposed in the commit notes. Their approval an
 - [ ] Verify invitation, membership, message and attendance operations when their implementations exist.
 - [ ] @Bhavan's independent review, testing and debugging, without AI.
 
-No runtime or database checks were run for this branch while preparing the spec. The [Figma spec](01-full-project-figma-tammzz.md#decisions-needed-before-the-affected-journey) holds the open product decisions.
+No runtime or database checks were run for this branch while preparing the spec. The [Figma spec](01-full-project-figma-tammzz.md#open-decisions) holds the open product decisions.
 
 ## References
 

@@ -19,13 +19,15 @@ The basic app's Figma-to-code mapping is in [Phase 01 spec 03](../../specs/phase
 
 ## Design work within Phase 02
 
-Follow the [Figma spec](../../specs/phase-02/01-full-project-figma-tammzz.md). Reuse masters/tokens and approve each journey at 390, 768 and 1440px. Confirmation dialogs are frontend design work. Adopt exploration masters only after approval.
+Follow the [Figma spec](../../specs/phase-02/01-full-project-figma-tammzz.md). Reuse masters/tokens and approve each journey at 390, 768 and 1440px. Confirmation dialogs are frontend design work. Keep proposals, draft source components, notes and prototypes on Explorations until vetted. After explicit approval, move sources to the relevant master/shared component page and mark the exploration Adopted.
+
+The workspace now separates shared components, basic/full screen masters, documentation and device walkthroughs. Documentation contains diagrams and rules rather than duplicate screen boards. Explorations has current work above its archive. See [Design references](DESIGN_REFERENCES.md) for page roles.
 
 Settle wireframes and behaviour before branding/dark mode. Track design-to-code differences until implementation. Phase 02 ends with a built and verified app.
 
-The [auth spec](../../specs/phase-02/05-authentication-authorisation-tara-tammzz.md) defines guest room browsing, signed-in discovery and booking permissions. Keep room/date/time through auth and return to the form without saving. Registration signs in automatically. The exploration still returns to sign-in and must change before adoption. Omit email-verification and recovery screens.
+The [auth spec](../../specs/phase-02/05-authentication-authorisation-tara-tammzz.md) defines account forms, access, destinations and booking continuation. The draft screens still need these updates and the agreed demo data before adoption. In particular, replace registration-to-sign-in with automatic sign-in. Omit email verification, recovery and inactivity-timeout screens. The [review](../reviews/authentication-review.md) records optional landing/expiry ideas.
 
-Login/registration opens Dashboard unless continuing a booking. Logout opens Book a room. Login ends after eight hours, with no inactivity timeout. The [review](../reviews/authentication-review.md) records optional landing/expiry screens. Reconcile navigation, preview access and sample data before adoption. Booking course/programme describes the activity, not the organiser's studies. These decisions are not yet applied to Figma.
+Booking course/programme describes the activity, not the organiser's studies. Figma documentation reflects this rule, but draft screens still need review.
 
 ## Current implementation — basic-app screens
 Every agreed Phase 01 screen is built (spec 03). Migrations and the booking service are later backend changes. The full-app screens are still being designed. The theme holds Figma tokens in rem. DM Sans is self-hosted in `wwwroot/fonts` (variable, weights 100–1000, SIL Open Font License, no third-party requests) at optical size 14. Supported browsers: current Chrome, Edge, Firefox and Safari (Tailwind v4 baseline). Lines are 1px, and control outlines have at least 3:1 contrast on white.
