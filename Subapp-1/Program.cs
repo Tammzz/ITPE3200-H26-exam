@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Identity;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using RoomBooking.DAL;
@@ -18,6 +19,12 @@ builder.Services.AddDbContext<RoomBookingDbContext>(options =>
     dbConnection.DataSource = Path.Combine(builder.Environment.ContentRootPath, dbConnection.DataSource); 
    options.UseSqlite(dbConnection.ToString()); //Telling it which DbContext it is to connect to, which is specified in appsettings. 
 });
+
+// Add Identity services for user authentication and authorisation, using the RoomBookingDbContext for storing user data.
+builder.Services
+    .AddIdentity<IdentityUser, IdentityRole>() 
+    .AddEntityFrameworkStores<RoomBookingDbContext>()
+    .AddDefaultTokenProviders();
 
 builder.Services.AddScoped<IBookingRepository, BookingRepository>(); 
 builder.Services.AddScoped<IRoomRepository, RoomRepository>();
@@ -56,6 +63,7 @@ app.UseStatusCodePagesWithReExecute("/Home/StatusPage", "?code={0}");
 app.UseHttpsRedirection();
 app.UseRouting();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
