@@ -1,6 +1,8 @@
 # Web accessibility
 
-How Subapp 1 was made accessible and how it was checked. The target is WCAG 2.2 level AA.
+Accessibility work and checks for Phase 01 — Subapp 1 · basic app, the early MVC progress delivery. The target is WCAG 2.2 level AA.
+
+These results describe the basic screens. Phase 02's full MVC journeys and Phase 03's React/API implementation need their own runtime checks. The original Lighthouse PDFs are retained as evidence of the basic-app audit, not proof that the final apps have passed.
 
 ## What we did
 
@@ -48,7 +50,7 @@ How Subapp 1 was made accessible and how it was checked. The target is WCAG 2.2 
 | Browser zoom at 200% | No lost or overlapping content |
 | Contrast measurement | Colour tokens against their backgrounds |
 
-**Result:** Lighthouse scored 100 for accessibility on all four pages. The reports: [Dashboard](lighthouse%20tests/Dashboard.pdf), [Book a room](lighthouse%20tests/Rooms.pdf), [My bookings](lighthouse%20tests/Bookings.pdf) and [Add booking details](lighthouse%20tests/Create%20Booking.pdf).
+**Result:** Lighthouse scored 100 for accessibility on all four pages. The reports: [Dashboard](lighthouse/Dashboard.pdf), [Book a room](lighthouse/Rooms.pdf), [My bookings](lighthouse/Bookings.pdf) and [Add booking details](lighthouse/Create%20Booking.pdf).
 
 Lighthouse only finds what can be tested automatically, so the keyboard and NVDA checks were done by hand on every page.
 

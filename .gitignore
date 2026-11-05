@@ -430,7 +430,7 @@ FodyWeavers.xsd
 
 # admin docs
 /docs/**/my-*.md
-/docs/HANDOFF.md
+/docs/local/
 /CLAUDE.local.md
 /AGENTS.md
 
@@ -441,3 +441,7 @@ FodyWeavers.xsd
 *.db
 *.db-shm
 *.db-wal
+
+# Documentation automation
+/.github/workflows/docs.yml
+/scripts/check-docs.ps1

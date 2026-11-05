@@ -1,11 +1,26 @@
-# Task 04 — QA & Reliability
+# Spec 04: QA & Reliability
 
-Owner: @Tara  
-Status: **Completed** @Tara confirms the in-scope error-handling, logging and integrated QA checks below have been run. Findings and deferred checks are recorded here and in [spec 03](03-views-and-forms-tammzz.md#error-hand-off-tara).
+Owner: @Tara
 
-## Goal and scope
+Status: Implemented
 
-Verify Subapp 1's unexpected-failure handling and logging, then perform internal integrated QA, record evidence, and assign defects to their owners.
+Branches: `error-handling-logging`.
+
+Integration: Merged to `main` through PR #2.
+
+Outstanding: External user testing and real Safari/iPhone checks are deferred. The client-validation and error-copy follow-ups are recorded below and in the [full project checklist](../../docs/planning/FULL_PROJECT_CHECKLIST.md).
+
+## Scope
+
+Verify unexpected-failure handling and logging for Phase 01 — Subapp 1 · basic app. Run integrated QA, record evidence and assign defects to their owners for the early progress delivery.
+
+The results below cover that milestone. Phase 02's final MVC app and Phase 03's React/API app need their own tests and delivery gates.
+
+- Unit/integration tests were outside Phase 01's requirements. The final MVC app has its own test requirements in Phase 02. Assessed contract and requirements documents for the early milestone were handled separately.
+- Safari/iPhone checks were deferred from Phase 01. They remain open in the full-app checklist and must not be reported as passed.
+- Use disposable databases for destructive/fault-injection checks, never modify the developer's `BookingRoom.db`.
+
+## Requirements and contracts
 
 - Use Serilog via `ILogger<T>`, with central exception logging (exception, method, original path), structured status logs, console/file sinks and filtering. Expected validation, clashes and not-found results remain normal flow.
 - Production exceptions should show the generic 500 page; status responses retain their code, with 404 showing Page not found. Development retains developer exception details.
@@ -13,13 +28,7 @@ Verify Subapp 1's unexpected-failure handling and logging, then perform internal
 - Server-side booking validation is present (Data Annotations, `ModelState`, custom date/time rules and antiforgery). Create/Edit forms use `novalidate` and do not load client-validation scripts, so the recommended combination of client- and server-side validation is not met. Record this as a view-owner follow-up; do not implement it here.
 - Per-CRUD repository logging, SQL-query logging and alerting are not treated as phase requirements.
 
-## Boundaries
-
-- Unit/integration tests are not required for Subapp 1. Assessed contract and requirements documents are complete and handled separately.
-- Safari/iPhone manual checks are deferred until the full project. Record them as not required.
-- Use disposable databases for destructive/fault-injection checks, never modify the developer's `BookingRoom.db`.
-
-## Completed checks and hand-offs
+## Checks
 
 - Restore/build/run and first-run setup checked with disposable data.
 - Production exception and repository-failure paths checked for generic HTTP 500 and central exception logs; Development diagnostics retained.
@@ -32,5 +41,5 @@ Verify Subapp 1's unexpected-failure handling and logging, then perform internal
 
 ## References
 
-- [Phase 01](../../docs/phases/phase-01.md) · [My Phase 01](../../docs/phases/my-phase-01.md) · [Design](../../docs/DESIGN.md)
+- [Phase 01](../../docs/planning/phase-01.md) · [Design](../../docs/design/DESIGN.md)
 - [Spec 03 Error hand-off](03-views-and-forms-tammzz.md#error-hand-off-tara)
