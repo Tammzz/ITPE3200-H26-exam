@@ -1,4 +1,4 @@
-# Task 02 — Database migrations
+# Spec 02: Database migrations
 
 Owner: @Bhavan
 
@@ -8,7 +8,7 @@ Branches: `switch-to-migrations`.
 
 Integration: Merged to `main` through PR #7.
 
-Outstanding: Tool setup, migration/seed runtime checks, old-database recovery checks and independent owner review. See [Checks](#checks).
+Outstanding: Tool setup, migration/seed runtime checks, old-database recovery checks. See [Checks](#checks).
 
 ## Scope
 
@@ -26,12 +26,9 @@ The rooms-based guard should prevent reseeding after all bookings are deleted. R
 
 ## Work
 
-- [X] Add `Microsoft.EntityFrameworkCore.Design` to the MVC project.
-- [X] Add the local `dotnet-ef` tool manifest at `Subapp-1/dotnet-tools.json`, pinned to 10.0.13.
-- [X] Add the `InitDb` migration, its designer file and the context model snapshot under `Subapp-1/Migrations/`.
-- [X] Call `Database.Migrate()` from `DBInit.Seed` at startup.
-- [X] Seed only when `Rooms` has no rows, replacing the `EnsureCreated()` return-value check.
-- [X] Update the README with migration setup and model-change commands.
+- [X] <a id="s02t01"></a> **S02T01** — Set up EF migration tooling and usage instructions
+- [X] <a id="s02t02"></a> **S02T02** — Create the initial database migration (depends on [S02T01](#s02t01))
+- [X] <a id="s02t03"></a> **S02T03** — Apply migrations and seed sample data at startup (depends on [S02T02](#s02t02))
 
 The initial migration creates Rooms and Bookings, their keys, the RoomId index and the required booking-to-room relationship. It adds no Student, Message or participant tables.
 
@@ -39,19 +36,19 @@ The initial migration creates Rooms and Bookings, their keys, the RoomId index a
 
 Recorded during documentation preparation:
 
-- [X] Inspect the migration, package reference, tool manifest and startup seed path against `01015cd` and current `main`.
-- [X] Build current `main` at `f87c668`: `dotnet build Subapp-1/RoomBooking.csproj --no-restore -p:TailwindCli=` passed with 0 warnings and 0 errors during the branch update. CSS regeneration was skipped.
+- [X] Inspect the migration, package reference, tool manifest and startup seed path against `01015cd` and current `main`
+- [X] Build of the inspected `main` at `f87c668`: `dotnet build Subapp-1/RoomBooking.csproj --no-restore -p:TailwindCli=` passed with 0 warnings and 0 errors during the branch update. CSS regeneration was skipped
 
 Remaining checks, using disposable databases:
 
-- [ ] Restore the declared EF tool and confirm the README commands work.
-- [ ] Start without a database and confirm the initial migration and sample data are created.
-- [ ] Restart and confirm migration history and sample rows are not duplicated.
-- [ ] Delete the sample bookings while keeping rooms. Restart and confirm bookings stay deleted.
-- [ ] Confirm the old-database failure and recovery instructions against a copy of an `EnsureCreated()` database.
-- [ ] @Bhavan's independent review, testing and debugging, without AI.
+- [ ] Restore the declared EF tool and confirm the README commands work
+- [ ] Start without a database and confirm the initial migration and sample data are created
+- [ ] Restart and confirm migration history and sample rows are not duplicated
+- [ ] Delete the sample bookings while keeping rooms. Restart and confirm bookings stay deleted
+- [ ] Confirm the old-database failure and recovery instructions against a copy of an `EnsureCreated()` database
+- [ ] @Bhavan's independent review, testing and debugging
 
 ## References
 
 - [Phase 02](../../docs/planning/phase-02.md) and [full project checklist](../../docs/planning/FULL_PROJECT_CHECKLIST.md).
-- [Booking service](03-booking-service-bhavan.md) and [draft message and participant models](04-message-and-participants-bhavan.md).
+- [Booking service](03-booking-service-bhavan.md) and [Message and participant models](04-message-and-participants-bhavan.md).

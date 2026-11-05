@@ -1,4 +1,4 @@
-# Task NN — Task name
+# Spec NN: Spec name
 
 Owner: @handle — responsibility
 
@@ -8,32 +8,39 @@ Branches: Not created
 
 Integration: Not merged to `main`
 
-Outstanding: Decisions, implementation and checks below.
-
 ## Scope
 
 State the outcome, phase and task boundary. Link to the phase allocation. For shared work, name each owner's part.
 
 ## Requirements and contracts
 
-Record agreed behaviour, inputs/results, dependencies and failure cases. Link to shared rules instead of copying them. Separate proposals from decisions.
+Describe behaviour, inputs/results and failure cases. Link to shared rules. Put cross-spec sequencing in the phase overview.
 
 ## Work
 
-- [ ] Agree the remaining contracts with their owners.
-- [ ] Implement the task's concrete steps.
-- [ ] Update affected docs and record branch/commit evidence.
+- [ ] <a id="snnt01"></a> **SNNT01** — First deliverable
+- [ ] <a id="snnt02"></a> **SNNT02** — Next deliverable
+
+Add linked prerequisites in brackets where needed, for example `(depends on S05T01)`. Keep later integration dependencies in the phase overview.
+
+Replace NN with the spec number. Number tasks consecutively from T01 in execution order and mirror them in the phase overview. Use broad deliverables; keep revisions and implementation details within them.
+
+Tick Work when the deliverable exists. Verify it under Checks.
 
 ## Checks
 
 List observable acceptance checks. Record what ran, its result and any limitations. Distinguish code inspection from runtime testing.
 
-- [ ] Verify the required behaviour and failure cases.
-- [ ] Independent owner review, testing and debugging.
+- [ ] Verify the required behaviour and failure cases
+- [ ] Independent owner review, testing and debugging
 
 ## Open decisions
 
-Optional. List only unresolved questions, the person needed and what they block. Remove this section when resolved.
+Optional. Use decision IDs from the [review guide](../docs/reviews/README.md). Link each question to its proposal, or mark it Needs proposal. Remove resolved questions from this section and put the outcome in Requirements and contracts.
+
+| Decision and review | Team response needed | Blocks |
+| --- | --- | --- |
+| DNN · Question (link to review when ready) | @handle | Affected work |
 
 ## References
 

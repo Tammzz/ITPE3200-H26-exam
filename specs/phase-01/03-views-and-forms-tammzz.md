@@ -1,4 +1,4 @@
-# Task 03 — Views and forms: Subapp 1 · basic app
+# Spec 03: Views and forms: Subapp 1 · basic app
 
 Owner: @Tammzz
 
@@ -18,10 +18,10 @@ Build the Phase 01 basic-app screens from Figma as server-rendered Razor views o
 
 This records the basic-app implementation and checks. Full-app changes belong to Phase 02.
 
-- [X] Controllers and routes for the dashboard, rooms and bookings.
-- [X] Connecting the views to the repositories: mapping, campus time, saves, result handling, redirects.
-- [X] View models, Data Annotations, server-side validation, antiforgery, retained input.
-- [X] Layout, partials, styles from the Figma tokens, icons, and the 404 and 500 pages.
+- [X] Controllers and routes for the dashboard, rooms and bookings
+- [X] Connecting the views to the repositories: mapping, campus time, saves, result handling, redirects
+- [X] View models, Data Annotations, server-side validation, antiforgery, retained input
+- [X] Layout, partials, styles from the Figma tokens, icons, and the 404 and 500 pages
 
 Not in this task: repository internals (@Bhavan), exception middleware and logging (@Tara, [spec 04](04-qa-reliability-tara.md)), branding, accounts and the full-app screens for Phases 02 and 03.
 
@@ -111,10 +111,10 @@ On Edit booking, a rule about the past only applies to a value the student chang
 
 ### Error hand-off (@Tara)
 
-- [X] **Views:** `Shared/NotFound` and `Shared/Error`, with `HomeController.StatusPage` and `HomeController.Error` to show them. Each answers with the real status code.
-- [X] **Try again** leads back to the page the student came from, only when it is a page on this site (`Helpers/ReturnAddress.cs`).
-- [X] **Wiring (@Tara):** `UseStatusCodePagesWithReExecute` in `Program.cs`, Serilog behind `ILogger<T>`, and log lines in both actions.
-- [X] **Checked (@Tara):** unknown addresses and ids show the 404 page with status 404; a POST without the antiforgery token shows the error page with status 400; a repository failure in a Production run shows the 500 page and is logged.
+- [X] **Views:** `Shared/NotFound` and `Shared/Error`, with `HomeController.StatusPage` and `HomeController.Error` to show them. Each answers with the real status code
+- [X] **Try again** leads back to the page the student came from, only when it is a page on this site (`Helpers/ReturnAddress.cs`)
+- [X] **Wiring (@Tara):** `UseStatusCodePagesWithReExecute` in `Program.cs`, Serilog behind `ILogger<T>`, and log lines in both actions
+- [X] **Checked (@Tara):** unknown addresses and ids show the 404 page with status 404; a POST without the antiforgery token shows the error page with status 400; a repository failure in a Production run shows the 500 page and is logged
 
 Good to know:
 
@@ -126,29 +126,29 @@ Good to know:
 
 Each step ended with a clean build (0 warnings, 0 errors) and a check against Figma at 390, 768 and 1440px.
 
-- [X] **1. Foundation:** Tailwind with the tokens, DM Sans, layout, header and menu, back link, logo, icon sprite.
-- [X] **2. Shared partials:** buttons, the field template, banner, toast, message panel, info list, room summary, booking card.
-- [X] **3. Dashboard:** both states.
-- [X] **4. Book a room:** search, filters, calendar, date stepper, timeline, selection bar, results list, dependent dropdowns.
-- [X] **5. Room page:** the one-room timeline and its errors on Continue to booking.
-- [X] **6. Create booking:** the form, validation, Check your booking, Room unavailable, Room reserved. 303 browser checks.
-- [X] **7. My bookings:** tabs, search, This week filter, empty states, toast.
-- [X] **8. Details, edit, delete:** ownership, Edit booking, Change room from Edit, the delete dialog. 626 browser checks.
-- [X] **9. Error pages:** both views, the two actions and the Try again rule. 739 browser checks.
-- [X] **10. Final pass:** every screen in Chromium, Firefox and WebKit, with JavaScript on and off.
+- [X] <a id="s03t01"></a> **S03T01** — **1. Foundation:** Tailwind with the tokens, DM Sans, layout, header and menu, back link, logo, icon sprite
+- [X] <a id="s03t02"></a> **S03T02** — **2. Shared partials:** buttons, the field template, banner, toast, message panel, info list, room summary, booking card
+- [X] <a id="s03t03"></a> **S03T03** — **3. Dashboard:** both states
+- [X] <a id="s03t04"></a> **S03T04** — **4. Book a room:** search, filters, calendar, date stepper, timeline, selection bar, results list, dependent dropdowns
+- [X] <a id="s03t05"></a> **S03T05** — **5. Room page:** the one-room timeline and its errors on Continue to booking
+- [X] <a id="s03t06"></a> **S03T06** — **6. Create booking:** the form, validation, Check your booking, Room unavailable, Room reserved. 303 browser checks
+- [X] <a id="s03t07"></a> **S03T07** — **7. My bookings:** tabs, search, This week filter, empty states, toast
+- [X] <a id="s03t08"></a> **S03T08** — **8. Details, edit, delete:** ownership, Edit booking, Change room from Edit, the delete dialog. 626 browser checks
+- [X] <a id="s03t09"></a> **S03T09** — **9. Error pages:** both views, the two actions and the Try again rule. 739 browser checks
+- [X] <a id="s03t10"></a> **S03T10** — **10. Final pass:** every screen in Chromium, Firefox and WebKit, with JavaScript on and off
 
 ## Checks
 
 Run with Playwright against the running app on throwaway databases; `BookingRoom.db` was never used.
 
-- [X] Every screen and state at 390, 768 and 1440px against its Figma frame, and at the breakpoint edges.
-- [X] The full journey: dashboard, booking, review, confirmation, edit, delete. With JavaScript on and off.
-- [X] Every validation rule and banner, with the typed values kept. A POST without the antiforgery token is refused.
-- [X] A clash before confirmation, a lost draft, another student's booking id (404), refreshes and toasts.
-- [X] Keyboard: every control reachable with a visible focus ring; the menu and the dialog. No accessibility violations reported by axe.
-- [X] Contrast: control outlines at least 3:1 on white, the focus ring 6.21:1.
-- [X] A screen reader and 200% zoom (by the developer).
-- [ ] Real Safari on a Mac and an iPhone. Deferred.
+- [X] Every screen and state at 390, 768 and 1440px against its Figma frame, and at the breakpoint edges
+- [X] The full journey: dashboard, booking, review, confirmation, edit, delete. With JavaScript on and off
+- [X] Every validation rule and banner, with the typed values kept. A POST without the antiforgery token is refused
+- [X] A clash before confirmation, a lost draft, another student's booking id (404), refreshes and toasts
+- [X] Keyboard: every control reachable with a visible focus ring; the menu and the dialog. No accessibility violations reported by axe
+- [X] Contrast: control outlines at least 3:1 on white, the focus ring 6.21:1
+- [X] A screen reader and 200% zoom (by the developer)
+- [ ] Real Safari on a Mac and an iPhone. Deferred
 
 What was not run is listed in the [full project checklist](../../docs/planning/FULL_PROJECT_CHECKLIST.md#checks-that-were-not-run).
 

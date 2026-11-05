@@ -1,4 +1,4 @@
-# Task 02 — Backend: the data layer and its alignment with the ERD and prototypes
+# Spec 02: Backend: the data layer and its alignment with the ERD and prototypes
 
 Owner: @Bhavan (Part 1) · @Tammzz (Part 2)
 
@@ -25,9 +25,9 @@ Not in this task: controllers, view models and form validation ([spec 03](03-vie
 
 ### Work
 
-- [X] **`f11f5f8`:** `Room` and `Booking` entities and `RoomBookingDbContext`. EF Core SQLite and the connection string. `DBInit` with sample data. `IBookingRepository`/`BookingRepository` with CRUD and the overlap check inside a transaction. `IRoomRepository`/`RoomRepository` reads. DI registration. `*.db` files Git-ignored.
-- [X] **`bc9668e`, after @Tammzz's review:** data persists across restarts, sample data only on first creation, one database location, setup in every environment, the `ResultsFromBooking` enum, room-existence checks, the return/throw contract, `GetRoomWithBookings` for the room timeline, `Helpers/CampusTimeConversion`, and the README database section.
-- [X] **`ace5e02`:** `ILogger<T>` injected into both repositories, ready for log messages.
+- [X] **`f11f5f8`:** `Room` and `Booking` entities and `RoomBookingDbContext`. EF Core SQLite and the connection string. `DBInit` with sample data. `IBookingRepository`/`BookingRepository` with CRUD and the overlap check inside a transaction. `IRoomRepository`/`RoomRepository` reads. DI registration. `*.db` files Git-ignored
+- [X] **`bc9668e`, after @Tammzz's review:** data persists across restarts, sample data only on first creation, one database location, setup in every environment, the `ResultsFromBooking` enum, room-existence checks, the return/throw contract, `GetRoomWithBookings` for the room timeline, `Helpers/CampusTimeConversion`, and the README database section
+- [X] **`ace5e02`:** `ILogger<T>` injected into both repositories, ready for log messages
 
 ### Database setup
 
@@ -83,14 +83,14 @@ Forms and pages use **Europe/Oslo** campus time, and the database stores **UTC**
 
 ### Checks (@Bhavan)
 
-- [X] `dotnet build Subapp-1/RoomBooking.slnx`: 0 warnings, 0 errors.
-- [X] Starting from the repository root with the README command created only `Subapp-1/BookingRoom.db`, with no second file in the root.
-- [X] A start without a database created both tables and added the sample rooms and bookings.
-- [X] A restart ran no `CREATE` or `INSERT`.
-- [X] Two simultaneous bookings for the same slot (relies on SQLite's write lock).
-- [X] A first run in winter time.
-- [X] A start outside Development on the current code.
-- [X] Independent QA without AI.
+- [X] `dotnet build Subapp-1/RoomBooking.slnx`: 0 warnings, 0 errors
+- [X] Starting from the repository root with the README command created only `Subapp-1/BookingRoom.db`, with no second file in the root
+- [X] A start without a database created both tables and added the sample rooms and bookings
+- [X] A restart ran no `CREATE` or `INSERT`
+- [X] Two simultaneous bookings for the same slot (relies on SQLite's write lock)
+- [X] A first run in winter time
+- [X] A start outside Development on the current code
+- [X] Independent QA without AI
 
 The setup checks used a backup of the developer database, which was restored afterwards.
 
@@ -164,10 +164,10 @@ At the prototype's selected time (today 14:00–16:00), B-103 and B-105 are free
 
 ### Checks (@Tammzz)
 
-- [X] Build: 0 warnings, 0 errors. A fresh run creates the database with 5 rooms and 12 bookings, and a second run adds nothing.
-- [X] Every repository method was called against a copy of the sample database and returned the expected rows and results (`Success`, `Clash`, `InvalidTimeRange`, `NotFoundRoom`, `BookingNotFound`, Delete true and false).
-- [X] Vacant only for 14:00–16:00 returns B-103 and B-105; A-204 12:00–13:00 and 12:30–13:30 return `Clash`; 16:00–17:00 after Database revision returns `Success`; the day timeline returns 5 rooms with 9 bookings in start order.
-- [X] Half-hour rule: 14:00–14:30 passes; 14:00–14:15 and 13:45–15:30 return `InvalidTimeRange`.
+- [X] Build: 0 warnings, 0 errors. A fresh run creates the database with 5 rooms and 12 bookings, and a second run adds nothing
+- [X] Every repository method was called against a copy of the sample database and returned the expected rows and results (`Success`, `Clash`, `InvalidTimeRange`, `NotFoundRoom`, `BookingNotFound`, Delete true and false)
+- [X] Vacant only for 14:00–16:00 returns B-103 and B-105; A-204 12:00–13:00 and 12:30–13:30 return `Clash`; 16:00–17:00 after Database revision returns `Success`; the day timeline returns 5 rooms with 9 bookings in start order
+- [X] Half-hour rule: 14:00–14:30 passes; 14:00–14:15 and 13:45–15:30 return `InvalidTimeRange`
 
 Controllers and views were not built yet at this point; they are checked in spec 03.
 

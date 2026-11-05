@@ -19,36 +19,41 @@ Use `product/` for scope, `design/` for design decisions, `planning/` for plans/
 How we work with them:
 
 - **Plan first:** each phase starts with a plan that sets the scope, the owners and the quality gate.
+- **Develop open decisions in reviews:** use the [decision guide](reviews/README.md). Give each question an ID, prepare a proposal for the team and link it from the affected specs.
 - **Record work in specs:** use the [spec template](../specs/TEMPLATE.md). Related tasks may share one, with each contribution listed in the phase allocation. Tick checks only after running them.
 - **Close the phase:** the team reviews the result against the gate. Carry unfinished work into the full project checklist.
 
-| Document                                                                                 | What it holds                                                                                                | Belongs to                                |
-| ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ----------------------------------------- |
-| [README](../README.md)                                                                    | How to run the app, the Figma links and the current status.                                                  | The whole project                         |
-| [PRODUCT.md](product/PRODUCT.md)                                                                  | What the product is for and what the current phase covers.                                                   | The whole project                         |
-| [DESIGN.md](design/DESIGN.md), [DESIGN_REFERENCES.md](design/DESIGN_REFERENCES.md)                       | Design decisions and the Figma pages behind them.                                                            | The whole project                         |
-| [HEURISTIC_EVALUATION.md](quality/phase-01/HEURISTIC_EVALUATION.md)                                        | Basic-app usability findings to review during full-app design.                                               | Phase 01 evidence and Phase 02 follow-ups |
-| [ACCESSIBILITY.md](quality/phase-01/ACCESSIBILITY.md), `quality/phase-01/lighthouse/`                      | Basic-app accessibility checks and the original Lighthouse reports. New full-app journeys need fresh checks. | Phase 01 evidence                         |
-| [planning/phase-01.md](planning/phase-01.md)                                                  | Early delivery scope, allocation and recorded quality gate.                                                  | **Phase 01: Subapp 1 · basic app** |
-| [Specs 01 to 04](../specs/README.md#phase-01-subapp-1--basic-app), in `specs/phase-01/` | What was built and checked for the early delivery.                                                           | **Phase 01: Subapp 1 · basic app** |
-| [planning/phase-02.md](planning/phase-02.md)                                                  | Full MVC scope, task boundaries, branch/commit evidence and quality gates.                                  | **Phase 02: Subapp 1 · full app**  |
-| [Phase 02 Figma spec](../specs/phase-02/01-full-project-figma-tammzz.md)                  | Shared full-app journey decisions, component reuse and design verification.                                  | A design task within Phase 02             |
-| [Phase 02 backend specs 02–04](../specs/README.md#phase-02-subapp-1--full-app)           | Migrations, booking service and draft message/participant models.                                            | Backend tasks within Phase 02             |
-| [Phase 02 auth spec](../specs/phase-02/05-authentication-authorisation-tara-tammzz.md) | Account foundation, auth MVC integration, access rules, MVP limits and open contracts. | Auth planning within Phase 02 |
-| [Auth group review](reviews/authentication-review.md) | Standalone account/security proposal, supplied demo profiles, journey rules and remaining group decisions. | Phase 02 review, not implementation evidence |
-| [planning/phase-03.md](planning/phase-03.md)                                                  | React/API delivery scope and what must be agreed before implementation.                                      | **Phase 03: Subapp 2 · full app**  |
-| [FULL_PROJECT_CHECKLIST.md](planning/FULL_PROJECT_CHECKLIST.md)                                    | Carried-over work, open decisions and deferred ideas.                                                        | Across the full-app deliveries            |
-| [Meeting notes](meetings/2026-10-22.md), in `meetings/` | Discussion and task allocation. Carry confirmed decisions into the phase plan and task specs. Unresolved or conflicting notes remain questions. | Team coordination |
+### Which document owns each fact
+
+| Fact                              | Authoritative home                                                                                                                                                                                                                                                                |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Running the app                   | [Root README](../README.md)                                                                                                                                                                                                                                                        |
+| Documentation and branch rules    | This guide. [Spec rules](../specs/README.md), the [template](../specs/TEMPLATE.md) and [review rules](reviews/README.md) define formats, IDs and statuses                                                                                                                            |
+| Product scope                     | [Product](product/PRODUCT.md)                                                                                                                                                                                                                                                      |
+| Visual rules and screen structure | [Design](design/DESIGN.md), its [references](design/DESIGN_REFERENCES.md) and approved Figma sources                                                                                                                                                                                |
+| Owners and delivery gates         | The [Phase 01](planning/phase-01.md), [Phase 02](planning/phase-02.md) and [Phase 03](planning/phase-03.md) plans                                                                                                                                                                    |
+| Current behaviour and checks      | The implementing [spec](../specs/README.md), which may name an approved contract table instead of copying it                                                                                                                                                                       |
+| Proposals, outcomes and reasons   | The [review and decision register](reviews/README.md). Before an implementation spec exists, the approved review holds the feature contract                                                                                                                                        |
+| Task progress and evidence        | Work and Checks in the spec. The [phase overview](../specs/phase-02/README.md) mirrors Work states and summarises cross-spec dependencies. Input dependencies stay beside each Work task                                                                                                                                                |
+| Planned demo data                 | [Profiles](reviews/authentication-review.md#student-profiles), [booking owners](reviews/student-profile-review.md#sample-booking-owners), [courses](reviews/activity-search-review.md#d04) and [titles](reviews/sample-booking-titles-review.md#d05). Seed code owns implemented data |
+| Deferred and unassigned work      | [Full-project checklist](planning/FULL_PROJECT_CHECKLIST.md)                                                                                                                                                                                                                       |
+| Historical evidence               | [Meetings](meetings/2026-10-22.md), [Phase 01 specs](../specs/README.md#phase-01-subapp-1--basic-app), [accessibility](quality/phase-01/ACCESSIBILITY.md) and [usability findings](quality/phase-01/HEURISTIC_EVALUATION.md)                                                          |
+
+Each document needs a purpose, its phase and scope, and a short summary with direct links. Keep detailed rules and tables in their named home. Read that source before changing a summary.
+
+Link every new shared document from its parent guide or relevant index. Review filenames use `<topic>-review.md`.
+
+A new file or meeting note does not override a current contract. Change a settled rule through an explicit decision, identify what it replaces and update the affected spec and summaries in the same commit. Resolve conflicting claims before implementation. Preserve historical results with their source ref and milestone scope.
 
 ## How the phases are kept apart
 
-- **Phase 01 records the early milestone.** Clarify its labels when needed, but keep the original implementation scope, results and remaining checks intact.
-- **Phase 02 delivers the full MVC app.** Follow its allocation and final gate. Finishing a design/backend task does not finish the phase.
-- **Phase 03 delivers the React/API app.** Its scope is agreed. Detailed planning and implementation still need approval.
-- **Whole-project documents grow with the project.** They are updated in every phase.
-- **The checklist connects the phases.** Items link to the new phase's spec when picked up; completion remains unticked until the work is verified.
-- **Personal notes** (`my-*.md`) stay on each member's machine and are not in Git.
-- **Shared docs describe the project.** Keep personal workflow, checkout state and uncommitted-work details in personal notes.
+- Phase 01 records the early milestone. Clarify its labels when needed, but keep the original implementation scope, results and remaining checks intact.
+- Phase 02 delivers the full MVC app.
+- Phase 03 delivers the React/API app. Its scope is agreed. Detailed planning and implementation still need approval.
+- Whole-project documents grow with the project. They are updated in every phase.
+- The checklist connects the phases. Items link to the new phase's spec when picked up; completion remains unticked until the work is verified.
+- Personal notes (`my-*.md`) stay on each member's machine and are not in Git.
+- Shared docs describe the project. Keep personal workflow, checkout state and uncommitted-work details in personal notes.
 
 ## Branches
 
@@ -58,16 +63,17 @@ Use `main` for integration and a focused branch for related work. Allocation and
 
 Use `<type>/<short-topic>`:
 
-| Type         | Use                                       | Example                      |
-| ------------ | ----------------------------------------- | ---------------------------- |
-| `feature/` | New app functionality                     | `feature/booking-chat`     |
-| `fix/`     | Bug fixes                                 | `fix/booking-overlap`      |
-| `docs/`    | Documentation changes                     | `docs/phase-scope`         |
+| Type         | Use                                       | Example                        |
+| ------------ | ----------------------------------------- | ------------------------------ |
+| `feature/` | New app functionality                     | `feature/booking-chat`       |
+| `fix/`     | Bug fixes                                 | `fix/booking-overlap`        |
+| `docs/`    | Documentation changes                     | `docs/phase-scope`           |
 | `chore/`   | Tooling, setup and workspace housekeeping | `chore/project-organisation` |
 
 - Use lowercase words separated by hyphens. Keep one slash between the type and topic.
 - Name the task, not the person/tool. Add `mvc`, `react` or `api` only to avoid ambiguity.
 - Use a new branch for unrelated work.
+- Figma-only work stays in Figma. Commit its spec/status updates on a `docs/` branch. Use `feature/` branches for app implementation.
 - Reserve the bare type names. A branch named `docs` blocks `docs/<topic>` in the same local or remote namespace.
 - Start from updated `main`. Check local/remote names before creating or renaming branches, without overwriting existing work.
 - Keep existing names while their work is active. Renaming or removing published branches needs coordination with their owner.
@@ -88,38 +94,41 @@ git branch -r
 
 #### Integration
 
-| Branch | Purpose | State |
-| --- | --- | --- |
+| Branch   | Purpose                    | State                                                         |
+| -------- | -------------------------- | ------------------------------------------------------------- |
 | `main` | Shared integration branch. | Default branch. Receives reviewed work through pull requests. |
 
 #### Features (`feature/`)
 
-| Branch | Purpose | State |
-| --- | --- | --- |
-| None | — | No listed task branches. |
+| Branch                              | Purpose                                                                                                | State                                                                                                                                         |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `feature/auth-design`             | Earlier working branch for auth-design documentation.                                                  | Inactive and unpublished, with no unique commits. Documentation continues on `docs/phase-02-planning`.                                      |
+| `feature/student-profile-backend` | Student/Identity storage foundation under spec 06, contributed by @Tara.                               | Included in shared `main` at `4e5db12`. Build and manual fresh/upgrade database checks pass. Remaining profile work continues separately. |
+| `feature/account-backend`         | Account operations, sessions and demo seeding (spec 05), plus Student creation for registration (spec 06), owned by @Tammzz. | Planned. Not created. Uses Student storage from spec 06.                                                                                      |
+| `feature/auth-mvc`                | Approved auth views/controllers under spec 05, owned by @Tammzz.                                       | Planned. Not created. Auth wireframes approved. Requires the relevant backend operations.                                                     |
 
 #### Fixes (`fix/`)
 
-| Branch | Purpose | State |
-| --- | --- | --- |
-| None | — | No listed task branches. |
+| Branch | Purpose | State                    |
+| ------ | ------- | ------------------------ |
+| None   | —      | No listed task branches. |
 
 #### Documentation (`docs/`)
 
-| Branch | Purpose | State |
-| --- | --- | --- |
-| `docs/phase-02-planning` | Phase 02 plan, allocation, task specs and auth review, plus the Phase 03 outline. | Planning merged to `main` at `977629e`. Implementation and unresolved decisions remain in the task specs. |
+| Branch                     | Purpose                                                                                    | State                                                                                                                                     |
+| -------------------------- | ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `docs/phase-02-planning` | Phase plans, spec/review conventions and task references. | Initial planning merged at `977629e`. Continued documentation uses shared `main` at `4e5db12`. These updates are not yet published. |
 
 #### Housekeeping (`chore/`)
 
-| Branch | Purpose | State |
-| --- | --- | --- |
-| `chore/project-organisation` | Documentation layout, spec template, branch conventions and Figma workspace organisation. | Repository organisation merged to `main` via `eeea5ef`. Figma organisation implemented. Independent review and integration of its documentation update remain pending. |
+| Branch                         | Purpose                                                                                   | State                                                                                                                                                              |
+| ------------------------------ | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `chore/project-organisation` | Documentation layout, spec template, branch conventions and Figma workspace organisation. | Repository organisation merged via `eeea5ef`. Figma organisation and documentation merged to `main` at `2f22177`. |
 
 #### Legacy names
 
 These branches predate the naming convention. Keep their names while the work is active unless a rename is agreed with the owner.
 
-| Branch | Purpose | State |
-| --- | --- | --- |
+| Branch                            | Purpose                                       | State                                                           |
+| --------------------------------- | --------------------------------------------- | --------------------------------------------------------------- |
 | `participants-students-message` | Draft message and booking-participant models. | Unmerged. Waiting for Student integration and agreed contracts. |

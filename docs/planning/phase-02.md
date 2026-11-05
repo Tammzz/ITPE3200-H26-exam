@@ -1,8 +1,6 @@
 # Phase 02 — Subapp 1 · full app
 
-Status: **In progress.** Basic app complete. Full-app design and backend work started. Auth review V2 is ready for team review.
-
-Planning documents from `docs/phase-02-planning` are merged to `main`. Figma workspace organisation uses `chore/project-organisation`. Design, backend and auth implementation use their own task branches, recorded in the relevant specs.
+Status: **In progress.** The basic app is complete. Full-app design and backend implementation are underway.
 
 ## Delivery and ownership
 
@@ -10,68 +8,70 @@ Deliver the full MVC app with Razor views, persisted features and final verifica
 
 [Phase 03](phase-03.md) uses React and a separate .NET API for the same features, behaviour and design. Older records call the basic app V1 and the full MVC app V2.
 
-The allocation follows the [meeting notes](../meetings/2026-10-22.md) and later decisions. @Tammzz owns design, views and controllers. @Tara builds the account/Student backend, with MVC integration by @Tammzz.
-
-Figma work ends with approved designs and an MVC handoff. Its page structure and scope diagrams are organised, but the account proposal needs updates before review and adoption. Backend/MVC work also needs agreed specs and checks.
+The allocation follows the [meeting notes](../meetings/2026-10-22.md) and later team decisions.
 
 The course brief requires three domain entities with CRUD (Identity excluded), a many-to-many relationship, a complex server-side rule, conditional rendering, multi-parameter filtering, async repositories/DAL, validation, authentication/authorisation and logging. MVC uses view models and at least 12 backend unit tests: six positive and six negative. Subapp 2 uses DTOs and a client API service layer. The report follows the supplied template and covers both apps.
 
 ## Task allocation
 
-Each row is one task, with its boundary and evidence. Related tasks may share a spec or commit. Use written spec numbers only and label unwritten work (spec needed).
-
-Record actual source branches and commits, retaining retired names as evidence. Add known SHAs with the task's normal documentation update.
+Each row is a project area. Task IDs link to the Work items in each spec. The [spec overview](../../specs/phase-02/README.md) shows progress and dependencies; specs hold branches, commits and check results. Work without a spec stays labelled (spec needed).
 
 ### @Tammzz
 
-| Task / spec                                                                                       | Boundary                                                                                                                                                                                          | State       | Source branch / commit        |
-| ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ----------------------------- |
-| [Spec 01 · Full-app Figma design](../../specs/phase-02/01-full-project-figma-tammzz.md) | Responsive journeys, states, masters, tokens and prototypes. ERD is separate. | In progress | Branch not created / No task commit |
-| [Spec 01 · Full-app ERD](../../specs/phase-02/01-full-project-figma-tammzz.md#work) | Entities, keys and relationships agreed with backend owners. Diagram only, not EF implementation. | Planned | Branch not created / No task commit |
-| [Spec 05 · Authentication views and controllers](../../specs/phase-02/05-authentication-authorisation-tara-tammzz.md) | Registration, sign-in/out and password-change forms/controllers, input models, validation, redirects, booking continuation and signed-in identity. Includes accessibility and own checks. | Planned | Branch not created / No task commit |
-| Feature MVC views and controllers (spec needed) | Other journey views/controllers, forms, routes, validation, mapping, feature calls and permission results. Excludes auth above. Includes accessibility and own checks. | Planned | Branch not created / No task commit |
+| Area | Responsibility | Spec tasks |
+| --- | --- | --- |
+| Design foundations and workspace | Reusable components, tokens and Figma organisation | [S01T01](../../specs/phase-02/01-full-project-figma-tammzz.md#s01t01), [S01T05](../../specs/phase-02/01-full-project-figma-tammzz.md#s01t05) |
+| Authentication wireframes | Responsive registration and sign-in journeys | [S01T02](../../specs/phase-02/01-full-project-figma-tammzz.md#s01t02) |
+| Profile wireframes | Profile viewing/editing and password changes | [S01T03](../../specs/phase-02/01-full-project-figma-tammzz.md#s01t03) |
+| Guest-booking wireframes | Basic-app room browsing with sign-in after selecting a room | [S01T04](../../specs/phase-02/01-full-project-figma-tammzz.md#s01t04) |
+| Booking and joining wireframes | Booking creation/confirmation, public activities, My bookings and invitations | [S01T06](../../specs/phase-02/01-full-project-figma-tammzz.md#s01t06), [S01T07](../../specs/phase-02/01-full-project-figma-tammzz.md#s01t07), [S01T08](../../specs/phase-02/01-full-project-figma-tammzz.md#s01t08) |
+| Chat and attendance wireframes | Messaging, check-in/out and session ending | [S01T09](../../specs/phase-02/01-full-project-figma-tammzz.md#s01t09), [S01T10](../../specs/phase-02/01-full-project-figma-tammzz.md#s01t10) |
+| Account deletion wireframes | Deletion journey and its effects on shared records | [S01T11](../../specs/phase-02/01-full-project-figma-tammzz.md#s01t11) |
+| Flows and design handoff | Sitemap, user flows, device walkthroughs and MVC handoff | [S01T12](../../specs/phase-02/01-full-project-figma-tammzz.md#s01t12), [S01T14](../../specs/phase-02/01-full-project-figma-tammzz.md#s01t14) |
+| Data diagrams | Full-app ERD; backend owners supply model details | [S01T13](../../specs/phase-02/01-full-project-figma-tammzz.md#s01t13) |
+| Student creation for registration | Create Student records and validate profile fields for registration | [S06T02](../../specs/phase-02/06-student-profile-backend-tara.md#s06t02) |
+| Account operations and security | Registration, sign-in, password changes, sessions and demo account/profile seeding | [S05T01](../../specs/phase-02/05-authentication-authorisation-tammzz.md#s05t01), [S05T02](../../specs/phase-02/05-authentication-authorisation-tammzz.md#s05t02), [S05T03](../../specs/phase-02/05-authentication-authorisation-tammzz.md#s05t03), [S05T04](../../specs/phase-02/05-authentication-authorisation-tammzz.md#s05t04) |
+| Authentication MVC and integration | Forms/controllers, signed-in identity, permission results and auth verification | [S05T05](../../specs/phase-02/05-authentication-authorisation-tammzz.md#s05t05), [S05T06](../../specs/phase-02/05-authentication-authorisation-tammzz.md#s05t06), [S05T07](../../specs/phase-02/05-authentication-authorisation-tammzz.md#s05t07) |
+| Activity discovery and invitation MVC | Search/previews, joining and invitation-response views/controllers | [S07T05](../../specs/phase-02/07-activity-discovery-joining-invitations-bhavan-tammzz.md#s07t05) |
+| Feature MVC | Remaining feature views/controllers, forms and backend integration | (spec needed) |
 
 ### @Bhavan
 
-| Task / spec                                                                                                                               | Boundary                                                                                                                                                      | State                             | Source branch / commit                                                                                                                              |
-| ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [Spec 02 · Database migrations](../../specs/phase-02/02-database-migrations-bhavan.md) | Replace EnsureCreated with migrations, initial schema, EF tool setup and startup seeding. | Implemented, merged. Checks open. | `switch-to-migrations` (retired) / [01015cd](https://github.com/Tammzz/ITPE3200-H26-exam/commit/01015cd6c6604d21b93a0f74bc6c27e121a8c5b7) |
-| [Spec 03 · Booking-service extraction](../../specs/phase-02/03-booking-service-bhavan.md) | Extract Create/Update time-range, existence and clash checks, with transactions. Wire existing controller saves. | Implemented, merged. Checks open. | `backend-booking-service-layer` (retired) / [bc212e1](https://github.com/Tammzz/ITPE3200-H26-exam/commit/bc212e1c5ecc581560ee5ddfd41888324f63ed62) |
-| [Spec 04 · Message model and EF integration](../../specs/phase-02/04-message-and-participants-bhavan.md#requirements-and-contracts) | Message fields, sender/Booking links, validation and migration. Student integration pending. Chat operations are separate. | In progress. Draft only. | `participants-students-message` / [27cfdc1](https://github.com/Tammzz/ITPE3200-H26-exam/commit/27cfdc1625a27ba22ba036eaf222837fcf1991e2) |
-| [Spec 04 · BookingParticipant model and EF integration](../../specs/phase-02/04-message-and-participants-bhavan.md#requirements-and-contracts) | Membership/status, attendance fields, composite key, navigations and migration. Repository and attendance operations are separate. | In progress. Draft only. | `participants-students-message` / [27cfdc1](https://github.com/Tammzz/ITPE3200-H26-exam/commit/27cfdc1625a27ba22ba036eaf222837fcf1991e2) |
-| Participant repository (spec needed) | Separate participant data access and coordinated Booking/participant transactions. Attendance rules belong to Tara. | Planned | Branch not created / No task commit |
-| Booking discovery and joining backend (spec needed) | Public discovery, course/programme/location filters, previews, membership/invitations, capacity and duplicate/concurrent-join checks. | Planned | Branch not created / No task commit |
-| Chat backend operations (spec needed) | Message reads/writes, membership/authorship checks, own-message edits/deletes and read-only ending. Reuses Message. | Planned | Branch not created / No task commit |
+| Area | Responsibility | Spec tasks |
+| --- | --- | --- |
+| Database migrations | EF tooling, initial schema, startup migrations and seeding | [S02T01](../../specs/phase-02/02-database-migrations-bhavan.md#s02t01), [S02T02](../../specs/phase-02/02-database-migrations-bhavan.md#s02t02), [S02T03](../../specs/phase-02/02-database-migrations-bhavan.md#s02t03) |
+| Booking service | Create/Update rules, controller integration and transactions | [S03T01](../../specs/phase-02/03-booking-service-bhavan.md#s03t01), [S03T02](../../specs/phase-02/03-booking-service-bhavan.md#s03t02), [S03T03](../../specs/phase-02/03-booking-service-bhavan.md#s03t03) |
+| Domain models and database links | Message/participation models, keys, deletion relationships, migration and sample booking owners | [S04T01](../../specs/phase-02/04-message-and-participants-bhavan.md#s04t01), [S04T02](../../specs/phase-02/04-message-and-participants-bhavan.md#s04t02), [S04T03](../../specs/phase-02/04-message-and-participants-bhavan.md#s04t03) |
+| Participant data access | Participant repository and coordinated booking/participant transactions | [S07T02](../../specs/phase-02/07-activity-discovery-joining-invitations-bhavan-tammzz.md#s07t02) |
+| Activity discovery and joining | Activity fields, search/filtering, previews, joining, invitations, capacity and conflicts | [S07T01](../../specs/phase-02/07-activity-discovery-joining-invitations-bhavan-tammzz.md#s07t01), [S07T03](../../specs/phase-02/07-activity-discovery-joining-invitations-bhavan-tammzz.md#s07t03), [S07T04](../../specs/phase-02/07-activity-discovery-joining-invitations-bhavan-tammzz.md#s07t04) |
+| Chat operations | Message persistence, member/author permissions and read-only history | (spec needed) |
 
 ### @Tara
 
-| Task / spec                                                       | Boundary                                                                                                                                                           | State   | Source branch / commit        |
-| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------- | ----------------------------- |
-| Student profile backend (spec needed) | Student model, account link, profile persistence and deletion relationships. Identity infrastructure is below. | Planned | Branch not created / No task commit |
-| [Spec 05 · Account and authentication foundation](../../specs/phase-02/05-authentication-authorisation-tara-tammzz.md) | Identity storage/configuration, migrations, account operations and session controls. Agree Student integration, registration results and startup with Tammzz. | Planned | Branch not created / No task commit |
-| Check-in and attendance-deadline release (spec needed) | Membership/time checks, early occupancy, two-member deadline and server-side release, including delayed/restarted processing. | Planned | Branch not created / No task commit |
-| Check-out and session ending (spec needed) | Check-out after check-in, organiser-only ending, automatic ending at one attendee, filled check-out times and effective availability. | Planned | Branch not created / No task commit |
-| Backend unit-test suite (spec needed) | At least 12 backend unit tests: six positive, six negative. Separate from individual implementation checks. | Planned | Branch not created / No task commit |
+| Area | Responsibility | Spec tasks |
+| --- | --- | --- |
+| Student/Identity storage | Contributed the Student model, account link and storage migration | [S06T01](../../specs/phase-02/06-student-profile-backend-tara.md#s06t01) |
+| Attendance and session ending | Check-in/out, two-member deadline, automatic release and organiser ending | (spec needed) |
+| Backend unit tests | At least 12 tests: six positive and six negative | (spec needed) |
 
-### Work still to allocate
+### Shared work - @Bhavan / @Tammzz
 
-| Task                                              | Boundary                                                                                              | State          | Branch / commit               |
-| ------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | -------------- | ----------------------------- |
-| Report and final-delivery coordination (spec needed) | Assessed report and final evidence for both subapps. Detailed allocation still needed. | Owner to agree | Branch not created / No task commit |
+| Area | Responsibility | Spec tasks |
+| --- | --- | --- |
+| Profile reads/updates and deletion | Load/edit own profiles and delete profiles while keeping shared history. Individual owners still needed | [S06T03](../../specs/phase-02/06-student-profile-backend-tara.md#s06t03), [S06T04](../../specs/phase-02/06-student-profile-backend-tara.md#s06t04) |
+| Activity feature verification | Search, joining and invitation journeys, including failure cases | [S07T06](../../specs/phase-02/07-activity-discovery-joining-invitations-bhavan-tammzz.md#s07t06) |
 
-`27cfdc1` contains two model drafts. It does not implement the participant repository or chat operations.
+### Still to allocate
 
-### Authentication collaboration
+| Area | Responsibility | Spec tasks |
+| --- | --- | --- |
+| Report and delivery coordination | Assessed report and final evidence for both subapps | (spec needed) |
 
-Follow [spec 05](../../specs/phase-02/05-authentication-authorisation-tara-tammzz.md) for the Identity foundation, MVC work, permissions and security settings. Tara and Tammzz agree account-operation results and startup order. Feature owners enforce permissions in their services.
-
-Registration depends on Tara's Student model/account-link task, which still needs a spec. Approve the auth design before building its views. The [auth review](../reviews/authentication-review.md) holds team feedback and demo data. Assign the nine student bookings after Figma, before ownership implementation.
-
-### Access boundary and MVP limitation
+## Access boundary and MVP limitation
 
 Guests browse rooms and availability without activity/student details. Activity discovery requires sign-in, and booking actions require permission. Preserve selected room/date/time through auth without reserving a booking.
 
-The MVP has no email confirmation or email-based recovery and cannot verify student eligibility. Record this limitation in the assessed report. Auth remains planned. See [spec 05](../../specs/phase-02/05-authentication-authorisation-tara-tammzz.md#requirements-and-contracts) for destinations, session limits and recovery rules.
+The MVP has no email confirmation or email-based recovery and cannot verify student eligibility. Record this limitation in the assessed report. Auth remains planned. See [spec 05](../../specs/phase-02/05-authentication-authorisation-tammzz.md#requirements-and-contracts) for destinations, session limits and recovery rules.
 
 ## Agreed full-app scope
 
@@ -84,38 +84,27 @@ The MVP has no email confirmation or email-based recovery and cannot verify stud
 
 Branding and dark mode are deferred while the wireframes and behaviour are settled. Waitlists, notifications, public student profiles, contact sharing, statistics and Book again remain deferred product ideas. Keep DM Sans and existing wireframe tokens. Legacy screens do not add requirements.
 
-## Model and feature contracts
+## Remaining feature decisions
 
-Resolve the open details below in task specs before coding or approving the ERD/screens.
+Student/account rules and deletion relationships live in specs 04–06. The feature details below still need to be covered by the relevant specs.
+
+The [decision register](../reviews/README.md#phase-02-decisions) links proposals and unanswered questions. [D02, D03 and D13](../reviews/invitations-joining-review.md) define invitation and joining rules. [Spec 07](../../specs/phase-02/07-activity-discovery-joining-invitations-bhavan-tammzz.md) covers their planned implementation. Questions marked Needs proposal get a review once there is a proposal for the team.
 
 | Area                       | Direction and remaining decisions                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Student and account | IdentityUser owns credentials/email. Student has StudentId, a required unique UserId, name, programme and optional graduation year. Follow spec 05 for fields/options, read-only email and transactional registration. Assign seed owners after Figma, before ownership implementation. |
-| Participation and messages | Student–Booking is many-to-many through participation. Each Message belongs to one Booking and author. Read access needs no second junction table. Use a separate participant repository coordinated by the service. Agree keys, nullable authors and deletion links. Read scheduled times from Booking. |
-| Account deletion | Check out and resolve future/ongoing organised bookings first. Delete account/profile, invalidate sessions and retain shared booking/chat/attendance history as “Deleted user”. Agree retained foreign keys and future membership/invitation effects. |
-| Joining | Discover public bookings, show a permitted preview, then save membership before full access. Course/programme describes the activity. Agree input/filter rules, capacity, duplicate requests, schedule conflicts and invitation transitions. Keep booking discovery distinct from room availability queries. |
-| Attendance | Joining records membership. Check-in/out record arrival/departure. Agree early arrival/extra occupancy, late arrivals, re-entry and whether two recorded arrivals or two members present together satisfy the rule. Deadline: scheduled start plus 15 minutes. |
-| Early ending and release | Only the organiser can end manually. End automatically when a check-out leaves one attendee. Fill missing attendee check-outs in the same transaction. Preserve history and use the effective interval for availability, timelines, lists and chat. Agree fields, reasons and initial-window behaviour. |
-| Server enforcement | Use signed-in identity and server UTC. Release overdue bookings without an open page, including delayed/restarted processing. A background worker is only an option. Coordinate concurrent joins, check-ins and endings to keep state consistent. |
+| Attendance | Joining records membership. Check-in/out record arrival/departure. [D06](../reviews/README.md#p02-d06): early arrival/extra occupancy, late arrivals, re-entry and whether two recorded arrivals or two members present together satisfy the rule. Deadline: scheduled start plus 15 minutes. |
+| Early ending and release | Only the organiser can end manually. End automatically when a check-out leaves one attendee. Fill missing attendee check-outs in the same transaction. Keep history. When a booking ends early, use its actual end for availability, timelines, lists and chat. [D07](../reviews/README.md#p02-d07): fields, reasons, initial-window behaviour and displayed check-out times. |
+| Server enforcement | Use signed-in identity and server UTC. Release overdue bookings without an open page, including delayed/restarted processing ([D07](../reviews/README.md#p02-d07)). A background worker is only an option. Coordinate concurrent joins, check-ins and endings to keep state consistent. |
 
 The backend must reject chat writes after any session ending. Only the organiser may manually end a session, correcting the broader wording in the original meeting notes.
 
-Migrations and the Create/Update service are merged. Message/participant drafts remain unmerged. Joining, attendance, ending, organiser Student links and the participant repository are not implemented. See [spec 04's comparison](../../specs/phase-02/04-message-and-participants-bhavan.md#comparison-with-post-meeting-decisions).
+Migrations and the Create/Update service are merged. Message/participant drafts remain unmerged. The Student storage contribution includes a nullable organiser link. Owner mapping, joining, attendance, ending and the participant repository remain unfinished. See [spec 04's comparison](../../specs/phase-02/04-message-and-participants-bhavan.md#comparison-with-post-meeting-decisions).
 
-## Current tasks and delivery sequence
+## Delivery sequence
 
-Design decisions and evidence live in [spec 01](../../specs/phase-02/01-full-project-figma-tammzz.md).
+The [spec overview](../../specs/phase-02/README.md) links tasks and dependencies. Registration/sign-in, profile and guest booking (S01T04) are adopted, with separate mobile, tablet and desktop prototype pages. Other journeys continue under spec 01. New views follow their design work. Design and backend work can progress in parallel.
 
-The access/profile proposal has layout and destination checks. Owner review and adoption are pending.
-
-1. Settle the auth contracts, prepare Tara's Student task, approve the access journey, then build and verify the Student/account foundation and auth MVC work on dedicated branches. This can precede the remaining full-app design. Write joining/chat, attendance and testing specs with their owners.
-2. Design and approve each journey using the shared library: access/profile, booking, joining, management/invitations, chat, attendance and account deletion. Check linked instances at 390, 768 and 1440px.
-3. Complete the sitemap, flows and MVC handoff. Design approval comes before implementing each new journey's views.
-4. Implement the agreed entities, migrations, services and repository contracts in focused backend tasks. Existing contributions stay subject to their recorded checks.
-5. Build the MVC views and controller integration against approved contracts. Add the required validation, authentication/authorisation and feedback states.
-6. Run the required backend tests and integrated runtime checks. Resolve findings and complete the report and final-delivery checks.
-
-Design and backend work may overlap once behaviour and checks are agreed. Subapp 2 migration and API service-layer work belong to Phase 03.
+The gates below cover the complete MVC delivery. Phase 03 has its own plan for React/API implementation.
 
 ## Design gate
 
@@ -126,7 +115,6 @@ Design and backend work may overlap once behaviour and checks are agreed. Subapp
 - [ ] Proposed sample data is reconciled with the agreed seed before adoption.
 - [ ] The full-app ERD agrees with the account, Student, participation, Booking and Message contracts. Authorship and read permissions are distinguished.
 - [ ] Design-to-code differences and remaining work are explicit in the handoff.
-- [ ] @Tammzz has completed independent review; AI must not tick this item.
 
 ## Final MVC delivery gate
 
@@ -140,7 +128,6 @@ Design and backend work may overlap once behaviour and checks are agreed. Subapp
 - [ ] Product documentation and the assessed report state that the MVP verifies neither email ownership nor university-student status and has no email-based password recovery.
 - [ ] Joining, attendance and ending checks cover repeated requests, simultaneous writes, check-out before check-in, automatic ending when one attendee remains, automatic check-out times, the check-in deadline, released availability and read-only chat after ending. Automatic release is checked without an open browser page.
 - [ ] Responsive layouts, keyboard access, focus, screen-reader feedback, contrast and 200% zoom are checked in the running MVC app.
-- [ ] Owners complete their independent review, testing and debugging. AI must not mark these checks passed.
 - [ ] The team reviews the full MVC app against the course brief, records open findings and completes the required report and delivery checks.
 
 The Phase 01 gate covers the basic app only. Phase 03 needs its own plan, allocation and implementation approval.

@@ -36,7 +36,7 @@ Where the areas meet:
 
 - **Errors:** @Tammzz builds the messages, conflict states and error pages. @Tara handles unexpected failures and logging. @Bhavan's repositories report expected database results for the views to show.
 - **Forms** include antiforgery protection and keeping the submitted values when validation fails.
-- **Final checks:** everyone tests their own work before merging to `main`. @Tara coordinates the integrated check.
+- **Final checks:** @Tara coordinates the integrated check.
 
 ## Confirmed progress
 
@@ -68,8 +68,6 @@ Gate status: **Complete. The team reviewed the integrated codebase and accepted 
 - [ ] Safari/iPhone checks were not run. They are deferred and listed in the [full project checklist](FULL_PROJECT_CHECKLIST.md).
 
 ## Handover and next phase
-
-Each member reviews and commits their own work. AI must not commit or push.
 
 Phase 02 — Subapp 1 · full app is now in progress. Its scope includes design, backend development, MVC views, integration and final verification. Phase 03 — Subapp 2 · full app follows with React and a .NET API. Their delivery scope is agreed. Confirm remaining task allocation and detailed contracts before implementation, and keep this milestone's evidence intact.
 

@@ -1,4 +1,4 @@
-# Task 04 — QA & Reliability
+# Spec 04: QA & Reliability
 
 Owner: @Tara
 

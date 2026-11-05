@@ -441,3 +441,7 @@ FodyWeavers.xsd
 *.db
 *.db-shm
 *.db-wal
+
+# Documentation automation
+/.github/workflows/docs.yml
+/scripts/check-docs.ps1

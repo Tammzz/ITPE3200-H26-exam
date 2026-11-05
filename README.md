@@ -1,6 +1,6 @@
 # ITPE3200-H26-exam
 
-Team campus room-booking project. We are building the full MVC app from the basic app reviewed by the TAs. The code currently has the basic screens, EF migrations and a booking service.
+Team campus room-booking project. We are building the full MVC app from the basic app reviewed by the TAs. The code has basic screens, EF migrations, a booking service and Student/Identity storage.
 
 Start with the [documentation guide](docs/README.md), then read [Product](docs/product/PRODUCT.md), [Design](docs/design/DESIGN.md) and the [Phase 02 plan](docs/planning/phase-02.md). Personal notes stay local and Git-ignored.
 
@@ -34,7 +34,7 @@ See the [phase plan](docs/planning/phase-02.md), [Figma spec](specs/phase-02/01-
 
 [Migrations](specs/phase-02/02-database-migrations-bhavan.md) and the [booking service](specs/phase-02/03-booking-service-bhavan.md) are merged. [Message/participant models](specs/phase-02/04-message-and-participants-bhavan.md) remain on a draft branch. Their runtime checks and owner reviews are pending.
 
-[Auth](specs/phase-02/05-authentication-authorisation-tara-tammzz.md) is planned, not implemented. Guests will browse rooms and availability. Activity discovery requires sign-in, and booking actions require permission. The MVP has no email verification or email-based recovery and cannot verify student eligibility. See the [identity limitation](docs/product/PRODUCT.md#access-and-mvp-identity-limitation).
+[Auth](specs/phase-02/05-authentication-authorisation-tammzz.md) is planned, not implemented. Guests will browse rooms and availability. Activity discovery requires sign-in, and booking actions require permission. The MVP has no email verification or email-based recovery and cannot verify student eligibility. See the [identity limitation](docs/product/PRODUCT.md#access-and-mvp-identity-limitation).
 
 ## Run Subapp 1
 
@@ -57,7 +57,7 @@ For HTTPS, run `dotnet dev-certs https --trust` once and start with `dotnet run 
 SQLite, in `Subapp-1/BookingRoom.db` (Git-ignored, with its `-shm` and `-wal` files).
 - **Startup:** `Database.Migrate()` applies pending migrations. `DBInit` seeds sample data only when there are no rooms. Existing changes are kept.
 - **Sample data:** five rooms on Willow Campus, four bookings for the demo student (Miya Cruz), five for other students and three campus blocks. Details in [spec 02](specs/phase-01/02-backend-bhavan-tammzz.md#sample-data).
-- **No accounts:** All new bookings are made in the demo student's name (`Helpers/DemoStudent.cs`).
+- **Accounts:** Identity/Student storage exists, but registration and sign-in are not implemented. New bookings still use the demo student's name (`Helpers/DemoStudent.cs`).
 - **Times** are stored in UTC and shown in campus time (Europe/Oslo). Bookings start and end on :00 or :30.
 
 **Reset disposable sample data:** use this only to refresh demo dates/data or replace an old `EnsureCreated()` database whose data is no longer needed. Back up any bookings you want to keep. Normal pulls and schema updates use migrations, not a reset.
@@ -87,7 +87,7 @@ dotnet run --no-launch-profile -- --urls http://127.0.0.1:5266 --ConnectionStrin
 | Folder in `Subapp-1/` | Holds |
 | --- | --- |
 | `Controllers` | MVC actions |
-| `Models` | Room, Booking and BookingType |
+| `Models` | Room, Booking, Student and BookingType |
 | `ViewModels` | Input and display models for the views |
 | `Views` | Razor views, the shared layout and partials |
 | `DAL` | Database context, sample data (`DBInit`) and repositories |
@@ -111,12 +111,12 @@ Tailwind CSS v4 with the standalone CLI (no Node install). DM Sans is self-hoste
 ## Figma pages
 
 - [Shared · Design system & components](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=286-5113): tokens, typography, icons and approved reusable controls. Unvetted components stay on Explorations.
-- Full app, shared by Phase 02 MVC and Phase 03 React/API: [screen masters](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=1247-27675), [documentation and project guide](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=286-5112), [sitemap](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=23-185) and [mobile walkthrough](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=106-2001). The walkthrough still contains legacy 408px examples. Tablet/desktop walkthrough pages follow approved journeys.
+- Full app, shared by Phase 02 MVC and Phase 03 React/API: [screen masters](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=1247-27675), [documentation and project guide](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=286-5112) and [sitemap](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=23-185). The [mobile](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=106-2001), [tablet](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=1412-40005) and [desktop](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=1412-40006) prototype pages contain the adopted registration/sign-in, profile and guest-booking journeys. The [legacy 408px walkthrough](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=1412-40004) is archived on Explorations.
 - [Explorations · Proposals & archive](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=1254-16969): proposals, draft source components, review notes and prototypes stay here until vetted. Now contains active work, Parked is added when needed, and Archive keeps recorded decisions and historical references. Move sources to master/shared component pages only after explicit approval.
 - Basic app (Phase 01): [screen masters](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=1247-27674), [documentation and ERD](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=0-1), and [mobile](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=211-4918), [tablet](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=876-45862) and [desktop](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=459-1909) walkthroughs. Former canvas state specimens are retained beside the walkthroughs pending duplicate cleanup.
 
-Use Present on a walkthrough page to run its prototype (they're interactive).
+Use Present on a device page and choose a journey to run its prototype.
 
 ## Collaboration
 
-Use focused branches and pull requests, following the [branch guide](docs/README.md#branches). Each member reviews and commits their own work within their allocation.
+Use focused branches and pull requests, following the [branch guide](docs/README.md#branches).

@@ -10,26 +10,25 @@ Use the [documentation guide](../README.md) for phase boundaries and link picked
 
 ## Course topics carried over from the basic app
 
-- [ ] **Authentication and authorisation.** @Tammzz owns auth views/controllers under spec 05, separately from general feature MVC work, which still needs a spec. Use Identity with cookies. Replace the demo student in `Helpers/DemoStudent.cs` and the ownership check in `BookingsController.FindOwnBooking` with signed-in identity and resource permissions. Feature owners enforce permissions in their backend operations. Source: [auth spec](../../specs/phase-02/05-authentication-authorisation-tara-tammzz.md).
-- [ ] **Student and account backend.** @Tara owns the model, relationships, persistence configuration and migrations. Bookings then relate to a student/account rather than a display name. Agree the account-operation contract with @Tammzz before integration. Source: [Phase 02 authentication collaboration](phase-02.md#authentication-collaboration).
-- [ ] Implement the [auth baseline](../reviews/authentication-review.md). Choose the password list, settle account-operation/deletion links and assign the nine student seed bookings after Figma, before ownership implementation. The fields, destinations, request limits and deletion policy are agreed. Runtime checks and owner review remain pending.
+- **Accounts and profiles:** specs 04–06 in the [Phase 02 overview](../../specs/phase-02/README.md) track implementation. [D01](../reviews/authentication-review.md#d01) defines duplicate-email feedback.
 - [ ] **Client-side validation** on the booking forms. Owner: @Tammzz. The script files are already in `wwwroot/lib`. Two things to solve when it is added: the back buttons on Add booking details sit outside the form, so the validator would block them on an empty title; and the field template's message id is the same id the validator creates. Source: [spec 04](../../specs/phase-01/04-qa-reliability-tara.md), [phase 01, Delivery requirements](phase-01.md#delivery-requirements).
 - [ ] **Tests.** @Tara owns at least 12 backend unit tests: six positive, six negative. Task specs define integration checks. `BookingTimeValidator`, `RoomSearchBuilder` and `ReturnAddress` accept "now" for testing. Controller tests need `Url`, `TempData` and clock setup. Tests were outside Phase 01 only.
 
 ## Product features carried forward from the basic app
 
-- [ ] Joining, invitations, attendance and chat: see the [design spec](../../specs/phase-02/01-full-project-figma-tammzz.md). [Model drafts](../../specs/phase-02/04-message-and-participants-bhavan.md) await Student integration. The features are not implemented. Notifications remain deferred.
+- [ ] Joining, invitations, attendance and chat: [spec 07](../../specs/phase-02/07-activity-discovery-joining-invitations-bhavan-tammzz.md) covers discovery, joining and invitations. [Spec 04](../../specs/phase-02/04-message-and-participants-bhavan.md) covers model integration. Attendance and chat still need specs. These features are not implemented.
 - [ ] Attendance/ending backend: @Tara implements check-out after check-in, automatic ending when the second-last attendee checks out, and automatic check-out times at session end. Coordinate these writes with the separate participant repository and booking persistence. Define the initial check-in-window edge cases first. The existing draft fields do not implement these rules.
-- Deferred: management features are excluded from the agreed student-only design. Rooms remain campus data.
-- [ ] Shared full-app Figma design: started. Structural audit recorded in the [Phase 02 spec](../../specs/phase-02/01-full-project-figma-tammzz.md). Screen redesign and approval remain outstanding.
+- Rejected: admin and room-management features are outside the [student-only product scope](../product/PRODUCT.md#purpose-and-users). Rooms remain campus data.
+- [ ] Shared full-app Figma design: started. Structural audit recorded in the [Phase 02 spec](../../specs/phase-02/01-full-project-figma-tammzz.md). Auth wireframes are complete; the remaining journeys are in the spec overview.
 - [ ] Full-app ERD: @Tammzz updates the diagrams after agreeing account, Student, participation, Booking and Message relationships with the backend owners.
-- [ ] Own profile and account/profile deletion: in design scope. Check-out first and retained “Deleted user” history are agreed. Retained database links, future membership/invitation effects and Student CRUD coverage need backend confirmation.
-- [ ] Guest room browsing and signed-in activity discovery: enforce the [agreed access boundary](../../specs/phase-02/05-authentication-authorisation-tara-tammzz.md#requirements-and-contracts). Preserve room/date/time selections through authentication without reserving a booking, then recheck availability at confirmation.
+- [ ] Own profile and account/profile deletion: implement [spec 06](../../specs/phase-02/06-student-profile-backend-tara.md). Profile viewing/editing designs are adopted. Deletion design and persistence checks remain pending.
+- [ ] Guest room browsing and signed-in activity discovery: enforce the [access boundary](../../specs/phase-02/05-authentication-authorisation-tammzz.md#requirements-and-contracts). Preserve room/date/time selections through authentication without reserving a booking, then recheck availability at confirmation.
 - Deferred: waitlists, public profiles, contact sharing, statistics and Book again.
-- Proposals only: a guest landing page and login-expiry dialog. Login lasts eight hours without an inactivity timeout. Login/registration opens Dashboard unless continuing a booking; logout opens Book a room.
+- Deferred: a guest landing page and login-expiry dialog. Revisit after the core journeys are implemented; the [auth review](../reviews/authentication-review.md#deferred-ideas) holds the proposals. Session and destination rules belong to [spec 05](../../specs/phase-02/05-authentication-authorisation-tammzz.md).
 
 ## Design
 
+- Deferred: reservation limits and organiser transfer seen in legacy Figma examples. Revisit only after the core booking and attendance rules are implemented. They are not current requirements
 - [ ] **Branding pass:** final colours and type. The basic app uses grayscale wireframe colours, currently reused in the full-app design. Branding remains deferred while behaviour is settled. Source: [DESIGN.md](../design/DESIGN.md).
 - [ ] **Dark mode.** Explore after light-mode branding. Needs dark colour tokens, measured text/control/status/focus contrast, dark floor plans in `wwwroot/maps`, and a toggle with agreed placement and saved preference. Owner: @Tammzz.
 
@@ -41,12 +40,14 @@ Use the [documentation guide](../README.md) for phase boundaries and link picked
 
 ## Open questions and known limits
 
-- **MVP identity limitation:** no real email delivery, email confirmation or email-based password recovery. Registration does not verify email ownership or university-student status. This scope decision is agreed, not an implementation result.
-- [ ] Include the identity limitation in the assessed report and verify that the implemented account journey matches the [auth spec](../../specs/phase-02/05-authentication-authorisation-tara-tammzz.md).
+Open questions use the IDs in the [decision guide](../reviews/README.md). Prepare proposals there before changing the affected requirements.
 
-- [ ] Should the My bookings search also match the description? It matches the title and the room name. Source: [spec 02, Open questions](../../specs/phase-01/02-backend-bhavan-tammzz.md#open-questions-for-the-team).
+- **MVP identity limitation:** no real email delivery, email confirmation or email-based password recovery. Registration does not verify email ownership or university-student status. The account journeys still need implementation.
+- [ ] Include the identity limitation in the assessed report and verify that the implemented account journey matches the [auth spec](../../specs/phase-02/05-authentication-authorisation-tammzz.md).
+
+- [ ] [P02-D10](../reviews/README.md#p02-d10): Should My bookings search also match the description? It matches the title and room name. Source: [spec 02, Open questions](../../specs/phase-01/02-backend-bhavan-tammzz.md#open-questions-for-the-team)
 - [ ] Search ignores case for A to Z only, so `Øving` does not match `øving` (SQLite `LIKE`). Source: spec 02.
-- [ ] The Something went wrong page says "nothing was saved". @Tara checked the case of a failure after a save; the wording decision is with @Tammzz. Source: [spec 04](../../specs/phase-01/04-qa-reliability-tara.md).
+- [ ] [P02-D11](../reviews/README.md#p02-d11): The Something went wrong page says "nothing was saved". @Tara checked failure after a save; @Tammzz needs to revise the wording. Source: [spec 04](../../specs/phase-01/04-qa-reliability-tara.md)
 
 ## Implementation follow-ups
 

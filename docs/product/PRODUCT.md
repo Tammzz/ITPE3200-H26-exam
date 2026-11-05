@@ -17,30 +17,34 @@ Both final apps share features, behaviour and design. Older records call the bas
 The main routes are **Book a room** and **Join a room**:
 
 1. Find a room by date and time, including a Now option.
-2. Reserve immediately with activity details, public/private visibility and invitations. Confirmation checks availability and booking limits; invitees can respond later without delaying the reservation.
-3. Join an available seat in a public booking after viewing its summary; filter by the activity's course/programme and location. The activity label is independent of the organiser's studies. Waitlists are deferred.
+2. Reserve immediately with activity details, public/private visibility and invitations. Confirmation checks availability and submitted details. Invitees can respond later without delaying the reservation.
+3. Join an available seat in a public booking after viewing its summary. Search uses Book a room's date/time and room filters, plus activity programme/course. Use the existing three programmes and [D04 course list](../reviews/activity-search-review.md#d04). The activity label is independent of the organiser's studies. Waitlists are deferred.
 4. At least two members must check in within 15 minutes of the scheduled start to retain the room. The organiser need not be one of them; otherwise the room is released.
-5. After the booking, authorised chat is read-only. Students manage their own profiles. Account/profile deletion requires check-out and resolution of bookings they organise, while shared booking/chat/attendance history remains labelled “Deleted user”. Contact sharing, statistics and Book again are deferred.
+5. After the booking, authorised chat is read-only. Students manage their own profiles. Account/profile deletion is blocked while the student is checked in or organises a future or ongoing booking. Shared booking/chat/attendance history remains labelled “Deleted user”. Contact sharing, statistics and Book again are deferred.
 
 These features are planned. Legacy Figma screens remain proposals until approved. The [checklist](../planning/FULL_PROJECT_CHECKLIST.md) tracks deferred ideas.
+
+Invitations reserve seats; acceptance keeps the seat and grants member access. Decline or expiry frees it. Joining uses free seats first come, first served. The [contract](../reviews/invitations-joining-review.md) defines expiry, conflicts and repeated requests. Attendance remains separate.
 
 ## Access and MVP identity limitation
 
 Guests can search/filter rooms, open details and see availability without activity or student details. Sign-in is required to discover public bookings. Private bookings stay out of discovery. Booking creation, management, chat, invitations and attendance require the relevant permissions.
 
-Book this room preserves room/date/time through sign-in or registration and returns to the form. Reserve only at confirmation, after rechecking availability.
+On mobile/tablet, guests open View room, then use Sign in to book room on room details. On desktop, that action appears in the room-selection bar. Keep room/date/time through sign-in or registration and return to the booking form. Reserve only at confirmation, after rechecking availability.
 
-Phase 02 will use Identity and cookies, with automatic sign-in after registration. There is no email delivery, confirmation or email-based recovery. Registration verifies neither email ownership nor student eligibility. Include this limitation in the assessed report. The [auth spec](../../specs/phase-02/05-authentication-authorisation-tara-tammzz.md) records the planned implementation.
+Phase 02 will use Identity and cookies, with automatic sign-in after registration. There is no email delivery, confirmation or email-based recovery. Registration verifies neither email ownership nor student eligibility. Include this limitation in the assessed report. The [auth spec](../../specs/phase-02/05-authentication-authorisation-tammzz.md) records the planned implementation.
 
-Identity owns email/credentials. Student has a required unique UserId link. Accept any valid email format and keep email read-only in the profile. Login/registration opens Dashboard unless continuing a booking. Logout opens Book a room. The [group review](../reviews/authentication-review.md) holds demo data and open choices. A landing page and expiry dialog remain proposals.
+Registration reports when an email is already in use, so account existence is not hidden. This MVP trade-off is covered by [D01](../reviews/authentication-review.md#d01).
+
+Identity owns credentials; Student holds the profile. [Specs 05](../../specs/phase-02/05-authentication-authorisation-tammzz.md) and [06](../../specs/phase-02/06-student-profile-backend-tara.md) define access and profile behaviour. The [group review](../reviews/authentication-review.md) holds demo data and decision context. A landing page and expiry dialog are deferred.
 
 ## Current phase: Subapp 1 · full app
 
 Phase 02 includes design, development and verification. Approve each journey before building its views.
 
-`main` has migrations, a booking service, basic screens and the demo student. Message/participant models remain on a draft branch. See the [phase plan](../planning/phase-02.md) for remaining work.
+`main` has basic screens, migrations, a booking service and Student/Identity storage. Account journeys and Message/participant persistence remain unfinished. See the [phase plan](../planning/phase-02.md) for remaining work.
 
-The scope adds student registration/sign-in, own profiles and deletion, public/private bookings, invitations, joining/leaving, chat and attendance. Early check-in requires availability. Only the organiser may manually end a session. A check-out that leaves one attendee ends it automatically. At ending, checked-in members without a check-out time receive the effective session end as their check-out time. The initial check-in-window edge cases, retained deletion links and future membership/invitation effects still need agreement.
+The scope adds accounts, own profiles/deletion, public/private bookings, invitations, joining/leaving, chat and attendance. [Spec 06](../../specs/phase-02/06-student-profile-backend-tara.md#account-deletion) defines deletion. The [phase contracts](../planning/phase-02.md#remaining-feature-decisions) hold attendance/ending rules and their remaining timing choices.
 
 ## Early delivery: Subapp 1 · basic app
 

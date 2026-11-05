@@ -1,4 +1,4 @@
-# Task 01 — MVC foundation
+# Spec 01: MVC foundation
 
 Owner: @Tammzz
 

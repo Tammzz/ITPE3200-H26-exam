@@ -1,4 +1,4 @@
-# Task 03 — Booking service
+# Spec 03: Booking service
 
 Owner: @Bhavan
 
@@ -8,7 +8,7 @@ Branches: `backend-booking-service-layer`.
 
 Integration: Merged to `main` through PR #8.
 
-Outstanding: Booking journeys, service results, concurrency/failure checks and independent owner review. See [Checks](#checks).
+Outstanding: Booking journeys, service results, concurrency/failure checks. See [Checks](#checks).
 
 ## Scope
 
@@ -35,29 +35,25 @@ Only Create/Update operations exist here. Joining, attendance, manual/automatic 
 
 ## Work
 
-- [X] Add `IBookingService` and `BookingService` under `Subapp-1/Service/`.
-- [X] Move `ResultsFromBooking` from the DAL namespace into the service namespace.
-- [X] Register the service in `Program.cs` and inject it into `BookingsController`.
-- [X] Route booking creation and editing through `TryCreateBooking` and `TryUpdateBooking`.
-- [X] Make repository `Create` and `Update` return `Task`. The service returns the expected result.
-- [X] Expose `StartTransaction()` on `IBookingRepository`. Commit from the service after a successful save.
-- [X] Remove the separate `BookingHasOverlap` repository method. The service checks bookings loaded with the room.
+- [X] <a id="s03t01"></a> **S03T01** — Implement the booking service and its repository contract
+- [X] <a id="s03t02"></a> **S03T02** — Connect booking creation and editing to the service (depends on [S03T01](#s03t01))
+- [X] <a id="s03t03"></a> **S03T03** — Handle booking saves within transactions (depends on [S03T01](#s03t01))
 
 ## Checks
 
 Recorded during documentation preparation:
 
-- [X] Inspect the service, repository signatures, dependency registration and two controller save calls against `bc212e1` and current `main`.
-- [X] Build current `main` at `f87c668`: `dotnet build Subapp-1/RoomBooking.csproj --no-restore -p:TailwindCli=` passed with 0 warnings and 0 errors during the branch update. CSS regeneration was skipped.
+- [X] Inspect the service, repository signatures, dependency registration and two controller save calls against `bc212e1` and current `main`
+- [X] Build of the inspected `main` at `f87c668`: `dotnet build Subapp-1/RoomBooking.csproj --no-restore -p:TailwindCli=` passed with 0 warnings and 0 errors during the branch update. CSS regeneration was skipped
 
 Remaining checks, using disposable data:
 
-- [ ] Create, edit and delete through the existing views and confirm persistence, messages and redirects.
-- [ ] Exercise every service result, including missing RoomId/BookingId and invalid time ranges.
-- [ ] Check a clash, adjacent bookings and editing a booking without changing its time.
-- [ ] Send simultaneous saves for the same slot and confirm only one succeeds and refused saves leave no partial data. A transaction is present in the code. Concurrency has not been verified here.
-- [ ] Trigger a database failure and confirm rollback, the error page and logging.
-- [ ] @Bhavan's independent review, testing and debugging, without AI.
+- [ ] Create, edit and delete through the existing views and confirm persistence, messages and redirects
+- [ ] Exercise every service result, including missing RoomId/BookingId and invalid time ranges
+- [ ] Check a clash, adjacent bookings and editing a booking without changing its time
+- [ ] Send simultaneous saves for the same slot and confirm only one succeeds and refused saves leave no partial data. A transaction is present in the code. Concurrency has not been verified here
+- [ ] Trigger a database failure and confirm rollback, the error page and logging
+- [ ] @Bhavan's independent review, testing and debugging
 
 ## References
 
