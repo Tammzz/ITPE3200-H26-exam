@@ -14,9 +14,8 @@ public class Booking
     public DateTime EndUtc { get; set; }
     public BookingType Type { get; set; } = BookingType.StudentBooking; //StudentBooking for everything made in the app; other values are campus blocks (see BookingType).
 
-    //public ICollection<Message> Messages { get; set; } = []; Added when with the message migration, when student exists this will be done
-
-    //public ICollection<BookingParticipant> BookingParticipants { get; set; } = []; added when student is implemented
+    public ICollection<Message> Messages { get; set; } = []; //The booking's chat.
+    public ICollection<BookingParticipant> BookingParticipants { get; set; } = []; //Members and pending invitations, including the organiser.
 
     public Room Room { get; set; } = default!; //Each booking will always have a room so that is why we use default! here 
 }

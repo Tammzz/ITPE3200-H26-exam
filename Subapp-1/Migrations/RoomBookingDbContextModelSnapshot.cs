@@ -250,6 +250,71 @@ namespace RoomBooking.Migrations
                     b.ToTable("Bookings");
                 });
 
+            modelBuilder.Entity("RoomBooking.Models.BookingParticipant", b =>
+                {
+                    b.Property<int>("BookingParticipantId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("BookingId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("CheckedInUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("CheckedOutUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("InvitedUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("StudentId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("BookingParticipantId");
+
+                    b.HasIndex("StudentId");
+
+                    b.HasIndex("BookingId", "StudentId")
+                        .IsUnique();
+
+                    b.ToTable("BookingParticipants");
+                });
+
+            modelBuilder.Entity("RoomBooking.Models.Message", b =>
+                {
+                    b.Property<int>("MessageId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("BookingId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("EditedUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("SentUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("StudentId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("MessageId");
+
+                    b.HasIndex("StudentId");
+
+                    b.HasIndex("BookingId", "SentUtc");
+
+                    b.ToTable("Messages");
+                });
+
             modelBuilder.Entity("RoomBooking.Models.Room", b =>
                 {
                     b.Property<int>("RoomId")
@@ -366,8 +431,9 @@ namespace RoomBooking.Migrations
             modelBuilder.Entity("RoomBooking.Models.Booking", b =>
                 {
                     b.HasOne("RoomBooking.Models.Student", "OrganiserStudent")
-                        .WithMany()
-                        .HasForeignKey("OrganiserStudentId");
+                        .WithMany("OrganisedBookings")
+                        .HasForeignKey("OrganiserStudentId")
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.HasOne("RoomBooking.Models.Room", "Room")
                         .WithMany("Bookings")
@@ -378,6 +444,42 @@ namespace RoomBooking.Migrations
                     b.Navigation("OrganiserStudent");
 
                     b.Navigation("Room");
+                });
+
+            modelBuilder.Entity("RoomBooking.Models.BookingParticipant", b =>
+                {
+                    b.HasOne("RoomBooking.Models.Booking", "Booking")
+                        .WithMany("BookingParticipants")
+                        .HasForeignKey("BookingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("RoomBooking.Models.Student", "Student")
+                        .WithMany("Participations")
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Booking");
+
+                    b.Navigation("Student");
+                });
+
+            modelBuilder.Entity("RoomBooking.Models.Message", b =>
+                {
+                    b.HasOne("RoomBooking.Models.Booking", "Booking")
+                        .WithMany("Messages")
+                        .HasForeignKey("BookingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("RoomBooking.Models.Student", "Student")
+                        .WithMany("Messages")
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Booking");
+
+                    b.Navigation("Student");
                 });
 
             modelBuilder.Entity("RoomBooking.Models.Student", b =>
@@ -391,9 +493,25 @@ namespace RoomBooking.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("RoomBooking.Models.Booking", b =>
+                {
+                    b.Navigation("BookingParticipants");
+
+                    b.Navigation("Messages");
+                });
+
             modelBuilder.Entity("RoomBooking.Models.Room", b =>
                 {
                     b.Navigation("Bookings");
+                });
+
+            modelBuilder.Entity("RoomBooking.Models.Student", b =>
+                {
+                    b.Navigation("Messages");
+
+                    b.Navigation("OrganisedBookings");
+
+                    b.Navigation("Participations");
                 });
 #pragma warning restore 612, 618
         }
