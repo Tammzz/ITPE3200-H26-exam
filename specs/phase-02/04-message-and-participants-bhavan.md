@@ -6,7 +6,7 @@ Status: In progress
 
 Branches: `participants-students-message`.
 
-Integration: Not merged to `main`.
+Integration: PR #9.
 
 Outstanding: Linking each sample booking to the student who owns it. This waits until @Tammzz has added the demo accounts and Student profiles ([seeding demo accounts](05-authentication-authorisation-tammzz.md#s05t04)). Until then, existing databases also keep the old "Group study" titles. Agreeing the message validation rules, such as whether blank messages are allowed and the maximum length ([open decision](#open-decisions)). Checking joining, invitations, chat and attendance once those features are built. See [Steps and evidence](#work) and [Checks](#checks).
 
