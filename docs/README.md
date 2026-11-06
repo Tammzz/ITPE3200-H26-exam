@@ -118,6 +118,7 @@ git branch -r
 | Branch                     | Purpose                                                                                    | State                                                                                                                                     |
 | -------------------------- | ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | `docs/phase-02-planning` | Phase plans, spec/review conventions and task references. | Initial planning merged at `977629e`. Continued documentation uses shared `main` at `4e5db12`. These updates are not yet published. |
+| `docs/booking-deletion` | Booking deletion and early ending review (D09). | Created from `main` after PR #9. Pull request pending. |
 
 #### Housekeeping (`chore/`)
 
@@ -131,4 +132,4 @@ These branches predate the naming convention. Keep their names while the work is
 
 | Branch                            | Purpose                                       | State                                                           |
 | --------------------------------- | --------------------------------------------- | --------------------------------------------------------------- |
-| `participants-students-message` | Draft message and booking-participant models. | Unmerged. Waiting for Student integration and agreed contracts. |
+| `participants-students-message` | Message and booking-participant tables, migration and new sample titles (spec 04). | Merged to `main` through PR #9. Linking sample bookings to their owners will use a new branch. |
