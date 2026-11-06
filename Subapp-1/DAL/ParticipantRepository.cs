@@ -30,17 +30,57 @@ public class ParticipantRepository : IParticipantRepository
     }
 
     //Every row on one booking: members, pending and expired invitations, and deleted users.
+    //Includes each student's details for showing names. Earliest first, so the organiser comes first.
     public async Task<IEnumerable<BookingParticipant>> GetParticipantsForBooking(int bookingId)
     {
         try
         {
             return await _db.BookingParticipants.AsNoTracking()
+                .Include(p => p.Student)
                 .Where(p => p.BookingId == bookingId)
+                .OrderBy(p => p.BookingParticipantId)
                 .ToListAsync();
         }
         catch (Exception e)
         {
             _logger.LogError("[ParticipantRepository] ToListAsync() failed in GetParticipantsForBooking() for the BookingId {BookingId}, error message: {ErrorMessage}", bookingId, e.Message);
+            throw;
+        }
+    }
+
+    //A student's invitations with the booking and room, for the invitation list in My bookings.
+    //Includes expired ones. The service leaves those out with ParticipationRules.
+    public async Task<IEnumerable<BookingParticipant>> GetInvitationsForStudent(int studentId)
+    {
+        try
+        {
+            return await _db.BookingParticipants.AsNoTracking()
+                .Include(p => p.Booking).ThenInclude(b => b.Room)
+                .Where(p => p.StudentId == studentId && p.Status == ParticipantStatus.Invited)
+                .OrderBy(p => p.Booking.StartUtc)
+                .ToListAsync();
+        }
+        catch (Exception e)
+        {
+            _logger.LogError("[ParticipantRepository] ToListAsync() failed in GetInvitationsForStudent() for the StudentId {StudentId}, error message: {ErrorMessage}", studentId, e.Message);
+            throw;
+        }
+    }
+
+    //Has the student already joined another booking at the same time? Joining or accepting would then be a conflict (D03).
+    //Same overlap rule as the booking service: the other booking starts before this one ends and ends after it starts.
+    //When the ending rules add an early ending, use it here instead of EndUtc as well.
+    public async Task<bool> HasJoinedOverlappingBooking(int studentId, DateTime startUtc, DateTime endUtc)
+    {
+        try
+        {
+            return await _db.BookingParticipants.AnyAsync(p =>
+                p.StudentId == studentId && p.Status == ParticipantStatus.Joined &&
+                p.Booking.StartUtc < endUtc && p.Booking.EndUtc > startUtc);
+        }
+        catch (Exception e)
+        {
+            _logger.LogError("[ParticipantRepository] AnyAsync() failed in HasJoinedOverlappingBooking() for the StudentId {StudentId} between {StartUtc} and {EndUtc}, error message: {ErrorMessage}", studentId, startUtc, endUtc, e.Message);
             throw;
         }
     }
