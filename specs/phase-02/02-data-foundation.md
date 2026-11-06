@@ -117,8 +117,10 @@ The initial organiser proposal used `CheckedInAtUtc`/`CheckedOutAtUtc`; integrat
 - [X] Reject duplicate Booking/Student pairs. Deleting two test Students retains distinct participant rows with cleared Student links, plus their messages/bookings
 - [X] Delete a future test booking containing messages and participants. Child records are removed while the room, students, accounts and other bookings remain
 - [ ] Verify invitation, membership, message and attendance operations when their implementations exist
-- [ ] @Bhavan's independent review, testing and debugging
+- [X] @Bhavan's independent review, testing and debugging, recorded in PR #9: diff review, manual duplicate/deletion checks on a database copy, and creating, editing and deleting bookings in the app
 
 PR #9 head `4ae4b37` was reviewed separately: build passed with 0 warnings/errors and 16 disposable-database checks passed, covering fresh/repeat seeding, snapshot consistency, upgrades, duplicate memberships and deletion relationships. `main` at `26f5f60` has the same file tree. The earlier comparison/checks above retain their original inspected refs.
+
+The source spec merged through PR #9 also reports builds after each change, fresh/upgrade migrations, normal startup seeding (5 rooms, 12 bookings), duplicate rejection and Student SetNull/Booking cascade checks. It records using separate databases with `dotnet ef database update --connection` and Python sqlite3 with foreign keys enabled. These are the contributor's recorded results, not new checks run during this merge resolution.
 
 </details>

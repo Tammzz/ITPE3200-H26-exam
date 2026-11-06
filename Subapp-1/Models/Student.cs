@@ -18,4 +18,8 @@ public class Student {
     public string Programme { get; set; } = string.Empty;
 
     public int? GraduationYear { get; set; }
+
+    public ICollection<BookingParticipant> Participations { get; set; } = []; //Bookings the student has joined or been invited to.
+    public ICollection<Message> Messages { get; set; } = []; //Messages the student has sent.
+    public ICollection<Booking> OrganisedBookings { get; set; } = []; //Bookings the student organises.
 }

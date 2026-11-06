@@ -51,7 +51,7 @@ Service inputs use UTC. End must be after start. Both times must be on :00 or :3
 
 ### Cancellation and failure feedback
 
-Only the organiser can use **Cancel booking**, and only before scheduled start, including after an early check-in ([D09](../../docs/reviews/booking-deletion-review.md#d09)). Delete the booking, its messages, participants and their attendance visits together. This frees the room while keeping Room and Student records. Reject cancellation at or after start, including requests from an old confirmation page. There is no separate Delete booking or personal-history removal action.
+Only the organiser can use **Cancel booking**, and only before scheduled start, including after an early check-in ([D09](../../docs/reviews/booking-deletion-review.md#d09)). Delete the booking, its messages, participants and their attendance visits together. This frees the room while keeping Room and Student records. Remove it from everyone's My bookings and invitation lists. Reject cancellation at or after start, including requests from an old confirmation page. There is no separate Delete booking or personal-history removal action.
 
 Show whether a save or cancellation succeeded, failed validation, clashed with another booking, targeted a missing booking, was denied or failed to save. Keep non-sensitive form entries when the student can correct or retry them. D11 still needs wording for errors where the database change may have succeeded. Show success only after saving is confirmed.
 

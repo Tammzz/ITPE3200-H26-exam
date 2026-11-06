@@ -118,8 +118,8 @@ git branch -r
 
 | Branch                     | Purpose                                                                                    | State                                                                                                                                     |
 | -------------------------- | ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `docs/phase-02-planning` | Phase 02 specs, decisions, task references and Figma evidence. | Documentation through `4af5519` is included in shared `main`. Six-area consolidation and current decision/design updates continue here; publication and integration are pending. |
-| `docs/booking-deletion` | Booking-deletion and early-ending review from Bhavan. | Open PR #10 at `1c26926`. Not merged. |
+| `docs/phase-02-planning` | Phase 02 specs, decisions, task references and Figma evidence. | Published through `491de69`, including the six-area spec consolidation and review updates. Integration with shared `main` is pending. |
+| `docs/booking-deletion` | Booking-deletion and early-ending review from Bhavan. | Merged to `main` through PR #10 at `0a7c1f2`. Its rules are recorded in the current reviews and specs. |
 
 #### Housekeeping (`chore/`)
 
