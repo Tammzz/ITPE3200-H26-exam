@@ -1,55 +1,47 @@
-# Student profile backend
+# Student profiles and sample bookings
 
 Status: Approved
 
-Specs: [06: Student profile backend](../../specs/phase-02/06-student-profile-backend-tara.md)
+Specs: [01: Shared design](../../specs/phase-02/01-shared-design.md), [02: Data foundation](../../specs/phase-02/02-data-foundation.md), [03: Accounts and profiles](../../specs/phase-02/03-accounts-profiles.md)
 
-Decision: [P02-D12](README.md#p02-d12)
+Decision: [P02-D05](README.md#p02-d05), [P02-D12](README.md#p02-d12)
+
+<a id="d05"></a>
+
+## D05 · Replacement titles
+
+Use the six replacement titles in the [sample-booking table](#sample-bookings) when mapping existing sample owners ([S02T06](../../specs/phase-02/02-data-foundation.md#s02t06)). New databases already use these titles.
+
+Use the same titles in booking creation/confirmation ([S01T06](../../specs/phase-02/01-shared-design.md#s01t06)), My bookings and invitation examples ([S01T08](../../specs/phase-02/01-shared-design.md#s01t08)).
 
 <a id="d12"></a>
 
 ## D12 · Student profile rules
 
-Spec tasks: [S06T01](../../specs/phase-02/06-student-profile-backend-tara.md#s06t01), [S06T02](../../specs/phase-02/06-student-profile-backend-tara.md#s06t02), [S06T03](../../specs/phase-02/06-student-profile-backend-tara.md#s06t03), [S05T02](../../specs/phase-02/05-authentication-authorisation-tammzz.md#s05t02), [S06T04](../../specs/phase-02/06-student-profile-backend-tara.md#s06t04), [S04T02](../../specs/phase-02/04-message-and-participants-bhavan.md#s04t02), [S05T03](../../specs/phase-02/05-authentication-authorisation-tammzz.md#s05t03), [S04T03](../../specs/phase-02/04-message-and-participants-bhavan.md#s04t03)
+Student remains separate from IdentityUser ([S03T01](../../specs/phase-02/03-accounts-profiles.md#s03t01)). Registration creates the profile and account together ([S03T03](../../specs/phase-02/03-accounts-profiles.md#s03t03), [S03T04](../../specs/phase-02/03-accounts-profiles.md#s03t04)). Students view and edit their own profile ([S03T07](../../specs/phase-02/03-accounts-profiles.md#s03t07)).
 
-Keep Student separate from IdentityUser and link them through UserId. [Spec 06](../../specs/phase-02/06-student-profile-backend-tara.md#requirements-and-contracts) owns the model, profile operations and validation. Spec 05 owns account security.
+Account deletion removes personal records while keeping shared history as Deleted user ([S03T09](../../specs/phase-02/03-accounts-profiles.md#s03t09), [S02T05](../../specs/phase-02/02-data-foundation.md#s02t05)) and ends all sessions ([S03T05](../../specs/phase-02/03-accounts-profiles.md#s03t05)). The [accounts/profile contract](../../specs/phase-02/03-accounts-profiles.md#profile-operations) owns operations, validation and deletion.
 
-### Profile operations
+<a id="sample-bookings"></a>
 
-Students read and edit only their own profile. The [operation table](../../specs/phase-02/06-student-profile-backend-tara.md#profile-operations) defines inputs, results and missing-profile handling.
+## Sample bookings
 
-### Name
+Use this table for sample owners, titles and activity labels. It combines [D12's owners](#d12), [D05's titles](#d05) and [D15's labels](activity-discovery-rules-review.md#d15). Day 0 is the seed's first-run campus date. Times are campus time; Blank means no activity label.
 
-Use one full-name field. Apply [spec 06&#39;s name rules](../../specs/phase-02/06-student-profile-backend-tara.md#name) in registration, profile editing and backend checks.
+| Original title | Title | Room · day · time | Owner | Programme | Course |
+| --- | --- | --- | --- | --- | --- |
+| Database revision | Database revision | A-204 · 0 · 14:00–16:00 | Miya Cruz | Bachelor in IT | IT2100 · Database Systems |
+| Project planning | Project planning | B-103 · +1 · 10:00–11:30 | Miya Cruz | Blank | Blank |
+| Exam preparation | Exam preparation | A-206 · +4 · 12:00–15:00 | Miya Cruz | Blank | Blank |
+| Group study | Web development practice | A-206 · −2 · 10:00–11:00 | Miya Cruz | Bachelor in IT | IT2200 · Web Applications |
+| Group study | Exam revision | A-204 · 0 · 09:00–10:30 | Idris Bayan | Blank | Blank |
+| Group study | Group project | A-206 · 0 · 10:00–11:30 | Alex Chen | Blank | Blank |
+| Group study | Algorithms revision | B-101 · 0 · 08:00–09:00 | Jonas Larsen | Bachelor in IT | Blank |
+| Group study | Nursing study group | B-105 · 0 · 09:30–12:00 | Sara Adams | MSc in Nursing | Blank |
+| Group study | Nursing reading club | A-206 · 0 · 13:30–15:30 | Alex Chen | MSc in Nursing | Blank |
 
-### Account deletion
+Map owners by Student ID, not matching names. Apply owner/title changes to recognised samples after account seeding ([S02T06](../../specs/phase-02/02-data-foundation.md#s02t06)); apply activity labels with the new activity fields ([S05T01](../../specs/phase-02/05-participation-attendance.md#s05t01)). Preserve unmatched bookings.
 
-Block deletion while the student is checked in or organises a future or ongoing booking. Keep shared history as “Deleted user”. The [deletion contract](../../specs/phase-02/06-student-profile-backend-tara.md#account-deletion) defines cleared links, removed invitations and freed places. Keys and relationship configuration belong to [spec 04](../../specs/phase-02/04-message-and-participants-bhavan.md#implementation-contract).
+Maintenance, Exam and Teaching are campus blocks. They have no Student owner or activity labels and stay out of activity discovery.
 
-<a id="sample-booking-owners"></a>
-
-### Sample booking owners
-
-Owners for the [sample seed](../../Subapp-1/DAL/DBInit.cs). Days are relative to its first run, times are campus time.
-
-Use the current seed titles and the owners below. Map explicit Student IDs rather than matching names.
-
-| Current title     | Room  | Day           | Time         | Owner        |
-| ----------------- | ----- | ------------- | ------------ | ------------ |
-| Database revision | A-204 | First-run day | 14:00–16:00 | Miya Cruz    |
-| Project planning  | B-103 | +1            | 10:00–11:30 | Miya Cruz    |
-| Exam preparation  | A-206 | +4            | 12:00–15:00 | Miya Cruz    |
-| Group study       | A-206 | −2           | 10:00–11:00 | Miya Cruz    |
-| Group study       | A-204 | First-run day | 09:00–10:30 | Idris Bayan  |
-| Group study       | A-206 | First-run day | 10:00–11:30 | Alex Chen    |
-| Group study       | B-101 | First-run day | 08:00–09:00 | Jonas Larsen |
-| Group study       | B-105 | First-run day | 09:30–12:00 | Sara Adams   |
-| Group study       | A-206 | First-run day | 13:30–15:30 | Alex Chen    |
-
-@Bhavan maps Student IDs. Preserve unmatched bookings. Campus blocks have no Student owner.
-
-<a id="d05"></a>
-
-[D05 · Sample booking titles](sample-booking-titles-review.md#d05) defines the replacement titles. The table above shows the current seed.
-
-The [spec overview](../../specs/phase-02/README.md) shows how Student persistence connects to authentication, domain links and deletion. Profile requirements and evidence stay in spec 06.
+New databases already use the renamed titles. Owner assignments and activity labels are not implemented.

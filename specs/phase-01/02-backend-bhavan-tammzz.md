@@ -179,8 +179,8 @@ Controllers and views were not built yet at this point; they are checked in spec
 | Times read from SQLite have `Kind = Unspecified`             | @Bhavan               | `CampusTimeConversion` relabels them, so display is correct. A UTC `ValueConverter` in `RoomBookingDbContext` would fix it at the source.                            |
 | `TryToConvertToCampusTime` has a `Try` name but can't fail | @Bhavan, with @Tammzz | A rename touches 17 call sites in the controllers and helpers, so agree first.                                                                                             |
 | Leftovers                                                      | @Bhavan               | The empty `if (app.Environment.IsDevelopment()) { }` in `Program.cs`, and the "Potentially add an Error" note in `ResultsFromBooking.cs`. The team decided to throw. |
-| `EnsureCreated` instead of migrations                        | Team                  | Phase 01 required a reset for schema changes. Replaced by [Phase 02 migrations](../phase-02/02-database-migrations-bhavan.md).                                                                                                                               |
-| Domain rules live in the repositories | @Bhavan | Phase 01 kept these rules in repositories. [Phase 02 spec 03](../phase-02/03-booking-service-bhavan.md) records the service extraction. Further rules need agreement. Waitlists remain deferred. |
+| `EnsureCreated` instead of migrations                        | Team                  | Phase 01 required a reset for schema changes. Replaced by [Phase 02 migrations](../phase-02/02-data-foundation.md).                                                                                                                               |
+| Domain rules live in the repositories | @Bhavan | Phase 01 kept these rules in repositories. [Phase 02 spec 04](../phase-02/04-booking-management.md) records the service extraction. Further rules need agreement. Waitlists remain deferred. |
 
 ## Open questions for the team
 

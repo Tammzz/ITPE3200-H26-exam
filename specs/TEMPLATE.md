@@ -21,9 +21,9 @@ Describe behaviour, inputs/results and failure cases. Link to shared rules. Put 
 - [ ] <a id="snnt01"></a> **SNNT01** — First deliverable
 - [ ] <a id="snnt02"></a> **SNNT02** — Next deliverable
 
-Add linked prerequisites in brackets where needed, for example `(depends on S05T01)`. Keep later integration dependencies in the phase overview.
+Add linked prerequisites in brackets where needed, for example `(depends on S03T02)`. Keep later integration dependencies in the phase overview.
 
-Replace NN with the spec number. Number tasks consecutively from T01 in execution order and mirror them in the phase overview. Use broad deliverables; keep revisions and implementation details within them.
+Replace NN with the spec number. Number tasks consecutively from T01 in execution order and link them from the phase allocation. Use broad deliverables; keep revisions and implementation details within them.
 
 Tick Work when the deliverable exists. Verify it under Checks.
 
