@@ -131,4 +131,4 @@ These branches predate the naming convention. Keep their names while the work is
 
 | Branch                            | Purpose                                       | State                                                           |
 | --------------------------------- | --------------------------------------------- | --------------------------------------------------------------- |
-| `participants-students-message` | Draft message and booking-participant models. | Unmerged. Waiting for Student integration and agreed contracts. |
+| `participants-students-message` | Message and booking-participant tables, migration and new sample titles (spec 04). | Merged to `main` through PR #9. Linking sample bookings to their owners will use a new branch. |
