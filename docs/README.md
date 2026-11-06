@@ -118,6 +118,7 @@ git branch -r
 | Branch                     | Purpose                                                                                    | State                                                                                                                                     |
 | -------------------------- | ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | `docs/phase-02-planning` | Phase plans, spec/review conventions and task references. | Initial planning merged at `977629e`. Continued documentation uses shared `main` at `4e5db12`. These updates are not yet published. |
+| `docs/booking-deletion` | Booking deletion and early ending review (D09). | Created from `main` after PR #9. Pull request pending. |
 
 #### Housekeeping (`chore/`)
 
