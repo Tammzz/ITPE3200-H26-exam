@@ -1,0 +1,11 @@
+using RoomBooking.Models;
+
+namespace RoomBooking.DAL;
+
+//Reads and writes BookingParticipants rows. It never decides who may join or whether a seat is free:
+//the services decide that with ParticipationRules.
+public interface IParticipantRepository
+{
+    Task<BookingParticipant?> FindParticipation(int bookingId, int studentId);
+    Task<IEnumerable<BookingParticipant>> GetParticipantsForBooking(int bookingId);
+}
