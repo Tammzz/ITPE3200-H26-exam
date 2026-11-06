@@ -8,4 +8,8 @@ public interface IParticipantRepository
 {
     Task<BookingParticipant?> FindParticipation(int bookingId, int studentId);
     Task<IEnumerable<BookingParticipant>> GetParticipantsForBooking(int bookingId);
+    Task AddParticipation(BookingParticipant participation);
+    Task MarkJoined(BookingParticipant participation);
+    Task RemoveParticipation(BookingParticipant participation);
+    Task RemoveParticipationsById(IEnumerable<int> participationIds);
 }
