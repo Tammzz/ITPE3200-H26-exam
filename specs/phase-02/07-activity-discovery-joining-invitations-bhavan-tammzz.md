@@ -5,9 +5,9 @@ Owners:
 * @Bhavan — activity queries, participant data access and backend operations.
 * @Tammzz — views, controllers and integration.
 
-Status: Planned
+Status: In progress
 
-Branches: Not created
+Branches: `feature/participant-data-access`
 
 Integration: Not merged to `main`
 
