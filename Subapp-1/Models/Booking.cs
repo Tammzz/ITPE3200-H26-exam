@@ -9,9 +9,16 @@ public class Booking
     public int? OrganiserStudentId { get; set; } // Organiser of booking.
     public Student? OrganiserStudent { get; set; } // Details of student who organised the booking.
     public string? Description { get; set; }
+
     public DateTime StartUtc { get; set; }
     public DateTime EndUtc { get; set; }
     public BookingType Type { get; set; } = BookingType.StudentBooking; //StudentBooking for everything made in the app; other values are campus blocks (see BookingType).
 
+    public ICollection<Message> Messages { get; set; } = []; //The booking's chat.
+    public ICollection<BookingParticipant> BookingParticipants { get; set; } = []; //Members and pending invitations, including the organiser.
+
     public Room Room { get; set; } = default!; //Each booking will always have a room so that is why we use default! here 
 }
+
+
+

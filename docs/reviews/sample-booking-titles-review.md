@@ -23,4 +23,4 @@ Replace the six “Group study” seed titles with the titles below. Owners and 
 | Group study   | Nursing study group      | B-105 | First-run day | 09:30–12:00 |
 | Group study   | Nursing reading club     | A-206 | First-run day | 13:30–15:30 |
 
-Seed and Figma title changes remain to be implemented.
+New databases get these titles from the seed. Existing databases keep the old titles until the sample bookings are linked to their student owners, a step that also renames them ([spec 04](../../specs/phase-02/04-message-and-participants-bhavan.md#s04t03)). The titles still need to be changed in Figma.

@@ -6,9 +6,9 @@ Status: In progress
 
 Branches: `participants-students-message`.
 
-Integration: Not merged to `main`.
+Integration: PR #9.
 
-Outstanding: Student links, keys, database integration, Message validation (D14), build/runtime checks. See [Steps and evidence](#work) and [Checks](#checks).
+Outstanding: Linking each sample booking to the student who owns it. This waits until @Tammzz has added the demo accounts and Student profiles ([seeding demo accounts](05-authentication-authorisation-tammzz.md#s05t04)). Until then, existing databases also keep the old "Group study" titles. Agreeing the message validation rules, such as whether blank messages are allowed and the maximum length ([open decision](#open-decisions)). Checking joining, invitations, chat and attendance once those features are built. See [Steps and evidence](#work) and [Checks](#checks).
 
 ## Scope
 
@@ -85,13 +85,16 @@ The implementation contract replaces the original key proposal. Implementation r
 - [X] Inspect the five changed files at `27cfdc1` and confirm the draft classes are not registered through the DbContext or Booking navigations at that commit
 - [X] Check Git ancestry: the branch includes the migrations and booking service changes. Its model commit is not in the inspected `main` at `f87c668`
 - [X] Compare both fetched refs with the post-meeting ending, check-out and repository decisions. Record scaffolded fields separately from working operations
-- [ ] Build the model branch and record the result. The earlier build of `main` does not cover these files
-- [ ] After EF integration, apply the migration to a disposable database and check keys, relationships and the deletion rules above
-- [ ] Reject duplicate Booking/Student pairs. Delete two test Students from the same booking and confirm both history rows remain with distinct BookingParticipantIds and empty Student links
+- [X] Build the model branch and record the result. The earlier build of `main` does not cover these files. Result: the build passed with 0 warnings and 0 errors after each change (`dotnet build Subapp-1/RoomBooking.csproj --no-restore -p:TailwindCli=`)
+- [X] After EF integration, apply the migration to a disposable database and check keys, relationships and the deletion rules above. Result: the new migration (`AddMessagesAndParticipants`) worked on a new, empty database and on an older database that already had bookings, which kept all their values. Deleting a student clears their links (`SET NULL`). Deleting a booking removes its participants and messages (`CASCADE`). A student can only appear once per booking. Starting the app on a test database applied all the migrations and created the normal sample data (5 rooms, 12 bookings)
+- [X] Reject duplicate Booking/Student pairs. Delete two test Students from the same booking and confirm both history rows remain with distinct BookingParticipantIds and empty Student links. Result: a second row for the same student and booking was rejected. After two test students were deleted, both of their participant rows stayed, each with its own ID and no student. Their message and booking also stayed, without a sender or organiser. Deleting the booking then removed its participants and messages
 - [ ] Verify invitation, membership, message and attendance operations when their implementations exist
-- [ ] @Bhavan's independent review, testing and debugging
+- [X] @Bhavan's independent review, testing and debugging: Result: reviewed the diff against the implementation contract, repeated the duplicate and deletion checks by hand on a copy of the database, and created, edited and deleted bookings in the app.
 
-No runtime or database checks were run for this branch while preparing the spec.
+
+
+
+All database checks used throwaway test databases, never the development database (`BookingRoom.db`). They were run with `dotnet ef database update --connection` and checked with Python's sqlite3 module, with foreign keys switched on as in the app.
 
 ## Open decisions
 

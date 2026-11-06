@@ -16,6 +16,15 @@ public static class DBInit
         using var serviceScope = appBuilder.ApplicationServices.CreateScope();
         RoomBookingDbContext db = serviceScope.ServiceProvider.GetRequiredService<RoomBookingDbContext>();
         db.Database.Migrate();
+
+        //Startup order (Phase 02 spec overview): migrations, then rooms and bookings, then demo accounts/profiles and booking owners.
+        //Only the rooms and bookings step is skipped on later runs. The steps after it must also run when rooms already exist.
+        SeedRoomsAndBookings(db);
+        //To add here: @Tammzz's demo accounts and Student profiles, then linking the sample bookings to their owners. Remove this line once both exist.
+    }
+
+    private static void SeedRoomsAndBookings(RoomBookingDbContext db)
+    {
         if (db.Rooms.Any()) return; //Check Rooms because it only is R out of the CRUD, the other entities can be CUD so doing it for them can create duplicates
        // This means sample data for rooom are created on the first run. 
        //What users do now is not undone, and only way sample data is recreated is if we delete the .db file. 
@@ -50,14 +59,14 @@ public static class DBInit
         AddBooking(a204, "Database revision", DemoStudent.Name, "Review exercises from week 2.", 0, "14:00", "16:00");
         AddBooking(b103, "Project planning", DemoStudent.Name, null, 1, "10:00", "11:30");
         AddBooking(a206, "Exam preparation", DemoStudent.Name, null, 4, "12:00", "15:00");
-        AddBooking(a206, "Group study", DemoStudent.Name, null, -2, "10:00", "11:00"); //Past booking, so the Past tab has content.
+        AddBooking(a206, "Web development practice", DemoStudent.Name, null, -2, "10:00", "11:00"); //Past booking, so the Past tab has content.
 
-        //Other students' bookings today, shown as Booked on the timeline.
-        AddBooking(a204, "Group study", SampleStudent, null, 0, "09:00", "10:30");
-        AddBooking(a206, "Group study", SampleStudent, null, 0, "10:00", "11:30");
-        AddBooking(b101, "Group study", SampleStudent, null, 0, "08:00", "09:00");
-        AddBooking(b105, "Group study", SampleStudent, null, 0, "09:30", "12:00");
-        AddBooking(a206, "Group study", SampleStudent, null, 0, "13:30", "15:30");
+        //Other students' bookings today, shown as Booked on the timeline. Titles from D05 (sample booking titles review).
+        AddBooking(a204, "Exam revision", SampleStudent, null, 0, "09:00", "10:30");
+        AddBooking(a206, "Group project", SampleStudent, null, 0, "10:00", "11:30");
+        AddBooking(b101, "Algorithms revision", SampleStudent, null, 0, "08:00", "09:00");
+        AddBooking(b105, "Nursing study group", SampleStudent, null, 0, "09:30", "12:00");
+        AddBooking(a206, "Nursing reading club", SampleStudent, null, 0, "13:30", "15:30");
 
         //Campus blocks today, shown as Unavailable on the timeline. They use the same overlap check as bookings.
         AddBooking(a204, "Maintenance", CampusServices, null, 0, "12:00", "13:00", BookingType.Maintenance);
