@@ -152,6 +152,12 @@ Separate account-link constraint tests were not run. Check the remaining account
 
 </details>
 
+## Open decisions
+
+| Decision and review | Team response needed | Blocks |
+| --- | --- | --- |
+| [D18 · Backend implementation details](../../docs/reviews/backend-contracts-review.md#d18) — Open | @Tammzz and @Bhavan; profile backend owners pending | Identity/session configuration, profile repository and deletion transaction details in S03T03–S03T09 |
+
 ## References
 
 Use ASVS 5.0.0 V6 Authentication, V7 Session Management and V8 Authorisation to select and verify the relevant controls. V10 OAuth/OIDC becomes applicable if external identity integration is added. This plan does not claim an ASVS verification level.

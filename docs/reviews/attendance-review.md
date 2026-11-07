@@ -14,6 +14,8 @@ Use one Check out action for both roles ([S01T10](../../specs/phase-02/01-shared
 
 Early check-in does not move the scheduled-start-plus-15-minute deadline. This avoids starting a different timer for each arrival. The [participation contract](../../specs/phase-02/05-participation-attendance.md#attendance-and-membership) owns all timing, membership and handover rules, with their combined checks under [S05T11](../../specs/phase-02/05-participation-attendance.md#s05t11). [D07](activity-discovery-rules-review.md#d07) covers ending and automatic release.
 
+Use CheckedOut for a departed member and JoinedUtc for handover order. Rejoining resets that time, putting the member at the back. The [membership storage contract](../../specs/phase-02/05-participation-attendance.md#membership-storage) defines the fields and coordinated writes ([S05T02](../../specs/phase-02/05-participation-attendance.md#s05t02), [S05T03](../../specs/phase-02/05-participation-attendance.md#s05t03), [S05T04](../../specs/phase-02/05-participation-attendance.md#s05t04), [S05T06](../../specs/phase-02/05-participation-attendance.md#s05t06)).
+
 <a id="d17"></a>
 
 ## D17 · Separate attendance visits

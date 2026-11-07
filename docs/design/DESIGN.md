@@ -2,12 +2,12 @@
 name: campus-room-booking
 status: evolving
 ---
-
 # Design
 
 Shared design record for the website. Frontend design and tooling decisions belong to the frontend owner (@Tammzz) and are recorded here.
 
 ## Decisions
+
 - A responsive task-based website. Prioritise easy room discovery, clear booking details and understandable forms.
 - **Typeface: DM Sans**, in Figma and in the app.
 - **Figma is the source of truth.** Approved screens and shared library variables define the layout, colour, spacing, radius and type. The basic-app screens record Phase 01. The full-app design is shared by the final MVC app in Phase 02 and React/API app in Phase 03. Legacy frames await redesign and approval.
@@ -15,6 +15,7 @@ Shared design record for the website. Frontend design and tooling decisions belo
 - **Responsive:** mobile-first, breakpoints at 768px (tablet) and 1024px (desktop). Design frames are 390, 768 and 1440px wide. Tablet uses the mobile layout with content capped at 600px.
 - **Header/control sizing:** standard controls are 44px high. Figma's `size/control-height` also sets the minimum header content-row height, aligning guest/member headers at 85px on compact layouts and 68px on desktop. Text-only actions use their existing 24px variant. The sizing token still needs carrying into MVC styles during implementation.
 - **Reuse:** repeated information, controls and icons share components. The MVC app uses Razor partials and shared classes. React components will follow the same approved design in Phase 03. Icons come from the library as one SVG sprite.
+- **Images and illustrations:** inspect the original asset or linked master and preserve its native aspect ratio. Scale uniformly from one dimension and adapt the container. Never unlock the ratio to retain an old height or force width and height independently. Compare the rendered shapes with the source at each affected breakpoint; bounds checks alone do not establish visual fidelity.
 
 The basic app's Figma-to-code mapping is in [Phase 01 spec 03](../../specs/phase-01/03-views-and-forms-tammzz.md). V1 in older notes means the basic app. V2 means the full MVC app, not a separate delivery after Phase 02.
 
@@ -37,15 +38,19 @@ Invitation/joining designs follow the [participation contract](../../specs/phase
 The S01T07 Join a room exploration is proposed on Explorations at all three widths. It reuses basic-app search/detail layouts, with booking cards beside the desktop filter sidebar. The [Figma spec](../../specs/phase-02/01-shared-design.md#join-a-room-exploration) records its sources, states, behaviour and design-to-code differences.
 
 ## Current implementation — basic-app screens
+
 Every agreed Phase 01 screen is built (spec 03). Migrations and the booking service are later backend changes. The full-app screens are still being designed. The theme holds Figma tokens in rem. DM Sans is self-hosted in `wwwroot/fonts` (variable, weights 100–1000, SIL Open Font License, no third-party requests) at optical size 14. Supported browsers: current Chrome, Edge, Firefox and Safari (Tailwind v4 baseline). Lines are 1px, and control outlines have at least 3:1 contrast on white.
 
 Source: [site.css](../../Subapp-1/Styles/site.css) (the built file is `wwwroot/css/site.css`) and [shared layout](../../Subapp-1/Views/Shared/_Layout.cshtml).
 
 ## Later decisions
+
 The basic app uses grayscale wireframe colours. The full-app design currently reuses them. An approved branding pass would change the Figma variable values and the implementations together.
 
 ## States and verification
+
 Check semantic structure, labels, keyboard focus, readable contrast and the required empty, invalid, error and success states. Forms keep submitted values on validation errors. Compare each page with its Figma frame at 390, 768 and 1440px and record the evidence in the task spec.
 
 ## Across phases
+
 Carry these decisions forward unless deliberately revised. Update this document when the implemented system changes.

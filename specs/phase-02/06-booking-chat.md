@@ -51,3 +51,4 @@ MVC follows S01T09 at all three widths, using typed models and antiforgery prote
 | Decision and review | Team response needed | Blocks |
 | --- | --- | --- |
 | [D14 · Message validation](../../docs/reviews/README.md#p02-d14) — Needs proposal | @Bhavan/@Tammzz | Blank content, maximum length and field feedback in S06T01 |
+| [D18 · Backend implementation details](../../docs/reviews/backend-contracts-review.md#d18) — Open | @Bhavan and @Tammzz, with @Tara for ending integration | Message operation results and atomic membership/ending checks in S06T01–S06T02 |

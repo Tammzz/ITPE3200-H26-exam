@@ -1,0 +1,104 @@
+# Backend implementation details
+
+Status: Open
+
+Specs: [01: Shared design](../../specs/phase-02/01-shared-design.md), [02: Data foundation](../../specs/phase-02/02-data-foundation.md), [03: Accounts and profiles](../../specs/phase-02/03-accounts-profiles.md), [04: Booking management](../../specs/phase-02/04-booking-management.md), [05: Participation and attendance](../../specs/phase-02/05-participation-attendance.md), [06: Booking chat](../../specs/phase-02/06-booking-chat.md)
+
+Decision: [P02-D18](README.md#p02-d18)
+
+<a id="d18"></a>
+
+## D18 · Backend changes behind the feature rules
+
+These proposals explain the remaining backend work behind the feature rules. Membership storage is Approved. Other new proposals are Open; existing implementation is noted below.
+
+The original audit inspected `e06d05e` and participant data access at `3a062a5`. PR #11 (`fb46de7`) is now merged to `main` at `4bfbb77`. It adds Student email lookup, invitation operations and organiser-membership creation. Its build and 25 service/database checks passed; [Spec 05](../../specs/phase-02/05-participation-attendance.md#checks) records the results.
+
+### Membership and join order
+
+Status: Approved
+
+Add CheckedOut and JoinedUtc to the existing participant ([S05T02](../../specs/phase-02/05-participation-attendance.md#s05t02)). Check-out frees the seat and closes the visit together ([S05T03](../../specs/phase-02/05-participation-attendance.md#s05t03)). Rejoining resets join order. The next check-in starts a separate visit ([S05T04](../../specs/phase-02/05-participation-attendance.md#s05t04), [S05T06](../../specs/phase-02/05-participation-attendance.md#s05t06)). Details are in [Spec 05](../../specs/phase-02/05-participation-attendance.md#membership-storage).
+
+### Remaining membership details
+
+The repository currently sorts by participant ID, so it cannot track acceptance or rejoining order. Proposals:
+
+- For equal JoinedUtc values, use BookingParticipantId to choose the next organiser
+- If the organiser invites a former member, explain that the student can already rejoin. Keep their old participant row so declining/expiry cannot delete their history
+- Move existing attendance into visits. Change Joined to CheckedOut where a departure is recorded. Keep unknown join times null and sort them last, then by participant ID
+- Give HasJoinedOverlappingBooking the target BookingId and current time. Exclude that booking, CheckedOut rows and ended/released bookings. Accepting a valid invitation uses its reserved seat, even when the room is full
+
+Tara handles the model/migration, check-in/out and handover. Bhavan handles data access, joining and invitations ([S05T05](../../specs/phase-02/05-participation-attendance.md#s05t05)).
+
+### Visits, the deadline and automatic check-out
+
+The [D17 visit fields](attendance-review.md#d17) do not identify automatic check-outs. Counting people present now also cannot show whether two were together before the deadline.
+
+- Add `bool? CheckedOutAutomatically` to BookingAttendance: true for automatic departures, false for manual ones, null while open or unknown. Use it for the automatic label ([S05T02](../../specs/phase-02/05-participation-attendance.md#s05t02))
+- Allow only one open visit per participant, enforced by a unique index where CheckedOutUtc is null. Repeated check-in returns that visit. Check-out requests identify the visit, so an old request cannot close a later visit ([S05T03](../../specs/phase-02/05-participation-attendance.md#s05t03), [S05T06](../../specs/phase-02/05-participation-attendance.md#s05t06))
+- Check past visits for two different participants present together between StartUtc and StartUtc + 15 minutes. Early arrivals count from StartUtc. Use those recorded times even if processing runs late. Later arrivals cannot fix a missed deadline ([S05T07](../../specs/phase-02/05-participation-attendance.md#s05t07))
+- Check other bookings and open visits before allowing early check-in. Booking creation must also respect someone already occupying the room early
+
+Tara handles attendance rules. Bhavan supplies visit queries/writes. Include the fields in the ERD ([S01T13](../../specs/phase-02/01-shared-design.md#s01t13)).
+
+### Ending and simultaneous writes
+
+EarlyEndedUtc and a release job are missing. Room queries, BookingService and the participant branch still use scheduled EndUtc.
+
+- Add `DateTime? EarlyEndedUtc` and keep scheduled times. Use the actual ending time in availability, timelines, booking lists, participation and chat. Treat missed deadlines as ended even before cleanup runs
+- Put due-release checks in an attendance service. Call it from feature operations and a BackgroundService running at startup and every 30 seconds. Give each run a fresh DbContext. Save a due release before returning an ended result ([S05T07](../../specs/phase-02/05-participation-attendance.md#s05t07))
+- Use one DbContext and transaction to save ending, open visits, invitation expiry and organiser changes together. A transaction saves all changes or rolls them back ([S05T03](../../specs/phase-02/05-participation-attendance.md#s05t03))
+- Start the SQLite write transaction before reading capacity/conflicts. If locked, retry the whole operation once with fresh reads, then show retry feedback. An in-memory lock cannot cover separate app processes
+- Add `bool AttendanceRulesApply`: true for new/current bookings, false for bookings already ended when migrated, including historical seed examples. This stops the release job rewriting old bookings with no attendance records
+
+Tara handles release; Bhavan supports the shared transaction. The booking backend owner updates availability and list queries ([S04T04](../../specs/phase-02/04-booking-management.md#s04t04), [S04T06](../../specs/phase-02/04-booking-management.md#s04t06)). See [SQLite transaction guidance](https://learn.microsoft.com/en-us/dotnet/standard/data/sqlite/transactions). The 30-second interval, retry limit and exemption for old bookings remain proposals.
+
+### Activity fields and booking saves
+
+BookingType separates student bookings from campus blocks. Visibility/activity fields are missing from BookingFormInput and repository Update. Creation now saves the organiser's participant row with Booking when OrganiserStudentId is supplied. Initial invitations still need integration.
+
+- Add BookingVisibility (Private/Public), defaulting to Private, plus optional strings ActivityProgramme and CourseCode. Share the programme/D04 course options and store course codes ([S05T01](../../specs/phase-02/05-participation-attendance.md#s05t01))
+- Carry those fields through the input model, protected BookingDraft, service validation and repository Update. Preserve organiser, participation, visit and ending data when editing other fields ([S04T04](../../specs/phase-02/04-booking-management.md#s04t04))
+- Save Booking, the organiser's Joined participant and initial invitations together. Validate emails, duplicates and capacity first. An invalid invitation would block confirmation with field errors instead of being silently dropped
+- Move cancellation checks into the delete transaction, including organiser and scheduled start. The current controller/repository split leaves them outside it ([S04T05](../../specs/phase-02/04-booking-management.md#s04t05))
+
+Bhavan handles activity storage. Booking saves/cancellation need a backend owner. Tammzz handles MVC ([S04T07](../../specs/phase-02/04-booking-management.md#s04t07)). D08 still covers allowed edits after others join.
+
+### Identity, profiles and existing samples
+
+Program.cs uses default Identity settings. Account/profile operations and seeding are missing. GetBookings and Dashboard still use DemoStudent.Name.
+
+- Require unique emails and use email as UserName. Let Identity standardise email casing and enforce its unique username index. Validate email on the server and remove the extra username-character restriction. Reuse StudentRepository.FindStudentByEmail for invitations: it already uses Identity's email normaliser and finds the linked Student
+- Share profile validation between registration and editing ([S03T03](../../specs/phase-02/03-accounts-profiles.md#s03t03), [S03T07](../../specs/phase-02/03-accounts-profiles.md#s03t07)). Add an Identity password validator for 15–128 characters and the versioned local common-password list. Disable composition rules and enable lockoutOnFailure in PasswordSignInAsync ([S03T04](../../specs/phase-02/03-accounts-profiles.md#s03t04))
+- Keep the original sign-in time, even when Identity renews the cookie, and reject it after eight hours. Disable sliding expiration. Check Identity's security stamp on each authenticated request to detect revoked sign-ins. Logout changes the stamp before clearing the cookie. Password change signs out rather than refreshing the login ([S03T05](../../specs/phase-02/03-accounts-profiles.md#s03t05))
+- Limit login and registration POSTs separately by IP: three per fixed one-minute window, no queue, HTTP 429/retry feedback. Run after routing and before MVC, so invalid forms count
+- Check deletion blockers, remove invitations, free Joined seats and delete Identity in one transaction using the same DbContext. Roll everything back on failure ([S03T09](../../specs/phase-02/03-accounts-profiles.md#s03t09))
+- Use the signed-in StudentId in BookingListQuery. Load memberships/history separately from invitations, using actual ending times. Use OrganiserStudent for ownership/display. For student bookings, stop copying names into Booking.Name and clear known old copies during owner mapping, so deleting a profile cannot expose its old name ([S04T06](../../specs/phase-02/04-booking-management.md#s04t06))
+- Seed through Identity without duplicating accounts or resetting changed passwords ([S03T06](../../specs/phase-02/03-accounts-profiles.md#s03t06)). Map recognised sample BookingIds to the review table's emails and add organiser memberships. Leave unmatched/ambiguous records alone. Keep unknown join times empty and do not invent sample attendance ([S02T06](../../specs/phase-02/02-data-foundation.md#s02t06))
+
+Tammzz handles accounts, security and seeding. Profile and booking-query owners still need assigning. References: [Identity settings](https://learn.microsoft.com/en-us/aspnet/core/security/authentication/identity-configuration?view=aspnetcore-10.0), [cookie validation](https://learn.microsoft.com/en-us/aspnet/core/security/authentication/cookie?view=aspnetcore-10.0), [rate limiting](https://learn.microsoft.com/en-us/aspnet/core/performance/rate-limit?view=aspnetcore-10.0).
+
+### Operation results and chat
+
+Booking saves and invitation operations now have result enums. Invite, Accept and Decline are implemented. The remaining operations and shared transaction changes below are proposals:
+
+Each user action takes the signed-in Student and server UTC time. Repository methods use the service's DbContext and transaction.
+
+| Operation | Additional input | Saved together |
+| --- | --- | --- |
+| Create booking | Validated booking fields and invitee emails | Booking, organiser membership, initial invitations |
+| Join/Rejoin/Accept | BookingId | Participant state and join time |
+| Invite/Decline | BookingId and target email for Invite | Pending participant addition/removal |
+| CheckIn | BookingId | New visit after membership/room checks |
+| CheckOut | BookingId and current BookingAttendanceId | Visit departure, membership, handover or ending |
+| Process due release/End | BookingId; signed-in Student only for manual End | EarlyEndedUtc where applicable, open visits, pending invitations |
+| Cancel | BookingId | Booking deletion and child cascades |
+
+Return saved IDs/data, field errors or a clear result: full, conflict, expired, ended, missing or denied. Once an invitation row is deleted, report it as unavailable. Unexpected database failures use central error handling. Hidden records return 404. Forbidden actions on visible records return 403.
+
+Load chat by BookingId, ordered by SentUtc then MessageId. Edit/delete checks both IDs and the author. Set SentUtc on insert and EditedUtc on edit ([S06T01](../../specs/phase-02/06-booking-chat.md#s06t01)). Use the shared transaction for membership/ending checks and message saves, so a simultaneous check-out or ending cannot allow a message to be saved after access is lost ([S06T02](../../specs/phase-02/06-booking-chat.md#s06t02)). D14 still covers blank messages and maximum length.
+
+### Other open decisions
+
+D08, D10, D11 and D14 stay separate: edits after joining, description search, uncertain-save feedback and message validation. The proposals above use the existing spec tasks.

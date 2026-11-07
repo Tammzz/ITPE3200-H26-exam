@@ -16,6 +16,8 @@ State the outcome, phase and task boundary. Link to the phase allocation. For sh
 
 Describe behaviour, inputs/results and failure cases. Link to shared rules. Put cross-spec sequencing in the phase overview.
 
+For backend changes, name affected files/classes, fields and types, operation inputs/results, queries and transaction boundaries. Explain migrations/backfills, repeated or simultaneous requests and server jobs where relevant. Identify each owner's part. Link missing choices to a review; do not present proposed fields as existing code.
+
 ## Work
 
 - [ ] <a id="snnt01"></a> **SNNT01** — First deliverable

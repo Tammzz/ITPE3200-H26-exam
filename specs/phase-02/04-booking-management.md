@@ -2,15 +2,15 @@
 
 Owners:
 
-* @Bhavan — built the existing service for creating and editing bookings
+* @Bhavan — built the booking service and organiser-membership creation (part of S04T04)
 * Not assigned — backend changes for booking creation/editing, cancellation and loading data for My bookings and Dashboard
 * @Tammzz — booking pages, forms and controllers
 
 Status: In progress
 
-Branches: `backend-booking-service-layer` is merged. No branches are assigned for the remaining work
+Branches: `backend-booking-service-layer` supplied the service. `feature/participant-data-access` supplied organiser-membership creation. Both are merged; remaining branches are not assigned
 
-Integration: Booking service merged through PR #8 (`bc212e1`). The full-app changes below are not implemented
+Integration: Booking service merged through PR #8 (`bc212e1`); organiser-membership creation through PR #11 (`4bfbb77`). Remaining full-app changes are not implemented
 
 Outstanding: [S04T04–S04T08](#work) and the [open decisions](#open-decisions)
 
@@ -104,3 +104,4 @@ Remaining checks, using a separate test database:
 | [D08 · Edits after others join](../../docs/reviews/README.md#p02-d08) — Needs proposal | Backend owner, @Tammzz and @Bhavan | Which booking fields may change after others join, and what happens to those members in S04T04 |
 | [D10 · Description search](../../docs/reviews/README.md#p02-d10) — Needs proposal | @Tammzz and backend owner | Whether My bookings search in S04T06 includes descriptions |
 | [D11 · Uncertain save feedback](../../docs/reviews/README.md#p02-d11) — Needs proposal | @Tammzz and backend owner | What to show when an error occurs but the booking may have saved in S04T07 |
+| [D18 · Backend implementation details](../../docs/reviews/backend-contracts-review.md#d18) — Open | Backend owner, @Tammzz and @Bhavan | Organiser membership/initial-invitation saves, cancellation transactions and identity-based queries in S04T04–S04T06 |

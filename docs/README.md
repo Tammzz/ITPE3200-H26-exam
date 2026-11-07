@@ -25,19 +25,19 @@ How we work with them:
 
 ### Which document owns each fact
 
-| Fact                              | Authoritative home                                                                                                                                                                                                                                                                |
-| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Running the app                   | [Root README](../README.md)                                                                                                                                                                                                                                                        |
-| Documentation and branch rules    | This guide. [Spec rules](../specs/README.md), the [template](../specs/TEMPLATE.md) and [review rules](reviews/README.md) define formats, IDs and statuses                                                                                                                            |
-| Product scope                     | [Product](product/PRODUCT.md)                                                                                                                                                                                                                                                      |
-| Visual rules and screen structure | [Design](design/DESIGN.md), its [references](design/DESIGN_REFERENCES.md) and approved Figma sources                                                                                                                                                                                |
-| Owners and delivery gates         | The [Phase 01](planning/phase-01.md), [Phase 02](planning/phase-02.md) and [Phase 03](planning/phase-03.md) plans                                                                                                                                                                    |
-| Current behaviour and checks      | The implementing [spec](../specs/README.md), which owns the current feature contract                                                                                                                                                                       |
-| Proposals, outcomes and reasons   | The [review and decision register](reviews/README.md). Before a spec exists, the approved review holds the feature contract. Once transferred, keep its outcome/reason and task links; keep each demo table in one linked home                                                                                                                                        |
-| Task progress and evidence        | Work and Checks in the spec. The [phase overview](../specs/phase-02/README.md) lists area status and cross-spec handovers; it does not duplicate task checkboxes. Input dependencies stay beside each Work task                                                                                                                                                |
-| Demo data | [Profiles](reviews/authentication-review.md#student-profiles), [sample bookings](reviews/student-profile-review.md#sample-bookings) (owners, titles and activity labels), and [courses](reviews/activity-search-review.md#d04). Seed code owns implemented data |
-| Deferred and unassigned work      | [Full-project checklist](planning/FULL_PROJECT_CHECKLIST.md)                                                                                                                                                                                                                       |
-| Historical evidence               | [Meetings](meetings/2026-10-22.md), [Phase 01 specs](../specs/README.md#phase-01-subapp-1--basic-app), [accessibility](quality/phase-01/ACCESSIBILITY.md) and [usability findings](quality/phase-01/HEURISTIC_EVALUATION.md)                                                          |
+| Fact                              | Authoritative home                                                                                                                                                                                                                                           |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Running the app                   | [Root README](../README.md)                                                                                                                                                                                                                                   |
+| Documentation and branch rules    | This guide. [Spec rules](../specs/README.md), the [template](../specs/TEMPLATE.md) and [review rules](reviews/README.md) define formats, IDs and statuses                                                                                                       |
+| Product scope                     | [Product](product/PRODUCT.md)                                                                                                                                                                                                                                 |
+| Visual rules and screen structure | [Design](design/DESIGN.md), its [references](design/DESIGN_REFERENCES.md) and approved Figma sources                                                                                                                                                           |
+| Owners and delivery gates         | The [Phase 01](planning/phase-01.md), [Phase 02](planning/phase-02.md) and [Phase 03](planning/phase-03.md) plans                                                                                                                                               |
+| Current behaviour and checks      | The implementing [spec](../specs/README.md), which owns the current feature contract                                                                                                                                                                          |
+| Proposals, outcomes and reasons   | The [review and decision register](reviews/README.md). Before a spec exists, the approved review holds the feature contract. Once transferred, keep its outcome/reason and task links; keep each demo table in one linked home                                |
+| Task progress and evidence        | Work and Checks in the spec. The [phase overview](../specs/phase-02/README.md) lists area status and cross-spec handovers; it does not duplicate task checkboxes. Input dependencies stay beside each Work task                                               |
+| Demo data                         | [Profiles](reviews/authentication-review.md#student-profiles), [sample bookings](reviews/student-profile-review.md#sample-bookings) (owners, titles and activity labels), and [courses](reviews/activity-search-review.md#d04). Seed code owns implemented data |
+| Deferred and unassigned work      | [Full-project checklist](planning/FULL_PROJECT_CHECKLIST.md)                                                                                                                                                                                                  |
+| Historical evidence               | [Meetings](meetings/2026-10-22.md), [Phase 01 specs](../specs/README.md#phase-01-subapp-1--basic-app), [accessibility](quality/phase-01/ACCESSIBILITY.md) and [usability findings](quality/phase-01/HEURISTIC_EVALUATION.md)                                     |
 
 Each document needs a purpose, its phase and scope, and a short summary with direct links. Keep detailed rules and tables in their named home. Read that source before changing a summary.
 
@@ -100,13 +100,13 @@ git branch -r
 
 #### Features (`feature/`)
 
-| Branch                              | Purpose                                                                                                | State                                                                                                                                         |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `feature/auth-design`             | Earlier working branch for auth-design documentation.                                                  | Retired from the plan. Documentation continues on `docs/phase-02-planning`.                                      |
-| `feature/student-profile-backend` | Student/Identity storage foundation under spec 03, contributed by @Tara.                               | Included in shared `main` at `4e5db12`. Build and manual fresh/upgrade database checks pass. Remaining profile work continues separately. |
+| Branch                              | Purpose                                                                                                       | State                                                                                                                                         |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `feature/auth-design`             | Earlier working branch for auth-design documentation.                                                         | Retired from the plan. Documentation continues on `docs/phase-02-planning`.                                                                 |
+| `feature/student-profile-backend` | Student/Identity storage foundation under spec 03, contributed by @Tara.                                      | Included in shared `main` at `4e5db12`. Build and manual fresh/upgrade database checks pass. Remaining profile work continues separately. |
 | `feature/account-backend`         | Account operations, sessions, demo seeding and Student creation for registration (spec 03), owned by @Tammzz. | Planned. Not created. Uses Student storage from spec 03.                                                                                      |
-| `feature/auth-mvc`                | Approved auth views/controllers under spec 03, owned by @Tammzz.                                       | Planned. Not created. Auth wireframes approved. Requires the relevant backend operations.                                                     |
-| `feature/participant-data-access` | Participant repository under spec 05, owned by @Bhavan. | Published through `3a062a5`. Not included in shared `main`. |
+| `feature/auth-mvc`                | Approved auth views/controllers under spec 03, owned by @Tammzz.                                              | Planned. Not created. Auth wireframes approved. Requires the relevant backend operations.                                                     |
+| `feature/participant-data-access` | Participant data access, Student email lookup, invitation operations and the organiser's participant row, owned by @Bhavan. | Merged to `main` through PR #11 at `4bfbb77`. Attendance and remaining feature work continue under the specs. |
 
 #### Fixes (`fix/`)
 
@@ -116,21 +116,21 @@ git branch -r
 
 #### Documentation (`docs/`)
 
-| Branch                     | Purpose                                                                                    | State                                                                                                                                     |
-| -------------------------- | ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `docs/phase-02-planning` | Phase 02 specs, decisions, task references and Figma evidence. | Published through `491de69`, including the six-area spec consolidation and review updates. Integration with shared `main` is pending. |
-| `docs/booking-deletion` | Booking-deletion and early-ending review from Bhavan. | Merged to `main` through PR #10 at `0a7c1f2`. Its rules are recorded in the current reviews and specs. |
+| Branch                     | Purpose                                                                           | State                                                                                                                                       |
+| -------------------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `docs/phase-02-planning` | Phase 02 specs, backend proposals, decisions, task references and Figma evidence. | Planning through `491de69` is included in shared `main` at `e06d05e`. Further backend-review, ownership and design updates are pending publication. |
+| `docs/booking-deletion`  | Booking-deletion and early-ending review from Bhavan.                             | Merged to `main` through PR #10 at `0a7c1f2`. Its rules are recorded in the current reviews and specs.                                  |
 
 #### Housekeeping (`chore/`)
 
-| Branch                         | Purpose                                                                                   | State                                                                                                                                                              |
-| ------------------------------ | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Branch                         | Purpose                                                                                   | State                                                                                                                   |
+| ------------------------------ | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | `chore/project-organisation` | Documentation layout, spec template, branch conventions and Figma workspace organisation. | Repository organisation merged via `eeea5ef`. Figma organisation and documentation merged to `main` at `2f22177`. |
 
 #### Legacy names
 
 These branches predate the naming convention. Keep their names while the work is active unless a rename is agreed with the owner.
 
-| Branch                            | Purpose                                       | State                                                           |
-| --------------------------------- | --------------------------------------------- | --------------------------------------------------------------- |
+| Branch                            | Purpose                                                                 | State                                                                                  |
+| --------------------------------- | ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
 | `participants-students-message` | Message/participant mapping, migration and new sample titles (spec 02). | Merged to `main` through PR #9 at `26f5f60`. Sample-owner mapping remains pending. |

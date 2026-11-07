@@ -7,11 +7,13 @@ Follow the [document authority rules](../README.md#which-document-owns-each-fact
 ## How they connect
 
 1. Add the question and its next decision ID to the register below
-2. Write a proposal in `<topic>-review.md` or extend a related review. Include the current behaviour, proposed change and unanswered questions
+2. Write a proposal in `<topic>-review.md` or extend a related review. Include current behaviour, the proposed change and its backend work: fields, operations, queries, transactions, migrations and failures. Name owners and unresolved choices
 3. Link it from the spec's Open decisions, naming who needs to respond and what is blocked
 4. On approval, cite task IDs beside the behaviour or deliverable they cover. Update the requirements and allocation in the same commit, then remove the question from Open decisions
 
 A review may cover several decisions or specs. Keep its IDs and outcomes.
+
+Check the current code before proposing changes. Explain how each new rule would be stored and enforced, including repeated/simultaneous requests and changes to existing data. UI behaviour alone is not a backend contract. Keep technical proposals visibly separate from approved product rules; approval of one does not imply approval of the other. Omit unaffected areas and leave private helper names to implementation.
 
 IDs restart per phase: `D01`, or `P02-D01` across phases. Append new IDs; never renumber or reuse them. Decision headings use `D04 · Course options`. Implementation tasks use separate IDs, such as `S03T02`.
 
@@ -68,6 +70,7 @@ Use `##` for decision titles and `###` for sections within a decision.
 | [Booking cancellation](booking-deletion-review.md) | Approved |
 | [Attendance](attendance-review.md) | Approved |
 | [Activity fields, search times and release](activity-discovery-rules-review.md) | Approved |
+| [Backend implementation details](backend-contracts-review.md) | Open |
 
 ## Phase 02 decisions
 
@@ -92,5 +95,6 @@ Keep resolved decisions in this register.
 | <a id="p02-d15"></a> **D15** | Required activity fields and existing-booking defaults | Approved | [Activity discovery rules](activity-discovery-rules-review.md#d15) | [S05T01](../../specs/phase-02/05-participation-attendance.md#s05t01), [S01T06](../../specs/phase-02/01-shared-design.md#s01t06) |
 | <a id="p02-d16"></a> **D16** | How an activity search matches a selected time window | Approved | [Activity discovery rules](activity-discovery-rules-review.md#d16) | [S01T07](../../specs/phase-02/01-shared-design.md#s01t07), [S05T01](../../specs/phase-02/05-participation-attendance.md#s05t01), [S05T08](../../specs/phase-02/05-participation-attendance.md#s05t08) |
 | <a id="p02-d17"></a> **D17** | Separate attendance visits linked to one participation record | Approved | [Attendance](attendance-review.md#d17) | [S05T02](../../specs/phase-02/05-participation-attendance.md#s05t02), [S05T03](../../specs/phase-02/05-participation-attendance.md#s05t03), [S05T06](../../specs/phase-02/05-participation-attendance.md#s05t06), [S05T11](../../specs/phase-02/05-participation-attendance.md#s05t11), [S01T13](../../specs/phase-02/01-shared-design.md#s01t13) |
+| <a id="p02-d18"></a> **D18** | Remaining backend fields, operations and transaction details | Open | [Backend implementation details](backend-contracts-review.md#d18) | [Remaining proposals and task links](backend-contracts-review.md#d18). Membership fields/join-order reset are recorded in [Spec 05](../../specs/phase-02/05-participation-attendance.md#membership-storage) |
 
 See the [phase plan](../planning/phase-02.md#remaining-feature-decisions) for feature boundaries and the [spec overview](../../specs/phase-02/README.md) for task dependencies.

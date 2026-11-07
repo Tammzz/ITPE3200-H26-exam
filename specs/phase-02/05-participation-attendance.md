@@ -2,17 +2,17 @@
 
 Owners:
 
-* @Bhavan — activity data/search, participant data access, joining/rejoining and invitations
-* @Tara — attendance visits and membership storage, check-in/out, handover and ending/release
+* @Bhavan — activity data/search, participant and attendance data access, joining/rejoining and invitations
+* @Tara — attendance and membership models/migration, check-in/out, handover and ending/release
 * @Tammzz — MVC views/controllers and integration
 
 Status: In progress
 
-Branches: `feature/participant-data-access` contains participant repository work through `3a062a5`. Other implementation branches are not assigned
+Branches: `feature/participant-data-access` supplied participant data access, Student lookup and invitation operations through `fb46de7`. Other implementation branches are not assigned
 
-Integration: Not merged to `main`
+Integration: Partly merged to `main` through PR #11 at `4bfbb77`. Attendance, discovery/joining and MVC remain unfinished
 
-Outstanding: Participant data access, discovery, joining/invitations, attendance and membership storage, ending and MVC integration
+Outstanding: Attendance data access, discovery/joining, remaining invitation integration, membership/visit storage, ending and MVC integration
 
 ## Scope
 
@@ -37,7 +37,7 @@ Implement activity discovery and the participation lifecycle for Phase 02 MVC: i
 | -------------------------------------- | -------- | -------------------------------------------------------- |
 | Unexpired Invited                      | Reserved | Limited accept/decline preview                           |
 | Active Joined, before or after arrival | Reserved | Member details. Chat subject to writing rules            |
-| Checked out/history                    | Free     | Booking details/read-only chat and eligibility to rejoin |
+| CheckedOut/history                     | Free     | Booking details/read-only chat and eligibility to rejoin |
 
 Capacity is Room.Capacity. Count unexpired invitations and active Joined members, with the organiser once. Public joins are first come for free seats. Invite/accept/join/rejoin must check capacity and save atomically so only one request wins the last seat.
 
@@ -53,7 +53,20 @@ Join/accept/rejoin rejects overlap with another active membership. Checked-out h
 - Early arrival never starts the timer. Someone arriving at 13:45 for a 14:00 booking counts from 14:00 without checking in again. The second attendee is due by 14:15
 - Other attendees may check in late while active. Check-out requires a previous check-in, ends active membership and frees the seat/overlap restriction while retaining history, details and read-only chat. Both roles use Check out, with no separate Leave booking action
 - Re-entry can restore a free seat and chat writing while active, including private bookings. Never erase previous visits or create a duplicate participation
-- Store active/history state, private re-entry eligibility and join order beyond the existing schema. Derive actor/time from signed-in identity and server UTC. Coordinate participant/attendance writes, ending and simultaneous re-entry in one transaction
+- Use the membership fields below for active/history state and join order. Derive actor/time from signed-in identity and server UTC. Coordinate participant/attendance writes, ending and simultaneous re-entry in one transaction
+
+### Membership storage
+
+Keep one BookingParticipant per student and booking. Add these changes under [S05T02](#s05t02):
+
+| Field | Type and use |
+| --- | --- |
+| Status | ParticipantStatus: Invited, Joined or CheckedOut. Preserve the existing Invited/Joined enum values when adding CheckedOut |
+| JoinedUtc | Nullable DateTime in UTC. Set when the organiser's membership is created, someone joins or an invitation is accepted. Pending invitations have no join time |
+
+Check-out changes Joined to CheckedOut and closes the current attendance visit in the same transaction, freeing the seat and overlap restriction. Rejoining changes that same participant back to Joined and resets JoinedUtc to the new server time, putting them at the back of the handover order. Repeated Join requests for a current member leave JoinedUtc unchanged.
+
+Rejoining does not create an attendance visit. The next check-in creates a new visit without changing previous visits. The fields above are not implemented. [D18](../../docs/reviews/backend-contracts-review.md#d18) still covers legacy backfill and equal/unknown join-time ordering.
 
 ### Attendance storage
 
@@ -70,13 +83,13 @@ Each check-in creates a visit. Check-out closes only the open visit. Rejoining r
 
 Count different students who are currently checked in, not the number of visit rows. Two visits by one student cannot satisfy the two-person requirement.
 
-The current schema still stores CheckedInUtc/CheckedOutUtc on BookingParticipant. Move those values into attendance rows before removing the old fields, preserving existing records through a migration. Update participant queries and check-in/out writes together. Tara owns this storage change; coordinate it with Bhavan's repository work and one EF migration author at a time.
+The current schema still stores CheckedInUtc/CheckedOutUtc on BookingParticipant. Move those values into attendance rows before removing the old fields, preserving existing records through a migration. Tara owns the models and migration. Bhavan writes the participant and attendance data-access methods, including saving membership changes and attendance visits together. Tara's check-in/out logic uses those methods. Keep one EF migration author at a time.
 
 Student deletion keeps attendance through the retained participant record with its Student link cleared. Booking cancellation deletes attendance along with the booking's participants. This table and migration are not implemented.
 
 ### Organiser handover and ending
 
-If the organiser checks out and the booking continues, transfer the role to the earliest-joined member still checked in. If a check-out leaves fewer than two attendees, including nobody, end immediately. This also applies during the initial 15 minutes. Rejoining is allowed only while the booking remains active; it cannot reopen an ended booking.
+If the organiser checks out and the booking continues, transfer the role to the Joined member still checked in with the earliest JoinedUtc. Rejoining resets that time rather than retaining the earlier position. If a check-out leaves fewer than two attendees, including nobody, end immediately. This also applies during the initial 15 minutes. Rejoining is allowed only while the booking remains active; it cannot reopen an ended booking.
 
 Only the current organiser uses End booking. Manual ending, automatic release and scheduled ending close visits still open and expire pending invitations. Preserve earlier departures and label generated departures “Checked out automatically”.
 
@@ -94,7 +107,7 @@ Operations take a booking, signed-in Student and server time, plus target email 
 
 - [ ] <a id="s05t01"></a> **S05T01** — Implement activity fields, search filters and previews (depends on [S02T03](02-data-foundation.md#s02t03) · decisions [D15](../../docs/reviews/README.md#p02-d15), [D16](../../docs/reviews/README.md#p02-d16))
 - [ ] <a id="s05t02"></a> **S05T02** — Implement attendance visits and membership storage (depends on [S02T05](02-data-foundation.md#s02t05))
-- [ ] <a id="s05t03"></a> **S05T03** — Implement participant data access and coordinated transactions (depends on [S02T05](02-data-foundation.md#s02t05))
+- [ ] <a id="s05t03"></a> **S05T03** — Implement participant and attendance data access with shared transactions (depends on [S02T05](02-data-foundation.md#s02t05))
 - [ ] <a id="s05t04"></a> **S05T04** — Implement joining, re-entry, capacity and conflict checks (depends on [S05T01](#s05t01), [S05T03](#s05t03))
 - [ ] <a id="s05t05"></a> **S05T05** — Implement invitations, responses and expiry (depends on [S05T03](#s05t03))
 - [ ] <a id="s05t06"></a> **S05T06** — Implement check-in, check-out and automatic organiser handover (depends on [S05T02](#s05t02), [S05T03](05-participation-attendance.md#s05t03))
@@ -106,13 +119,14 @@ Operations take a booking, signed-in Student and server time, plus target email 
 
 ## Checks
 
-- [ ] Inspect and exercise the published participant repository at `3a062a5` against S05T03. Its deliverable is not yet verified
+- [X] Review PR #11 at `fb46de7`: build and 25 service/database checks passed, including expiry, capacity/conflicts, simultaneous requests and rollback when organiser membership fails to save. Attendance data access remains unfinished
 - [ ] Activity fields persist with Private defaults and optional labels. Programme/Course controls clear invalid combinations; server validation rejects them. Migration applies the sample labels and preserves other bookings
 - [ ] Search uses overlapping time windows, includes active ongoing sessions, excludes ended/released bookings before cleanup and hides private/member-only details
 - [ ] Join/invite/accept/rejoin preserve one participation, count the organiser once and cannot overfill under concurrent requests
 - [ ] Both invitation expiry rules apply before cleanup; only the organiser invites and the invitee responds
 - [ ] Early arrival/late arrival and the fixed two-member deadline behave as above. An occupied room rejects early check-in; two separate arrivals without two people together do not retain it
 - [ ] Checkout frees one seat/conflict restriction and retains details/read-only chat. Re-entry preserves earlier visits and private eligibility; repeated requests do not duplicate state
+- [ ] Check-out saves CheckedOut and the current visit's departure together. Rejoining restores Joined on the same participant and resets JoinedUtc without creating a visit; repeated Join while already Joined leaves that time unchanged
 - [ ] Two visits by the same student keep one participant and two attendance rows with separate times. Only the current visit closes on check-out; repeated requests cannot create two open visits or count one student twice
 - [ ] The migration preserves existing check-in/out values before removing the participant fields. Student deletion retains visit history; booking cancellation removes that booking's visits
 - [ ] Organiser handover picks the earliest-joined attendee still present. A departure leaving one or nobody ends immediately, including during the first 15 minutes
@@ -120,3 +134,9 @@ Operations take a booking, signed-in Student and server time, plus target email 
 - [ ] Delayed release saves the missed deadline and uses it for automatic check-outs. Scheduled ending uses EndUtc. Only open visits close, earlier departures remain unchanged and generated departures are labelled automatic
 - [ ] Fresh/upgrade migrations preserve existing bookings/history. Responsive MVC journeys have clear focus, keyboard access, announcements and recoverable failures
 - [ ] Each contributor independently reviews, tests and debugs their work
+
+## Open decisions
+
+| Decision and review | Team response needed | Blocks |
+| --- | --- | --- |
+| [D18 · Backend implementation details](../../docs/reviews/backend-contracts-review.md#d18) — Open | @Tara, @Bhavan and @Tammzz | Legacy membership backfill, equal/unknown join-time ordering, former-member invitation responses, automatic departure marker, deadline queries, early occupancy and remaining transaction details in S05T01–S05T07 |

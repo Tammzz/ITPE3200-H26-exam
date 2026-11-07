@@ -44,6 +44,8 @@ Deferred: waitlists, notifications, public profiles, contact sharing, statistics
 
 Open questions use the IDs in the [decision guide](../reviews/README.md). Prepare proposals there before changing the affected requirements.
 
+The [backend contract review](../reviews/backend-contracts-review.md#d18) covers missing fields, operations and transactions for the Phase 02 rules. Its proposals are Open; feature specs remain the implementation source.
+
 - **MVP identity limitation:** no real email delivery, email confirmation or email-based password recovery. Registration does not verify email ownership or university-student status. The account journeys still need implementation.
 - [ ] Include the identity limitation in the assessed report and verify that the implemented account journey matches the [auth spec](../../specs/phase-02/03-accounts-profiles.md).
 

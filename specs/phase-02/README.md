@@ -7,8 +7,8 @@ Six areas cover the full MVC app. Each spec owns its Work checkboxes, requiremen
 | [01: Shared design](01-shared-design.md) | In progress | Auth/profile/guest journeys adopted; remaining journeys, ERD and handoff pending |
 | [02: Data foundation](02-data-foundation.md) | In progress | Migrations/model links merged; sample-owner mapping waits for demo accounts |
 | [03: Accounts and profiles](03-accounts-profiles.md) | In progress | Student/Identity storage merged; account/profile operations and MVC pending |
-| [04: Booking management](04-booking-management.md) | In progress | Service foundation merged; full-app work pending, with backend owner unassigned |
-| [05: Participation and attendance](05-participation-attendance.md) | In progress | Participant repository branch published; feature operations and MVC pending |
+| [04: Booking management](04-booking-management.md) | In progress | Service and organiser-membership creation merged; remaining full-app backend work unassigned |
+| [05: Participation and attendance](05-participation-attendance.md) | In progress | Participant data access, Student lookup and invitations merged; attendance, discovery/joining and MVC pending |
 | [06: Booking chat](06-booking-chat.md) | Planned | Message operations, validation and member/history access |
 
 ## Connections between specs
@@ -19,9 +19,11 @@ Work lists keep task-level prerequisites. These are the cross-area handovers; co
 | --- | --- |
 | Schema and accounts | [S02T03](02-data-foundation.md#s02t03)'s migration startup precedes [S03T01](03-accounts-profiles.md#s03t01)'s Student/Identity foundation. Both are implemented |
 | Demo accounts and booking owners | [S03T06](03-accounts-profiles.md#s03t06) seeds accounts/profiles before [S02T06](02-data-foundation.md#s02t06) maps existing sample owners/titles. Both steps run when rooms already exist |
-| Participation storage | [S02T05](02-data-foundation.md#s02t05) supplies existing relationships. [S05T02](05-participation-attendance.md#s05t02) moves each visit into BookingAttendance and adds membership state/join order. [S05T03](05-participation-attendance.md#s05t03) updates participant data access to use those visits |
+| Participation storage | [S02T05](02-data-foundation.md#s02t05) supplies existing relationships. [S05T02](05-participation-attendance.md#s05t02) adds CheckedOut/JoinedUtc and moves each visit into BookingAttendance. [S05T03](05-participation-attendance.md#s05t03) provides participant and attendance data access, saving their changes together |
 | Identity and feature MVC | Account operations [S03T04](03-accounts-profiles.md#s03t04)/[S03T05](03-accounts-profiles.md#s03t05) supply sign-in/sessions. [S03T10](03-accounts-profiles.md#s03t10) connects feature permissions; each feature enforces its own actions |
 | Attendance and booking/chat state | [S05T06](05-participation-attendance.md#s05t06)/[S05T07](05-participation-attendance.md#s05t07) supply checkout, current organiser and ending to booking queries, re-entry, account deletion and chat |
 | Designs and implementation | Spec 01 supplies approved journeys. Feature MVC tasks can progress against backend contracts; final checks need both. Model contracts can feed the ERD before code is complete |
 
 One author changes the EF model/snapshot at a time. Unresolved decisions stay under each spec's Open decisions; missing owners stay in the phase allocation. Backend unit-test and report/delivery work still need specs.
+
+[D18: Backend implementation details](../../docs/reviews/backend-contracts-review.md#d18) holds the remaining storage, operation and transaction proposals. Membership fields and the reset-on-rejoin order are now in [Spec 05](05-participation-attendance.md#membership-storage); the other technical choices remain Open. Move each accepted section into its owning spec.

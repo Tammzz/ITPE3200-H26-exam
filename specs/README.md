@@ -53,7 +53,7 @@ Use the same core headings, in this order:
 | Section | What belongs here |
 | --- | --- |
 | Scope | Outcome, phase, owner boundaries and exclusions that matter. Link the allocation. |
-| Requirements and contracts | Agreed behaviour, inputs/results, dependencies and failure cases. Use task-specific subheadings only where useful. |
+| Requirements and contracts | Behaviour and the code changes needed: stored fields, service inputs/results, queries, transactions, migrations and failure cases. Use task-specific subheadings only where useful. |
 | Work | Implementation steps and progress, with source commits or design evidence. Keep checks below. |
 | Checks | Acceptance criteria, recorded results, limitations and independent owner review. |
 
@@ -62,6 +62,10 @@ Keep contributor review/testing reminders in the spec's Checks section. Do not r
 Add **Open decisions** only for unresolved questions. Use the IDs and review links in the [decision guide](../docs/reviews/README.md), naming who needs to respond and what work is blocked. Develop proposals in reviews rather than repeating them across specs. Add **References** only for useful sources not already linked in the text. Small completed specs may omit Work when Requirements and contracts already records the implementation. Keep historical ownership and evidence sections where merging them would obscure contributions.
 
 Give each fact one home. Link shared rules rather than repeating them in the scope, checklist and status. Checks must still state what to verify. Keep completed milestone evidence, exact contracts and quoted UI messages intact. Avoid sections that merely restate the title or recap the document.
+
+For backend work, name the affected classes and fields, types/nullability, keys and defaults. Describe which service owns each operation, what it reads/writes, what saves together and what the caller receives on failure. Cover existing data, simultaneous/repeated requests and any server job needed without an open page. Link each change to an existing Work task and owner. Omit unaffected areas.
+
+Product approval does not settle missing storage or cross-owner interfaces. Keep those choices as proposals in a linked review until resolved. Private helper names and routine implementation details do not need separate decisions. The [backend contract review](../docs/reviews/backend-contracts-review.md) records the current Phase 02 gaps.
 ## Phase 01: Subapp 1 · basic app
 
 Four specs, in the [phase-01](phase-01/) folder, record the early MVC progress delivery for TA feedback. The phase's plan is [docs/planning/phase-01.md](../docs/planning/phase-01.md).
@@ -85,7 +89,7 @@ Use the [overview](phase-02/README.md) for area status and handovers, the [phase
 | [02](phase-02/02-data-foundation.md) | Data foundation | @Bhavan |
 | [03](phase-02/03-accounts-profiles.md) | Accounts and profiles | @Tara: storage contribution. @Tammzz: accounts/registration/MVC. Other profile backend owners pending |
 | [04](phase-02/04-booking-management.md) | Booking management | @Bhavan: service contribution. @Tammzz: MVC. Remaining backend owner unassigned |
-| [05](phase-02/05-participation-attendance.md) | Participation and attendance | @Bhavan: discovery/joining/invitations. @Tara: attendance/ending. @Tammzz: MVC |
+| [05](phase-02/05-participation-attendance.md) | Participation and attendance | @Bhavan: discovery/joining/invitations and participant/attendance data access. @Tara: models/migration and attendance/ending. @Tammzz: MVC |
 | [06](phase-02/06-booking-chat.md) | Booking chat | @Bhavan: backend. @Tammzz: MVC |
 ## Phase 03: Subapp 2 · full app
 

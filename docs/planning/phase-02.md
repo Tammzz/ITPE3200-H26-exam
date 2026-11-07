@@ -42,9 +42,9 @@ Each row is a project area. Task IDs link to the Work items in each spec. The [s
 | Area | Responsibility | Spec tasks |
 | --- | --- | --- |
 | Database migrations | EF tooling, initial schema, startup migrations and seeding | [S02T01](../../specs/phase-02/02-data-foundation.md#s02t01), [S02T02](../../specs/phase-02/02-data-foundation.md#s02t02), [S02T03](../../specs/phase-02/02-data-foundation.md#s02t03) |
-| Booking service | Create/Update rules, controller integration and transactions | [S04T01](../../specs/phase-02/04-booking-management.md#s04t01), [S04T02](../../specs/phase-02/04-booking-management.md#s04t02), [S04T03](../../specs/phase-02/04-booking-management.md#s04t03) |
+| Booking service | Create/Update rules, controller integration, transactions and the organiser's participant row (part of S04T04) | [S04T01](../../specs/phase-02/04-booking-management.md#s04t01), [S04T02](../../specs/phase-02/04-booking-management.md#s04t02), [S04T03](../../specs/phase-02/04-booking-management.md#s04t03), [S04T04](../../specs/phase-02/04-booking-management.md#s04t04) |
 | Domain models and database links | Message/participation models, keys, deletion relationships, migration and sample booking owners | [S02T04](../../specs/phase-02/02-data-foundation.md#s02t04), [S02T05](../../specs/phase-02/02-data-foundation.md#s02t05), [S02T06](../../specs/phase-02/02-data-foundation.md#s02t06) |
-| Participant data access | Participant repository and transactions that save membership and attendance changes together | [S05T03](../../specs/phase-02/05-participation-attendance.md#s05t03) |
+| Participant and attendance data access | Repository methods for participants and attendance visits, with transactions that save their changes together | [S05T03](../../specs/phase-02/05-participation-attendance.md#s05t03) |
 | Activity discovery and joining | Activity fields, search/filtering, previews, joining, invitations, capacity and conflicts | [S05T01](../../specs/phase-02/05-participation-attendance.md#s05t01), [S05T04](../../specs/phase-02/05-participation-attendance.md#s05t04), [S05T05](../../specs/phase-02/05-participation-attendance.md#s05t05) |
 | Chat operations | Message persistence, validation, permissions and read-only history | [S06T01](../../specs/phase-02/06-booking-chat.md#s06t01), [S06T02](../../specs/phase-02/06-booking-chat.md#s06t02), [S06T04](../../specs/phase-02/06-booking-chat.md#s06t04) |
 
@@ -53,7 +53,7 @@ Each row is a project area. Task IDs link to the Work items in each spec. The [s
 | Area | Responsibility | Spec tasks |
 | --- | --- | --- |
 | Student/Identity storage | Contributed the Student model, account link and storage migration | [S03T01](../../specs/phase-02/03-accounts-profiles.md#s03t01) |
-| Attendance and session ending | Attendance visits and membership storage, check-in/out, organiser handover, deadline and ending/release | [S05T02](../../specs/phase-02/05-participation-attendance.md#s05t02), [S05T06](../../specs/phase-02/05-participation-attendance.md#s05t06), [S05T07](../../specs/phase-02/05-participation-attendance.md#s05t07), [S05T11](../../specs/phase-02/05-participation-attendance.md#s05t11) |
+| Attendance and session ending | Attendance and membership models/migration, check-in/out, organiser handover, deadline and ending/release | [S05T02](../../specs/phase-02/05-participation-attendance.md#s05t02), [S05T06](../../specs/phase-02/05-participation-attendance.md#s05t06), [S05T07](../../specs/phase-02/05-participation-attendance.md#s05t07), [S05T11](../../specs/phase-02/05-participation-attendance.md#s05t11) |
 | Backend unit tests | At least 12 tests: six positive and six negative | (spec needed) |
 
 ### Shared work - @Bhavan / @Tammzz
@@ -67,7 +67,7 @@ Each row is a project area. Task IDs link to the Work items in each spec. The [s
 
 | Area | Responsibility | Spec tasks |
 | --- | --- | --- |
-| Booking-management backend | Full-app saves, cancellation and My bookings/Dashboard queries. Backend owner unassigned | [S04T04](../../specs/phase-02/04-booking-management.md#s04t04), [S04T05](../../specs/phase-02/04-booking-management.md#s04t05), [S04T06](../../specs/phase-02/04-booking-management.md#s04t06), [S04T08](../../specs/phase-02/04-booking-management.md#s04t08) |
+| Booking-management backend | Remaining full-app saves, cancellation and My bookings/Dashboard queries. Backend owner unassigned; @Bhavan supplied organiser-membership creation | [S04T04](../../specs/phase-02/04-booking-management.md#s04t04), [S04T05](../../specs/phase-02/04-booking-management.md#s04t05), [S04T06](../../specs/phase-02/04-booking-management.md#s04t06), [S04T08](../../specs/phase-02/04-booking-management.md#s04t08) |
 | Report and delivery coordination | Assessed report and final evidence for both subapps | (spec needed) |
 
 ## Access boundary and MVP limitation
@@ -97,11 +97,14 @@ The specs own current contracts. D01–D07, D09, D12, D13 and D15–D17 are appr
 | [D10: Description search](../reviews/README.md#p02-d10) | My bookings search | @Tammzz and backend owner |
 | [D11: Uncertain save feedback](../reviews/README.md#p02-d11) | Booking error/recovery copy, reused by other features | @Tammzz and backend owner |
 | [D14: Message validation](../reviews/README.md#p02-d14) | [Chat](../../specs/phase-02/06-booking-chat.md#open-decisions): blank content and maximum length | @Bhavan/@Tammzz |
+| [D18: Backend implementation details](../reviews/backend-contracts-review.md#d18) | Fields, operation results, queries, migrations and shared transactions behind the existing feature rules | @Bhavan, @Tara and @Tammzz; unassigned backend owners still needed |
 
 The booking-management backend owner is still unassigned. Storage and the service foundation are merged; their evidence remains in specs 02–04. Feature operations are not completed by those foundations.
+
+The feature rules and Spec 05's membership fields/join-order reset are defined. D18's remaining technical proposals still need review; it does not reopen the approved product decisions.
 ## Delivery sequence
 
-The [spec overview](../../specs/phase-02/README.md) links tasks and dependencies. Registration/sign-in, profile and guest booking (S01T04) are adopted, with separate mobile, tablet and desktop prototype pages. S01T07 discovery/joining has a proposed exploration at all three widths, including tabbed booking details and separate Joined/Pending invitation groups with an organiser example. Its sources and prototypes remain on Explorations. Other journeys continue under spec 01. New views follow their design work. Design and backend work can progress in parallel.
+The [spec overview](../../specs/phase-02/README.md) links tasks and dependencies. Registration/sign-in, profile and guest booking (S01T04) are adopted, with separate mobile, tablet and desktop prototype pages. S01T07 discovery/joining has a proposed exploration at all three widths, including tabbed booking details, separate Joined and Invitations groups and proportional floor plans linked to the room-highlight master. Desktop search groups its controls in the left sidebar and shows results in two columns. Its sources and prototypes remain on Explorations. Other journeys continue under spec 01. New views follow their design work. Design and backend work can progress in parallel.
 
 The gates below cover the complete MVC delivery. Phase 03 has its own plan for React/API implementation.
 
