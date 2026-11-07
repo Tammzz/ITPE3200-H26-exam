@@ -3,6 +3,7 @@
 Owners:
 
 * @Bhavan — built the existing service for creating and editing bookings
+* @Bhavan — the organiser's participant row when a booking is created (part of S04T04)
 * Not assigned — backend changes for booking creation/editing, cancellation and loading data for My bookings and Dashboard
 * @Tammzz — booking pages, forms and controllers
 

@@ -42,7 +42,7 @@ Each row is a project area. Task IDs link to the Work items in each spec. The [s
 | Area | Responsibility | Spec tasks |
 | --- | --- | --- |
 | Database migrations | EF tooling, initial schema, startup migrations and seeding | [S02T01](../../specs/phase-02/02-data-foundation.md#s02t01), [S02T02](../../specs/phase-02/02-data-foundation.md#s02t02), [S02T03](../../specs/phase-02/02-data-foundation.md#s02t03) |
-| Booking service | Create/Update rules, controller integration and transactions | [S04T01](../../specs/phase-02/04-booking-management.md#s04t01), [S04T02](../../specs/phase-02/04-booking-management.md#s04t02), [S04T03](../../specs/phase-02/04-booking-management.md#s04t03) |
+| Booking service | Create/Update rules, controller integration and transactions, plus the organiser's participant row when a booking is created (part of S04T04) | [S04T01](../../specs/phase-02/04-booking-management.md#s04t01), [S04T02](../../specs/phase-02/04-booking-management.md#s04t02), [S04T03](../../specs/phase-02/04-booking-management.md#s04t03), [S04T04](../../specs/phase-02/04-booking-management.md#s04t04) |
 | Domain models and database links | Message/participation models, keys, deletion relationships, migration and sample booking owners | [S02T04](../../specs/phase-02/02-data-foundation.md#s02t04), [S02T05](../../specs/phase-02/02-data-foundation.md#s02t05), [S02T06](../../specs/phase-02/02-data-foundation.md#s02t06) |
 | Participant data access | Participant repository and transactions that save membership and attendance changes together | [S05T03](../../specs/phase-02/05-participation-attendance.md#s05t03) |
 | Activity discovery and joining | Activity fields, search/filtering, previews, joining, invitations, capacity and conflicts | [S05T01](../../specs/phase-02/05-participation-attendance.md#s05t01), [S05T04](../../specs/phase-02/05-participation-attendance.md#s05t04), [S05T05](../../specs/phase-02/05-participation-attendance.md#s05t05) |
@@ -67,7 +67,7 @@ Each row is a project area. Task IDs link to the Work items in each spec. The [s
 
 | Area | Responsibility | Spec tasks |
 | --- | --- | --- |
-| Booking-management backend | Full-app saves, cancellation and My bookings/Dashboard queries. Backend owner unassigned | [S04T04](../../specs/phase-02/04-booking-management.md#s04t04), [S04T05](../../specs/phase-02/04-booking-management.md#s04t05), [S04T06](../../specs/phase-02/04-booking-management.md#s04t06), [S04T08](../../specs/phase-02/04-booking-management.md#s04t08) |
+| Booking-management backend | Full-app saves, cancellation and My bookings/Dashboard queries. Backend owner unassigned, except the organiser's participant row (@Bhavan) | [S04T04](../../specs/phase-02/04-booking-management.md#s04t04), [S04T05](../../specs/phase-02/04-booking-management.md#s04t05), [S04T06](../../specs/phase-02/04-booking-management.md#s04t06), [S04T08](../../specs/phase-02/04-booking-management.md#s04t08) |
 | Report and delivery coordination | Assessed report and final evidence for both subapps | (spec needed) |
 
 ## Access boundary and MVP limitation
