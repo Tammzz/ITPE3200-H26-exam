@@ -29,6 +29,7 @@ builder.Services
 builder.Services.AddScoped<IBookingRepository, BookingRepository>(); 
 builder.Services.AddScoped<IRoomRepository, RoomRepository>();
 builder.Services.AddScoped<IParticipantRepository, ParticipantRepository>();
+builder.Services.AddScoped<IStudentRepository, StudentRepository>();
 builder.Services.AddScoped<IBookingService, BookingService>();
 
 
