@@ -9,7 +9,7 @@ public interface IParticipantRepository
     Task<BookingParticipant?> FindParticipation(int bookingId, int studentId);
     Task<IEnumerable<BookingParticipant>> GetParticipantsForBooking(int bookingId);
     Task<IEnumerable<BookingParticipant>> GetInvitationsForStudent(int studentId);
-    Task<bool> HasJoinedOverlappingBooking(int studentId, DateTime startUtc, DateTime endUtc);
+    Task<bool> HasJoinedOverlappingBooking(int studentId, DateTime startUtc, DateTime endUtc, DateTime nowUtc);
     Task AddParticipation(BookingParticipant participation);
     Task MarkJoined(BookingParticipant participation);
     Task RemoveParticipation(BookingParticipant participation);

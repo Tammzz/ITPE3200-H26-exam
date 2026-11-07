@@ -72,12 +72,13 @@ public class ParticipantRepository : IParticipantRepository
     //Same overlap rule as the booking service: the other booking starts before this one ends and ends after it starts.
     //Later changes: count only active members once check-outs are stored (S05T02), and use EarlyEndedUtc ?? EndUtc
     //once early endings are stored (S05T07). Checked-out history and ended bookings do not conflict.
-    public async Task<bool> HasJoinedOverlappingBooking(int studentId, DateTime startUtc, DateTime endUtc)
+    public async Task<bool> HasJoinedOverlappingBooking(int studentId, DateTime startUtc, DateTime endUtc, DateTime nowUtc)
     {
         try
         {
             return await _db.BookingParticipants.AnyAsync(p =>
                 p.StudentId == studentId && p.Status == ParticipantStatus.Joined &&
+                p.Booking.EndUtc > nowUtc && //A booking that has already ended is not an active membership, so it never conflicts.
                 p.Booking.StartUtc < endUtc && p.Booking.EndUtc > startUtc);
         }
         catch (Exception e)
