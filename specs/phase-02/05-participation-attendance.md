@@ -8,7 +8,7 @@ Owners:
 
 Status: In progress
 
-Branches: `feature/participant-data-access` contains participant repository work through `3a062a5`. Other implementation branches are not assigned
+Branches: `feature/participant-data-access` contains the participant repository, Student lookup and invitation service (S05T03, S05T05). Other implementation branches are not assigned
 
 Integration: Not merged to `main`
 
@@ -106,7 +106,7 @@ Operations take a booking, signed-in Student and server time, plus target email 
 
 ## Checks
 
-- [ ] Inspect and exercise the published participant repository at `3a062a5` against S05T03. Its deliverable is not yet verified
+- [X] Inspect and exercise the published participant repository at `3a062a5` against S05T03. Its deliverable is not yet verified. Result: every participant repository method and the email lookup ran on a throwaway database, both directly and through the invitation service, on the branch after `3a062a5`. All 25 checks passed, including two invitations racing for the last seat (one saved, one refused as full) and the overlap check ignoring bookings that have ended
 - [ ] Activity fields persist with Private defaults and optional labels. Programme/Course controls clear invalid combinations; server validation rejects them. Migration applies the sample labels and preserves other bookings
 - [ ] Search uses overlapping time windows, includes active ongoing sessions, excludes ended/released bookings before cleanup and hides private/member-only details
 - [ ] Join/invite/accept/rejoin preserve one participation, count the organiser once and cannot overfill under concurrent requests
