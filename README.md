@@ -1,6 +1,6 @@
 # ITPE3200-H26-exam
 
-Team campus room-booking project. We are building the full MVC app from the basic app reviewed by the TAs. The code has basic screens, EF migrations, a booking service and Student/Identity storage.
+Team campus room-booking project. We are building the full MVC app from the basic app reviewed by the TAs. The code has basic screens, EF migrations, booking/invitation services, Student/Identity storage and a service for creating Student profiles. Registration and sign-in remain unfinished.
 
 Start with the [documentation guide](docs/README.md), then read [Product](docs/product/PRODUCT.md), [Design](docs/design/DESIGN.md) and the [Phase 02 plan](docs/planning/phase-02.md). Personal notes stay local and Git-ignored.
 

@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using RoomBooking.Models;
 
@@ -17,8 +18,8 @@ public class StudentRepository : IStudentRepository
         _logger = logger;
     }
 
-    //The student with this account email, or null. Used to find the student an organiser invites.
-    //Compares Identity's normalised email, as Identity's own email lookup does, so "Miya@Example.com" matches "miya@example.com".
+    /* The student with this account email, or null. Used to find the student an organiser invites.
+    Compares Identity's normalised email, as Identity's own email lookup does, so "Miya@Example.com" matches "miya@example.com". */
     public async Task<Student?> FindStudentByEmail(string email)
     {
         try
@@ -30,6 +31,54 @@ public class StudentRepository : IStudentRepository
         catch (Exception e)
         {
             _logger.LogError("[StudentRepository] FirstOrDefaultAsync() failed in FindStudentByEmail(), error message: {ErrorMessage}", e.Message);
+            throw;
+        }
+    }
+
+    /* The UserId link identifies the profile owned by the signed-in Identity account.
+    AsNoTracking keeps this read separate from the new entity that registration may save. */
+    public async Task<Student?> FindStudentByUserId(string userId)
+    {
+        try
+        {
+            return await _db.Students.AsNoTracking()
+                .FirstOrDefaultAsync(student => student.UserId == userId);
+        }
+        catch (Exception exception)
+        {
+            _logger.LogError("[StudentRepository] FindStudentByUserId() failed: {ErrorMessage}", exception.Message);
+            throw;
+        }
+    }
+
+    public async Task<bool> TryCreateStudent(Student student)
+    {
+        try
+        {
+            // The tracked-row check stops this request attaching a second profile before EF sends an insert.
+            if (_db.Students.Local.Any(existing => existing.UserId == student.UserId))
+                return false;
+
+            _db.Students.Add(student);
+            await _db.SaveChangesAsync();
+            return true;
+        }
+        catch (DbUpdateException exception) when
+            (exception.InnerException is SqliteException { SqliteExtendedErrorCode: 2067 } &&
+             exception.Entries.Any(entry => ReferenceEquals(entry.Entity, student))) // This insert hit the unique UserId constraint.
+        {
+            /* Two requests can pass the earlier lookup, so the unique UserId index provides the final check.
+            Detaching only this failed insert leaves the caller's other tracked work available to roll back. */
+            _db.Entry(student).State = EntityState.Detached;
+            if (await _db.Students.AsNoTracking().AnyAsync(existing => existing.UserId == student.UserId))
+                return false;
+
+            _logger.LogError("[StudentRepository] TryCreateStudent() failed: {ErrorMessage}", exception.Message);
+            throw;
+        }
+        catch (Exception exception)
+        {
+            _logger.LogError("[StudentRepository] TryCreateStudent() failed: {ErrorMessage}", exception.Message);
             throw;
         }
     }

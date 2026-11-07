@@ -67,10 +67,10 @@ Bhavan handles activity storage. Booking saves/cancellation need a backend owner
 
 ### Identity, profiles and existing samples
 
-Program.cs uses default Identity settings. Account/profile operations and seeding are missing. GetBookings and Dashboard still use DemoStudent.Name.
+Program.cs uses default Identity settings. S03T03 now supplies Student creation and shared profile validation on the account branch. Registration, profile editing and seeding remain unfinished. GetBookings and Dashboard still use DemoStudent.Name.
 
 - Require unique emails and use email as UserName. Let Identity standardise email casing and enforce its unique username index. Validate email on the server and remove the extra username-character restriction. Reuse StudentRepository.FindStudentByEmail for invitations: it already uses Identity's email normaliser and finds the linked Student
-- Share profile validation between registration and editing ([S03T03](../../specs/phase-02/03-accounts-profiles.md#s03t03), [S03T07](../../specs/phase-02/03-accounts-profiles.md#s03t07)). Add an Identity password validator for 15–128 characters and the versioned local common-password list. Disable composition rules and enable lockoutOnFailure in PasswordSignInAsync ([S03T04](../../specs/phase-02/03-accounts-profiles.md#s03t04))
+- Shared profile validation is implemented in StudentProfileValidator ([S03T03](../../specs/phase-02/03-accounts-profiles.md#s03t03)). Reuse it for editing ([S03T07](../../specs/phase-02/03-accounts-profiles.md#s03t07)). The Identity password validator, common-password list and lockoutOnFailure setup remain under [S03T04](../../specs/phase-02/03-accounts-profiles.md#s03t04)
 - Keep the original sign-in time, even when Identity renews the cookie, and reject it after eight hours. Disable sliding expiration. Check Identity's security stamp on each authenticated request to detect revoked sign-ins. Logout changes the stamp before clearing the cookie. Password change signs out rather than refreshing the login ([S03T05](../../specs/phase-02/03-accounts-profiles.md#s03t05))
 - Limit login and registration POSTs separately by IP: three per fixed one-minute window, no queue, HTTP 429/retry feedback. Run after routing and before MVC, so invalid forms count
 - Check deletion blockers, remove invitations, free Joined seats and delete Identity in one transaction using the same DbContext. Roll everything back on failure ([S03T09](../../specs/phase-02/03-accounts-profiles.md#s03t09))
