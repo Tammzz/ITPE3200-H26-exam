@@ -30,7 +30,8 @@ public class ParticipantRepository : IParticipantRepository
     }
 
     //Every row on one booking: members, pending and expired invitations, and deleted users.
-    //Includes each student's details for showing names. Earliest first, so the organiser comes first.
+    //Includes each student's details for showing names. Earliest first, so the booking's creator comes first.
+    //After an organiser handover, the creator may no longer be the organiser.
     public async Task<IEnumerable<BookingParticipant>> GetParticipantsForBooking(int bookingId)
     {
         try
@@ -67,9 +68,10 @@ public class ParticipantRepository : IParticipantRepository
         }
     }
 
-    //Has the student already joined another booking at the same time? Joining or accepting would then be a conflict (D03).
+    //Does the student have an active membership in another booking at the same time? Joining or accepting would then be a conflict (D03).
     //Same overlap rule as the booking service: the other booking starts before this one ends and ends after it starts.
-    //When the ending rules add an early ending, use it here instead of EndUtc as well.
+    //Later changes: count only active members once check-outs are stored (S05T02), and use EarlyEndedUtc ?? EndUtc
+    //once early endings are stored (S05T07). Checked-out history and ended bookings do not conflict.
     public async Task<bool> HasJoinedOverlappingBooking(int studentId, DateTime startUtc, DateTime endUtc)
     {
         try

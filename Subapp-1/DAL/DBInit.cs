@@ -61,7 +61,7 @@ public static class DBInit
         AddBooking(a206, "Exam preparation", DemoStudent.Name, null, 4, "12:00", "15:00");
         AddBooking(a206, "Web development practice", DemoStudent.Name, null, -2, "10:00", "11:00"); //Past booking, so the Past tab has content.
 
-        //Other students' bookings today, shown as Booked on the timeline. Titles from D05 (sample booking titles review).
+        //Other students' bookings today, shown as Booked on the timeline. Titles from D05 (the sample-booking table in the student profile review).
         AddBooking(a204, "Exam revision", SampleStudent, null, 0, "09:00", "10:30");
         AddBooking(a206, "Group project", SampleStudent, null, 0, "10:00", "11:30");
         AddBooking(b101, "Algorithms revision", SampleStudent, null, 0, "08:00", "09:00");

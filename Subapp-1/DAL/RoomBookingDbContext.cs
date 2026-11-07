@@ -33,7 +33,7 @@ public class RoomBookingDbContext(
                 .OnDelete(DeleteBehavior.Cascade); // Deleting the IdentityUser also deletes its Student (not the other way round).
         });
 
-        // Deleting a Student never deletes shared history: their links are cleared instead and shown as "Deleted user" (spec 04/06).
+        // Deleting a Student never deletes shared history: their links are cleared instead and shown as "Deleted user" (specs 02 and 03).
         modelBuilder.Entity<Booking>(entity =>
         {
             entity.HasOne(booking => booking.OrganiserStudent)
