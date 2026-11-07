@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore.Storage;
 using RoomBooking.Models;
 
 namespace RoomBooking.DAL;
@@ -14,4 +15,5 @@ public interface IParticipantRepository
     Task MarkJoined(BookingParticipant participation);
     Task RemoveParticipation(BookingParticipant participation);
     Task RemoveParticipationsById(IEnumerable<int> participationIds);
+    Task<IDbContextTransaction> StartTransaction();
 }

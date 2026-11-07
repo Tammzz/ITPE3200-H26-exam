@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using RoomBooking.Models;
 
 namespace RoomBooking.DAL;
@@ -13,6 +14,11 @@ public class ParticipantRepository : IParticipantRepository
         _db = db;
         _logger = logger;
     }
+
+    //Starts a transaction for a participation change made of several steps, for example checking for a free seat and then saving the row.
+    //Every repository shares the same DbContext in a request, so this transaction also covers booking and attendance writes.
+    //Start only one per request: a second StartTransaction while one is open fails.
+    public Task<IDbContextTransaction> StartTransaction() => _db.Database.BeginTransactionAsync();
 
     //One student's row on one booking, or null. Tracked, so the service can change or remove this same row afterwards.
     public async Task<BookingParticipant?> FindParticipation(int bookingId, int studentId)
