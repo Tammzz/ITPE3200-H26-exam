@@ -6,7 +6,7 @@ Six areas cover the full MVC app. Each spec owns its Work checkboxes, requiremen
 | --- | --- | --- |
 | [01: Shared design](01-shared-design.md) | In progress | Auth/profile/guest journeys adopted; remaining journeys, ERD and handoff pending |
 | [02: Data foundation](02-data-foundation.md) | In progress | Migrations/model links merged; sample-owner mapping waits for demo accounts |
-| [03: Accounts and profiles](03-accounts-profiles.md) | In progress | Student/Identity storage merged; account/profile operations and MVC pending |
+| [03: Accounts and profiles](03-accounts-profiles.md) | In progress | Storage merged; Student creation/validation implemented on the account branch. Registration, other profile operations and MVC pending |
 | [04: Booking management](04-booking-management.md) | In progress | Service and organiser-membership creation merged; remaining full-app backend work unassigned |
 | [05: Participation and attendance](05-participation-attendance.md) | In progress | Participant data access, Student lookup and invitations merged; attendance, discovery/joining and MVC pending |
 | [06: Booking chat](06-booking-chat.md) | Planned | Message operations, validation and member/history access |

@@ -104,7 +104,7 @@ git branch -r
 | ----------------------------------- | ------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | `feature/auth-design`             | Earlier working branch for auth-design documentation.                                                         | Retired from the plan. Documentation continues on `docs/phase-02-planning`.                                                                 |
 | `feature/student-profile-backend` | Student/Identity storage foundation under spec 03, contributed by @Tara.                                      | Included in shared `main` at `4e5db12`. Build and manual fresh/upgrade database checks pass. Remaining profile work continues separately. |
-| `feature/account-backend`         | Account operations, sessions, demo seeding and Student creation for registration (spec 03), owned by @Tammzz. | Planned. Not created. Uses Student storage from spec 03.                                                                                      |
+| `feature/account-backend` | Account operations, sessions, demo seeding and Student creation for registration (spec 03), owned by @Tammzz. | S03T03 Student creation and shared profile validation implemented. Not published or merged. Other account tasks remain planned. |
 | `feature/auth-mvc`                | Approved auth views/controllers under spec 03, owned by @Tammzz.                                              | Planned. Not created. Auth wireframes approved. Requires the relevant backend operations.                                                     |
 | `feature/participant-data-access` | Participant data access, Student email lookup, invitation operations and the organiser's participant row, owned by @Bhavan. | Merged to `main` through PR #11 at `4bfbb77`. Attendance and remaining feature work continue under the specs. |
 
@@ -118,7 +118,7 @@ git branch -r
 
 | Branch                     | Purpose                                                                           | State                                                                                                                                       |
 | -------------------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `docs/phase-02-planning` | Phase 02 specs, backend proposals, decisions, task references and Figma evidence. | Planning through `491de69` is included in shared `main` at `e06d05e`. Further backend-review, ownership and design updates are pending publication. |
+| `docs/phase-02-planning` | Phase 02 specs, backend proposals, decisions, task references and Figma evidence. | Included in shared `main` at `2587b3d`, with the backend review, ownership and design updates. |
 | `docs/booking-deletion`  | Booking-deletion and early-ending review from Bhavan.                             | Merged to `main` through PR #10 at `0a7c1f2`. Its rules are recorded in the current reviews and specs.                                  |
 
 #### Housekeeping (`chore/`)

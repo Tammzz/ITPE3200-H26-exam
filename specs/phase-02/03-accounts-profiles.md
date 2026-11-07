@@ -8,11 +8,11 @@ Owners:
 
 Status: In progress
 
-Branches: `feature/student-profile-backend` is merged. `feature/account-backend` and `feature/auth-mvc` are planned, not created. Other profile branches are not assigned
+Branches: `feature/student-profile-backend` is merged. `feature/account-backend` implements S03T03. `feature/auth-mvc` is planned, not created. Other profile branches are not assigned
 
-Integration: Storage foundation merged at `4e5db12`. Account/profile operations and MVC remain unimplemented
+Integration: Storage foundation merged at `4e5db12`. Student creation and shared profile validation are implemented on `feature/account-backend`, not merged to `main`. Other account/profile operations and MVC remain unimplemented
 
-Outstanding: Account operations, shared field validation, sessions/seeding, profile persistence/deletion and MVC integration
+Outstanding: Registration/sign-in, password changes, sessions/seeding, profile reads/updates/deletion and MVC integration
 
 ## Scope
 
@@ -41,6 +41,16 @@ Use Identity with cookies. External sign-in/SSO/OAuth/OIDC, email delivery, conf
 ### Name
 
 Trim surrounding spaces, reject blank names and allow accents, apostrophes, hyphens and other writing systems. Limit to 200 characters after trimming. This is a project limit. Apply it to registration, profile editing and backend checks.
+
+### Student creation for registration
+
+S03T03 extends the existing Student repository using the current schema. `StudentProfileInput` carries Name, Programme and optional GraduationYear. Shared options store Bachelor in IT, MSc in Nursing and BSc in Astrobiology. BIT/Bachelor in IT (BIT) and MSc in Nursing (MSN) map to those labels. The shared validator trims the name and returns errors keyed by field name.
+
+`IStudentCreationService.TryCreateStudent(userId, profile)` takes the new Identity account ID from registration code. It checks the account and existing Student link, then saves a Student. It returns Created with the generated StudentId, InvalidProfile with field errors, AccountNotFound or ProfileAlreadyExists. Unexpected database failures reach central error handling. Never accept this account ID from a profile form.
+
+StudentRepository now has FindStudentByUserId and TryCreateStudent alongside the email lookup. A duplicate cannot replace a profile already tracked in the request. The unique UserId index also rejects simultaneous duplicate inserts. The repository returns false for duplicates. If an insert fails the unique check, it removes that insert from EF tracking so it cannot be saved later.
+
+Student creation uses registration's DbContext and transaction. S03T04 starts and commits that transaction, then signs in. S03T07 reuses the field rules for editing. S03T03 adds no migration or account/session behaviour.
 
 ### Passwords and sessions
 
@@ -112,7 +122,7 @@ Seed demo profiles from the [account review](../../docs/reviews/authentication-r
 
 - [X] <a id="s03t01"></a> **S03T01** — Implement the Student/Identity storage foundation (depends on [S02T03](02-data-foundation.md#s02t03))
 - [X] <a id="s03t02"></a> **S03T02** — Define authentication behaviour and security rules
-- [ ] <a id="s03t03"></a> **S03T03** — Implement Student creation and validation for registration (depends on [S03T01](#s03t01), [S03T02](03-accounts-profiles.md#s03t02))
+- [X] <a id="s03t03"></a> **S03T03** — Implement Student creation and validation for registration (depends on [S03T01](#s03t01), [S03T02](03-accounts-profiles.md#s03t02))
 - [ ] <a id="s03t04"></a> **S03T04** — Implement registration, sign-in and password-change operations (depends on [S03T03](03-accounts-profiles.md#s03t03))
 - [ ] <a id="s03t05"></a> **S03T05** — Implement session management and account security (depends on [S03T02](#s03t02), [S03T01](03-accounts-profiles.md#s03t01))
 - [ ] <a id="s03t06"></a> **S03T06** — Seed demo accounts and Student profiles (depends on [S03T04](#s03t04))
@@ -135,6 +145,14 @@ Seed demo profiles from the [account review](../../docs/reviews/authentication-r
 - [ ] Antiforgery and secret-free logging work; forms match the adopted responsive designs with keyboard/focus, announcements, measured contrast and 200% zoom
 - [ ] Independent owner review, testing and debugging; individual profile backend owners still need allocation
 
+### S03T03 checks
+
+- [X] Build with `dotnet build Subapp-1/RoomBooking.csproj --no-restore -p:TailwindCli=`: 0 warnings and 0 errors. CSS generation was skipped; no styles changed
+- [X] Run 36 validation/service checks on disposable SQLite databases. Valid programme/year combinations, name trimming/length/Unicode, field errors, missing accounts, generated IDs and the existing email lookup pass
+- [X] Reject duplicate profiles in one request and simultaneous requests without replacing existing data or leaving a failed insert tracked. Account/Student commit and rollback pass under the caller's transaction. Unexpected save failures, including an unrelated unique constraint, reach the caller. Rollback leaves neither record. SQLite integrity passes
+
+These checks exercise the backend service. Registration/sign-in and MVC forms are not implemented by S03T03.
+
 <details>
 <summary>Storage contribution and checks</summary>
 
@@ -156,7 +174,7 @@ Separate account-link constraint tests were not run. Check the remaining account
 
 | Decision and review | Team response needed | Blocks |
 | --- | --- | --- |
-| [D18 · Backend implementation details](../../docs/reviews/backend-contracts-review.md#d18) — Open | @Tammzz and @Bhavan; profile backend owners pending | Identity/session configuration, profile repository and deletion transaction details in S03T03–S03T09 |
+| [D18 · Backend implementation details](../../docs/reviews/backend-contracts-review.md#d18) — Open | @Tammzz and @Bhavan; profile backend owners pending | Identity/session configuration, profile editing and deletion transaction details in S03T04–S03T09. S03T03's creation contract is defined above |
 
 ## References
 
@@ -165,4 +183,5 @@ Use ASVS 5.0.0 V6 Authentication, V7 Session Management and V8 Authorisation to 
 - Professor's [Identity setup](https://github.com/Baifan-Zhou/ITPE3200-26H/tree/main/5-Security-UniTesting/Demo-Authentication-Authorisation-1/MyShop) and [MVC account journey](https://github.com/Baifan-Zhou/ITPE3200-26H/tree/main/5-Security-UniTesting/Demo-Authentication-Authorisation-2/MyShop).
 - Microsoft: [Identity configuration](https://learn.microsoft.com/en-us/aspnet/core/security/authentication/identity-configuration?view=aspnetcore-10.0) and [MVC antiforgery protection](https://learn.microsoft.com/en-us/aspnet/core/security/anti-request-forgery?view=aspnetcore-10.0).
 - Microsoft: [Identity database setup](https://learn.microsoft.com/en-us/aspnet/core/security/authentication/customize-identity-model?view=aspnetcore-10.0).
+- Microsoft: [Identity account lookup](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.identity.usermanager-1.findbyidasync?view=aspnetcore-10.0) and [EF transactions](https://learn.microsoft.com/en-us/ef/core/saving/transactions).
 - [OWASP ASVS 5.0.0](https://asvs.owasp.org/) and [authorisation guidance](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html).
