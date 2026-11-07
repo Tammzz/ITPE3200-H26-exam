@@ -52,7 +52,7 @@ EarlyEndedUtc and a release job are missing. Room queries, BookingService and th
 - Start the SQLite write transaction before reading capacity/conflicts. If locked, retry the whole operation once with fresh reads, then show retry feedback. An in-memory lock cannot cover separate app processes
 - Add `bool AttendanceRulesApply`: true for new/current bookings, false for bookings already ended when migrated, including historical seed examples. This stops the release job rewriting old bookings with no attendance records
 
-Tara handles release; Bhavan supports the shared transaction. The booking backend owner updates availability and list queries ([S04T04](../../specs/phase-02/04-booking-management.md#s04t04), [S04T06](../../specs/phase-02/04-booking-management.md#s04t06)). See [SQLite transaction guidance](https://learn.microsoft.com/en-us/dotnet/standard/data/sqlite/transactions). The 30-second interval, retry limit and exemption for old bookings remain proposals.
+Tara handles release, Bhavan supports the shared transaction. The booking backend owner updates availability and list queries ([S04T04](../../specs/phase-02/04-booking-management.md#s04t04), [S04T06](../../specs/phase-02/04-booking-management.md#s04t06)). See [SQLite transaction guidance](https://learn.microsoft.com/en-us/dotnet/standard/data/sqlite/transactions). The 30-second interval, retry limit and exemption for old bookings remain proposals.
 
 ### Activity fields and booking saves
 
@@ -85,15 +85,15 @@ Booking saves and invitation operations now have result enums. Invite, Accept an
 
 Each user action takes the signed-in Student and server UTC time. Repository methods use the service's DbContext and transaction.
 
-| Operation | Additional input | Saved together |
-| --- | --- | --- |
-| Create booking | Validated booking fields and invitee emails | Booking, organiser membership, initial invitations |
-| Join/Rejoin/Accept | BookingId | Participant state and join time |
-| Invite/Decline | BookingId and target email for Invite | Pending participant addition/removal |
-| CheckIn | BookingId | New visit after membership/room checks |
-| CheckOut | BookingId and current BookingAttendanceId | Visit departure, membership, handover or ending |
+| Operation               | Additional input                                 | Saved together                                                   |
+| ----------------------- | ------------------------------------------------ | ---------------------------------------------------------------- |
+| Create booking          | Validated booking fields and invitee emails      | Booking, organiser membership, initial invitations               |
+| Join/Rejoin/Accept      | BookingId                                        | Participant state and join time                                  |
+| Invite/Decline          | BookingId and target email for Invite            | Pending participant addition/removal                             |
+| CheckIn                 | BookingId                                        | New visit after membership/room checks                           |
+| CheckOut                | BookingId and current BookingAttendanceId        | Visit departure, membership, handover or ending                  |
 | Process due release/End | BookingId; signed-in Student only for manual End | EarlyEndedUtc where applicable, open visits, pending invitations |
-| Cancel | BookingId | Booking deletion and child cascades |
+| Cancel                  | BookingId                                        | Booking deletion and child cascades                              |
 
 Return saved IDs/data, field errors or a clear result: full, conflict, expired, ended, missing or denied. Once an invitation row is deleted, report it as unavailable. Unexpected database failures use central error handling. Hidden records return 404. Forbidden actions on visible records return 403.
 
