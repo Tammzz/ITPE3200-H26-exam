@@ -16,6 +16,10 @@ public static class ParticipationRules
     public static DateTime InvitationExpiresUtc(BookingParticipant participant, Booking booking) =>
         participant.InvitedUtc < booking.StartUtc ? booking.StartUtc : booking.EndUtc;
 
+    //An invitation that has run out. It holds no seat and cannot be accepted. The services remove it the next time they touch the booking.
+    public static bool IsExpiredInvitation(BookingParticipant participant, Booking booking, DateTime nowUtc) =>
+        participant.Status == ParticipantStatus.Invited && nowUtc >= InvitationExpiresUtc(participant, booking);
+
     //Which rows take a seat: joined members, and invitations that have not expired yet.
     //Once check-outs are stored (S05T02), only active members hold a seat. A checked-out member's seat is free.
     //An expired invitation holds no seat, even before it is cleaned up. Rows of deleted accounts hold no seat.
