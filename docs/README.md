@@ -106,7 +106,7 @@ git branch -r
 | `feature/student-profile-backend` | Student/Identity storage foundation under spec 03, contributed by @Tara.                               | Included in shared `main` at `4e5db12`. Build and manual fresh/upgrade database checks pass. Remaining profile work continues separately. |
 | `feature/account-backend`         | Account operations, sessions, demo seeding and Student creation for registration (spec 03), owned by @Tammzz. | Planned. Not created. Uses Student storage from spec 03.                                                                                      |
 | `feature/auth-mvc`                | Approved auth views/controllers under spec 03, owned by @Tammzz.                                       | Planned. Not created. Auth wireframes approved. Requires the relevant backend operations.                                                     |
-| `feature/participant-data-access` | Participant repository under spec 05, owned by @Bhavan. | Published through `3a062a5`. Not included in shared `main`. |
+| `feature/participant-data-access` | Participant data access and the invitation service under spec 05, plus the organiser's participant row (spec 04), owned by @Bhavan. | Published. Not included in shared `main`. Pull request #11 open. |
 
 #### Fixes (`fix/`)
 

@@ -1,0 +1,113 @@
+using RoomBooking.DAL;
+using RoomBooking.Models;
+
+namespace RoomBooking.Service;
+
+public class ParticipationService : IParticipationService
+{
+    private readonly IBookingRepository _bookingDb;
+    private readonly IParticipantRepository _participantDb;
+    private readonly IStudentRepository _studentDb;
+
+    public ParticipationService(IBookingRepository bookingDb, IParticipantRepository participantDb, IStudentRepository studentDb)
+    {
+        _bookingDb = bookingDb;
+        _participantDb = participantDb;
+        _studentDb = studentDb;
+    }
+
+    //The organiser invites a registered student by email (spec 05, D02). The invitation reserves a seat until it expires.
+    //Everything runs in one transaction, so two invitations cannot both take the last seat.
+    public async Task<ResultsFromParticipation> TryInviteStudent(int bookingId, int organiserStudentId, string email, DateTime nowUtc)
+    {
+        await using var transaction = await _participantDb.StartTransaction();
+
+        var booking = await _bookingDb.FindBookingById(bookingId); //Includes the room, for its capacity.
+        if (booking == null || booking.Type != BookingType.StudentBooking) return ResultsFromParticipation.BookingNotFound;
+
+        if (booking.OrganiserStudentId != organiserStudentId)
+        {
+            //Every booking counts as private until the visibility field exists (D15's default). A student with no link
+            //to it must not learn it exists (404). A member or invitee can see it, but may not invite.
+            var callerRow = await _participantDb.FindParticipation(bookingId, organiserStudentId);
+            return callerRow == null ? ResultsFromParticipation.BookingNotFound : ResultsFromParticipation.AccessDenied;
+        }
+
+        if (!ParticipationRules.IsOpen(booking, nowUtc)) return ResultsFromParticipation.BookingClosed;
+
+        var student = await _studentDb.FindStudentByEmail(email);
+        if (student == null) return ResultsFromParticipation.StudentNotFound;
+
+        //Remove invitations that have run out first, so their seats are free and those students can be invited again.
+        var participants = await _participantDb.GetParticipantsForBooking(bookingId);
+        var expiredIds = participants.Where(p => ParticipationRules.IsExpiredInvitation(p, booking, nowUtc))
+            .Select(p => p.BookingParticipantId).ToList();
+        await _participantDb.RemoveParticipationsById(expiredIds);
+        var current = participants.Where(p => !expiredIds.Contains(p.BookingParticipantId)).ToList();
+
+        var existing = current.FirstOrDefault(p => p.StudentId == student.StudentId);
+        if (existing?.Status == ParticipantStatus.Joined) return ResultsFromParticipation.AlreadyMember;
+        if (existing?.Status == ParticipantStatus.Invited) return ResultsFromParticipation.AlreadyInvited;
+
+        var seatsTaken = current.Count(p => ParticipationRules.HoldsSeat(p, booking, nowUtc));
+        if (seatsTaken >= booking.Room.Capacity) return ResultsFromParticipation.Full;
+
+        await _participantDb.AddParticipation(new BookingParticipant
+        {
+            BookingId = bookingId,
+            StudentId = student.StudentId,
+            Status = ParticipantStatus.Invited,
+            InvitedUtc = nowUtc
+        });
+        await transaction.CommitAsync();
+        return ResultsFromParticipation.Invited;
+    }
+
+    //The invitee accepts (spec 05, D02). The row becomes a membership and keeps the seat it already holds, so seats are not counted again.
+    //The row is looked up by the signed-in student, so nobody can accept someone else's invitation.
+    public async Task<ResultsFromParticipation> TryAcceptInvitation(int bookingId, int studentId, DateTime nowUtc)
+    {
+        await using var transaction = await _participantDb.StartTransaction();
+
+        var booking = await _bookingDb.FindBookingById(bookingId);
+        if (booking == null || booking.Type != BookingType.StudentBooking) return ResultsFromParticipation.BookingNotFound;
+
+        var invitation = await _participantDb.FindParticipation(bookingId, studentId);
+        if (invitation == null) return ResultsFromParticipation.InvitationNotFound;
+        if (invitation.Status == ParticipantStatus.Joined) return ResultsFromParticipation.AlreadyMember; //A repeated Accept changes nothing.
+
+        if (!ParticipationRules.IsOpen(booking, nowUtc)) return ResultsFromParticipation.BookingClosed;
+
+        if (ParticipationRules.IsExpiredInvitation(invitation, booking, nowUtc))
+        {
+            await _participantDb.RemoveParticipation(invitation); //Frees the seat and allows a new invitation later.
+            await transaction.CommitAsync();
+            return ResultsFromParticipation.InvitationExpired;
+        }
+
+        if (await _participantDb.HasJoinedOverlappingBooking(studentId, booking.StartUtc, booking.EndUtc, nowUtc))
+            return ResultsFromParticipation.Conflict;
+
+        await _participantDb.MarkJoined(invitation);
+        await transaction.CommitAsync();
+        return ResultsFromParticipation.Accepted;
+    }
+
+    //The invitee declines (spec 05, D02). The pending row is deleted, which frees its seat and allows a later invitation.
+    public async Task<ResultsFromParticipation> TryDeclineInvitation(int bookingId, int studentId, DateTime nowUtc)
+    {
+        await using var transaction = await _participantDb.StartTransaction();
+
+        var booking = await _bookingDb.FindBookingById(bookingId);
+        if (booking == null || booking.Type != BookingType.StudentBooking) return ResultsFromParticipation.BookingNotFound;
+
+        var invitation = await _participantDb.FindParticipation(bookingId, studentId);
+        if (invitation == null) return ResultsFromParticipation.InvitationNotFound;
+        if (invitation.Status != ParticipantStatus.Invited) return ResultsFromParticipation.AlreadyMember; //Members leave with Check out, not Decline.
+
+        var expired = ParticipationRules.IsExpiredInvitation(invitation, booking, nowUtc);
+        await _participantDb.RemoveParticipation(invitation); //Removed either way. The result tells the student if it had already expired (D13).
+        await transaction.CommitAsync();
+        return expired ? ResultsFromParticipation.InvitationExpired : ResultsFromParticipation.Declined;
+    }
+}

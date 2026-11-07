@@ -8,9 +8,9 @@ Owners:
 
 Status: In progress
 
-Branches: `feature/participant-data-access` contains participant repository work through `3a062a5`. Other implementation branches are not assigned
+Branches: `feature/participant-data-access` contains the participant repository, Student lookup and invitation service (S05T03, S05T05). Other implementation branches are not assigned
 
-Integration: Not merged to `main`
+Integration: Pull request #11 open, not merged to `main`
 
 Outstanding: Participant data access, discovery, joining/invitations, attendance and membership storage, ending and MVC integration
 
@@ -106,11 +106,11 @@ Operations take a booking, signed-in Student and server time, plus target email 
 
 ## Checks
 
-- [ ] Inspect and exercise the published participant repository at `3a062a5` against S05T03. Its deliverable is not yet verified
+- [X] Inspect and exercise the published participant repository at `3a062a5` against S05T03. Its deliverable is not yet verified. Result: every participant repository method and the email lookup ran on a throwaway database, both directly and through the invitation service, on the branch after `3a062a5`. All 25 checks passed, including two invitations racing for the last seat (one saved, one refused as full) and the overlap check ignoring bookings that have ended
 - [ ] Activity fields persist with Private defaults and optional labels. Programme/Course controls clear invalid combinations; server validation rejects them. Migration applies the sample labels and preserves other bookings
 - [ ] Search uses overlapping time windows, includes active ongoing sessions, excludes ended/released bookings before cleanup and hides private/member-only details
 - [ ] Join/invite/accept/rejoin preserve one participation, count the organiser once and cannot overfill under concurrent requests
-- [ ] Both invitation expiry rules apply before cleanup; only the organiser invites and the invitee responds
+- [ ] Both invitation expiry rules apply before cleanup; only the organiser invites and the invitee responds. Result so far: on a throwaway database, an invitation sent before the start held its seat until the start, then could not be accepted and no longer blocked a new invitation. One sent at the start still held its seat afterwards. A member who was not the organiser was refused, a student with no link got not-found, and students could only accept or decline their own invitation. Still to check: expiry when a booking is released early, once the ending work (S05T07) exists
 - [ ] Early arrival/late arrival and the fixed two-member deadline behave as above. An occupied room rejects early check-in; two separate arrivals without two people together do not retain it
 - [ ] Checkout frees one seat/conflict restriction and retains details/read-only chat. Re-entry preserves earlier visits and private eligibility; repeated requests do not duplicate state
 - [ ] Two visits by the same student keep one participant and two attendance rows with separate times. Only the current visit closes on check-out; repeated requests cannot create two open visits or count one student twice

@@ -9,11 +9,13 @@ public class BookingService : IBookingService
 {
     private readonly IBookingRepository _bookingDb;
     private readonly IRoomRepository _roomDb;
+    private readonly IParticipantRepository _participantDb;
 
-    public BookingService(IBookingRepository bookingDb, IRoomRepository roomDb)
+    public BookingService(IBookingRepository bookingDb, IRoomRepository roomDb, IParticipantRepository participantDb)
     {
         _bookingDb = bookingDb;
         _roomDb = roomDb;
+        _participantDb = participantDb;
 
     }
 
@@ -43,7 +45,18 @@ public class BookingService : IBookingService
         if (checkBookingOverlap) return ResultsFromBooking.Clash;
 
         await _bookingDb.Create(booking);
-        await transaction.CommitAsync(); // the staged data is actually applied to the db 
+        //The organiser is a member too, so they take one seat, can check in and appear in the member list (spec 05).
+        //Saved in the same transaction as the booking: if this fails, the booking is not saved either.
+        if (booking.OrganiserStudentId is int organiserId)
+        {
+            await _participantDb.AddParticipation(new BookingParticipant
+            {
+                BookingId = booking.BookingId,
+                StudentId = organiserId,
+                Status = ParticipantStatus.Joined
+            });
+        }
+        await transaction.CommitAsync(); // the staged data is actually applied to the db
         return ResultsFromBooking.Success;
     }
     
