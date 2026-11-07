@@ -10,7 +10,7 @@ Status: In progress
 
 Branches: `feature/participant-data-access` contains the participant repository, Student lookup and invitation service (S05T03, S05T05). Other implementation branches are not assigned
 
-Integration: Not merged to `main`
+Integration: Pull request #11 open, not merged to `main`
 
 Outstanding: Participant data access, discovery, joining/invitations, attendance and membership storage, ending and MVC integration
 
