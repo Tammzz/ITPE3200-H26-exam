@@ -1,0 +1,6 @@
+{
+  // Wide Markdown tables stay readable as a grid; scroll sideways instead of wrapping rows.
+  "[markdown]": {
+    "editor.wordWrap": "off"
+  }
+}

@@ -26,14 +26,14 @@ S02T06 applies owners and titles from the [sample-booking table](../../docs/revi
 
 ### Implementation contract
 
-| Record/link | Stored contract |
-| --- | --- |
-| Room and Booking | Existing generated RoomId/BookingId and required RoomId relationship. Equipment remains Room data |
-| Student account link | Foundation contributed by Tara at `4e5db12`. A required unique UserId links Student to IdentityUser. Account behaviour belongs to the accounts spec |
-| BookingParticipant | Generated BookingParticipantId, required BookingId, nullable StudentId, Status, InvitedUtc, CheckedInUtc and CheckedOutUtc. Unique BookingId/StudentId index |
-| Message | MessageId, required BookingId, nullable StudentId, Content, SentUtc and nullable EditedUtc. BookingId/SentUtc index |
-| Student deletion | Set Student links on Booking, participants and messages to null. Preserve shared history. Identity deletion cascades to Student, not the reverse |
-| Booking cancellation | Cascade Booking deletion to its messages and participants, including pending invitations. Keep Room and Student records |
+| Record/link          | Stored contract                                                                                                                                              |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Room and Booking     | Existing generated RoomId/BookingId and required RoomId relationship. Equipment remains Room data                                                            |
+| Student account link | Foundation contributed by Tara at `4e5db12`. A required unique UserId links Student to IdentityUser. Account behaviour belongs to the accounts spec          |
+| BookingParticipant   | Generated BookingParticipantId, required BookingId, nullable StudentId, Status, InvitedUtc, CheckedInUtc and CheckedOutUtc. Unique BookingId/StudentId index |
+| Message              | MessageId, required BookingId, nullable StudentId, Content, SentUtc and nullable EditedUtc. BookingId/SentUtc index                                          |
+| Student deletion     | Set Student links on Booking, participants and messages to null. Preserve shared history. Identity deletion cascades to Student, not the reverse             |
+| Booking cancellation | Cascade Booking deletion to its messages and participants, including pending invitations. Keep Room and Student records                                      |
 
 The participant's separate key preserves multiple historical rows after Student links are cleared. SQLite permits multiple nulls under the unique index. Invited/Joined are the current status values. Declined was removed. Participant DbSets/navigations and `AddMessagesAndParticipants` are active. Current mappings do not implement the feature operations.
 
@@ -41,20 +41,20 @@ The participant's separate key preserves multiple historical rows after Student 
 
 ## Work
 
-- [X] <a id="s02t01"></a> **S02T01** — Set up EF migration tooling and usage instructions
-- [X] <a id="s02t02"></a> **S02T02** — Create the initial database migration (depends on [S02T01](#s02t01))
-- [X] <a id="s02t03"></a> **S02T03** — Apply migrations and seed sample data at startup (depends on [S02T02](#s02t02))
-- [X] <a id="s02t04"></a> **S02T04** — Draft the Message and BookingParticipant models
-- [X] <a id="s02t05"></a> **S02T05** — Implement domain relationships, keys and deletion behaviour (depends on [S02T04](#s02t04), [S03T01](03-accounts-profiles.md#s03t01))
-- [ ] <a id="s02t06"></a> **S02T06** — Add the domain migration and map sample booking owners (depends on [S02T05](#s02t05) · owner mapping also needs [S03T06](03-accounts-profiles.md#s03t06))
+- [X] <a id="s02t01"></a> 🟢 **S02T01** — Set up EF migration tooling and usage instructions
+- [X] <a id="s02t02"></a> 🟢 **S02T02** — Create the initial database migration (depends on [S02T01](#s02t01))
+- [X] <a id="s02t03"></a> 🟢 **S02T03** — Apply migrations and seed sample data at startup (depends on [S02T02](#s02t02))
+- [X] <a id="s02t04"></a> 🟢 **S02T04** — Draft the Message and BookingParticipant models
+- [X] <a id="s02t05"></a> 🟢 **S02T05** — Implement domain relationships, keys and deletion behaviour (depends on [S02T04](#s02t04), [S03T01](03-accounts-profiles.md#s03t01))
+- [ ] <a id="s02t06"></a> 🟠 **S02T06** — Add the domain migration and map sample booking owners (depends on [S02T05](#s02t05), [S03T06](03-accounts-profiles.md#s03t06))
 
 ## Checks
 
-| Contribution | Evidence |
-| --- | --- |
-| Migration foundation | `01015cd`, PR #7. Existing inspected-main build at `f87c668` passed with 0 warnings/errors; CSS regeneration skipped |
-| Message/participant mapping | `966f3c3`, seed preparation `94851f0`, merged by PR #9. Head `4ae4b37` and main `26f5f60` have the same file tree |
-| PR #9 verification | Build: 0 warnings/errors. Sixteen disposable-database checks passed: fresh/repeat seed (5 rooms/12 bookings), snapshot consistency, six titles, upgrade preservation, persistence, duplicate rejection, Student SetNull and Booking cascade, with unrelated records retained |
+| Contribution                | Evidence                                                                                                                                                                                                                                                                     |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Migration foundation        | `01015cd`, PR #7. Existing inspected-main build at `f87c668` passed with 0 warnings/errors; CSS regeneration skipped                                                                                                                                                         |
+| Message/participant mapping | `966f3c3`, seed preparation `94851f0`, merged by PR #9. Head `4ae4b37` and main `26f5f60` have the same file tree                                                                                                                                                            |
+| PR #9 verification          | Build: 0 warnings/errors. Sixteen disposable-database checks passed: fresh/repeat seed (5 rooms/12 bookings), snapshot consistency, six titles, upgrade preservation, persistence, duplicate rejection, Student SetNull and Booking cascade, with unrelated records retained |
 
 - [ ] Verify the remaining sample-owner/title mapping on fresh and existing seeded databases, including unmatched bookings and campus blocks
 - [ ] Recheck relationships when feature migrations change them; lifecycle/chat verification belongs to their feature specs
@@ -86,17 +86,17 @@ Code inspection covers fetched `origin/main` at `f87c668` and the model branch a
 
 This comparison predates the Student storage change in `4e5db12`. It records those inspected refs, not the current integration status.
 
-| Discussed work | Pushed implementation |
-| --- | --- |
-| Move booking rules into a service | Implemented in `bc212e1`, merged through PR #8. The service handles Create/Update time-range, existence and overlap checks, plus transactions. It has no join, check-in, check-out or ending methods. |
-| Draft Message while waiting for Student | Matches the progress report. Message fields exist, while sender fields/navigation, EF registration and migration remain unfinished. |
-| Track attendance on participation | BookingId, StudentId, Status and nullable check-in/out fields exist as a class. It is not mapped as a persisted junction table. Navigations and key mapping remain unfinished. |
-| Separate participant repository | Agreed direction, not implemented. There is no participant repository or interface on either inspected ref. |
-| Distinguish organiser from participant | Not implemented. Booking still uses the demo organiser name, with a comment to replace it. There is no active organiser Student foreign key. |
-| End early without deleting history | Not implemented. `EndedUtc` appears only in a comment on the model branch. There is no ending operation, migration or effective-end availability query. |
-| Require check-in before check-out | Recognised in a field comment, but no operation enforces it. A nullable timestamp alone does not enforce the rule. |
-| End when the second-last attendee checks out | Not implemented. There is no check-out/counting/ending operation. |
-| Fill missing check-out times at ending | Not implemented. There is no coordinated booking/attendance write. |
+| Discussed work                               | Pushed implementation                                                                                                                                                                                 |
+| -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Move booking rules into a service            | Implemented in `bc212e1`, merged through PR #8. The service handles Create/Update time-range, existence and overlap checks, plus transactions. It has no join, check-in, check-out or ending methods. |
+| Draft Message while waiting for Student      | Matches the progress report. Message fields exist, while sender fields/navigation, EF registration and migration remain unfinished.                                                                   |
+| Track attendance on participation            | BookingId, StudentId, Status and nullable check-in/out fields exist as a class. It is not mapped as a persisted junction table. Navigations and key mapping remain unfinished.                        |
+| Separate participant repository              | Agreed direction, not implemented. There is no participant repository or interface on either inspected ref.                                                                                           |
+| Distinguish organiser from participant       | Not implemented. Booking still uses the demo organiser name, with a comment to replace it. There is no active organiser Student foreign key.                                                          |
+| End early without deleting history           | Not implemented. `EndedUtc` appears only in a comment on the model branch. There is no ending operation, migration or effective-end availability query.                                               |
+| Require check-in before check-out            | Recognised in a field comment, but no operation enforces it. A nullable timestamp alone does not enforce the rule.                                                                                    |
+| End when the second-last attendee checks out | Not implemented. There is no check-out/counting/ending operation.                                                                                                                                     |
+| Fill missing check-out times at ending       | Not implemented. There is no coordinated booking/attendance write.                                                                                                                                    |
 
 The migration change merged on 26 October, the service on 27 October, and the later model work remains on its own branch. This matches the proposed integration order. The migration commit itself was authored before the meeting. Git commit and merge dates do not establish the exact push times.
 
@@ -127,6 +127,6 @@ The source spec merged through PR #9 also reports builds after each change, fres
 
 ## Open decisions
 
-| Decision and review | Team response needed | Blocks |
-| --- | --- | --- |
+| Decision and review                                                                               | Team response needed       | Blocks                                                                             |
+| ------------------------------------------------------------------------------------------------- | -------------------------- | ---------------------------------------------------------------------------------- |
 | [D18 · Backend implementation details](../../docs/reviews/backend-contracts-review.md#d18) — Open | @Bhavan, @Tara and @Tammzz | Sample owner/member mapping in S02T06 and the schema handoff to feature migrations |

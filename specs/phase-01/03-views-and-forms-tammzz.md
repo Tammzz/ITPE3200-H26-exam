@@ -46,23 +46,23 @@ Mobile-first CSS. No horizontal scroll at any width from 320 to 1920px.
 
 Each screen's Figma frame is on the walkthrough pages linked in the [README](../../README.md#figma-pages).
 
-| Screen                                                               | Route                                               | View                               |
-| -------------------------------------------------------------------- | --------------------------------------------------- | ---------------------------------- |
-| Dashboard, with and without an upcoming booking                      | `GET /`                                           | `Home/Index`                     |
-| Book a room: search, filters, another day, no matches, room selected | `GET /Rooms?…`                                   | `Rooms/Index`                    |
-| Filter rooms (mobile, tablet)                                        | `GET /Rooms/Filters`                              | `Rooms/Filters`                  |
-| Room page (mobile, tablet), with its time errors                     | `GET /Rooms/Details/{id}`                         | `Rooms/Details`                  |
+| Screen                                                               | Route                                           | View                             |
+| -------------------------------------------------------------------- | ----------------------------------------------- | -------------------------------- |
+| Dashboard, with and without an upcoming booking                      | `GET /`                                         | `Home/Index`                     |
+| Book a room: search, filters, another day, no matches, room selected | `GET /Rooms?…`                                  | `Rooms/Index`                    |
+| Filter rooms (mobile, tablet)                                        | `GET /Rooms/Filters`                            | `Rooms/Filters`                  |
+| Room page (mobile, tablet), with its time errors                     | `GET /Rooms/Details/{id}`                       | `Rooms/Details`                  |
 | Add booking details, with its validation states                      | `GET /Bookings/Create`, `POST /Bookings/Review` | `Bookings/Create`                |
-| Check your booking                                                   | `POST /Bookings/Review`                           | `Bookings/Review`                |
-| Room unavailable                                                     | `POST /Bookings/Create` (clash)                   | `Bookings/Create`                |
-| Room reserved                                                        | `GET /Bookings/Confirmation/{id}`                 | `Bookings/Confirmation`          |
-| My bookings: Upcoming, Past, search, filter, empty states            | `GET /Bookings?tab=&search=&range=`               | `Bookings/Index`                 |
-| Booking details                                                      | `GET /Bookings/Details/{id}`                      | `Bookings/Details`               |
+| Check your booking                                                   | `POST /Bookings/Review`                         | `Bookings/Review`                |
+| Room unavailable                                                     | `POST /Bookings/Create` (clash)                 | `Bookings/Create`                |
+| Room reserved                                                        | `GET /Bookings/Confirmation/{id}`               | `Bookings/Confirmation`          |
+| My bookings: Upcoming, Past, search, filter, empty states            | `GET /Bookings?tab=&search=&range=`             | `Bookings/Index`                 |
+| Booking details                                                      | `GET /Bookings/Details/{id}`                    | `Bookings/Details`               |
 | Edit booking, with its recovery states                               | `GET` and `POST /Bookings/Edit/{id}`            | `Bookings/Edit`                  |
 | Delete confirmation                                                  | `GET /Bookings/Delete/{id}`, the `POST` deletes | `Bookings/Details` with a dialog |
-| Booking draft unavailable                                            | `GET /Bookings/DraftUnavailable`                  | `Bookings/DraftUnavailable`      |
-| Page not found                                                       | any 404                                             | `Shared/NotFound`                |
-| Something went wrong                                                 | an exception or another error status                | `Shared/Error`                   |
+| Booking draft unavailable                                            | `GET /Bookings/DraftUnavailable`                | `Bookings/DraftUnavailable`      |
+| Page not found                                                       | any 404                                         | `Shared/NotFound`                |
+| Something went wrong                                                 | an exception or another error status            | `Shared/Error`                   |
 
 ### How it's built
 
@@ -80,12 +80,12 @@ Each screen's Figma frame is on the walkthrough pages linked in the [README](../
 
 Each Figma component is built once in `Views/Shared/` and reused.
 
-| Kind       | Files                                                                                                                                                                                                       |
-| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Page frame | `_Layout`, `_Header`, `_Logo`, `_BackLink`, `_Icon` (one SVG sprite)                                                                                                                              |
-| Forms      | `EditorTemplates/Field` (label, control, message), `_DateTimeSection`, `_Banner`                                                                                                                      |
-| Feedback   | `_Toast`, `_MessagePanel` (empty states, dialog, error pages)                                                                                                                                           |
-| Bookings   | `_BookingCard`, `_BookingOverview`, `_BookingTicket`, `_BookingTabs`, `_BookingFilters`, `_InfoList`, `_FloorPlan`                                                                            |
+| Kind       | Files                                                                                                                                                                                 |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Page frame | `_Layout`, `_Header`, `_Logo`, `_BackLink`, `_Icon` (one SVG sprite)                                                                                                                  |
+| Forms      | `EditorTemplates/Field` (label, control, message), `_DateTimeSection`, `_Banner`                                                                                                      |
+| Feedback   | `_Toast`, `_MessagePanel` (empty states, dialog, error pages)                                                                                                                         |
+| Bookings   | `_BookingCard`, `_BookingOverview`, `_BookingTicket`, `_BookingTabs`, `_BookingFilters`, `_InfoList`, `_FloorPlan`                                                                    |
 | Rooms      | `_RoomResult`, `_RoomSummary`, `_RoomFilters`, `_RoomTimeline`, `_TimelineGrid`, `_TimelineEvent`, `_TimelineLegend`, `_MonthCalendar`, `_DateStepper`, `_RoomPager`, `_SelectionBar` |
 
 **Styles.** The Figma variables are the `@theme` block in [Styles/site.css](../../Subapp-1/Styles/site.css), under the same names. Sizes are in rem with the Figma pixel value in a comment; lines and the focus ring stay in px. Typeface: DM Sans, self-hosted.

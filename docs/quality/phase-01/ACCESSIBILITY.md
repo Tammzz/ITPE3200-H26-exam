@@ -42,13 +42,13 @@ These results describe the basic screens. Phase 02's full MVC journeys and Phase
 
 ## How we checked
 
-| Tool | What it checked |
-|---|---|
-| Keyboard only | Tab order, focus ring, Enter and Space on every control, Escape, where focus lands after a reload |
-| NVDA (screen reader) | Labels, headings, error and toast announcements, the delete dialog |
-| Lighthouse (browser DevTools) | Automated accessibility audit of the Dashboard, Book a room, My bookings and Add booking details |
-| Browser zoom at 200% | No lost or overlapping content |
-| Contrast measurement | Colour tokens against their backgrounds |
+| Tool                          | What it checked                                                                                   |
+| ----------------------------- | ------------------------------------------------------------------------------------------------- |
+| Keyboard only                 | Tab order, focus ring, Enter and Space on every control, Escape, where focus lands after a reload |
+| NVDA (screen reader)          | Labels, headings, error and toast announcements, the delete dialog                                |
+| Lighthouse (browser DevTools) | Automated accessibility audit of the Dashboard, Book a room, My bookings and Add booking details  |
+| Browser zoom at 200%          | No lost or overlapping content                                                                    |
+| Contrast measurement          | Colour tokens against their backgrounds                                                           |
 
 **Result:** Lighthouse scored 100 for accessibility on all four pages. The reports: [Dashboard](lighthouse/Dashboard.pdf), [Book a room](lighthouse/Rooms.pdf), [My bookings](lighthouse/Bookings.pdf) and [Add booking details](lighthouse/Create%20Booking.pdf).
 

@@ -24,13 +24,13 @@ Deliver student registration, sign-in/out, sessions, profiles and account deleti
 
 ASP.NET Core Identity stores email, password hashes and account security in IdentityUser. Student is a POCO, not an IdentityUser subclass: StudentId is its generated key. Required unique UserId links to IdentityUser.Id. Name/Programme are required strings and GraduationYear is nullable int. StudentId is int and UserId is string. Email remains in Identity and read-only in profiles. The existing IdentityDbContext keeps them with Rooms/Bookings in SQLite.
 
-| Field | Rule |
-| --- | --- |
-| Name | Required. Follow Name below |
-| Email | Required valid format. No university-domain restriction |
-| Password | Required. Security rules below |
-| Programme | Required: Bachelor in IT (BIT), MSc in Nursing (MSN), BSc in Astrobiology. BIT and Bachelor in IT are one option |
-| Graduation year | Optional: blank, 2027, 2028 or 2029. Reject other supplied values |
+| Field           | Rule                                                                                                             |
+| --------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Name            | Required. Follow Name below                                                                                      |
+| Email           | Required valid format. No university-domain restriction                                                          |
+| Password        | Required. Security rules below                                                                                   |
+| Programme       | Required: Bachelor in IT (BIT), MSc in Nursing (MSN), BSc in Astrobiology. BIT and Bachelor in IT are one option |
+| Graduation year | Optional: blank, 2027, 2028 or 2029. Reject other supplied values                                                |
 
 Create Identity and Student in one database transaction. Sign in only after both save. Roll back both on failure. S03T03 supplies Student creation/validation. S03T04 controls account creation and the transaction. Use the same validation for profile editing.
 
@@ -84,12 +84,12 @@ After sign-in, check that the selected room and times are still valid. Check ava
 
 ### Profile operations
 
-| Operation | Input | Result |
-| --- | --- | --- |
-| Load profile | Signed-in account | Own name/email/programme/optional year, or missing profile |
-| Save profile | Signed-in account and name/programme/optional year | Saved, field errors or missing profile |
-| Create Student | New Identity UserId and validated profile fields | Student saved inside registration's transaction, or field/save errors |
-| Delete account/profile | Signed-in account and attendance/organiser checks | Deleted, blocked with reason, or missing profile |
+| Operation              | Input                                              | Result                                                                |
+| ---------------------- | -------------------------------------------------- | --------------------------------------------------------------------- |
+| Load profile           | Signed-in account                                  | Own name/email/programme/optional year, or missing profile            |
+| Save profile           | Signed-in account and name/programme/optional year | Saved, field errors or missing profile                                |
+| Create Student         | New Identity UserId and validated profile fields   | Student saved inside registration's transaction, or field/save errors |
+| Delete account/profile | Signed-in account and attendance/organiser checks  | Deleted, blocked with reason, or missing profile                      |
 
 Show field errors beside inputs and retain non-sensitive entries. A missing Student link blocks protected access, signs out and logs the integration fault. Find the actor through their account. Never trust a submitted Student ID/name.
 
@@ -100,9 +100,9 @@ Block deletion while the student is checked in or organises a future or ongoing 
 | Relationship                     | Outcome                                                                                                  |
 | -------------------------------- | -------------------------------------------------------------------------------------------------------- |
 | Student and Identity account     | Delete both and end all logins through spec 03                                                           |
-| Historical booking and organiser | Keep the booking, clear its Student link and show “Deleted user”                                       |
-| Message and sender               | Keep the Message/Booking link, clear its Student link and show “Deleted user”                          |
-| Membership/attendance history    | Keep Booking links and history, clear the Student link and show “Deleted user”                         |
+| Historical booking and organiser | Keep the booking, clear its Student link and show “Deleted user”                                         |
+| Message and sender               | Keep the Message/Booking link, clear its Student link and show “Deleted user”                            |
+| Membership/attendance history    | Keep Booking links and history, clear the Student link and show “Deleted user”                           |
 | Future joined bookings           | End membership and free the reserved place                                                               |
 | Pending invitations              | Remove the rows and the student from active lists. Do not mark them declined. Free their reserved places |
 
@@ -120,17 +120,17 @@ Seed demo profiles from the [account review](../../docs/reviews/authentication-r
 
 ## Work
 
-- [X] <a id="s03t01"></a> **S03T01** — Implement the Student/Identity storage foundation (depends on [S02T03](02-data-foundation.md#s02t03))
-- [X] <a id="s03t02"></a> **S03T02** — Define authentication behaviour and security rules
-- [X] <a id="s03t03"></a> **S03T03** — Implement Student creation and validation for registration (depends on [S03T01](#s03t01), [S03T02](03-accounts-profiles.md#s03t02))
-- [ ] <a id="s03t04"></a> **S03T04** — Implement registration, sign-in and password-change operations (depends on [S03T03](03-accounts-profiles.md#s03t03))
-- [ ] <a id="s03t05"></a> **S03T05** — Implement session management and account security (depends on [S03T02](#s03t02), [S03T01](03-accounts-profiles.md#s03t01))
-- [ ] <a id="s03t06"></a> **S03T06** — Seed demo accounts and Student profiles (depends on [S03T04](#s03t04))
-- [ ] <a id="s03t07"></a> **S03T07** — Implement profile reads and updates (depends on [S03T03](#s03t03))
-- [ ] <a id="s03t08"></a> **S03T08** — Build account and profile views/controllers (depends on [S01T02](01-shared-design.md#s01t02), [S01T03](01-shared-design.md#s01t03), [S01T04](01-shared-design.md#s01t04))
-- [ ] <a id="s03t09"></a> **S03T09** — Implement profile deletion while preserving shared history (depends on [S02T05](02-data-foundation.md#s02t05), [S03T05](03-accounts-profiles.md#s03t05), [S05T03](05-participation-attendance.md#s05t03), [S05T02](05-participation-attendance.md#s05t02))
-- [ ] <a id="s03t10"></a> **S03T10** — Connect identity and permissions to feature controllers (depends on [S03T04](#s03t04), [S03T05](#s03t05))
-- [ ] <a id="s03t11"></a> **S03T11** — Verify accounts and profiles and prepare the handoff (depends on [S03T04](#s03t04), [S03T05](#s03t05), [S03T06](#s03t06), [S03T08](#s03t08))
+- [X] <a id="s03t01"></a> 🟢 **S03T01** — Implement the Student/Identity storage foundation (depends on [S02T03](02-data-foundation.md#s02t03))
+- [X] <a id="s03t02"></a> 🟢 **S03T02** — Define authentication behaviour and security rules
+- [X] <a id="s03t03"></a> 🟢 **S03T03** — Implement Student creation and validation for registration (depends on [S03T01](#s03t01), [S03T02](03-accounts-profiles.md#s03t02))
+- [ ] <a id="s03t04"></a> 🟢 **S03T04** — Implement registration, sign-in and password-change operations (depends on [S03T03](03-accounts-profiles.md#s03t03))
+- [ ] <a id="s03t05"></a> 🟢 **S03T05** — Implement session management and account security (depends on [S03T02](#s03t02), [S03T01](03-accounts-profiles.md#s03t01))
+- [ ] <a id="s03t06"></a> 🟠 **S03T06** — Seed demo accounts and Student profiles (depends on [S03T04](#s03t04))
+- [ ] <a id="s03t07"></a> 🟢 **S03T07** — Implement profile reads and updates (depends on [S03T03](#s03t03))
+- [ ] <a id="s03t08"></a> 🟢 **S03T08** — Build account and profile views/controllers (depends on [S01T02](01-shared-design.md#s01t02), [S01T03](01-shared-design.md#s01t03), [S01T04](01-shared-design.md#s01t04))
+- [ ] <a id="s03t09"></a> 🟠 **S03T09** — Implement profile deletion while preserving shared history (depends on [S02T05](02-data-foundation.md#s02t05), [S03T05](03-accounts-profiles.md#s03t05), [S05T03](05-participation-attendance.md#s05t03), [S05T02](05-participation-attendance.md#s05t02))
+- [ ] <a id="s03t10"></a> 🟠 **S03T10** — Connect identity and permissions to feature controllers (depends on [S03T04](#s03t04), [S03T05](#s03t05))
+- [ ] <a id="s03t11"></a> 🟠 **S03T11** — Verify accounts and profiles and prepare the handoff (depends on [S03T04](#s03t04), [S03T05](#s03t05), [S03T06](#s03t06), [S03T08](#s03t08))
 
 ## Checks
 
@@ -172,8 +172,8 @@ Separate account-link constraint tests were not run. Check the remaining account
 
 ## Open decisions
 
-| Decision and review | Team response needed | Blocks |
-| --- | --- | --- |
+| Decision and review                                                                               | Team response needed                                | Blocks                                                                                                                                         |
+| ------------------------------------------------------------------------------------------------- | --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | [D18 · Backend implementation details](../../docs/reviews/backend-contracts-review.md#d18) — Open | @Tammzz and @Bhavan; profile backend owners pending | Identity/session configuration, profile editing and deletion transaction details in S03T04–S03T09. S03T03's creation contract is defined above |
 
 ## References

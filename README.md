@@ -6,11 +6,11 @@ Start with the [documentation guide](docs/README.md), then read [Product](docs/p
 
 ## Deliveries and status
 
-| Phase | Delivery | Purpose and architecture |
-| --- | --- | --- |
-| 01 | Subapp 1 · basic app | Early progress delivery for TA feedback. A simplified ASP.NET Core MVC app. |
-| 02 | Subapp 1 · full app | Final MVC implementation with server-rendered Razor views. In progress. |
-| 03 | Subapp 2 · full app | The same full product with a separate React frontend and .NET API. Not started. |
+| Phase | Delivery             | Purpose and architecture                                                        |
+| ----- | -------------------- | ------------------------------------------------------------------------------- |
+| 01    | Subapp 1 · basic app | Early progress delivery for TA feedback. A simplified ASP.NET Core MVC app.     |
+| 02    | Subapp 1 · full app  | Final MVC implementation with server-rendered Razor views. In progress.         |
+| 03    | Subapp 2 · full app  | The same full product with a separate React frontend and .NET API. Not started. |
 
 Both final subapps share features, behaviour and design.
 
@@ -86,19 +86,19 @@ dotnet run --no-launch-profile -- --urls http://127.0.0.1:5266 --ConnectionStrin
 
 ## Structure
 
-| Folder in `Subapp-1/` | Holds |
-| --- | --- |
-| `Controllers` | MVC actions |
-| `Models` | Room, Booking, Student and BookingType |
-| `ViewModels` | Input and display models for the views |
-| `Views` | Razor views, the shared layout and partials |
-| `DAL` | Database context, sample data (`DBInit`) and repositories |
-| `Service` | Booking rules, transactional create/update operations and their results |
-| `Helpers` | Shared rules, for example the time validator and campus time conversion |
-| `Styles` | `site.css`, the Tailwind input with the design tokens |
-| `wwwroot` | Built CSS, scripts, icons, fonts and client libraries |
-| `Program.cs` | Application setup, logging and routing |
-| `Migrations` | Versioned EF schema changes |
+| Folder in `Subapp-1/` | Holds                                                                   |
+| --------------------- | ----------------------------------------------------------------------- |
+| `Controllers`         | MVC actions                                                             |
+| `Models`              | Room, Booking, Student and BookingType                                  |
+| `ViewModels`          | Input and display models for the views                                  |
+| `Views`               | Razor views, the shared layout and partials                             |
+| `DAL`                 | Database context, sample data (`DBInit`) and repositories               |
+| `Service`             | Booking rules, transactional create/update operations and their results |
+| `Helpers`             | Shared rules, for example the time validator and campus time conversion |
+| `Styles`              | `site.css`, the Tailwind input with the design tokens                   |
+| `wwwroot`             | Built CSS, scripts, icons, fonts and client libraries                   |
+| `Program.cs`          | Application setup, logging and routing                                  |
+| `Migrations`          | Versioned EF schema changes                                             |
 
 NuGet packages: EF Core SQLite, Serilog and EF Core Design (migrations). Logs go to the console and to `Logs/`.
 

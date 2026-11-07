@@ -11,6 +11,9 @@ A checked Work item means its deliverable exists. Checks record verification sep
 ## Task numbering
 
 - Work items use `S03T02`: spec 03, task 02. Keep the checkbox beside the ID.
+- Put a readiness dot immediately before each task ID: 🟢 can start now, 🟠 waits for an unfinished prerequisite or an unsettled decision/proposal, and 🔴 is rejected or deferred. The dot describes readiness, while the checkbox describes completion.
+- Reassess the dot whenever a prerequisite, decision or task disposition changes. A completed task normally remains 🟢; rejected or deferred work remains 🔴 even if its prerequisites are complete.
+- After completing a session or task, or after adding a spec or spec task, update the completed/total task count and available-task count in the relevant phase spec overview. Available tasks are unchecked tasks marked 🟢.
 - Use one task per deliverable, such as auth wireframes or profile persistence. Revisions, corrections and implementation details belong inside that task, not in new checklist items.
 - Omit the final full stop on task checkboxes. Keep punctuation between sentences.
 - Spec numbers restart per phase. Use `P02-S03T02` when referring across phases.
@@ -50,12 +53,12 @@ Keep build results, commits and checklists in the body. Intro edits do not mark 
 
 Use the same core headings, in this order:
 
-| Section | What belongs here |
-| --- | --- |
-| Scope | Outcome, phase, owner boundaries and exclusions that matter. Link the allocation. |
+| Section                    | What belongs here                                                                                                                                                                   |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Scope                      | Outcome, phase, owner boundaries and exclusions that matter. Link the allocation.                                                                                                   |
 | Requirements and contracts | Behaviour and the code changes needed: stored fields, service inputs/results, queries, transactions, migrations and failure cases. Use task-specific subheadings only where useful. |
-| Work | Implementation steps and progress, with source commits or design evidence. Keep checks below. |
-| Checks | Acceptance criteria, recorded results, limitations and independent owner review. |
+| Work                       | Implementation steps and progress, with source commits or design evidence. Keep checks below.                                                                                       |
+| Checks                     | Acceptance criteria, recorded results, limitations and independent owner review.                                                                                                    |
 
 Keep contributor review/testing reminders in the spec's Checks section. Do not repeat them in ownership, Scope, Outstanding, phase gates or branch tables.
 
@@ -70,12 +73,12 @@ Product approval does not settle missing storage or cross-owner interfaces. Keep
 
 Four specs, in the [phase-01](phase-01/) folder, record the early MVC progress delivery for TA feedback. The phase's plan is [docs/planning/phase-01.md](../docs/planning/phase-01.md).
 
-| Spec                                       | Task                                                           | Owner              |
-| ------------------------------------------ | -------------------------------------------------------------- | ------------------ |
-| [01](phase-01/01-mvc-foundation-tammzz.md)  | MVC foundation                                                 | @Tammzz            |
+| Spec                                        | Task                                                           | Owner             |
+| ------------------------------------------- | -------------------------------------------------------------- | ----------------- |
+| [01](phase-01/01-mvc-foundation-tammzz.md)  | MVC foundation                                                 | @Tammzz           |
 | [02](phase-01/02-backend-bhavan-tammzz.md)  | Backend: data layer, and alignment with the ERD and prototypes | @Bhavan · @Tammzz |
-| [03](phase-01/03-views-and-forms-tammzz.md) | Views and forms                                                | @Tammzz            |
-| [04](phase-01/04-qa-reliability-tara.md)    | QA and reliability                                             | @Tara              |
+| [03](phase-01/03-views-and-forms-tammzz.md) | Views and forms                                                | @Tammzz           |
+| [04](phase-01/04-qa-reliability-tara.md)    | QA and reliability                                             | @Tara             |
 
 V1 in older records means this basic-app milestone.
 
@@ -83,14 +86,14 @@ V1 in older records means this basic-app milestone.
 
 Use the [overview](phase-02/README.md) for area status and handovers, the [phase allocation](../docs/planning/phase-02.md#task-allocation) for owners/tasks, and each spec's Work for progress. Completed contributions retain their original authors, branches, commits and checks.
 
-| Spec | Area | Owners |
-| --- | --- | --- |
-| [01](phase-02/01-shared-design.md) | Shared design | @Tammzz |
-| [02](phase-02/02-data-foundation.md) | Data foundation | @Bhavan |
-| [03](phase-02/03-accounts-profiles.md) | Accounts and profiles | @Tara: storage contribution. @Tammzz: accounts/registration/MVC. Other profile backend owners pending |
-| [04](phase-02/04-booking-management.md) | Booking management | @Bhavan: service contribution. @Tammzz: MVC. Remaining backend owner unassigned |
+| Spec                                          | Area                         | Owners                                                                                                                                     |
+| --------------------------------------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| [01](phase-02/01-shared-design.md)            | Shared design                | @Tammzz                                                                                                                                    |
+| [02](phase-02/02-data-foundation.md)          | Data foundation              | @Bhavan                                                                                                                                    |
+| [03](phase-02/03-accounts-profiles.md)        | Accounts and profiles        | @Tara: storage contribution. @Tammzz: accounts/registration/MVC. Other profile backend owners pending                                      |
+| [04](phase-02/04-booking-management.md)       | Booking management           | @Bhavan: service contribution. @Tammzz: MVC. Remaining backend owner unassigned                                                            |
 | [05](phase-02/05-participation-attendance.md) | Participation and attendance | @Bhavan: discovery/joining/invitations and participant/attendance data access. @Tara: models/migration and attendance/ending. @Tammzz: MVC |
-| [06](phase-02/06-booking-chat.md) | Booking chat | @Bhavan: backend. @Tammzz: MVC |
+| [06](phase-02/06-booking-chat.md)             | Booking chat                 | @Bhavan: backend. @Tammzz: MVC                                                                                                             |
 ## Phase 03: Subapp 2 · full app
 
 The [Phase 03 outline](../docs/planning/phase-03.md) records the same full product with React and a separate .NET API. No implementation tasks are assigned yet. Use Phase 03 specs for that work once the team approves its plan.

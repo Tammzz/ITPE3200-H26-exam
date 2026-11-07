@@ -59,9 +59,9 @@ Join/accept/rejoin rejects overlap with another active membership. Checked-out h
 
 Keep one BookingParticipant per student and booking. Add these changes under [S05T02](#s05t02):
 
-| Field | Type and use |
-| --- | --- |
-| Status | ParticipantStatus: Invited, Joined or CheckedOut. Preserve the existing Invited/Joined enum values when adding CheckedOut |
+| Field     | Type and use                                                                                                                                                |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Status    | ParticipantStatus: Invited, Joined or CheckedOut. Preserve the existing Invited/Joined enum values when adding CheckedOut                                   |
 | JoinedUtc | Nullable DateTime in UTC. Set when the organiser's membership is created, someone joins or an invitation is accepted. Pending invitations have no join time |
 
 Check-out changes Joined to CheckedOut and closes the current attendance visit in the same transaction, freeing the seat and overlap restriction. Rejoining changes that same participant back to Joined and resets JoinedUtc to the new server time, putting them at the back of the handover order. Repeated Join requests for a current member leave JoinedUtc unchanged.
@@ -105,17 +105,17 @@ Operations take a booking, signed-in Student and server time, plus target email 
 
 ## Work
 
-- [ ] <a id="s05t01"></a> **S05T01** — Implement activity fields, search filters and previews (depends on [S02T03](02-data-foundation.md#s02t03) · decisions [D15](../../docs/reviews/README.md#p02-d15), [D16](../../docs/reviews/README.md#p02-d16))
-- [ ] <a id="s05t02"></a> **S05T02** — Implement attendance visits and membership storage (depends on [S02T05](02-data-foundation.md#s02t05))
-- [ ] <a id="s05t03"></a> **S05T03** — Implement participant and attendance data access with shared transactions (depends on [S02T05](02-data-foundation.md#s02t05))
-- [ ] <a id="s05t04"></a> **S05T04** — Implement joining, re-entry, capacity and conflict checks (depends on [S05T01](#s05t01), [S05T03](#s05t03))
-- [ ] <a id="s05t05"></a> **S05T05** — Implement invitations, responses and expiry (depends on [S05T03](#s05t03))
-- [ ] <a id="s05t06"></a> **S05T06** — Implement check-in, check-out and automatic organiser handover (depends on [S05T02](#s05t02), [S05T03](05-participation-attendance.md#s05t03))
-- [ ] <a id="s05t07"></a> **S05T07** — Implement session ending and automatic release (depends on [S05T06](#s05t06) · decision [D07](../../docs/reviews/README.md#p02-d07))
-- [ ] <a id="s05t08"></a> **S05T08** — Build discovery, joining and invitation views/controllers (depends on [S01T06](01-shared-design.md#s01t06), [S01T07](01-shared-design.md#s01t07), [S01T08](01-shared-design.md#s01t08), [S03T04](03-accounts-profiles.md#s03t04), [S03T05](03-accounts-profiles.md#s03t05))
-- [ ] <a id="s05t09"></a> **S05T09** — Build attendance and ending views/controllers (depends on [S01T10](01-shared-design.md#s01t10), [S03T04](03-accounts-profiles.md#s03t04), [S03T05](03-accounts-profiles.md#s03t05))
-- [ ] <a id="s05t10"></a> **S05T10** — Verify discovery, joining and invitation journeys (depends on [S05T08](#s05t08))
-- [ ] <a id="s05t11"></a> **S05T11** — Verify attendance, handover and ending journeys (depends on [S05T06](#s05t06), [S05T07](#s05t07), [S05T09](#s05t09))
+- [ ] <a id="s05t01"></a> 🟠 **S05T01** — Implement activity fields, search filters and previews (depends on [S02T03](02-data-foundation.md#s02t03) · decisions [D15](../../docs/reviews/README.md#p02-d15), [D16](../../docs/reviews/README.md#p02-d16))
+- [ ] <a id="s05t02"></a> 🟢 **S05T02** — Implement attendance visits and membership storage (depends on [S02T05](02-data-foundation.md#s02t05))
+- [ ] <a id="s05t03"></a> 🟢 **S05T03** — Implement participant and attendance data access with shared transactions (depends on [S02T05](02-data-foundation.md#s02t05))
+- [ ] <a id="s05t04"></a> 🟠 **S05T04** — Implement joining, re-entry, capacity and conflict checks (depends on [S05T01](#s05t01), [S05T03](#s05t03))
+- [ ] <a id="s05t05"></a> 🟢 **S05T05** — Implement invitations, responses and expiry (depends on [S05T03](#s05t03))
+- [ ] <a id="s05t06"></a> 🟠 **S05T06** — Implement check-in, check-out and automatic organiser handover (depends on [S05T02](#s05t02), [S05T03](05-participation-attendance.md#s05t03))
+- [ ] <a id="s05t07"></a> 🟠 **S05T07** — Implement session ending and automatic release (depends on [S05T06](#s05t06) · decision [D07](../../docs/reviews/README.md#p02-d07))
+- [ ] <a id="s05t08"></a> 🟠 **S05T08** — Build discovery, joining and invitation views/controllers (depends on [S01T06](01-shared-design.md#s01t06), [S01T07](01-shared-design.md#s01t07), [S01T08](01-shared-design.md#s01t08), [S03T04](03-accounts-profiles.md#s03t04), [S03T05](03-accounts-profiles.md#s03t05))
+- [ ] <a id="s05t09"></a> 🟠 **S05T09** — Build attendance and ending views/controllers (depends on [S01T10](01-shared-design.md#s01t10), [S03T04](03-accounts-profiles.md#s03t04), [S03T05](03-accounts-profiles.md#s03t05))
+- [ ] <a id="s05t10"></a> 🟠 **S05T10** — Verify discovery, joining and invitation journeys (depends on [S05T08](#s05t08))
+- [ ] <a id="s05t11"></a> 🟠 **S05T11** — Verify attendance, handover and ending journeys (depends on [S05T06](#s05t06), [S05T07](#s05t07), [S05T09](#s05t09))
 
 ## Checks
 
@@ -137,6 +137,6 @@ Operations take a booking, signed-in Student and server time, plus target email 
 
 ## Open decisions
 
-| Decision and review | Team response needed | Blocks |
-| --- | --- | --- |
+| Decision and review                                                                               | Team response needed       | Blocks                                                                                                                                                                                                             |
+| ------------------------------------------------------------------------------------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | [D18 · Backend implementation details](../../docs/reviews/backend-contracts-review.md#d18) — Open | @Tara, @Bhavan and @Tammzz | Legacy membership backfill, equal/unknown join-time ordering, former-member invitation responses, automatic departure marker, deadline queries, early occupancy and remaining transaction details in S05T01–S05T07 |

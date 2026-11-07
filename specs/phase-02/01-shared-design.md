@@ -30,25 +30,25 @@ Design the shared full product for Phase 02 MVC and Phase 03 React/API. Branding
 
 Figma file: `ATUGcwwUfPj8JXYPEdyhM9`. Official pages are linked from the [README](../../README.md#figma-pages). Approval labels stay on Explorations.
 
-| Area | Current reference | State |
-| --- | --- | --- |
-| Shared library | `286:5113` | Approved controls/tokens. Inspect candidates before adoption |
-| Basic-app masters | `1247:27674`. Compact `609:4133`, desktop `759:12842` | Milestone foundation. Preserve it |
-| Full-app documentation | `286:5112`. Guide `1255:4523`, journey `23:187`, map `93:519`, sitemap `23:185` | Update with adopted journeys |
-| Full-app masters | `1247:27675`. Accounts `1191:21199`, headers `1191:21202`, usage `1194:58247`. Guest sources `1364:24368`, usage `1404:13101` | Auth/profile/guest sources adopted |
-| Device pages | Mobile `106:2001` (49 screens), tablet `1412:40005` (49), desktop `1412:40006` (47) | 145 linked compositions and 445 destinations. Three journey entry points per page |
-| Explorations archive | Legacy board `23:188`, mobile archive `1412:40004`, unvetted group `609:4135`, superseded forms `1371:30525` | 62 legacy 408px frames. Alternatives remain unvetted |
-| Adoption notes | Auth `1339:30488`, profile `1339:30489`, guest booking `1339:30490` | Account/profile and guest-booking adoption recorded |
+| Area                   | Current reference                                                                                                             | State                                                                             |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Shared library         | `286:5113`                                                                                                                    | Approved controls/tokens. Inspect candidates before adoption                      |
+| Basic-app masters      | `1247:27674`. Compact `609:4133`, desktop `759:12842`                                                                         | Milestone foundation. Preserve it                                                 |
+| Full-app documentation | `286:5112`. Guide `1255:4523`, journey `23:187`, map `93:519`, sitemap `23:185`                                               | Update with adopted journeys                                                      |
+| Full-app masters       | `1247:27675`. Accounts `1191:21199`, headers `1191:21202`, usage `1194:58247`. Guest sources `1364:24368`, usage `1404:13101` | Auth/profile/guest sources adopted                                                |
+| Device pages           | Mobile `106:2001` (49 screens), tablet `1412:40005` (49), desktop `1412:40006` (47)                                           | 145 linked compositions and 445 destinations. Three journey entry points per page |
+| Explorations archive   | Legacy board `23:188`, mobile archive `1412:40004`, unvetted group `609:4135`, superseded forms `1371:30525`                  | 62 legacy 408px frames. Alternatives remain unvetted                              |
+| Adoption notes         | Auth `1339:30488`, profile `1339:30489`, guest booking `1339:30490`                                                           | Account/profile and guest-booking adoption recorded                               |
 
 <details>
 <summary>Reusable sources and recovery anchors</summary>
 
-| Family                       | Existing components                                                                                                                                              |
-| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Family                       | Existing components                                                                                                                                  |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Controls and navigation      | Button `794:20271`, Input field `799:39816`, Tabs `746:13697`, Website header `37:203`, desktop header `436:1357`, navigation link `806:40187`       |
-| Feedback and confirmation    | Banner `791:38505`, success toast `181:4131`, message panel `780:38243`, modal overlay `780:39293`                                                       |
+| Feedback and confirmation    | Banner `791:38505`, success toast `181:4131`, message panel `780:38243`, modal overlay `780:39293`                                                   |
 | Booking and room display     | Booking card `979:17558`, Overview `1047:28602`, Ticket `1063:62346`, Date and time `1063:62742`, Room summary `559:3809`, timeline event `434:1333` |
-| Existing full-app candidates | Visibility `446:11998`, editable member row `446:11999`, chat message `446:11996`, chat composer `436:1556`, attendance card `436:1517`                |
+| Existing full-app candidates | Visibility `446:11998`, editable member row `446:11999`, chat message `446:11996`, chat composer `436:1556`, attendance card `436:1517`              |
 
 Check candidate components against tokens and agreed behaviour before reuse.
 
@@ -70,11 +70,11 @@ Use “seat” and “seats” for capacity and reservations throughout this jou
 
 Activity cards now show a person icon with “4/8 seats reserved” instead of availability text, following layout approval. Count active Joined members and unexpired invitations, with the organiser once, against Room.Capacity as Spec 05 already defines. “Reserved” avoids implying physical attendance. The examples show 4/8 for A-206, 5/8 after joining, and 4/6 for B-105. Programme/course, room, campus, date, time and the count use regular Body small 14/20. The metadata block has 16px above and below it. This uses existing capacity data and adds no backend behaviour.
 
-| Width | Prototype section | Draft sources | Main entry |
-| --- | --- | --- | --- |
-| 390px | `1445:20198` | `1445:20197` | `1449:30563` |
-| 768px | `1445:20200` | `1445:20199` | `1449:32714` |
-| 1440px | `1445:20202` | `1445:20201` | `1449:34984` |
+| Width  | Prototype section | Draft sources | Main entry   |
+| ------ | ----------------- | ------------- | ------------ |
+| 390px  | `1445:20198`      | `1445:20197`  | `1449:30563` |
+| 768px  | `1445:20200`      | `1445:20199`  | `1449:32714` |
+| 1440px | `1445:20202`      | `1445:20201`  | `1449:34984` |
 
 The adopted guest example is A-204, Thu 1 Oct 2026, 14:00–16:00. One fixed room is connected and other controls are illustrative. Full-app activity fields and invitations remain separate design work.
 
@@ -86,20 +86,20 @@ Alex joining Sara's Nursing reading club, with three Joined and two pending invi
 
 ## Work
 
-- [X] <a id="s01t01"></a> **S01T01** — Inventory the reusable components and design tokens
-- [X] <a id="s01t02"></a> **S01T02** — Design registration and sign-in at mobile, tablet and desktop widths (depends on [S01T01](#s01t01), [S03T02](03-accounts-profiles.md#s03t02))
-- [X] <a id="s01t03"></a> **S01T03** — Design profile viewing, editing and password changes at mobile, tablet and desktop widths (depends on [S01T01](#s01t01), [S03T02](03-accounts-profiles.md#s03t02))
-- [X] <a id="s01t04"></a> **S01T04** — Design guest booking using the basic-app room layouts and sign-in entry points (depends on [S01T01](#s01t01), [S03T02](03-accounts-profiles.md#s03t02))
-- [X] <a id="s01t05"></a> **S01T05** — Organise the Figma workspace (depends on [S01T01](#s01t01))
-- [ ] <a id="s01t06"></a> **S01T06** — Design booking creation and confirmation (depends on [S01T01](#s01t01) · decisions [D15](../../docs/reviews/README.md#p02-d15))
-- [ ] <a id="s01t07"></a> **S01T07** — Design activity discovery and joining (depends on [S01T01](#s01t01) · decision [D16](../../docs/reviews/README.md#p02-d16))
-- [ ] <a id="s01t08"></a> **S01T08** — Design My bookings and invitation responses (depends on [S01T01](#s01t01) · decision [D08](../../docs/reviews/README.md#p02-d08))
-- [ ] <a id="s01t09"></a> **S01T09** — Design chat and message management (depends on [S01T01](#s01t01) · decisions [D14](../../docs/reviews/README.md#p02-d14))
-- [ ] <a id="s01t10"></a> **S01T10** — Design attendance and session ending (depends on [S01T01](#s01t01) · decision [D07](../../docs/reviews/README.md#p02-d07))
-- [ ] <a id="s01t11"></a> **S01T11** — Design account/profile deletion (depends on [S01T03](#s01t03))
-- [ ] <a id="s01t12"></a> **S01T12** — Maintain the sitemap, user flows and device walkthroughs (updated with each journey)
-- [ ] <a id="s01t13"></a> **S01T13** — Design the full-app ERD (model inputs [S02T05](02-data-foundation.md#s02t05), [S03T01](03-accounts-profiles.md#s03t01), [S05T01](05-participation-attendance.md#s05t01), [S05T02](05-participation-attendance.md#s05t02) · decision [D15](../../docs/reviews/README.md#p02-d15))
-- [ ] <a id="s01t14"></a> **S01T14** — Verify the designs and prepare the MVC handoff (final handoff needs [S01T02](#s01t02), [S01T03](#s01t03), [S01T04](#s01t04), [S01T05](#s01t05), [S01T06](#s01t06), [S01T07](#s01t07), [S01T08](#s01t08), [S01T09](#s01t09), [S01T10](#s01t10), [S01T11](#s01t11), [S01T12](#s01t12), [S01T13](#s01t13))
+- [X] <a id="s01t01"></a> 🟢 **S01T01** — Inventory the reusable components and design tokens
+- [X] <a id="s01t02"></a> 🟢 **S01T02** — Design registration and sign-in at mobile, tablet and desktop widths (depends on [S01T01](#s01t01), [S03T02](03-accounts-profiles.md#s03t02))
+- [X] <a id="s01t03"></a> 🟢 **S01T03** — Design profile viewing, editing and password changes at mobile, tablet and desktop widths (depends on [S01T01](#s01t01), [S03T02](03-accounts-profiles.md#s03t02))
+- [X] <a id="s01t04"></a> 🟢 **S01T04** — Design guest booking using the basic-app room layouts and sign-in entry points (depends on [S01T01](#s01t01), [S03T02](03-accounts-profiles.md#s03t02))
+- [X] <a id="s01t05"></a> 🟢 **S01T05** — Organise the Figma workspace (depends on [S01T01](#s01t01))
+- [ ] <a id="s01t06"></a> 🟠 **S01T06** — Design booking creation and confirmation (depends on [S01T01](#s01t01) · decisions [D15](../../docs/reviews/README.md#p02-d15))
+- [ ] <a id="s01t07"></a> 🟠 **S01T07** — Design activity discovery and joining (depends on [S01T01](#s01t01) · decision [D16](../../docs/reviews/README.md#p02-d16))
+- [ ] <a id="s01t08"></a> 🟠 **S01T08** — Design My bookings and invitation responses (depends on [S01T01](#s01t01) · decision [D08](../../docs/reviews/README.md#p02-d08))
+- [ ] <a id="s01t09"></a> 🟠 **S01T09** — Design chat and message management (depends on [S01T01](#s01t01) · decisions [D14](../../docs/reviews/README.md#p02-d14))
+- [ ] <a id="s01t10"></a> 🟠 **S01T10** — Design attendance and session ending (depends on [S01T01](#s01t01) · decision [D07](../../docs/reviews/README.md#p02-d07))
+- [ ] <a id="s01t11"></a> 🟢 **S01T11** — Design account/profile deletion (depends on [S01T03](#s01t03))
+- [ ] <a id="s01t12"></a> 🟢 **S01T12** — Maintain the sitemap, user flows and device walkthroughs (updated with each journey)
+- [ ] <a id="s01t13"></a> 🟠 **S01T13** — Design the full-app ERD (model inputs [S02T05](02-data-foundation.md#s02t05), [S03T01](03-accounts-profiles.md#s03t01), [S05T01](05-participation-attendance.md#s05t01), [S05T02](05-participation-attendance.md#s05t02) · decision [D15](../../docs/reviews/README.md#p02-d15))
+- [ ] <a id="s01t14"></a> 🟠 **S01T14** — Verify the designs and prepare the MVC handoff (final handoff needs [S01T02](#s01t02), [S01T03](#s01t03), [S01T04](#s01t04), [S01T05](#s01t05), [S01T06](#s01t06), [S01T07](#s01t07), [S01T08](#s01t08), [S01T09](#s01t09), [S01T10](#s01t10), [S01T11](#s01t11), [S01T12](#s01t12), [S01T13](#s01t13))
 
 ## Checks
 
@@ -206,8 +206,8 @@ Match existing rooms/bookings to the seed and label new-feature examples as prop
 
 Decision IDs and proposals are listed in the [review guide](../../docs/reviews/README.md). Resolve each question before adopting the affected journey. Questions marked Needs proposal do not have review documents yet.
 
-| Journey             | Resolve before adopting its design                                                                                                                                                                                                                                                                                   |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Booking/invitations | [D08 · Organiser edits after joining](../../docs/reviews/README.md#p02-d08) still needs a proposal. |
-| Chat | [D14 · Message validation](../../docs/reviews/README.md#p02-d14) needs a proposal for blank content and the length limit. |
+| Journey                    | Resolve before adopting its design                                                                                                                                                                                                                                   |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Booking/invitations        | [D08 · Organiser edits after joining](../../docs/reviews/README.md#p02-d08) still needs a proposal.                                                                                                                                                                  |
+| Chat                       | [D14 · Message validation](../../docs/reviews/README.md#p02-d14) needs a proposal for blank content and the length limit.                                                                                                                                            |
 | ERD and data-driven states | Use [Spec 05's membership fields](05-participation-attendance.md#membership-storage). [D18 · Backend implementation details](../../docs/reviews/backend-contracts-review.md#d18) still proposes legacy backfill, activity fields and the automatic check-out marker. |

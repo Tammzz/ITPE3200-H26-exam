@@ -176,21 +176,21 @@ The system should be usable without help, but help should be there when it is ne
 
 ## Summary: what needs fixing
 
-| # | Problem | Where | Heuristics |
-|---|---|---|---|
-| 1 | "Booking draft unavailable": a system word, no stated cause, and the typed text is lost | [DraftUnavailable.cshtml](../../../Subapp-1/Views/Bookings/DraftUnavailable.cshtml) | 2, 3, 9 |
-| 2 | "Available", "free" and "Vacant" mean the same thing | [Rooms/Index.cshtml](../../../Subapp-1/Views/Rooms/Index.cshtml) | 2, 4 |
-| 3 | Create has a review step; Edit saves straight away | [Edit.cshtml](../../../Subapp-1/Views/Bookings/Edit.cshtml) | 4, 5 |
-| 4 | End can be set earlier than Start | [BookingTimeValidator.cs](../../../Subapp-1/Helpers/BookingTimeValidator.cs) | 5 |
-| 5 | Delete has no undo | [BookingsController.cs](../../../Subapp-1/Controllers/BookingsController.cs) | 3 |
-| 6 | The edit conflict does not show which times are free | [BookingTimeValidator.cs](../../../Subapp-1/Helpers/BookingTimeValidator.cs) | 6, 9 |
-| 7 | Own bookings show as "Booked" like everyone else's | Desktop timeline | 1, 6 |
-| 8 | Booking on mobile takes five screens, and there is no "book again" | Create flow | 7 |
-| 9 | No step indicator in the booking flow | Create flow | 1 |
-| 10 | "Review booking" opens "Check your booking" | [Create.cshtml](../../../Subapp-1/Views/Bookings/Create.cshtml) | 4 |
-| 11 | "Booked" and "Unavailable" are not explained | [_TimelineLegend.cshtml](../../../Subapp-1/Views/Shared/_TimelineLegend.cshtml) | 2, 10 |
-| 12 | Opening hours only appear in an error message | Book a room, booking forms | 6, 10 |
-| 13 | Check your booking repeats the same note twice | [Review.cshtml](../../../Subapp-1/Views/Bookings/Review.cshtml) | 8 |
-| 14 | "Check the highlighted fields." names no problem | [BookingTimeValidator.cs](../../../Subapp-1/Helpers/BookingTimeValidator.cs) | 9 |
+| #   | Problem                                                                                 | Where                                                                               | Heuristics |
+| --- | --------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ---------- |
+| 1   | "Booking draft unavailable": a system word, no stated cause, and the typed text is lost | [DraftUnavailable.cshtml](../../../Subapp-1/Views/Bookings/DraftUnavailable.cshtml) | 2, 3, 9    |
+| 2   | "Available", "free" and "Vacant" mean the same thing                                    | [Rooms/Index.cshtml](../../../Subapp-1/Views/Rooms/Index.cshtml)                    | 2, 4       |
+| 3   | Create has a review step; Edit saves straight away                                      | [Edit.cshtml](../../../Subapp-1/Views/Bookings/Edit.cshtml)                         | 4, 5       |
+| 4   | End can be set earlier than Start                                                       | [BookingTimeValidator.cs](../../../Subapp-1/Helpers/BookingTimeValidator.cs)        | 5          |
+| 5   | Delete has no undo                                                                      | [BookingsController.cs](../../../Subapp-1/Controllers/BookingsController.cs)        | 3          |
+| 6   | The edit conflict does not show which times are free                                    | [BookingTimeValidator.cs](../../../Subapp-1/Helpers/BookingTimeValidator.cs)        | 6, 9       |
+| 7   | Own bookings show as "Booked" like everyone else's                                      | Desktop timeline                                                                    | 1, 6       |
+| 8   | Booking on mobile takes five screens, and there is no "book again"                      | Create flow                                                                         | 7          |
+| 9   | No step indicator in the booking flow                                                   | Create flow                                                                         | 1          |
+| 10  | "Review booking" opens "Check your booking"                                             | [Create.cshtml](../../../Subapp-1/Views/Bookings/Create.cshtml)                     | 4          |
+| 11  | "Booked" and "Unavailable" are not explained                                            | [_TimelineLegend.cshtml](../../../Subapp-1/Views/Shared/_TimelineLegend.cshtml)     | 2, 10      |
+| 12  | Opening hours only appear in an error message                                           | Book a room, booking forms                                                          | 6, 10      |
+| 13  | Check your booking repeats the same note twice                                          | [Review.cshtml](../../../Subapp-1/Views/Bookings/Review.cshtml)                     | 8          |
+| 14  | "Check the highlighted fields." names no problem                                        | [BookingTimeValidator.cs](../../../Subapp-1/Helpers/BookingTimeValidator.cs)        | 9          |
 
 Some of these are deliberate choices. The delete dialog is a page of its own so that it works without JavaScript, and Edit booking skips the review step to stay short. They are listed anyway, so that the choice is visible and can be argued for.
