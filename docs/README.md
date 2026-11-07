@@ -32,10 +32,10 @@ How we work with them:
 | Product scope                     | [Product](product/PRODUCT.md)                                                                                                                                                                                                                                                      |
 | Visual rules and screen structure | [Design](design/DESIGN.md), its [references](design/DESIGN_REFERENCES.md) and approved Figma sources                                                                                                                                                                                |
 | Owners and delivery gates         | The [Phase 01](planning/phase-01.md), [Phase 02](planning/phase-02.md) and [Phase 03](planning/phase-03.md) plans                                                                                                                                                                    |
-| Current behaviour and checks      | The implementing [spec](../specs/README.md), which may name an approved contract table instead of copying it                                                                                                                                                                       |
-| Proposals, outcomes and reasons   | The [review and decision register](reviews/README.md). Before an implementation spec exists, the approved review holds the feature contract                                                                                                                                        |
-| Task progress and evidence        | Work and Checks in the spec. The [phase overview](../specs/phase-02/README.md) mirrors Work states and summarises cross-spec dependencies. Input dependencies stay beside each Work task                                                                                                                                                |
-| Planned demo data                 | [Profiles](reviews/authentication-review.md#student-profiles), [booking owners](reviews/student-profile-review.md#sample-booking-owners), [courses](reviews/activity-search-review.md#d04) and [titles](reviews/sample-booking-titles-review.md#d05). Seed code owns implemented data |
+| Current behaviour and checks      | The implementing [spec](../specs/README.md), which owns the current feature contract                                                                                                                                                                       |
+| Proposals, outcomes and reasons   | The [review and decision register](reviews/README.md). Before a spec exists, the approved review holds the feature contract. Once transferred, keep its outcome/reason and task links; keep each demo table in one linked home                                                                                                                                        |
+| Task progress and evidence        | Work and Checks in the spec. The [phase overview](../specs/phase-02/README.md) lists area status and cross-spec handovers; it does not duplicate task checkboxes. Input dependencies stay beside each Work task                                                                                                                                                |
+| Demo data | [Profiles](reviews/authentication-review.md#student-profiles), [sample bookings](reviews/student-profile-review.md#sample-bookings) (owners, titles and activity labels), and [courses](reviews/activity-search-review.md#d04). Seed code owns implemented data |
 | Deferred and unassigned work      | [Full-project checklist](planning/FULL_PROJECT_CHECKLIST.md)                                                                                                                                                                                                                       |
 | Historical evidence               | [Meetings](meetings/2026-10-22.md), [Phase 01 specs](../specs/README.md#phase-01-subapp-1--basic-app), [accessibility](quality/phase-01/ACCESSIBILITY.md) and [usability findings](quality/phase-01/HEURISTIC_EVALUATION.md)                                                          |
 
@@ -51,8 +51,8 @@ A new file or meeting note does not override a current contract. Change a settle
 - Phase 02 delivers the full MVC app.
 - Phase 03 delivers the React/API app. Its scope is agreed. Detailed planning and implementation still need approval.
 - Whole-project documents grow with the project. They are updated in every phase.
-- The checklist connects the phases. Items link to the new phase's spec when picked up; completion remains unticked until the work is verified.
-- Personal notes (`my-*.md`) stay on each member's machine and are not in Git.
+- The checklist connects the phases. Replace picked-up feature checkboxes with spec links; track their progress in the spec.
+- Personal notes stay on each member's machine and are not in Git.
 - Shared docs describe the project. Keep personal workflow, checkout state and uncommitted-work details in personal notes.
 
 ## Branches
@@ -102,11 +102,11 @@ git branch -r
 
 | Branch                              | Purpose                                                                                                | State                                                                                                                                         |
 | ----------------------------------- | ------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `feature/auth-design`             | Earlier working branch for auth-design documentation.                                                  | Inactive and unpublished, with no unique commits. Documentation continues on `docs/phase-02-planning`.                                      |
-| `feature/student-profile-backend` | Student/Identity storage foundation under spec 06, contributed by @Tara.                               | Included in shared `main` at `4e5db12`. Build and manual fresh/upgrade database checks pass. Remaining profile work continues separately. |
-| `feature/account-backend`         | Account operations, sessions and demo seeding (spec 05), plus Student creation for registration (spec 06), owned by @Tammzz. | Planned. Not created. Uses Student storage from spec 06.                                                                                      |
-| `feature/auth-mvc`                | Approved auth views/controllers under spec 05, owned by @Tammzz.                                       | Planned. Not created. Auth wireframes approved. Requires the relevant backend operations.                                                     |
-| `feature/participant-data-access` | Participant repository, participation rules and the organiser's participant row (spec 07), owned by @Bhavan. | Created from `main` after PR #9. Pull request pending. |
+| `feature/auth-design`             | Earlier working branch for auth-design documentation.                                                  | Retired from the plan. Documentation continues on `docs/phase-02-planning`.                                      |
+| `feature/student-profile-backend` | Student/Identity storage foundation under spec 03, contributed by @Tara.                               | Included in shared `main` at `4e5db12`. Build and manual fresh/upgrade database checks pass. Remaining profile work continues separately. |
+| `feature/account-backend`         | Account operations, sessions, demo seeding and Student creation for registration (spec 03), owned by @Tammzz. | Planned. Not created. Uses Student storage from spec 03.                                                                                      |
+| `feature/auth-mvc`                | Approved auth views/controllers under spec 03, owned by @Tammzz.                                       | Planned. Not created. Auth wireframes approved. Requires the relevant backend operations.                                                     |
+| `feature/participant-data-access` | Participant repository under spec 05, owned by @Bhavan. | Published through `3a062a5`. Not included in shared `main`. |
 
 #### Fixes (`fix/`)
 
@@ -118,7 +118,8 @@ git branch -r
 
 | Branch                     | Purpose                                                                                    | State                                                                                                                                     |
 | -------------------------- | ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `docs/phase-02-planning` | Phase plans, spec/review conventions and task references. | Initial planning merged at `977629e`. Continued documentation uses shared `main` at `4e5db12`. These updates are not yet published. |
+| `docs/phase-02-planning` | Phase 02 specs, decisions, task references and Figma evidence. | Published through `491de69`, including the six-area spec consolidation and review updates. Integration with shared `main` is pending. |
+| `docs/booking-deletion` | Booking-deletion and early-ending review from Bhavan. | Merged to `main` through PR #10 at `0a7c1f2`. Its rules are recorded in the current reviews and specs. |
 
 #### Housekeeping (`chore/`)
 
@@ -132,4 +133,4 @@ These branches predate the naming convention. Keep their names while the work is
 
 | Branch                            | Purpose                                       | State                                                           |
 | --------------------------------- | --------------------------------------------- | --------------------------------------------------------------- |
-| `participants-students-message` | Draft message and booking-participant models. | Unmerged. Waiting for Student integration and agreed contracts. |
+| `participants-students-message` | Message/participant mapping, migration and new sample titles (spec 02). | Merged to `main` through PR #9 at `26f5f60`. Sample-owner mapping remains pending. |

@@ -30,11 +30,13 @@ Both final subapps share features, behaviour and design.
 - [ ] Prepare each approved journey's MVC handoff and implementation spec. Auth can precede the remaining full-app design.
 - [ ] Implement and verify the full MVC app against the final-delivery requirements.
 
-See the [phase plan](docs/planning/phase-02.md), [Figma spec](specs/phase-02/01-full-project-figma-tammzz.md) and [Phase 03 outline](docs/planning/phase-03.md) for scope and ownership.
+See the [phase plan](docs/planning/phase-02.md), [Figma spec](specs/phase-02/01-shared-design.md) and [Phase 03 outline](docs/planning/phase-03.md) for scope and ownership.
 
-[Migrations](specs/phase-02/02-database-migrations-bhavan.md) and the [booking service](specs/phase-02/03-booking-service-bhavan.md) are merged. [Message/participant models](specs/phase-02/04-message-and-participants-bhavan.md) remain on a draft branch. Their runtime checks and owner reviews are pending.
+[Migrations](specs/phase-02/02-data-foundation.md), the [booking service](specs/phase-02/04-booking-management.md) and [Message/participant storage](specs/phase-02/02-data-foundation.md) are merged. Sample-owner mapping and feature operations remain unfinished.
 
-[Auth](specs/phase-02/05-authentication-authorisation-tammzz.md) is planned, not implemented. Guests will browse rooms and availability. Activity discovery requires sign-in, and booking actions require permission. The MVP has no email verification or email-based recovery and cannot verify student eligibility. See the [identity limitation](docs/product/PRODUCT.md#access-and-mvp-identity-limitation).
+[Spec 05](specs/phase-02/05-participation-attendance.md) plans attendance/ending, [spec 04](specs/phase-02/04-booking-management.md) booking management, and [spec 06](specs/phase-02/06-booking-chat.md) chat. Their task dependencies are in the [spec overview](specs/phase-02/README.md).
+
+[Auth](specs/phase-02/03-accounts-profiles.md) is planned, not implemented. Guests will browse rooms and availability. Activity discovery requires sign-in, and booking actions require permission. The MVP has no email verification or email-based recovery and cannot verify student eligibility. See the [identity limitation](docs/product/PRODUCT.md#access-and-mvp-identity-limitation).
 
 ## Run Subapp 1
 
@@ -68,7 +70,7 @@ Remove-Item -LiteralPath BookingRoom.db, BookingRoom.db-shm, BookingRoom.db-wal 
 ```
 On macOS and Linux: `rm -f BookingRoom.db BookingRoom.db-shm BookingRoom.db-wal`.
 
-The migration change has no data-preserving conversion for an old `EnsureCreated()` database. See [spec 02](specs/phase-02/02-database-migrations-bhavan.md#requirements-and-contracts) before replacing one.
+The migration change has no data-preserving conversion for an old `EnsureCreated()` database. See [spec 02](specs/phase-02/02-data-foundation.md#requirements-and-contracts) before replacing one.
 
 To test without touching your database, run a second instance on a throwaway one (create the folder first):
 ```powershell

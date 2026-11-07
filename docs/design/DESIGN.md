@@ -13,23 +13,28 @@ Shared design record for the website. Frontend design and tooling decisions belo
 - **Figma is the source of truth.** Approved screens and shared library variables define the layout, colour, spacing, radius and type. The basic-app screens record Phase 01. The full-app design is shared by the final MVC app in Phase 02 and React/API app in Phase 03. Legacy frames await redesign and approval.
 - **MVC styling: Tailwind CSS v4** with the standalone CLI (no Node install for the current MVC app). Figma variables are copied into the Tailwind theme under the same names. Bootstrap is removed from the layout. jQuery and the validation scripts stay. Phase 03 build tooling needs its own implementation plan.
 - **Responsive:** mobile-first, breakpoints at 768px (tablet) and 1024px (desktop). Design frames are 390, 768 and 1440px wide. Tablet uses the mobile layout with content capped at 600px.
+- **Header/control sizing:** standard controls are 44px high. Figma's `size/control-height` also sets the minimum header content-row height, aligning guest/member headers at 85px on compact layouts and 68px on desktop. Text-only actions use their existing 24px variant. The sizing token still needs carrying into MVC styles during implementation.
 - **Reuse:** repeated information, controls and icons share components. The MVC app uses Razor partials and shared classes. React components will follow the same approved design in Phase 03. Icons come from the library as one SVG sprite.
 
 The basic app's Figma-to-code mapping is in [Phase 01 spec 03](../../specs/phase-01/03-views-and-forms-tammzz.md). V1 in older notes means the basic app. V2 means the full MVC app, not a separate delivery after Phase 02.
 
 ## Design work within Phase 02
 
-Follow the [Figma spec](../../specs/phase-02/01-full-project-figma-tammzz.md). Reuse masters/tokens and approve each journey at 390, 768 and 1440px. Confirmation dialogs are frontend design work. Keep proposals, draft source components, notes and prototypes on Explorations until vetted. After explicit approval, move sources to the relevant master/shared component page and mark the exploration Adopted.
+Follow the [Figma spec](../../specs/phase-02/01-shared-design.md). Reuse masters/tokens and approve each journey at 390, 768 and 1440px. Confirmation dialogs are frontend design work. Keep proposals, draft source components, notes and prototypes on Explorations until vetted. After explicit approval, move sources to the relevant master/shared component page and mark the exploration Adopted.
 
 The workspace separates shared components, basic/full screen masters, documentation and device prototypes. Full-app mobile, tablet and desktop pages contain adopted journeys linked to the masters. Explorations holds proposals, compact adoption notes and the archived 408px mobile walkthrough. See [Design references](DESIGN_REFERENCES.md) for page roles.
 
 Settle wireframes and behaviour before branding/dark mode. Track design-to-code differences until implementation. Phase 02 ends with a built and verified app.
 
-Registration/sign-in, profile and guest-booking wireframes are adopted on Full app · Screen masters. The [Figma spec](../../specs/phase-02/01-full-project-figma-tammzz.md) records screen coverage and remaining journeys; [spec 05](../../specs/phase-02/05-authentication-authorisation-tammzz.md) defines form and access behaviour.
+Spec 01 owns the Figma journeys. Implementation belongs to [accounts/profiles](../../specs/phase-02/03-accounts-profiles.md), [booking management](../../specs/phase-02/04-booking-management.md), [participation/attendance](../../specs/phase-02/05-participation-attendance.md) and [chat](../../specs/phase-02/06-booking-chat.md).
+
+Registration/sign-in, profile and guest-booking wireframes are adopted on Full app · Screen masters. The [Figma spec](../../specs/phase-02/01-shared-design.md) records screen coverage and remaining journeys; [spec 03](../../specs/phase-02/03-accounts-profiles.md) defines form and access behaviour.
 
 Booking course/programme describes the activity, not the organiser's studies. Figma documentation reflects this rule, but draft screens still need review.
 
-Invitation/joining designs follow the [approved contract](../reviews/invitations-joining-review.md), including reserved-seat, expiry and conflict states. Figma implementation remains under spec 01.
+Invitation/joining designs follow the [participation contract](../../specs/phase-02/05-participation-attendance.md#participant-operations), including reserved-seat, expiry and conflict states. Figma implementation remains under spec 01.
+
+The S01T07 Join a room exploration is proposed on Explorations at all three widths. It reuses basic-app search/detail layouts, with booking cards beside the desktop filter sidebar. The [Figma spec](../../specs/phase-02/01-shared-design.md#join-a-room-exploration) records its sources, states, behaviour and design-to-code differences.
 
 ## Current implementation — basic-app screens
 Every agreed Phase 01 screen is built (spec 03). Migrations and the booking service are later backend changes. The full-app screens are still being designed. The theme holds Figma tokens in rem. DM Sans is self-hosted in `wwwroot/fonts` (variable, weights 100–1000, SIL Open Font License, no third-party requests) at optical size 14. Supported browsers: current Chrome, Edge, Firefox and Safari (Tailwind v4 baseline). Lines are 1px, and control outlines have at least 3:1 contrast on white.

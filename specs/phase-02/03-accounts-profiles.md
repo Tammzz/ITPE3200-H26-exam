@@ -1,0 +1,162 @@
+# Spec 03: Accounts and profiles
+
+Owners:
+
+* @Tara — contributed the Student/Identity storage foundation
+* @Tammzz — account operations/security, Student creation/validation, seeding and account/profile MVC
+* @Bhavan / @Tammzz — profile reads/updates and deletion. Individual backend owners remain unassigned
+
+Status: In progress
+
+Branches: `feature/student-profile-backend` is merged. `feature/account-backend` and `feature/auth-mvc` are planned, not created. Other profile branches are not assigned
+
+Integration: Storage foundation merged at `4e5db12`. Account/profile operations and MVC remain unimplemented
+
+Outstanding: Account operations, shared field validation, sessions/seeding, profile persistence/deletion and MVC integration
+
+## Scope
+
+Deliver student registration, sign-in/out, sessions, profiles and account deletion for Phase 02 MVC. Identity handles credentials. Student remains a separate domain entity. [Feature specs](README.md) own booking, participation and chat operations.
+
+## Requirements and contracts
+
+### Accounts and registration
+
+ASP.NET Core Identity stores email, password hashes and account security in IdentityUser. Student is a POCO, not an IdentityUser subclass: StudentId is its generated key. Required unique UserId links to IdentityUser.Id. Name/Programme are required strings and GraduationYear is nullable int. StudentId is int and UserId is string. Email remains in Identity and read-only in profiles. The existing IdentityDbContext keeps them with Rooms/Bookings in SQLite.
+
+| Field | Rule |
+| --- | --- |
+| Name | Required. Follow Name below |
+| Email | Required valid format. No university-domain restriction |
+| Password | Required. Security rules below |
+| Programme | Required: Bachelor in IT (BIT), MSc in Nursing (MSN), BSc in Astrobiology. BIT and Bachelor in IT are one option |
+| Graduation year | Optional: blank, 2027, 2028 or 2029. Reject other supplied values |
+
+Create Identity and Student in one database transaction. Sign in only after both save. Roll back both on failure. S03T03 supplies Student creation/validation. S03T04 controls account creation and the transaction. Use the same validation for profile editing.
+
+For a duplicate email, show “This email is already registered. Sign in or use another email.” beside Email with a Sign in link. Retain other entries and clear the password. D01 accepts the account-existence disclosure. Sign-in failures remain generic.
+
+Use Identity with cookies. External sign-in/SSO/OAuth/OIDC, email delivery, confirmation and password recovery are outside the MVP. Registration proves neither email ownership nor university eligibility. State this in the product brief/report. Landing and expiry-dialog designs remain deferred.
+
+### Name
+
+Trim surrounding spaces, reject blank names and allow accents, apostrophes, hyphens and other writing systems. Limit to 200 characters after trimming. This is a project limit. Apply it to registration, profile editing and backend checks.
+
+### Passwords and sessions
+
+| Control                  | Rule                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Passwords                | Identity handles hashing and verification. Accept 15–128 characters, including spaces and Unicode. Do not require particular character combinations or scheduled password changes. Reject entries in a local copy of [SecLists&#39; common-password list](https://github.com/danielmiessler/SecLists/blob/master/Passwords/Common-Credentials/10k-most-common.txt) during registration and password changes. Allow paste and autofill. |
+| Password changes         | Require current and new passwords, with an MVC form and failure/success states.                                                                                                                                                                                                                                                                                                                                                        |
+| Account lockout          | Five failed logins trigger a five-minute lockout. Keep sign-in failures generic. Field-format errors can be specific.                                                                                                                                                                                                                                                                                                                  |
+| Submission limits        | Per IP: three login POSTs and three registration POSTs per minute, counted separately, including successful and invalid submissions. Reject excess requests with HTTP 429/retry feedback, without queuing. Shared IPs share the limits.                                                                                                                                                                                                |
+| Session expiry           | Enforce an eight-hour maximum from sign-in on the server. No inactivity timeout or Remember me. An expiry dialog is optional.                                                                                                                                                                                                                                                                                                          |
+| Cookies                  | HTTPS-only, HttpOnly and SameSite=Lax.                                                                                                                                                                                                                                                                                                                                                                                                 |
+| Signing out all sessions | Logout, password changes and account deletion sign the user out on every device. Check Identity's security stamp on protected requests to reject old sign-ins.                                                                                                                                                                                                                                                                         |
+
+The password list is checked offline and blocks only listed passwords. Keep its source URL and version beside the local copy. Check passwords exactly as entered. Do not trim spaces or change characters.
+
+### Destinations and booking continuation
+
+| Situation                                     | Outcome                                                                                                                                         |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Ordinary login or registration                | Sign in and open Dashboard.                                                                                                                     |
+| Mobile/tablet guest opens View room           | Keep the basic-app room details and availability layout. The bottom action is Sign in to book room. Signed-in students see Continue to booking. |
+| Desktop guest selects a room                  | Keep the basic-app timeline and bottom selection bar. Its action is Sign in to book room. Signed-in students see Continue to booking.           |
+| Guest selects Sign in to book room            | Open sign-in, with registration available. Return to the booking form with room/date/time retained. Authentication never reserves a booking.    |
+| Logout or invalid/external return destination | Open Book a room. Accept only validated local return destinations.                                                                              |
+| Unavailable slot                              | Return to room selection, explain the conflict and retain usable selections.                                                                    |
+| Account has no valid Student profile          | Block protected actions, sign out and log the broken account/profile link.                                                                      |
+| Hidden private record                         | Return 404 without disclosing it.                                                                                                               |
+| Forbidden action on a visible record          | Return access denied.                                                                                                                           |
+
+After sign-in, check that the selected room and times are still valid. Check availability again when the student confirms the booking. Follow the recovery screens when selections are no longer usable. Never include passwords or a submitted Student ID in the return URL.
+
+### Profile operations
+
+| Operation | Input | Result |
+| --- | --- | --- |
+| Load profile | Signed-in account | Own name/email/programme/optional year, or missing profile |
+| Save profile | Signed-in account and name/programme/optional year | Saved, field errors or missing profile |
+| Create Student | New Identity UserId and validated profile fields | Student saved inside registration's transaction, or field/save errors |
+| Delete account/profile | Signed-in account and attendance/organiser checks | Deleted, blocked with reason, or missing profile |
+
+Show field errors beside inputs and retain non-sensitive entries. A missing Student link blocks protected access, signs out and logs the integration fault. Find the actor through their account. Never trust a submitted Student ID/name.
+
+### Account deletion
+
+Block deletion while the student is checked in or organises a future or ongoing booking. Use [spec 05's check-out/ending actions](05-participation-attendance.md) and [spec 04's cancellation](04-booking-management.md) to resolve these before deletion.
+
+| Relationship                     | Outcome                                                                                                  |
+| -------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Student and Identity account     | Delete both and end all logins through spec 03                                                           |
+| Historical booking and organiser | Keep the booking, clear its Student link and show “Deleted user”                                       |
+| Message and sender               | Keep the Message/Booking link, clear its Student link and show “Deleted user”                          |
+| Membership/attendance history    | Keep Booking links and history, clear the Student link and show “Deleted user”                         |
+| Future joined bookings           | End membership and free the reserved place                                                               |
+| Pending invitations              | Remove the rows and the student from active lists. Do not mark them declined. Free their reserved places |
+
+Follow [spec 02&#39;s keys and deletion relationships](02-data-foundation.md#implementation-contract). Its separate participant key preserves history after Student links are cleared. Account/session invalidation follows [spec 03](03-accounts-profiles.md#passwords-and-sessions).
+
+### Access and deletion
+
+Guests see rooms/availability without activity or student details. Activity discovery needs sign-in. My bookings/My profile use the signed-in student's records. Hidden records return 404. Forbidden actions on visible records return access denied.
+
+Feature services enforce membership, authorship and current organiser permissions. Participation owns invitee/former-member access and chat owns write permissions. S03T10 connects those rules to controllers without duplicating the feature contracts here.
+
+Use typed models, server validation and antiforgery on account/profile POSTs. Complete existing Identity services and middleware in the order HTTPS → routing → authentication → authorisation → endpoints/static assets. Cookies do not require session middleware. Preserve logging and keep passwords/cookies out of logs and return URLs.
+
+Seed demo profiles from the [account review](../../docs/reviews/authentication-review.md#student-profiles) through Identity with the normal password checks. Newly registered users choose their own password. Owner mapping follows in the data foundation. It never uses matching names as proof of ownership.
+
+## Work
+
+- [X] <a id="s03t01"></a> **S03T01** — Implement the Student/Identity storage foundation (depends on [S02T03](02-data-foundation.md#s02t03))
+- [X] <a id="s03t02"></a> **S03T02** — Define authentication behaviour and security rules
+- [ ] <a id="s03t03"></a> **S03T03** — Implement Student creation and validation for registration (depends on [S03T01](#s03t01), [S03T02](03-accounts-profiles.md#s03t02))
+- [ ] <a id="s03t04"></a> **S03T04** — Implement registration, sign-in and password-change operations (depends on [S03T03](03-accounts-profiles.md#s03t03))
+- [ ] <a id="s03t05"></a> **S03T05** — Implement session management and account security (depends on [S03T02](#s03t02), [S03T01](03-accounts-profiles.md#s03t01))
+- [ ] <a id="s03t06"></a> **S03T06** — Seed demo accounts and Student profiles (depends on [S03T04](#s03t04))
+- [ ] <a id="s03t07"></a> **S03T07** — Implement profile reads and updates (depends on [S03T03](#s03t03))
+- [ ] <a id="s03t08"></a> **S03T08** — Build account and profile views/controllers (depends on [S01T02](01-shared-design.md#s01t02), [S01T03](01-shared-design.md#s01t03), [S01T04](01-shared-design.md#s01t04))
+- [ ] <a id="s03t09"></a> **S03T09** — Implement profile deletion while preserving shared history (depends on [S02T05](02-data-foundation.md#s02t05), [S03T05](03-accounts-profiles.md#s03t05), [S05T03](05-participation-attendance.md#s05t03), [S05T02](05-participation-attendance.md#s05t02))
+- [ ] <a id="s03t10"></a> **S03T10** — Connect identity and permissions to feature controllers (depends on [S03T04](#s03t04), [S03T05](#s03t05))
+- [ ] <a id="s03t11"></a> **S03T11** — Verify accounts and profiles and prepare the handoff (depends on [S03T04](#s03t04), [S03T05](#s03t05), [S03T06](#s03t06), [S03T08](#s03t08))
+
+## Checks
+
+- [ ] Registration saves account/Student together, leaves neither on failure and automatically signs in on success
+- [ ] D01 duplicate feedback, generic login failures and retained non-sensitive fields work without redisplaying passwords
+- [ ] Name/programme/year validation and all password controls above run on the server, including the local common-password list
+- [ ] Account lockout and separate three-per-minute login/registration IP limits work, including shared-IP requests, 429 feedback and no writes on rejection
+- [ ] Eight-hour expiry, safe cookies and security-stamp checks reject expired/revoked sessions; logout/password change/deletion end all device sessions
+- [ ] Auth preserves interrupted room/date/time without reserving a booking, rejects unsafe returns and handles stale selections. Confirmation rechecks availability
+- [ ] Own-profile loading/editing, missing-profile handling and direct-request permissions work with two accounts
+- [ ] Account deletion enforces the attendance/organiser blockers, retains Deleted user history and frees future membership/invitation seats
+- [ ] Antiforgery and secret-free logging work; forms match the adopted responsive designs with keyboard/focus, announcements, measured contrast and 200% zoom
+- [ ] Independent owner review, testing and debugging; individual profile backend owners still need allocation
+
+<details>
+<summary>Storage contribution and checks</summary>
+
+Build of `4e5db12` passed with no warnings or errors using `dotnet build Subapp-1/RoomBooking.csproj --no-restore -p:TailwindCli=`. CSS regeneration was skipped.
+
+@Tammzz completed the manual database checks and reported success: a fresh database contains both migrations and the expected tables; upgrading a database containing a room and booking preserves their values and leaves the new organiser link null. Foreign-key and integrity checks pass. A second migration run reports no pending changes. These checks used separate test files, leaving the developer database untouched.
+
+Separate account-link constraint tests were not run. Check the remaining account/profile behaviour through the completed features. The course-required backend unit tests remain in the Phase 02 plan.
+
+- [X] Build the received storage foundation
+- [X] Create a fresh database with both migrations and the expected tables. Foreign-key and integrity checks pass, as reported by @Tammzz
+- [X] Upgrade an old-schema database containing a room and booking. Preserve their values, add a null organiser link and rerun migrations without further changes, as reported by @Tammzz
+- [ ] Check profile loading, saving, validation, own-profile access and profile deletion with shared history preserved. Authentication and seeding checks belong to spec 03
+- [ ] Each contributor independently reviews, tests and debugs their own work. Tara's foundation review remains separate from Bhavan/Tammzz's follow-up checks
+
+</details>
+
+## References
+
+Use ASVS 5.0.0 V6 Authentication, V7 Session Management and V8 Authorisation to select and verify the relevant controls. V10 OAuth/OIDC becomes applicable if external identity integration is added. This plan does not claim an ASVS verification level.
+
+- Professor's [Identity setup](https://github.com/Baifan-Zhou/ITPE3200-26H/tree/main/5-Security-UniTesting/Demo-Authentication-Authorisation-1/MyShop) and [MVC account journey](https://github.com/Baifan-Zhou/ITPE3200-26H/tree/main/5-Security-UniTesting/Demo-Authentication-Authorisation-2/MyShop).
+- Microsoft: [Identity configuration](https://learn.microsoft.com/en-us/aspnet/core/security/authentication/identity-configuration?view=aspnetcore-10.0) and [MVC antiforgery protection](https://learn.microsoft.com/en-us/aspnet/core/security/anti-request-forgery?view=aspnetcore-10.0).
+- Microsoft: [Identity database setup](https://learn.microsoft.com/en-us/aspnet/core/security/authentication/customize-identity-model?view=aspnetcore-10.0).
+- [OWASP ASVS 5.0.0](https://asvs.owasp.org/) and [authorisation guidance](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html).

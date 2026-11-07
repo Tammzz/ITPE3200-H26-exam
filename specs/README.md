@@ -10,15 +10,15 @@ A checked Work item means its deliverable exists. Checks record verification sep
 
 ## Task numbering
 
-- Work items use `S05T01`: spec 05, task 01. Keep the checkbox beside the ID.
+- Work items use `S03T02`: spec 03, task 02. Keep the checkbox beside the ID.
 - Use one task per deliverable, such as auth wireframes or profile persistence. Revisions, corrections and implementation details belong inside that task, not in new checklist items.
 - Omit the final full stop on task checkboxes. Keep punctuation between sentences.
-- Spec numbers restart per phase. Use `P02-S05T01` when referring across phases.
+- Spec numbers restart per phase. Use `P02-S03T02` when referring across phases.
 - Number tasks consecutively within each spec, starting at T01, in the Work checklist's execution order
 - After adding, removing, splitting, combining or reordering tasks, renumber the list and update every affected ID, anchor and reference in the same commit
-- In Work, add linked prerequisites in brackets, such as `(depends on S06T02)`. Include unresolved decision IDs where relevant. Tasks can progress in parallel; the overview table explains later integration dependencies.
-- Each task has an anchor such as `#s05t01`. The phase overview links to those anchors and summarises cross-spec handovers.
-- Update checkbox states in the spec and overview together. Checks stay under Checks; they do not receive a second set of task IDs.
+- In Work, add linked prerequisites in brackets, such as `(depends on S03T03)`. Include unresolved decision IDs where relevant. Tasks can progress in parallel; the overview table explains later integration dependencies.
+- Each task has an anchor such as `#s03t02`. The phase allocation links individual tasks; the overview summarises areas and cross-spec handovers.
+- Keep checkbox states only in the source spec. Checks stay under Checks; they do not receive a second set of task IDs.
 - The phase allocation groups project areas by owner and links their task IDs, separated by commas. Keep detailed status and branch/commit evidence in specs rather than repeating them in the allocation.
 - Historical specs without a Work checklist retain their recorded structure. Local plans stay outside this numbering.
 
@@ -77,26 +77,16 @@ V1 in older records means this basic-app milestone.
 
 ## Phase 02: Subapp 1 · full app
 
-Start with the [Phase 02 spec overview](phase-02/README.md) for the task checklist and dependencies. The [phase allocation](../docs/planning/phase-02.md#task-allocation) groups those tasks by owner and project area. Specs hold requirements, branches, commits and checks. Further features need specs before implementation.
+Use the [overview](phase-02/README.md) for area status and handovers, the [phase allocation](../docs/planning/phase-02.md#task-allocation) for owners/tasks, and each spec's Work for progress. Completed contributions retain their original authors, branches, commits and checks.
 
-| Spec                                                | Task                                 | Owner   |
-| --------------------------------------------------- | ------------------------------------ | ------- |
-| [01](phase-02/01-full-project-figma-tammzz.md)       | Shared full-app Figma design          | @Tammzz |
-| [02](phase-02/02-database-migrations-bhavan.md)      | Database migrations                  | @Bhavan |
-| [03](phase-02/03-booking-service-bhavan.md)          | Booking service                      | @Bhavan |
-| [04](phase-02/04-message-and-participants-bhavan.md) | Message and participant models | @Bhavan |
-| [05](phase-02/05-authentication-authorisation-tammzz.md) | Authentication and authorisation | @Tammzz |
-| [06](phase-02/06-student-profile-backend-tara.md) | Student profile backend | @Tara: storage. @Tammzz: registration Student creation. @Bhavan/@Tammzz: other profile work. |
-| [07](phase-02/07-activity-discovery-joining-invitations-bhavan-tammzz.md) | Activity discovery, joining and invitations | @Bhavan: backend. @Tammzz: MVC integration. |
-
-Spec 01 covers the shared full-app design. Specs 02–04 record backend commits, pending runtime checks and @Bhavan's review.
-
-Spec 05 covers account operations, sessions and auth MVC under @Tammzz. Spec 06 covers Student persistence and profile deletion; spec 04 covers domain relationships and owner mapping. The [auth review](../docs/reviews/authentication-review.md) and [Student review](../docs/reviews/student-profile-review.md) hold the detailed rules and demo data. D01 registration feedback is approved and included in spec 05. @Tammzz owns Student creation/validation for registration. Profile reads/updates and deletion still need individual owners.
-
-[Spec 07](phase-02/07-activity-discovery-joining-invitations-bhavan-tammzz.md) covers participant data access and the discovery, joining and invitation features. Attendance/ending and chat still need specs.
-
-Cross-spec sequencing lives in the overview rather than inside an individual spec.
-
+| Spec | Area | Owners |
+| --- | --- | --- |
+| [01](phase-02/01-shared-design.md) | Shared design | @Tammzz |
+| [02](phase-02/02-data-foundation.md) | Data foundation | @Bhavan |
+| [03](phase-02/03-accounts-profiles.md) | Accounts and profiles | @Tara: storage contribution. @Tammzz: accounts/registration/MVC. Other profile backend owners pending |
+| [04](phase-02/04-booking-management.md) | Booking management | @Bhavan: service contribution. @Tammzz: MVC. Remaining backend owner unassigned |
+| [05](phase-02/05-participation-attendance.md) | Participation and attendance | @Bhavan: discovery/joining/invitations. @Tara: attendance/ending. @Tammzz: MVC |
+| [06](phase-02/06-booking-chat.md) | Booking chat | @Bhavan: backend. @Tammzz: MVC |
 ## Phase 03: Subapp 2 · full app
 
 The [Phase 03 outline](../docs/planning/phase-03.md) records the same full product with React and a separate .NET API. No implementation tasks are assigned yet. Use Phase 03 specs for that work once the team approves its plan.
