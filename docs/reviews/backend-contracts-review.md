@@ -18,16 +18,16 @@ The original audit inspected `e06d05e` and participant data access at `3a062a5`.
 
 Status: Approved
 
-Add CheckedOut and JoinedUtc to the existing participant ([S05T02](../../specs/phase-02/05-participation-attendance.md#s05t02)). Check-out frees the seat and closes the visit together ([S05T03](../../specs/phase-02/05-participation-attendance.md#s05t03)). Rejoining resets join order. The next check-in starts a separate visit ([S05T04](../../specs/phase-02/05-participation-attendance.md#s05t04), [S05T06](../../specs/phase-02/05-participation-attendance.md#s05t06)). Details are in [Spec 05](../../specs/phase-02/05-participation-attendance.md#membership-storage).
+Add `CheckedOut` and `JoinedUtc` to the existing participant ([S05T02](../../specs/phase-02/05-participation-attendance.md#s05t02)). Check-out frees the seat and closes the visit together ([S05T03](../../specs/phase-02/05-participation-attendance.md#s05t03)). Rejoining resets join order. The next check-in starts a separate visit ([S05T04](../../specs/phase-02/05-participation-attendance.md#s05t04), [S05T06](../../specs/phase-02/05-participation-attendance.md#s05t06)). Details are in [Spec 05](../../specs/phase-02/05-participation-attendance.md#membership-storage).
 
 ### Remaining membership details
 
 The repository currently sorts by participant ID, so it cannot track acceptance or rejoining order. Proposals:
 
-- For equal JoinedUtc values, use BookingParticipantId to choose the next organiser
-- If the organiser invites a former member, explain that the student can already rejoin. Keep their old participant row so declining/expiry cannot delete their history
-- Move existing attendance into visits. Change Joined to CheckedOut where a departure is recorded. Keep unknown join times null and sort them last, then by participant ID
-- Give HasJoinedOverlappingBooking the target BookingId and current time. Exclude that booking, CheckedOut rows and ended/released bookings. Accepting a valid invitation uses its reserved seat, even when the room is full
+- `JoinedUtc` values determine `BookingParticipantId` of a new organiser, if the current organiser leaves (according to order of arrival)
+- A former member may rejoin an existing session after leaving. Keep their old participant row, do not delete their history
+- Change `Joined` to `CheckedOut` where a departure is recorded.
+- Call `HasJoinedOverlappingBooking` using the booking ID and current time. Skip: current booking, checked-out rows and ended/released bookings. Remember, accepting a valid invitation uses its reserved seat thus maintaining room capacity limit.
 
 Tara handles the model/migration, check-in/out and handover. Bhavan handles data access, joining and invitations ([S05T05](../../specs/phase-02/05-participation-attendance.md#s05t05)).
 
@@ -36,8 +36,8 @@ Tara handles the model/migration, check-in/out and handover. Bhavan handles data
 The [D17 visit fields](attendance-review.md#d17) do not identify automatic check-outs. Counting people present now also cannot show whether two were together before the deadline.
 
 - Add `bool? CheckedOutAutomatically` to BookingAttendance: true for automatic departures, false for manual ones, null while open or unknown. Use it for the automatic label ([S05T02](../../specs/phase-02/05-participation-attendance.md#s05t02))
-- Allow only one open visit per participant, enforced by a unique index where CheckedOutUtc is null. Repeated check-in returns that visit. Check-out requests identify the visit, so an old request cannot close a later visit ([S05T03](../../specs/phase-02/05-participation-attendance.md#s05t03), [S05T06](../../specs/phase-02/05-participation-attendance.md#s05t06))
-- Check past visits for two different participants present together between StartUtc and StartUtc + 15 minutes. Early arrivals count from StartUtc. Use those recorded times even if processing runs late. Later arrivals cannot fix a missed deadline ([S05T07](../../specs/phase-02/05-participation-attendance.md#s05t07))
+- Allow only one open attendance per participant, enforced by a unique index where `CheckedOutUtc` is null. Repeated check-in reinstates attendance. Check-out requests identify the attendance, so an old request cannot close a later visit ([S05T03](../../specs/phase-02/05-participation-attendance.md#s05t03), [S05T06](../../specs/phase-02/05-participation-attendance.md#s05t06))
+- Check past visits for two different participants present together between `StartUtc` and `StartUtc + 15 minutes`. Early arrivals count from `StartUtc`. Use those recorded times even if processing runs late. Later arrivals cannot fix a missed deadline ([S05T07](../../specs/phase-02/05-participation-attendance.md#s05t07))
 - Check other bookings and open visits before allowing early check-in. Booking creation must also respect someone already occupying the room early
 
 Tara handles attendance rules. Bhavan supplies visit queries/writes. Include the fields in the ERD ([S01T13](../../specs/phase-02/01-shared-design.md#s01t13)).
