@@ -11,7 +11,7 @@ public static class DBInit
     private const string SampleStudent = "Sample student"; //Other students' bookings, only there to fill the Book a room timeline.
     private const string CampusServices = "Campus services"; //Organiser shown for teaching, exam and maintenance blocks.
 
-    public static void Seed(IApplicationBuilder appBuilder)
+    public static async Task Seed(IApplicationBuilder appBuilder)
     {
         using var serviceScope = appBuilder.ApplicationServices.CreateScope();
         RoomBookingDbContext db = serviceScope.ServiceProvider.GetRequiredService<RoomBookingDbContext>();
@@ -20,7 +20,10 @@ public static class DBInit
         //Startup order (Phase 02 spec overview): migrations, then rooms and bookings, then demo accounts/profiles and booking owners.
         //Only the rooms and bookings step is skipped on later runs. The steps after it must also run when rooms already exist.
         SeedRoomsAndBookings(db);
-        //To add here: @Tammzz's demo accounts and Student profiles, then linking the sample bookings to their owners. Remove this line once both exist.
+        //Demo accounts and their Student profiles. Identity's password hashing is async, so Seed is async too.
+        var logger = serviceScope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger(typeof(DBInit));
+        await DemoAccounts.Seed(appBuilder.ApplicationServices, logger);
+        //TODO: linking the sample bookings to their owners (S02T06). Remove this line once it exists.
     }
 
     private static void SeedRoomsAndBookings(RoomBookingDbContext db)

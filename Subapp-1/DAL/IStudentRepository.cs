@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore.Storage;
 using RoomBooking.Models;
 
 namespace RoomBooking.DAL;
@@ -11,4 +12,8 @@ public interface IStudentRepository
     /* False means the account already has a profile, including a concurrent duplicate.
     Other database failures reach the registration transaction and trigger a rollback. */
     Task<bool> TryCreateStudent(Student student);
+    // Registration saves the Identity account and Student profile in this one transaction.
+    Task<IDbContextTransaction> StartTransaction();
+    // Saves the editable profile fields. False means the account has no Student profile.
+    Task<bool> UpdateStudentProfile(string userId, string name, string programme, int? graduationYear);
 }

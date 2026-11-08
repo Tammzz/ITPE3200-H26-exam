@@ -10,7 +10,7 @@ Decision: [P02-D18](README.md#p02-d18)
 
 ## D18 · Backend changes behind the feature rules
 
-These proposals explain the remaining backend work behind the feature rules. Membership storage is Approved. Other new proposals are Open; existing implementation is noted below.
+These proposals explain the remaining backend work behind the feature rules. Membership storage and accounts/sessions are Approved. Other new proposals are Open; existing implementation is noted below.
 
 The original audit inspected `e06d05e` and participant data access at `3a062a5`. PR #11 (`fb46de7`) is now merged to `main` at `4bfbb77`. It adds Student email lookup, invitation operations and organiser-membership creation. Its build and 25 service/database checks passed; [Spec 05](../../specs/phase-02/05-participation-attendance.md#checks) records the results.
 
@@ -65,19 +65,26 @@ BookingType separates student bookings from campus blocks. Visibility/activity f
 
 Bhavan handles activity storage. Booking saves/cancellation need a backend owner. Tammzz handles MVC ([S04T07](../../specs/phase-02/04-booking-management.md#s04t07)). D08 still covers allowed edits after others join.
 
+### Accounts and sessions
+
+Status: Approved
+
+@Tammzz approved these account choices for S03T04/S03T05. They are implemented on `feature/account-backend`, and [Spec 03](../../specs/phase-02/03-accounts-profiles.md#account-operations-and-sessions-s03t04s03t06) holds the details:
+
+- Email is the username. Identity requires unique emails, compares them ignoring case and enforces its unique username index. The server checks email format, so the extra username-character restriction is removed
+- The eight-hour limit counts from the original sign-in, even when Identity renews the cookie. Sliding expiration is off. Identity's security stamp is checked on every authenticated request. Logout changes the stamp before clearing the cookie, and a password change signs out rather than refreshing the login
+- Sign-in and registration POSTs are limited separately by IP address: three per fixed one-minute window, no queue, HTTP 429 with retry feedback. The limiter runs after routing and before MVC, so invalid forms count
+
 ### Identity, profiles and existing samples
 
-Program.cs uses default Identity settings. S03T03 now supplies Student creation and shared profile validation on the account branch. Registration, profile editing and seeding remain unfinished. GetBookings and Dashboard still use DemoStudent.Name.
+Registration, password changes, sessions, seeding and profile reads/updates are implemented on `feature/account-backend` ([S03T04–S03T07](../../specs/phase-02/03-accounts-profiles.md#work)). GetBookings and Dashboard still use DemoStudent.Name. These proposals remain Open:
 
-- Require unique emails and use email as UserName. Let Identity standardise email casing and enforce its unique username index. Validate email on the server and remove the extra username-character restriction. Reuse StudentRepository.FindStudentByEmail for invitations: it already uses Identity's email normaliser and finds the linked Student
-- Shared profile validation is implemented in StudentProfileValidator ([S03T03](../../specs/phase-02/03-accounts-profiles.md#s03t03)). Reuse it for editing ([S03T07](../../specs/phase-02/03-accounts-profiles.md#s03t07)). The Identity password validator, common-password list and lockoutOnFailure setup remain under [S03T04](../../specs/phase-02/03-accounts-profiles.md#s03t04)
-- Keep the original sign-in time, even when Identity renews the cookie, and reject it after eight hours. Disable sliding expiration. Check Identity's security stamp on each authenticated request to detect revoked sign-ins. Logout changes the stamp before clearing the cookie. Password change signs out rather than refreshing the login ([S03T05](../../specs/phase-02/03-accounts-profiles.md#s03t05))
-- Limit login and registration POSTs separately by IP: three per fixed one-minute window, no queue, HTTP 429/retry feedback. Run after routing and before MVC, so invalid forms count
+- Reuse StudentRepository.FindStudentByEmail for invitations. It already uses Identity's email normaliser and finds the linked Student
 - Check deletion blockers, remove invitations, free Joined seats and delete Identity in one transaction using the same DbContext. Roll everything back on failure ([S03T09](../../specs/phase-02/03-accounts-profiles.md#s03t09))
 - Use the signed-in StudentId in BookingListQuery. Load memberships/history separately from invitations, using actual ending times. Use OrganiserStudent for ownership/display. For student bookings, stop copying names into Booking.Name and clear known old copies during owner mapping, so deleting a profile cannot expose its old name ([S04T06](../../specs/phase-02/04-booking-management.md#s04t06))
-- Seed through Identity without duplicating accounts or resetting changed passwords ([S03T06](../../specs/phase-02/03-accounts-profiles.md#s03t06)). Map recognised sample BookingIds to the review table's emails and add organiser memberships. Leave unmatched/ambiguous records alone. Keep unknown join times empty and do not invent sample attendance ([S02T06](../../specs/phase-02/02-data-foundation.md#s02t06))
+- Demo accounts are seeded through Identity ([S03T06](../../specs/phase-02/03-accounts-profiles.md#s03t06)). Map recognised sample BookingIds to the review table's emails and add organiser memberships. Leave unmatched/ambiguous records alone. Keep unknown join times empty and do not invent sample attendance ([S02T06](../../specs/phase-02/02-data-foundation.md#s02t06))
 
-Tammzz handles accounts, security and seeding. Profile and booking-query owners still need assigning. References: [Identity settings](https://learn.microsoft.com/en-us/aspnet/core/security/authentication/identity-configuration?view=aspnetcore-10.0), [cookie validation](https://learn.microsoft.com/en-us/aspnet/core/security/authentication/cookie?view=aspnetcore-10.0), [rate limiting](https://learn.microsoft.com/en-us/aspnet/core/performance/rate-limit?view=aspnetcore-10.0).
+Tammzz handles accounts, security, seeding and profile reads/updates. Profile-deletion and booking-query owners still need assigning. References: [Identity settings](https://learn.microsoft.com/en-us/aspnet/core/security/authentication/identity-configuration?view=aspnetcore-10.0), [cookie validation](https://learn.microsoft.com/en-us/aspnet/core/security/authentication/cookie?view=aspnetcore-10.0), [rate limiting](https://learn.microsoft.com/en-us/aspnet/core/performance/rate-limit?view=aspnetcore-10.0).
 
 ### Operation results and chat
 

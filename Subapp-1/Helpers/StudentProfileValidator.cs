@@ -28,7 +28,7 @@ public static class StudentProfileValidator
 
         // Programme values must resolve to one of the shared options.
         if (StudentProfileOptions.NormaliseProgramme(profile.Programme) == null)
-            errors[nameof(profile.Programme)] = "Choose a study programme from the list.";
+            errors[nameof(profile.Programme)] = "Choose your programme."; // Same wording as the adopted registration design.
 
         // A supplied graduation year must be one of the allowed years, null remains valid.
         if (profile.GraduationYear is int year && !StudentProfileOptions.GraduationYears.Contains(year))

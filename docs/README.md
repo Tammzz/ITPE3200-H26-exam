@@ -25,19 +25,19 @@ How we work with them:
 
 ### Which document owns each fact
 
-| Fact                              | Authoritative home                                                                                                                                                                                                                                              |
-| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Running the app                   | [Root README](../README.md)                                                                                                                                                                                                                                     |
-| Documentation and branch rules    | This guide. [Spec rules](../specs/README.md), the [template](../specs/TEMPLATE.md) and [review rules](reviews/README.md) define formats, IDs and statuses                                                                                                       |
-| Product scope                     | [Product](product/PRODUCT.md)                                                                                                                                                                                                                                   |
-| Visual rules and screen structure | [Design](design/DESIGN.md), its [references](design/DESIGN_REFERENCES.md) and approved Figma sources                                                                                                                                                            |
-| Owners and delivery gates         | The [Phase 01](planning/phase-01.md), [Phase 02](planning/phase-02.md) and [Phase 03](planning/phase-03.md) plans                                                                                                                                               |
-| Current behaviour and checks      | The implementing [spec](../specs/README.md), which owns the current feature contract                                                                                                                                                                            |
-| Proposals, outcomes and reasons   | The [review and decision register](reviews/README.md). Before a spec exists, the approved review holds the feature contract. Once transferred, keep its outcome/reason and task links; keep each demo table in one linked home                                  |
-| Task progress and evidence        | Work and Checks in the spec. The [phase overview](../specs/phase-02/README.md) lists area status and cross-spec handovers; it does not duplicate task checkboxes. Input dependencies stay beside each Work task                                                 |
-| Demo data                         | [Profiles](reviews/authentication-review.md#student-profiles), [sample bookings](reviews/student-profile-review.md#sample-bookings) (owners, titles and activity labels), and [courses](reviews/activity-search-review.md#d04). Seed code owns implemented data |
-| Deferred and unassigned work      | [Full-project checklist](planning/FULL_PROJECT_CHECKLIST.md)                                                                                                                                                                                                    |
-| Historical evidence               | [Meetings](meetings/2026-10-22.md), [Phase 01 specs](../specs/README.md#phase-01-subapp-1--basic-app), [accessibility](quality/phase-01/ACCESSIBILITY.md) and [usability findings](quality/phase-01/HEURISTIC_EVALUATION.md)                                    |
+| Fact                                        | Authoritative home                                                                                                                                                                                                                                              |
+| ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Running the app and default accounts        | [Root README](../README.md)                                                                                                                                                                                                                                     |
+| Documentation, development and branch rules | This guide. [Spec rules](../specs/README.md), the [template](../specs/TEMPLATE.md) and [review rules](reviews/README.md) define formats, IDs and statuses                                                                                                       |
+| Product scope                               | [Product](product/PRODUCT.md)                                                                                                                                                                                                                                   |
+| Visual rules and screen structure           | [Design](design/DESIGN.md), its [references](design/DESIGN_REFERENCES.md) and approved Figma sources                                                                                                                                                            |
+| Owners and delivery gates                   | The [Phase 01](planning/phase-01.md), [Phase 02](planning/phase-02.md) and [Phase 03](planning/phase-03.md) plans                                                                                                                                               |
+| Current behaviour and checks                | The implementing [spec](../specs/README.md), which owns the current feature contract                                                                                                                                                                            |
+| Proposals, outcomes and reasons             | The [review and decision register](reviews/README.md). Before a spec exists, the approved review holds the feature contract. Once transferred, keep its outcome/reason and task links; keep each demo table in one linked home                                  |
+| Task progress and evidence                  | Work and Checks in the spec. The [phase overview](../specs/phase-02/README.md) lists area status and cross-spec handovers; it does not duplicate task checkboxes. Input dependencies stay beside each Work task                                                 |
+| Demo data                                   | [Profiles](reviews/authentication-review.md#student-profiles), [sample bookings](reviews/student-profile-review.md#sample-bookings) (owners, titles and activity labels), and [courses](reviews/activity-search-review.md#d04). Seed code owns implemented data |
+| Deferred and unassigned work                | [Full-project checklist](planning/FULL_PROJECT_CHECKLIST.md)                                                                                                                                                                                                    |
+| Historical evidence                         | [Meetings](meetings/2026-10-22.md), [Phase 01 specs](../specs/README.md#phase-01-subapp-1--basic-app), [accessibility](quality/phase-01/ACCESSIBILITY.md) and [usability findings](quality/phase-01/HEURISTIC_EVALUATION.md)                                    |
 
 Each document needs a purpose, its phase and scope, and a short summary with direct links. Keep detailed rules and tables in their named home. Read that source before changing a summary.
 
@@ -55,9 +55,36 @@ A new file or meeting note does not override a current contract. Change a settle
 - Personal notes stay on each member's machine and are not in Git.
 - Shared docs describe the project. Keep personal workflow, checkout state and uncommitted-work details in personal notes.
 
+## Development
+
+The [root README](../README.md#install-and-run) covers running the app and resetting its sample data. Run these commands from `Subapp-1`.
+
+### Database and migrations
+
+SQLite stores the data in `Subapp-1/BookingRoom.db` (Git-ignored, with its `-shm` and `-wal` files). At startup, `Database.Migrate()` applies pending migrations. `DBInit` then adds sample rooms and bookings only when there are no rooms, and creates any missing default accounts. Existing data is kept. The sample bookings are listed in [Phase 01 spec 02](../specs/phase-01/02-backend-bhavan-tammzz.md#sample-data).
+
+- Run `dotnet tool restore` on first setup and when `dotnet-tools.json` changes.
+- Pull shared changes before adding a migration. After changing an entity or DbContext, run `dotnet ef migrations add <name>` with a descriptive name.
+- Remove the latest unapplied migration with `dotnet ef migrations remove`, rather than deleting its files.
+
+Reset the database only to refresh sample data or to replace an old `EnsureCreated()` database whose data is no longer needed. Back up any bookings you want to keep. Normal pulls and schema updates use migrations. An old `EnsureCreated()` database has no data-preserving conversion; see [spec 02](../specs/phase-02/02-data-foundation.md#requirements-and-contracts) before replacing one.
+
+### Testing on a throwaway database
+
+To test without touching your own database, run a second instance on a throwaway one (create the folder first):
+
+```powershell
+$env:ASPNETCORE_ENVIRONMENT = "Development"
+dotnet run --no-launch-profile -- --urls http://127.0.0.1:5266 --ConnectionStrings:RoomBookingDbContextConnection="Data Source=C:/Temp/room-booking-check.db"
+```
+
+### Styles
+
+[Design](design/DESIGN.md#building-the-css) explains how to rebuild the Tailwind CSS.
+
 ## Branches
 
-Use `main` for integration and a focused branch for related work. Allocation and specs record ownership and checks.
+Use `main` for integration and a focused branch for related work, merged through a pull request. Allocation and specs record ownership and checks.
 
 ### Naming new branches
 
@@ -104,8 +131,8 @@ git branch -r
 | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | `feature/auth-design`             | Earlier working branch for auth-design documentation.                                                                       | Retired from the plan. Documentation continues on `docs/phase-02-planning`.                                                               |
 | `feature/student-profile-backend` | Student/Identity storage foundation under spec 03, contributed by @Tara.                                                    | Included in shared `main` at `4e5db12`. Build and manual fresh/upgrade database checks pass. Remaining profile work continues separately. |
-| `feature/account-backend`         | Account operations, sessions, demo seeding and Student creation for registration (spec 03), owned by @Tammzz.               | S03T03 Student creation and shared profile validation implemented. Not published or merged. Other account tasks remain planned.           |
-| `feature/auth-mvc`                | Approved auth views/controllers under spec 03, owned by @Tammzz.                                                            | Planned. Not created. Auth wireframes approved. Requires the relevant backend operations.                                                 |
+| `feature/account-backend`         | Account operations, sessions, demo seeding, profile reads/updates and Student creation (spec 03), owned by @Tammzz.         | S03T03 merged to `main` through PR #12 at `0ea6c78`. S03T04–S03T07 implemented on the branch, not merged. Service checks pass.            |
+| `feature/auth-mvc`                | Approved auth views/controllers under spec 03, owned by @Tammzz.                                                            | Planned. Not created. Auth wireframes approved. Starts from `feature/account-backend` once S03T04–S03T07 are committed.                   |
 | `feature/participant-data-access` | Participant data access, Student email lookup, invitation operations and the organiser's participant row, owned by @Bhavan. | Merged to `main` through PR #11 at `4bfbb77`. Attendance and remaining feature work continue under the specs.                             |
 
 #### Fixes (`fix/`)

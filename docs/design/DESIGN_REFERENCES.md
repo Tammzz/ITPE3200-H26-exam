@@ -1,6 +1,6 @@
 # Design references
 
-All designs are in one Figma file (`ATUGcwwUfPj8JXYPEdyhM9`). The page links are in the [README](../../README.md#figma-pages).
+All designs are in one Figma file (`ATUGcwwUfPj8JXYPEdyhM9`). The page links are in [Design](DESIGN.md#figma-pages).
 
 Keep approval status on Explorations. Official page, section and journey labels use their names without Approved or Adopted prefixes.
 

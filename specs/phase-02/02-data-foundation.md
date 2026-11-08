@@ -18,7 +18,7 @@ Maintain the shared model relationships, migration foundation and room/booking s
 
 ### Migration and seed workflow
 
-Use EF migrations and startup `Database.Migrate()`. The [README](../../README.md#database) owns commands and recovery instructions. The old `EnsureCreated()` schema has no migration history. No data-preserving conversion from that schema is implemented.
+Use EF migrations and startup `Database.Migrate()`. The [development guide](../../docs/README.md#database-and-migrations) owns commands and recovery instructions. The old `EnsureCreated()` schema has no migration history. No data-preserving conversion from that schema is implemented.
 
 Startup order is migration → room/booking seed → account/profile seed → sample-owner mapping. Only room/booking creation is skipped when rooms already exist. Account/profile and owner-mapping steps must still run. Keep changes to existing records and avoid duplicate seed data.
 
@@ -46,7 +46,7 @@ The participant's separate key preserves multiple historical rows after Student 
 - [X] <a id="s02t03"></a> 🟢 **S02T03** — Apply migrations and seed sample data at startup (depends on [S02T02](#s02t02))
 - [X] <a id="s02t04"></a> 🟢 **S02T04** — Draft the Message and BookingParticipant models
 - [X] <a id="s02t05"></a> 🟢 **S02T05** — Implement domain relationships, keys and deletion behaviour (depends on [S02T04](#s02t04), [S03T01](03-accounts-profiles.md#s03t01))
-- [ ] <a id="s02t06"></a> 🟠 **S02T06** — Add the domain migration and map sample booking owners (depends on [S02T05](#s02t05), [S03T06](03-accounts-profiles.md#s03t06))
+- [ ] <a id="s02t06"></a> 🟢 **S02T06** — Add the domain migration and map sample booking owners (depends on [S02T05](#s02t05), [S03T06](03-accounts-profiles.md#s03t06))
 
 ## Checks
 

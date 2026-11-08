@@ -44,7 +44,7 @@ Mobile-first CSS. No horizontal scroll at any width from 320 to 1920px.
 
 ### Screen map - figma to codebase
 
-Each screen's Figma frame is on the walkthrough pages linked in the [README](../../README.md#figma-pages).
+Each screen's Figma frame is on the walkthrough pages linked in [Design](../../docs/design/DESIGN.md#figma-pages).
 
 | Screen                                                               | Route                                           | View                             |
 | -------------------------------------------------------------------- | ----------------------------------------------- | -------------------------------- |

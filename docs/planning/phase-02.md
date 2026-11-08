@@ -31,6 +31,7 @@ Each row is a project area. Task IDs link to the Work items in each spec. The [s
 | Data diagrams                         | Full-app ERD; backend owners supply model details                                          | [S01T13](../../specs/phase-02/01-shared-design.md#s01t13)                                                                                                                                                                                                  |
 | Student creation for registration     | Create Student records and validate profile fields for registration                        | [S03T03](../../specs/phase-02/03-accounts-profiles.md#s03t03)                                                                                                                                                                                              |
 | Account operations and security       | Registration, sign-in, password changes, sessions and demo account/profile seeding         | [S03T02](../../specs/phase-02/03-accounts-profiles.md#s03t02), [S03T04](../../specs/phase-02/03-accounts-profiles.md#s03t04), [S03T05](../../specs/phase-02/03-accounts-profiles.md#s03t05), [S03T06](../../specs/phase-02/03-accounts-profiles.md#s03t06) |
+| Profile reads and updates             | Load and edit own profiles with the shared profile validation                              | [S03T07](../../specs/phase-02/03-accounts-profiles.md#s03t07)                                                                                                                                                                                              |
 | Account/profile MVC and integration   | Forms/controllers, signed-in identity, permission results and account/profile verification | [S03T08](../../specs/phase-02/03-accounts-profiles.md#s03t08), [S03T10](../../specs/phase-02/03-accounts-profiles.md#s03t10), [S03T11](../../specs/phase-02/03-accounts-profiles.md#s03t11)                                                                |
 | Activity discovery and invitation MVC | Search/previews, joining and invitation-response views/controllers                         | [S05T08](../../specs/phase-02/05-participation-attendance.md#s05t08)                                                                                                                                                                                       |
 | Attendance and ending MVC             | Check-in/out, handover and ending views/controllers                                        | [S05T09](../../specs/phase-02/05-participation-attendance.md#s05t09), [S05T11](../../specs/phase-02/05-participation-attendance.md#s05t11)                                                                                                                 |
@@ -58,10 +59,10 @@ Each row is a project area. Task IDs link to the Work items in each spec. The [s
 
 ### Shared work - @Bhavan / @Tammzz
 
-| Area                               | Responsibility                                                                                          | Spec tasks                                                                                                                   |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| Profile reads/updates and deletion | Load/edit own profiles and delete profiles while keeping shared history. Individual owners still needed | [S03T07](../../specs/phase-02/03-accounts-profiles.md#s03t07), [S03T09](../../specs/phase-02/03-accounts-profiles.md#s03t09) |
-| Activity feature verification      | Search, joining and invitation journeys, including failure cases                                        | [S05T10](../../specs/phase-02/05-participation-attendance.md#s05t10)                                                         |
+| Area                          | Responsibility                                                                             | Spec tasks                                                           |
+| ----------------------------- | ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------- |
+| Profile deletion              | Delete profiles while keeping shared history. The individual backend owner is still needed | [S03T09](../../specs/phase-02/03-accounts-profiles.md#s03t09)        |
+| Activity feature verification | Search, joining and invitation journeys, including failure cases                           | [S05T10](../../specs/phase-02/05-participation-attendance.md#s05t10) |
 
 ### Still to allocate
 
@@ -74,7 +75,7 @@ Each row is a project area. Task IDs link to the Work items in each spec. The [s
 
 Guests browse rooms and availability without activity/student details. Activity discovery requires sign-in, and booking actions require permission. Preserve selected room/date/time through auth without reserving a booking.
 
-The MVP has no email confirmation or email-based recovery and cannot verify student eligibility. Record this limitation in the assessed report. Auth remains planned. See [spec 03](../../specs/phase-02/03-accounts-profiles.md#requirements-and-contracts) for destinations, session limits and recovery rules.
+The MVP has no email confirmation or email-based recovery and cannot verify student eligibility. Record this limitation in the assessed report. Account operations and sessions are implemented on the account branch; the MVC forms are not built yet. See [spec 03](../../specs/phase-02/03-accounts-profiles.md#requirements-and-contracts) for destinations, session limits and recovery rules.
 
 ## Agreed full-app scope
 

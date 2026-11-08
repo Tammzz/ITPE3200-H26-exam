@@ -19,6 +19,11 @@
     <PackageReference Include="Serilog.Sinks.File" Version="7.0.0" />
   </ItemGroup>
 
+  <!-- The common-password list is read from the content root at startup (Program.cs), so published copies need it too. -->
+  <ItemGroup>
+    <None Update="Data/common-passwords.txt" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <!--
     Tailwind: rebuilds wwwroot/css/site.css from Styles/site.css and the class names used in the views.
     Runs only where the standalone CLI has been downloaded to tools/ (see README): tailwindcss.exe on

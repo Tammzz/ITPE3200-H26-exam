@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using RoomBooking.Models;
 
 namespace RoomBooking.DAL;
@@ -79,6 +80,29 @@ public class StudentRepository : IStudentRepository
         catch (Exception exception)
         {
             _logger.LogError("[StudentRepository] TryCreateStudent() failed: {ErrorMessage}", exception.Message);
+            throw;
+        }
+    }
+
+    public Task<IDbContextTransaction> StartTransaction() => _db.Database.BeginTransactionAsync();
+
+    public async Task<bool> UpdateStudentProfile(string userId, string name, string programme, int? graduationYear)
+    {
+        try
+        {
+            // Tracked, so only the three editable fields change. The account link and StudentId stay as saved.
+            var student = await _db.Students.FirstOrDefaultAsync(existing => existing.UserId == userId);
+            if (student == null) return false;
+
+            student.Name = name;
+            student.Programme = programme;
+            student.GraduationYear = graduationYear;
+            await _db.SaveChangesAsync();
+            return true;
+        }
+        catch (Exception exception)
+        {
+            _logger.LogError("[StudentRepository] UpdateStudentProfile() failed: {ErrorMessage}", exception.Message);
             throw;
         }
     }

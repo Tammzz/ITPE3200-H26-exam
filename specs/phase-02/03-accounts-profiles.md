@@ -3,16 +3,16 @@
 Owners:
 
 * @Tara — contributed the Student/Identity storage foundation
-* @Tammzz — account operations/security, Student creation/validation, seeding and account/profile MVC
-* @Bhavan / @Tammzz — profile reads/updates and deletion. Individual backend owners remain unassigned
+* @Tammzz — account operations/security, Student creation/validation, seeding, profile reads/updates and account/profile MVC
+* @Bhavan / @Tammzz — profile deletion. The individual backend owner remains unassigned
 
 Status: In progress
 
-Branches: `feature/student-profile-backend` is merged. `feature/account-backend` implements S03T03. `feature/auth-mvc` is planned, not created. Other profile branches are not assigned
+Branches: `feature/student-profile-backend` is merged. `feature/account-backend` implemented S03T03 and now holds S03T04–S03T07. `feature/auth-mvc` is planned for S03T08, not created. The deletion branch is not assigned
 
-Integration: Storage foundation merged at `4e5db12`. Student creation and shared profile validation are implemented on `feature/account-backend`, not merged to `main`. Other account/profile operations and MVC remain unimplemented
+Integration: Storage foundation merged at `4e5db12`. S03T03 merged to `main` through PR #12 at `0ea6c78`. S03T04–S03T07 are on `feature/account-backend`, not merged to `main`. Account/profile MVC remains unimplemented
 
-Outstanding: Registration/sign-in, password changes, sessions/seeding, profile reads/updates/deletion and MVC integration
+Outstanding: Account/profile MVC, feature permissions, profile deletion and the HTTP-level checks. See [Checks](#checks)
 
 ## Scope
 
@@ -54,17 +54,43 @@ Student creation uses registration's DbContext and transaction. S03T04 starts an
 
 ### Passwords and sessions
 
-| Control                  | Rule                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Passwords                | Identity handles hashing and verification. Accept 15–128 characters, including spaces and Unicode. Do not require particular character combinations or scheduled password changes. Reject entries in a local copy of [SecLists&#39; common-password list](https://github.com/danielmiessler/SecLists/blob/master/Passwords/Common-Credentials/10k-most-common.txt) during registration and password changes. Allow paste and autofill. |
-| Password changes         | Require current and new passwords, with an MVC form and failure/success states.                                                                                                                                                                                                                                                                                                                                                        |
-| Account lockout          | Five failed logins trigger a five-minute lockout. Keep sign-in failures generic. Field-format errors can be specific.                                                                                                                                                                                                                                                                                                                  |
-| Submission limits        | Per IP: three login POSTs and three registration POSTs per minute, counted separately, including successful and invalid submissions. Reject excess requests with HTTP 429/retry feedback, without queuing. Shared IPs share the limits.                                                                                                                                                                                                |
-| Session expiry           | Enforce an eight-hour maximum from sign-in on the server. No inactivity timeout or Remember me. An expiry dialog is optional.                                                                                                                                                                                                                                                                                                          |
-| Cookies                  | HTTPS-only, HttpOnly and SameSite=Lax.                                                                                                                                                                                                                                                                                                                                                                                                 |
-| Signing out all sessions | Logout, password changes and account deletion sign the user out on every device. Check Identity's security stamp on protected requests to reject old sign-ins.                                                                                                                                                                                                                                                                         |
+| Control                  | Rule                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Passwords                | Identity handles hashing and verification. Accept 15–128 characters, including spaces and Unicode. Do not require particular character combinations or scheduled password changes. Reject entries in a local copy of [SecLists' Pwdb top-1,000,000 list](https://github.com/danielmiessler/SecLists/blob/master/Passwords/Common-Credentials/Pwdb_top-1000000.txt), filtered to its 15–128-character entries, during registration and password changes. Allow paste and autofill. |
+| Password changes         | Require current and new passwords, with an MVC form and failure/success states.                                                                                                                                                                                                                                                                                                                                                                                                   |
+| Account lockout          | Five failed logins trigger a five-minute lockout. Keep sign-in failures generic. Field-format errors can be specific.                                                                                                                                                                                                                                                                                                                                                             |
+| Submission limits        | Per IP: three login POSTs and three registration POSTs per minute, counted separately, including successful and invalid submissions. Reject excess requests with HTTP 429/retry feedback, without queuing. Shared IPs share the limits.                                                                                                                                                                                                                                           |
+| Session expiry           | Enforce an eight-hour maximum from sign-in on the server. No inactivity timeout or Remember me. An expiry dialog is optional.                                                                                                                                                                                                                                                                                                                                                     |
+| Cookies                  | HTTPS-only, HttpOnly and SameSite=Lax.                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| Signing out all sessions | Logout, password changes and account deletion sign the user out on every device. Check Identity's security stamp on protected requests to reject old sign-ins.                                                                                                                                                                                                                                                                                                                    |
 
 The password list is checked offline and blocks only listed passwords. Keep its source URL and version beside the local copy. Check passwords exactly as entered. Do not trim spaces or change characters.
+
+### Account operations and sessions (S03T04–S03T06)
+
+`IAccountService`/`AccountService` owns the account operations. Controllers pass form values and the signed-in principal. They never pass an account ID or Student ID from a form.
+
+| Operation                                 | Result                                                                                                                                                                                                   |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `CreateAccount(email, password, profile)` | Registered, InvalidFields with field errors (`EmailAlreadyRegistered` marks D01) or Failed. Saves IdentityUser and Student in one transaction and does not sign in. Registration and seeding both use it |
+| `Register(email, password, profile)`      | CreateAccount, then sign-in after the commit                                                                                                                                                             |
+| `SignIn(email, password)`                 | SignedIn, Failed (unknown email or wrong password), LockedOut, or AccountUnavailable (no Student profile; logged)                                                                                        |
+| `SignOut(principal)`                      | Changes the security stamp, then removes the cookie                                                                                                                                                      |
+| `ChangePassword(principal, current, new)` | Changed (signed out on every device, including this one), InvalidFields, WrongCurrentPassword, AccountNotFound or Failed                                                                                 |
+
+Registration checks every field before saving and reports all problems together. Field keys and the adopted Figma messages are in `AccountFields`. Two simultaneous registrations with one email hit Identity's unique username index. The second gets the D01 result. Unexpected database failures reach central error handling.
+
+Identity setup in `Program.cs` (the approved [D18 account choices](../../docs/reviews/backend-contracts-review.md#accounts-and-sessions)):
+
+- Email is the username. Identity requires unique emails and compares them ignoring case. Email format is checked by the service, so the username-character restriction is off
+- `RequiredLength` is 15 and no character classes are required. `AccountPasswordValidator` adds the 128-character maximum and an exact match against `Subapp-1/Data/common-passwords.txt`: the 5,406 entries of 15–128 characters from SecLists' Pwdb top-1,000,000 list. The 10,000-entry list was replaced because only one of its entries met the minimum. `Data/README.md` records the source, commit, filter and checksums. Identity's validators run on every password it hashes, including seeded ones
+- Five failed sign-ins lock sign-in for five minutes. No confirmed email is required
+
+Sessions use `AccountSession`. The cookie is HttpOnly, Secure (always) and SameSite=Lax. It is a session cookie, with an eight-hour `ExpireTimeSpan` and no sliding expiration. Sign-in adds a `signed_in_utc` claim. On every request with a cookie, the server checks that claim against the eight-hour limit. It then checks Identity's security stamp (`ValidationInterval` is zero) and that the account still has a Student profile. Any failure signs the request out. `KeepSignInTime` copies the claim when Identity rebuilds the claims, so renewing the cookie never extends the limit. A broken account/profile link is logged.
+
+`AccountRateLimits` defines two fixed-window policies, `sign-in` and `register`. Each allows three POSTs per IP address per minute, with no queue. Rejected requests get HTTP 429 with `Retry-After`. `UseRateLimiter` runs after routing and before authentication, so invalid forms count. S03T08's POST actions opt in with `[EnableRateLimiting]`.
+
+`DemoAccounts` seeds the five [review profiles](../../docs/reviews/authentication-review.md#student-profiles) through `CreateAccount` on every startup, after rooms and bookings. Each account uses its own scope. Existing emails are skipped, so a changed password is never reset. The shared demo password is in the README.
 
 ### Destinations and booking continuation
 
@@ -92,6 +118,8 @@ After sign-in, check that the selected room and times are still valid. Check ava
 | Delete account/profile | Signed-in account and attendance/organiser checks  | Deleted, blocked with reason, or missing profile                      |
 
 Show field errors beside inputs and retain non-sensitive entries. A missing Student link blocks protected access, signs out and logs the integration fault. Find the actor through their account. Never trust a submitted Student ID/name.
+
+S03T07 implements loading and saving in `IStudentProfileService`/`StudentProfileService`. `GetProfile(userId)` returns name, Identity email, programme and year, or null when the account has no Student profile (logged). `UpdateProfile(userId, profile)` reuses `StudentProfileValidator`. It returns Saved, InvalidProfile with field errors or ProfileNotFound. `StudentRepository.UpdateStudentProfile` changes only Name, Programme and GraduationYear. The userId comes from the sign-in cookie.
 
 ### Account deletion
 
@@ -123,13 +151,13 @@ Seed demo profiles from the [account review](../../docs/reviews/authentication-r
 - [X] <a id="s03t01"></a> 🟢 **S03T01** — Implement the Student/Identity storage foundation (depends on [S02T03](02-data-foundation.md#s02t03))
 - [X] <a id="s03t02"></a> 🟢 **S03T02** — Define authentication behaviour and security rules
 - [X] <a id="s03t03"></a> 🟢 **S03T03** — Implement Student creation and validation for registration (depends on [S03T01](#s03t01), [S03T02](03-accounts-profiles.md#s03t02))
-- [ ] <a id="s03t04"></a> 🟢 **S03T04** — Implement registration, sign-in and password-change operations (depends on [S03T03](03-accounts-profiles.md#s03t03))
-- [ ] <a id="s03t05"></a> 🟢 **S03T05** — Implement session management and account security (depends on [S03T02](#s03t02), [S03T01](03-accounts-profiles.md#s03t01))
-- [ ] <a id="s03t06"></a> 🟠 **S03T06** — Seed demo accounts and Student profiles (depends on [S03T04](#s03t04))
-- [ ] <a id="s03t07"></a> 🟢 **S03T07** — Implement profile reads and updates (depends on [S03T03](#s03t03))
+- [X] <a id="s03t04"></a> 🟢 **S03T04** — Implement registration, sign-in and password-change operations (depends on [S03T03](03-accounts-profiles.md#s03t03))
+- [X] <a id="s03t05"></a> 🟢 **S03T05** — Implement session management and account security (depends on [S03T02](#s03t02), [S03T01](03-accounts-profiles.md#s03t01))
+- [X] <a id="s03t06"></a> 🟢 **S03T06** — Seed demo accounts and Student profiles (depends on [S03T04](#s03t04))
+- [X] <a id="s03t07"></a> 🟢 **S03T07** — Implement profile reads and updates (depends on [S03T03](#s03t03))
 - [ ] <a id="s03t08"></a> 🟢 **S03T08** — Build account and profile views/controllers (depends on [S01T02](01-shared-design.md#s01t02), [S01T03](01-shared-design.md#s01t03), [S01T04](01-shared-design.md#s01t04))
 - [ ] <a id="s03t09"></a> 🟠 **S03T09** — Implement profile deletion while preserving shared history (depends on [S02T05](02-data-foundation.md#s02t05), [S03T05](03-accounts-profiles.md#s03t05), [S05T03](05-participation-attendance.md#s05t03), [S05T02](05-participation-attendance.md#s05t02))
-- [ ] <a id="s03t10"></a> 🟠 **S03T10** — Connect identity and permissions to feature controllers (depends on [S03T04](#s03t04), [S03T05](#s03t05))
+- [ ] <a id="s03t10"></a> 🟢 **S03T10** — Connect identity and permissions to feature controllers (depends on [S03T04](#s03t04), [S03T05](#s03t05))
 - [ ] <a id="s03t11"></a> 🟠 **S03T11** — Verify accounts and profiles and prepare the handoff (depends on [S03T04](#s03t04), [S03T05](#s03t05), [S03T06](#s03t06), [S03T08](#s03t08))
 
 ## Checks
@@ -143,7 +171,20 @@ Seed demo profiles from the [account review](../../docs/reviews/authentication-r
 - [ ] Own-profile loading/editing, missing-profile handling and direct-request permissions work with two accounts
 - [ ] Account deletion enforces the attendance/organiser blockers, retains Deleted user history and frees future membership/invitation seats
 - [ ] Antiforgery and secret-free logging work; forms match the adopted responsive designs with keyboard/focus, announcements, measured contrast and 200% zoom
-- [ ] Independent owner review, testing and debugging; individual profile backend owners still need allocation
+- [ ] Independent owner review, testing and debugging; the profile-deletion backend owner still needs allocation
+
+### S03T04–S03T07 checks
+
+- [X] Build with `dotnet build Subapp-1/RoomBooking.csproj --no-restore -p:TailwindCli=`: 0 warnings and 0 errors. CSS generation was skipped; no styles changed
+- [X] Run 55 service checks on a disposable SQLite database, using the same Identity options as `Program.cs`. Password length 14/15/128/129, exact common-list match, spaces/Unicode and the demo password pass
+- [X] Registration saves account and profile together, signs in and trims/normalises email and profile values. Duplicate email in another case returns D01. All invalid fields are reported together with nothing saved. A failed profile save rolls back the account. Two simultaneous registrations with one email leave one account and give the other D01
+- [X] Sign-in matches email case-insensitively and the password exactly. An unknown email and a wrong password both return Failed. The fifth failure locks sign-in for five minutes, including for the correct password. An account without a profile is blocked
+- [X] The session claim is valid at 7 h 59 min and expired at 8 h. A missing claim counts as expired, and rebuilt claims keep the original time. Password change reports a wrong current password and new-password errors without changing the stamp. Success replaces the stamp, swaps the password and removes this request's cookie. Sign-out replaces the stamp
+- [X] Profile read includes the Identity email. Update trims, maps programme labels and clears the year. Invalid updates and missing profiles save nothing. Seeding creates the five demo profiles. A second run adds nothing and keeps a changed password. Passwords are hashed and SQLite integrity passes
+- [X] Start the app on a disposable database: migrations apply and the five demo accounts are created through the normal checks
+- [ ] Rate limits, cookie flags, eight-hour expiry, cross-device sign-out and missing-profile rejection through real HTTP requests. These need S03T08's forms and actions
+
+Limitation kept for the MVP: the adopted locked-out message is specific. Unknown emails never lock, so it shows that an account exists. Registration already discloses registered emails under D01.
 
 ### S03T03 checks
 
@@ -172,9 +213,9 @@ Separate account-link constraint tests were not run. Check the remaining account
 
 ## Open decisions
 
-| Decision and review                                                                               | Team response needed                                | Blocks                                                                                                                                         |
-| ------------------------------------------------------------------------------------------------- | --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| [D18 · Backend implementation details](../../docs/reviews/backend-contracts-review.md#d18) — Open | @Tammzz and @Bhavan; profile backend owners pending | Identity/session configuration, profile editing and deletion transaction details in S03T04–S03T09. S03T03's creation contract is defined above |
+| Decision and review                                                                               | Team response needed                                | Blocks                                                                                           |
+| ------------------------------------------------------------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| [D18 · Backend implementation details](../../docs/reviews/backend-contracts-review.md#d18) — Open | @Tammzz and @Bhavan; deletion backend owner pending | Deletion transaction details in S03T09. The approved identity/session choices are recorded above |
 
 ## References
 

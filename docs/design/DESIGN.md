@@ -19,6 +19,17 @@ Shared design record for the website. Frontend design and tooling decisions belo
 
 The basic app's Figma-to-code mapping is in [Phase 01 spec 03](../../specs/phase-01/03-views-and-forms-tammzz.md). V1 in older notes means the basic app. V2 means the full MVC app, not a separate delivery after Phase 02.
 
+## Figma pages
+
+All designs are in one Figma file. [Design references](DESIGN_REFERENCES.md) explains each page's role.
+
+- [Shared · Design system & components](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=286-5113): tokens, typography, icons and approved reusable controls. Unvetted components stay on Explorations.
+- Full app, shared by Phase 02 MVC and Phase 03 React/API: [screen masters](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=1247-27675), [documentation and project guide](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=286-5112) and [sitemap](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=23-185). The [mobile](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=106-2001), [tablet](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=1412-40005) and [desktop](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=1412-40006) prototype pages contain the adopted registration/sign-in, profile and guest-booking journeys. The [legacy 408px walkthrough](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=1412-40004) is archived on Explorations.
+- [Explorations · Proposals & archive](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=1254-16969): proposals, draft source components, review notes and prototypes stay here until vetted. Now contains active work, Parked is added when needed, and Archive keeps recorded decisions and historical references. Move sources to master/shared component pages only after explicit approval.
+- Basic app (Phase 01): [screen masters](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=1247-27674), [documentation and ERD](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=0-1), and [mobile](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=211-4918), [tablet](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=876-45862) and [desktop](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=459-1909) walkthroughs. Former canvas state specimens are retained beside the walkthroughs pending duplicate cleanup.
+
+Use Present on a device page and choose a journey to run its prototype.
+
 ## Design work within Phase 02
 
 Follow the [Figma spec](../../specs/phase-02/01-shared-design.md). Reuse masters/tokens and approve each journey at 390, 768 and 1440px. Confirmation dialogs are frontend design work. Keep proposals, draft source components, notes and prototypes on Explorations until vetted. After explicit approval, move sources to the relevant master/shared component page and mark the exploration Adopted.
@@ -42,6 +53,14 @@ The S01T07 Join a room exploration is proposed on Explorations at all three widt
 Every agreed Phase 01 screen is built (spec 03). Migrations and the booking service are later backend changes. The full-app screens are still being designed. The theme holds Figma tokens in rem. DM Sans is self-hosted in `wwwroot/fonts` (variable, weights 100–1000, SIL Open Font License, no third-party requests) at optical size 14. Supported browsers: current Chrome, Edge, Firefox and Safari (Tailwind v4 baseline). Lines are 1px, and control outlines have at least 3:1 contrast on white.
 
 Source: [site.css](../../Subapp-1/Styles/site.css) (the built file is `wwwroot/css/site.css`) and [shared layout](../../Subapp-1/Views/Shared/_Layout.cshtml).
+
+### Building the CSS
+
+MVC styles use Tailwind CSS v4 through its standalone CLI, so no Node.js install is needed.
+
+- Edit `Subapp-1/Styles/site.css`. Never edit `wwwroot/css/site.css`: it is the built file, and it is committed so the app runs without the CLI.
+- The CLI is only needed when you change styles or add class names. Download v4.3.3 from the [Tailwind releases](https://github.com/tailwindlabs/tailwindcss/releases/tag/v4.3.3) into `Subapp-1/tools/` and save it as `tailwindcss.exe` (Windows) or `tailwindcss` (macOS and Linux, then `chmod +x`).
+- `dotnet build` rebuilds the CSS when the CLI is there and skips that step when it is not.
 
 ## Later decisions
 

@@ -33,7 +33,7 @@ Not in this task: controllers, view models and form validation ([spec 03](03-vie
 
 - **Location.** The file is always `Subapp-1/BookingRoom.db`. `Program.cs` reads `ConnectionStrings:RoomBookingDbContextConnection` and resolves its file name against `ContentRootPath`. Before this, the path depended on the terminal folder: starting from the repository root and from `Subapp-1` gave two separate databases.
 - **Creation.** `DBInit.Seed` runs on every start, in every environment. `EnsureCreated()` creates the file and the tables only if they are missing. An existing database is never deleted or changed.
-- **Sample data** is added only when `EnsureCreated()` returns `true`, meaning the database was just created. Deleted sample bookings stay deleted after a restart. To reset, see the [README](../../README.md#database).
+- **Sample data** is added only when `EnsureCreated()` returns `true`, meaning the database was just created. Deleted sample bookings stay deleted after a restart. To reset, see the [README](../../README.md#install-and-run).
 
 ### Repository contract
 

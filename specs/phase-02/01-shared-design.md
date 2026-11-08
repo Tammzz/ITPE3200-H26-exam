@@ -28,7 +28,7 @@ Design the shared full product for Phase 02 MVC and Phase 03 React/API. Branding
 
 ### Current structure
 
-Figma file: `ATUGcwwUfPj8JXYPEdyhM9`. Official pages are linked from the [README](../../README.md#figma-pages). Approval labels stay on Explorations.
+Figma file: `ATUGcwwUfPj8JXYPEdyhM9`. Official pages are linked from [Design](../../docs/design/DESIGN.md#figma-pages). Approval labels stay on Explorations.
 
 | Area                   | Current reference                                                                                                             | State                                                                             |
 | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
