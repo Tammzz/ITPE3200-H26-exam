@@ -112,11 +112,12 @@ public class ParticipantRepository : IParticipantRepository
     }
 
     //Accepting an invitation: the same row, and the seat it holds, becomes a membership. Takes the tracked row from FindParticipation.
-    public async Task MarkJoined(BookingParticipant participation)
+    public async Task MarkJoined(BookingParticipant participation, DateTime joinedUtc)
     {
         try
         {
             participation.Status = ParticipantStatus.Joined;
+            participation.JoinedUtc = joinedUtc; // The time the student joined the booking, set to the current UTC time.
             await _db.SaveChangesAsync();
         }
         catch (Exception e)

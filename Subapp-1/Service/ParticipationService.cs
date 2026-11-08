@@ -96,7 +96,7 @@ public class ParticipationService : IParticipationService
         if (await _participantDb.HasJoinedOverlappingBooking(studentId, booking.StartUtc, booking.EndUtc, nowUtc))
             return ResultsFromParticipation.Conflict;
 
-        await _participantDb.MarkJoined(invitation);
+        await _participantDb.MarkJoined(invitation, nowUtc); // Participant accepting an invitation, updates status to Joined and the JoinedUtc timestamp is set to nowUtc.
         await transaction.CommitAsync();
         return ResultsFromParticipation.Accepted;
     }

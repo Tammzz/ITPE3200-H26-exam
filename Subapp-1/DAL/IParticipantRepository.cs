@@ -12,7 +12,7 @@ public interface IParticipantRepository
     Task<IEnumerable<BookingParticipant>> GetInvitationsForStudent(int studentId, string? search = null, DateTime? fromUtc = null, DateTime? toUtc = null); //Every property here is nullable except studentId because a student might enter filter data or not.
     Task<bool> HasJoinedOverlappingBooking(int studentId, DateTime startUtc, DateTime endUtc, DateTime nowUtc);
     Task AddParticipation(BookingParticipant participation);
-    Task MarkJoined(BookingParticipant participation);
+    Task MarkJoined(BookingParticipant participation, DateTime joinedUtc); // Participant has accepted the invitation or joined a public booking. The service checks that the student may join before calling this.
     Task RemoveParticipation(BookingParticipant participation);
     Task RemoveParticipationsById(IEnumerable<int> participationIds);
     Task<IDbContextTransaction> StartTransaction();

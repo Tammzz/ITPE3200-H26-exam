@@ -19,6 +19,6 @@ public class BookingParticipant
     //it expires when the booking ends (D02, D13). Null for students who joined a public booking and for the organiser.
     public DateTime? InvitedUtc { get; set; }
 
-    public DateTime? CheckedInUtc { get; set; } //nullable because participant can end up never checking in
-    public DateTime? CheckedOutUtc { get; set; } // if never a student checks in they can never check out so it can be nullable.
+    public DateTime? JoinedUtc { get; set; } // UTC time when membership was created or member joined, null for pending invitations.
+    public ICollection<BookingAttendance> Attendances { get; set; } = [];
 }

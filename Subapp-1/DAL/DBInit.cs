@@ -113,11 +113,18 @@ public static class DBInit
                 continue;
             }
 
+            // Sample booking is owned by demo account, and organiser is a member by default.
             booking.OrganiserStudentId = owner.StudentId;
             booking.Title = sample.Title;
             if (!await db.BookingParticipants.AnyAsync(p => p.BookingId == booking.BookingId && p.StudentId == owner.StudentId))
             {
-                db.BookingParticipants.Add(new BookingParticipant { BookingId = booking.BookingId, StudentId = owner.StudentId, Status = ParticipantStatus.Joined });
+                db.BookingParticipants.Add(new BookingParticipant
+                {
+                    BookingId = booking.BookingId,
+                    StudentId = owner.StudentId,
+                    Status = ParticipantStatus.Joined,
+                    JoinedUtc = DateTime.UtcNow
+                });
             }
             await db.SaveChangesAsync(); //One save, so the owner and the member row are stored together.
         }
