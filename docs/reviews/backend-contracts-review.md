@@ -24,10 +24,10 @@ Add CheckedOut and JoinedUtc to the existing participant ([S05T02](../../specs/p
 
 The repository currently sorts by participant ID, so it cannot track acceptance or rejoining order. Proposals:
 
-- For equal JoinedUtc values, use BookingParticipantId to choose the next organiser
-- If the organiser invites a former member, explain that the student can already rejoin. Keep their old participant row so declining/expiry cannot delete their history
-- Move existing attendance into visits. Change Joined to CheckedOut where a departure is recorded. Keep unknown join times null and sort them last, then by participant ID
-- Give HasJoinedOverlappingBooking the target BookingId and current time. Exclude that booking, CheckedOut rows and ended/released bookings. Accepting a valid invitation uses its reserved seat, even when the room is full
+- `JoinedUtc` values determine `BookingParticipantId` of a new organiser, if the current organiser leaves (according to order of arrival)
+- A former member may rejoin an existing session after leaving. Keep their old participant row, do not delete their history
+- Change `Joined` to `CheckedOut` where a departure is recorded.
+- Call `HasJoinedOverlappingBooking` using the booking ID and current time. Skip: current booking, checked-out rows and ended/released bookings. Remember, accepting a valid invitation uses its reserved seat thus maintaining room capacity limit.
 
 Tara handles the model/migration, check-in/out and handover. Bhavan handles data access, joining and invitations ([S05T05](../../specs/phase-02/05-participation-attendance.md#s05t05)).
 
