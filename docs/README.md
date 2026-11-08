@@ -134,6 +134,7 @@ git branch -r
 | `feature/account-backend`         | Account operations, sessions, demo seeding, profile reads/updates and Student creation (spec 03), owned by @Tammzz.         | S03T03 merged through PR #12 at `0ea6c78`. S03T04–S03T07 included in `main` at `1771d8e`. Service checks pass.                            |
 | `feature/auth-mvc`                | Approved auth views/controllers under spec 03, owned by @Tammzz.                                                            | Planned. Not created. Auth wireframes approved. Paused until signed-in booking data exists (S02T06, S04T06).                              |
 | `feature/participant-data-access` | Participant data access, Student email lookup, invitation operations and the organiser's participant row, owned by @Bhavan. | Merged to `main` through PR #11 at `4bfbb77`. Attendance and remaining feature work continue under the specs.                             |
+| `feature/sample-owner-mapping`    | Links the sample bookings to their demo owners (spec 02), owned by @Bhavan.                                                 | Pull request pending.                                                                                                                     |
 
 #### Fixes (`fix/`)
 
@@ -158,6 +159,6 @@ git branch -r
 
 These branches predate the naming convention. Keep their names while the work is active unless a rename is agreed with the owner.
 
-| Branch                          | Purpose                                                                 | State                                                                              |
-| ------------------------------- | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `participants-students-message` | Message/participant mapping, migration and new sample titles (spec 02). | Merged to `main` through PR #9 at `26f5f60`. Sample-owner mapping remains pending. |
+| Branch                          | Purpose                                                                 | State                                                                                                          |
+| ------------------------------- | ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `participants-students-message` | Message/participant mapping, migration and new sample titles (spec 02). | Merged to `main` through PR #9 at `26f5f60`. Sample-owner mapping continues on `feature/sample-owner-mapping`. |
