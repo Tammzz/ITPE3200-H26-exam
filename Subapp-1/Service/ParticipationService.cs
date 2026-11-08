@@ -16,6 +16,14 @@ public class ParticipationService : IParticipationService
         _studentDb = studentDb;
     }
 
+    //A student's invitations that can still be answered, soonest first, for the My bookings tab and the Dashboard.
+    //Expired ones are only left out here: reading never removes anything.
+    public async Task<IEnumerable<BookingParticipant>> GetActiveInvitations(int studentId, DateTime nowUtc, string? search = null, DateTime? fromUtc = null, DateTime? toUtc = null)
+    {
+        var invitations = await _participantDb.GetInvitationsForStudent(studentId, search, fromUtc, toUtc);
+        return invitations.Where(p => !ParticipationRules.IsExpiredInvitation(p, p.Booking, nowUtc)).ToList();
+    }
+
     //The organiser invites a registered student by email (spec 05, D02). The invitation reserves a seat until it expires.
     //Everything runs in one transaction, so two invitations cannot both take the last seat.
     public async Task<ResultsFromParticipation> TryInviteStudent(int bookingId, int organiserStudentId, string email, DateTime nowUtc)
@@ -46,8 +54,8 @@ public class ParticipationService : IParticipationService
         var current = participants.Where(p => !expiredIds.Contains(p.BookingParticipantId)).ToList();
 
         var existing = current.FirstOrDefault(p => p.StudentId == student.StudentId);
-        if (existing?.Status == ParticipantStatus.Joined) return ResultsFromParticipation.AlreadyMember;
         if (existing?.Status == ParticipantStatus.Invited) return ResultsFromParticipation.AlreadyInvited;
+        if (existing != null) return ResultsFromParticipation.AlreadyMember; //Any other row is a membership. Former members get their own result once check-outs exist (S05T02).
 
         var seatsTaken = current.Count(p => ParticipationRules.HoldsSeat(p, booking, nowUtc));
         if (seatsTaken >= booking.Room.Capacity) return ResultsFromParticipation.Full;
@@ -74,7 +82,7 @@ public class ParticipationService : IParticipationService
 
         var invitation = await _participantDb.FindParticipation(bookingId, studentId);
         if (invitation == null) return ResultsFromParticipation.InvitationNotFound;
-        if (invitation.Status == ParticipantStatus.Joined) return ResultsFromParticipation.AlreadyMember; //A repeated Accept changes nothing.
+        if (invitation.Status != ParticipantStatus.Invited) return ResultsFromParticipation.AlreadyMember; //Only an invitation can be accepted. A repeated Accept changes nothing.
 
         if (!ParticipationRules.IsOpen(booking, nowUtc)) return ResultsFromParticipation.BookingClosed;
 

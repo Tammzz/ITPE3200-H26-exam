@@ -57,13 +57,14 @@ public class ParticipantRepository : IParticipantRepository
 
     //A student's invitations with the booking and room, for the invitation list in My bookings.
     //Includes expired ones. The service leaves those out with ParticipationRules.
-    public async Task<IEnumerable<BookingParticipant>> GetInvitationsForStudent(int studentId)
+    public async Task<IEnumerable<BookingParticipant>> GetInvitationsForStudent(int studentId, string? search = null, DateTime? fromUtc = null, DateTime? toUtc = null)
     {
         try
         {
+            var matching = BookingListFilter.Apply(_db.Bookings, search, fromUtc, toUtc);
             return await _db.BookingParticipants.AsNoTracking()
                 .Include(p => p.Booking).ThenInclude(b => b.Room)
-                .Where(p => p.StudentId == studentId && p.Status == ParticipantStatus.Invited)
+                .Where(p => p.StudentId == studentId && p.Status == ParticipantStatus.Invited && matching.Any(b => b.BookingId == p.BookingId))
                 .OrderBy(p => p.Booking.StartUtc)
                 .ToListAsync();
         }

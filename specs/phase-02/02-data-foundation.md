@@ -4,11 +4,11 @@ Owner: @Bhavan — shared schema, migrations and sample-owner mapping
 
 Status: In progress
 
-Branches: `switch-to-migrations` and `participants-students-message` are merged. `feature/sample-owner-mapping` holds the sample-owner mapping (pull request pending)
+Branches: `switch-to-migrations`, `participants-students-message` and `feature/sample-owner-mapping` are merged
 
-Integration: Migrations merged through PR #7 (`01015cd`). Message/participant mapping through PR #9 (`26f5f60`)
+Integration: Migrations merged through PR #7 (`01015cd`). Message/participant mapping through PR #9 (`26f5f60`). Sample-owner mapping through PR #13 (`82b1d0c`)
 
-Outstanding: Merge the sample-owner mapping. The copied names are cleared later, with the signed-in booking pages
+Outstanding: Clear the copied names with the signed-in booking pages
 
 ## Scope
 

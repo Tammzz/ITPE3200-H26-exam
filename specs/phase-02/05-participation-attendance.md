@@ -8,7 +8,7 @@ Owners:
 
 Status: In progress
 
-Branches: `feature/participant-data-access` supplied participant data access, Student lookup and invitation operations through `fb46de7`. Other implementation branches are not assigned
+Branches: `feature/participant-data-access` supplied participant data access, Student lookup and invitation operations through `fb46de7`. `feature/student-booking-lists` adds the active-invitation list (pull request pending). Other implementation branches are not assigned
 
 Integration: Partly merged to `main` through PR #11 at `4bfbb77`. Attendance, discovery/joining and MVC remain unfinished
 
@@ -120,6 +120,7 @@ Operations take a booking, signed-in Student and server time, plus target email 
 ## Checks
 
 - [X] Review PR #11 at `fb46de7`: build and 25 service/database checks passed, including expiry, capacity/conflicts, simultaneous requests and rollback when organiser membership fails to save. Attendance data access remains unfinished
+- [X] Only a real invitation can be accepted, and a checked-out student cannot be invited into a second row. Result: using a row with the future checked-out value on throwaway databases, the earlier code crashed on invite and let accept overfill a 3-seat room. The fixed code returns AlreadyMember and keeps 3 of 3 seats. All 45 invitation checks pass
 - [ ] Activity fields persist with Private defaults and optional labels. Programme/Course controls clear invalid combinations; server validation rejects them. Migration applies the sample labels and preserves other bookings
 - [ ] Search uses overlapping time windows, includes active ongoing sessions, excludes ended/released bookings before cleanup and hides private/member-only details
 - [ ] Join/invite/accept/rejoin preserve one participation, count the organiser once and cannot overfill under concurrent requests

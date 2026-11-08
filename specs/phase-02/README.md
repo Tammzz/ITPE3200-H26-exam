@@ -14,18 +14,18 @@ The checkboxes record when a task is completed.
 
 Update dots when dependencies, decisions or task dispositions change.
 
-**Task progress:** 21/54 completed
+**Task progress:** 22/54 completed
 
-**Available tasks:** 5
+**Available tasks:** 7
 
 Available tasks are unchecked tasks marked 🟢. Update both counts after completing a session or task, or after adding a spec or spec task.
 
 | Spec                                                               | Status      | Current boundary                                                                                                                          |
 | ------------------------------------------------------------------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | [01: Shared design](01-shared-design.md)                           | In progress | Auth/profile/guest journeys adopted; remaining journeys, ERD and handoff pending                                                          |
-| [02: Data foundation](02-data-foundation.md)                       | In progress | Migrations/model links merged; sample-owner mapping on its branch, pull request pending                                                   |
+| [02: Data foundation](02-data-foundation.md)                       | In progress | Migrations/model links merged; sample-owner mapping merged                                                                                |
 | [03: Accounts and profiles](03-accounts-profiles.md)               | In progress | Account backend (S03T01–S03T07) merged. MVC paused until signed-in booking data exists (S02T06, S04T06). Permissions and deletion pending |
-| [04: Booking management](04-booking-management.md)                 | In progress | Service and organiser-membership creation merged; remaining full-app backend work unassigned                                              |
+| [04: Booking management](04-booking-management.md)                 | In progress | Service and organiser-membership creation merged; My bookings/Dashboard data on its branch; other backend work unassigned                 |
 | [05: Participation and attendance](05-participation-attendance.md) | In progress | Participant data access, Student lookup and invitations merged; attendance, discovery/joining and MVC pending                             |
 | [06: Booking chat](06-booking-chat.md)                             | Planned     | Message operations, validation and member/history access                                                                                  |
 
