@@ -11,6 +11,20 @@ public static class DBInit
     private const string SampleStudent = "Sample student"; //Other students' bookings, only there to fill the Book a room timeline.
     private const string CampusServices = "Campus services"; //Organiser shown for teaching, exam and maintenance blocks.
 
+    //The sample-booking table in the student profile review. OldTitle is the title in a database file created before the samples were renamed.
+    private static readonly (int BookingId, string Room, string OldTitle, string Title, string OldName, string OwnerEmail)[] SampleOwners =
+    [
+        (1, "A-204", "Database revision", "Database revision", DemoStudent.Name, "student-01@alderwick.edu"),
+        (2, "B-103", "Project planning", "Project planning", DemoStudent.Name, "student-01@alderwick.edu"),
+        (3, "A-206", "Exam preparation", "Exam preparation", DemoStudent.Name, "student-01@alderwick.edu"),
+        (4, "A-206", "Group study", "Web development practice", DemoStudent.Name, "student-01@alderwick.edu"),
+        (5, "A-204", "Group study", "Exam revision", SampleStudent, "student-03@alderwick.edu"),
+        (6, "A-206", "Group study", "Group project", SampleStudent, "student-02@alderwick.edu"),
+        (7, "B-101", "Group study", "Algorithms revision", SampleStudent, "student-04@alderwick.edu"),
+        (8, "B-105", "Group study", "Nursing study group", SampleStudent, "student-05@alderwick.edu"),
+        (9, "A-206", "Group study", "Nursing reading club", SampleStudent, "student-02@alderwick.edu"),
+    ];
+
     public static async Task Seed(IApplicationBuilder appBuilder)
     {
         using var serviceScope = appBuilder.ApplicationServices.CreateScope();
@@ -23,7 +37,8 @@ public static class DBInit
         //Demo accounts and their Student profiles. Identity's password hashing is async, so Seed is async too.
         var logger = serviceScope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger(typeof(DBInit));
         await DemoAccounts.Seed(appBuilder.ApplicationServices, logger);
-        //TODO: linking the sample bookings to their owners (S02T06). Remove this line once it exists.
+        //Links the sample bookings to those accounts. Runs on every startup; a second run changes nothing.
+        await MapSampleBookingOwners(db, serviceScope.ServiceProvider.GetRequiredService<IStudentRepository>(), logger);
     }
 
     private static void SeedRoomsAndBookings(RoomBookingDbContext db)
@@ -78,5 +93,33 @@ public static class DBInit
 
         db.AddRange(bookings);
         db.SaveChanges();
+    }
+
+    private static async Task MapSampleBookingOwners(RoomBookingDbContext db, IStudentRepository students, ILogger logger)
+    {
+        foreach (var sample in SampleOwners)
+        {
+            var booking = await db.Bookings.Include(b => b.Room).FirstOrDefaultAsync(b => b.BookingId == sample.BookingId);
+
+            //Only an untouched, unowned sample counts. Anything else is left as it is.
+            if (booking == null || booking.OrganiserStudentId != null || booking.Type != BookingType.StudentBooking
+                || booking.Room.Name != sample.Room || booking.Name != sample.OldName
+                || (booking.Title != sample.OldTitle && booking.Title != sample.Title)) continue;
+
+            var owner = await students.FindStudentByEmail(sample.OwnerEmail);
+            if (owner == null)
+            {
+                logger.LogWarning("[DBInit] Sample booking {BookingId} was not mapped: its demo account is missing", sample.BookingId);
+                continue;
+            }
+
+            booking.OrganiserStudentId = owner.StudentId;
+            booking.Title = sample.Title;
+            if (!await db.BookingParticipants.AnyAsync(p => p.BookingId == booking.BookingId && p.StudentId == owner.StudentId))
+            {
+                db.BookingParticipants.Add(new BookingParticipant { BookingId = booking.BookingId, StudentId = owner.StudentId, Status = ParticipantStatus.Joined });
+            }
+            await db.SaveChangesAsync(); //One save, so the owner and the member row are stored together.
+        }
     }
 }

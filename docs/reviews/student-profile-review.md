@@ -44,4 +44,4 @@ Map owners by Student ID, not matching names. Apply owner/title changes to recog
 
 Maintenance, Exam and Teaching are campus blocks. They have no Student owner or activity labels and stay out of activity discovery.
 
-New databases already use the renamed titles. Owner assignments and activity labels are not implemented.
+New databases already use the renamed titles. Owners are assigned at startup. Activity labels are not implemented.

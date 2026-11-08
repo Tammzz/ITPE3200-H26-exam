@@ -4,11 +4,11 @@ Owner: @Bhavan — shared schema, migrations and sample-owner mapping
 
 Status: In progress
 
-Branches: `switch-to-migrations` and `participants-students-message` are merged. The remaining sample-owner mapping branch is not assigned
+Branches: `switch-to-migrations` and `participants-students-message` are merged. `feature/sample-owner-mapping` holds the sample-owner mapping (pull request pending)
 
 Integration: Migrations merged through PR #7 (`01015cd`). Message/participant mapping through PR #9 (`26f5f60`)
 
-Outstanding: Map existing sample booking owners/titles after S03T06 seeds accounts and profiles
+Outstanding: Merge the sample-owner mapping. The copied names are cleared later, with the signed-in booking pages
 
 ## Scope
 
@@ -22,7 +22,7 @@ Use EF migrations and startup `Database.Migrate()`. The [development guide](../.
 
 Startup order is migration → room/booking seed → account/profile seed → sample-owner mapping. Only room/booking creation is skipped when rooms already exist. Account/profile and owner-mapping steps must still run. Keep changes to existing records and avoid duplicate seed data.
 
-S02T06 applies owners and titles from the [sample-booking table](../../docs/reviews/student-profile-review.md#sample-bookings). Map Student IDs, preserve unmatched bookings and keep campus blocks ownerless. New databases already receive the six renamed titles. Existing samples wait for owner/title mapping after account seeding. S05T01 applies the table's activity labels when adding those fields.
+S02T06 applies owners and titles from the [sample-booking table](../../docs/reviews/student-profile-review.md#sample-bookings). Map Student IDs, preserve unmatched bookings and keep campus blocks ownerless. Recognise a sample by its BookingId, room, old or new title and old copied name. Keep the copied names until the booking pages use the signed-in student. New databases already receive the six renamed titles. Existing samples wait for owner/title mapping after account seeding. S05T01 applies the table's activity labels when adding those fields.
 
 ### Implementation contract
 
@@ -46,7 +46,7 @@ The participant's separate key preserves multiple historical rows after Student 
 - [X] <a id="s02t03"></a> 🟢 **S02T03** — Apply migrations and seed sample data at startup (depends on [S02T02](#s02t02))
 - [X] <a id="s02t04"></a> 🟢 **S02T04** — Draft the Message and BookingParticipant models
 - [X] <a id="s02t05"></a> 🟢 **S02T05** — Implement domain relationships, keys and deletion behaviour (depends on [S02T04](#s02t04), [S03T01](03-accounts-profiles.md#s03t01))
-- [ ] <a id="s02t06"></a> 🟠 **S02T06** — Add the domain migration and map sample booking owners (depends on [S02T05](#s02t05), [S03T06](03-accounts-profiles.md#s03t06) · decision [D18](../../docs/reviews/README.md#p02-d18))
+- [X] <a id="s02t06"></a> 🟢 **S02T06** — Add the domain migration and map sample booking owners (depends on [S02T05](#s02t05), [S03T06](03-accounts-profiles.md#s03t06))
 
 ## Checks
 
@@ -56,7 +56,7 @@ The participant's separate key preserves multiple historical rows after Student 
 | Message/participant mapping | `966f3c3`, seed preparation `94851f0`, merged by PR #9. Head `4ae4b37` and main `26f5f60` have the same file tree                                                                                                                                                            |
 | PR #9 verification          | Build: 0 warnings/errors. Sixteen disposable-database checks passed: fresh/repeat seed (5 rooms/12 bookings), snapshot consistency, six titles, upgrade preservation, persistence, duplicate rejection, Student SetNull and Booking cascade, with unrelated records retained |
 
-- [ ] Verify the remaining sample-owner/title mapping on fresh and existing seeded databases, including unmatched bookings and campus blocks
+- [X] Verify the remaining sample-owner/title mapping on fresh and existing seeded databases, including unmatched bookings and campus blocks. Result: 43 checks passed in each of two runs on throwaway databases. The nine samples got the right owner, title and one Joined row, and a restart changed nothing. Campus blocks and a user-created booking stayed ownerless. Edited samples were left alone, and a missing demo profile logged a warning without stopping startup. The existing pages behaved as before
 - [ ] Recheck relationships when feature migrations change them; lifecycle/chat verification belongs to their feature specs
 - [ ] Independent contributor review, testing and debugging
 
@@ -129,4 +129,4 @@ The source spec merged through PR #9 also reports builds after each change, fres
 
 | Decision and review                                                                               | Team response needed       | Blocks                                                                             |
 | ------------------------------------------------------------------------------------------------- | -------------------------- | ---------------------------------------------------------------------------------- |
-| [D18 · Backend implementation details](../../docs/reviews/backend-contracts-review.md#d18) — Open | @Bhavan, @Tara and @Tammzz | Sample owner/member mapping in S02T06 and the schema handoff to feature migrations |
+| [D18 · Backend implementation details](../../docs/reviews/backend-contracts-review.md#d18) — Open | @Bhavan, @Tara and @Tammzz | The schema handoff to feature migrations                                           |
