@@ -31,13 +31,16 @@ public class BookingRepository : IBookingRepository
         }
     }
 
-    public async Task<IEnumerable<Booking>> GetBookings(BookingListQuery query) //My bookings: one organiser, one tab, optional search and date range.
+    public async Task<IEnumerable<Booking>> GetBookings(BookingListQuery query) //My bookings: one student, one tab, optional search and date range.
     {
         try
         {
-            var organiser = query.Organiser;
+            var studentId = query.StudentId;
             var nowUtc = query.NowUtc;
-            var bookings = _db.Bookings.AsNoTracking().Include(b => b.Room).Where(b => b.Name == organiser && b.Type == BookingType.StudentBooking); //Campus blocks never appear in My bookings.
+            //Bookings the student is or was a member of: any row except a pending invitation, which has its own list.
+            //Campus blocks never appear in My bookings. Upcoming and Past use EarlyEndedUtc ?? EndUtc once early endings are stored (S05T07).
+            var bookings = _db.Bookings.AsNoTracking().Include(b => b.Room)
+                .Where(b => b.Type == BookingType.StudentBooking && b.BookingParticipants.Any(p => p.StudentId == studentId && p.Status != ParticipantStatus.Invited));
 
             bookings = query.Tab == BookingTab.Upcoming
                 ? bookings.Where(b => b.EndUtc > nowUtc) //A booking in progress still counts as upcoming.

@@ -17,15 +17,17 @@ public class BookingsController : Controller
     private readonly IRoomRepository _rooms;
     private readonly IBookingRepository _bookings;
     private readonly IBookingService _bookingService;
+    private readonly ICurrentStudentService _currentStudent;
     private readonly BookingDraftProtection _drafts;
     private readonly ILogger<BookingsController> _logger; // Warning lines for refused requests: ids, result names and counts only.
 
     public BookingsController(IRoomRepository rooms, IBookingRepository bookings,
-        BookingDraftProtection drafts, ILogger<BookingsController> logger, IBookingService bookingService)
+        BookingDraftProtection drafts, ILogger<BookingsController> logger, IBookingService bookingService, ICurrentStudentService currentStudent)
     {
         _rooms = rooms;
         _bookings = bookings;
         _bookingService = bookingService;
+        _currentStudent = currentStudent;
         _drafts = drafts;
         _logger = logger;
     }
@@ -43,15 +45,18 @@ public class BookingsController : Controller
         var week = state.ThisWeek ? BookingListBuilder.Week(today) : null;
 
         // The repository ignores a range unless both bounds are set, so they are sent together or not at all.
-        var bookings = (await _bookings.GetBookings(new BookingListQuery
-        {
-            Organiser = DemoStudent.Name,
-            Tab = state.Tab,
-            Search = state.Search,
-            FromUtc = week?.FromUtc,
-            ToUtc = week?.ToUtc,
-            NowUtc = nowUtc
-        })).ToList();
+        var studentId = await _currentStudent.GetStudentId(User);
+        List<Booking> bookings = studentId is int id
+            ? (await _bookings.GetBookings(new BookingListQuery
+            {
+                StudentId = id,
+                Tab = state.Tab,
+                Search = state.Search,
+                FromUtc = week?.FromUtc,
+                ToUtc = week?.ToUtc,
+                NowUtc = nowUtc
+            })).ToList()
+            : [];
 
         // Every link closes the panel except the filter button, which toggles it.
         var closed = state with { FiltersOpen = false };
@@ -178,11 +183,13 @@ public class BookingsController : Controller
             return Form(input, room, banner);
         }
 
+        var studentId = await _currentStudent.GetStudentId(User);
         var booking = new Booking
         {
             // The title is saved without spaces around it; the Required rule has already rejected an empty one.
             RoomId = input.RoomId, Title = input.Title.Trim(), Description = input.Description,
-            StartUtc = startUtc, EndUtc = endUtc, Name = DemoStudent.Name, Type = BookingType.StudentBooking
+            StartUtc = startUtc, EndUtc = endUtc, Name = DemoStudent.Name, Type = BookingType.StudentBooking,
+            OrganiserStudentId = studentId //From the current student, never the form. TryCreateBooking also saves their Joined row.
         };
         var result = await _bookingService.TryCreateBooking(booking);
         // A refused save writes one line with the result's name; a saved booking writes nothing.
