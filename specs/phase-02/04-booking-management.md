@@ -47,7 +47,7 @@ Service inputs use UTC. End must be after start. Both times must be on :00 or :3
 - Use the signed-in Student to identify the organiser. Do not trust a Student ID or organiser name sent in a form. D08 still needs to define which edits are allowed after others join
 - My bookings includes the student's current and past bookings, including private bookings they checked out of and may rejoin. Keep history and apply spec 03's access rules when opening details
 - Dashboard shows saved bookings and invitations. Hide an empty section only after its data loads successfully. Show loading failures as errors. Keep Book a room and Join a room available
-- Keep the current My bookings search until D10 resolves whether it should match descriptions. Use spec 05's actual ending time in availability, timelines and booking lists
+- My bookings search matches the booking title or room name, never the description. Once activity labels appear on cards, it also matches the course code ([D10](../../docs/reviews/booking-search-review.md#d10)). Use spec 05's actual ending time in availability, timelines and booking lists
 
 ### Cancellation and failure feedback
 
@@ -62,10 +62,10 @@ Use typed view/input models, antiforgery protection and the responsive designs. 
 - [X] <a id="s04t01"></a> 🟢 **S04T01** — Implement the booking service and repository methods
 - [X] <a id="s04t02"></a> 🟢 **S04T02** — Connect booking creation and editing to the service (depends on [S04T01](#s04t01))
 - [X] <a id="s04t03"></a> 🟢 **S04T03** — Handle booking saves within transactions (depends on [S04T01](#s04t01))
-- [ ] <a id="s04t04"></a> 🟠 **S04T04** — Update booking creation and editing for the full app (depends on [S04T01](04-booking-management.md#s04t01), [S02T05](02-data-foundation.md#s02t05) · decisions [D08](../../docs/reviews/README.md#p02-d08), [D15](../../docs/reviews/README.md#p02-d15))
-- [ ] <a id="s04t05"></a> 🟢 **S04T05** — Implement booking cancellation (depends on [S02T05](02-data-foundation.md#s02t05))
-- [ ] <a id="s04t06"></a> 🟠 **S04T06** — Load data for My bookings and Dashboard (depends on [S02T05](02-data-foundation.md#s02t05), [S05T03](05-participation-attendance.md#s05t03) · decision [D10](../../docs/reviews/README.md#p02-d10))
-- [ ] <a id="s04t07"></a> 🟠 **S04T07** — Build booking pages, forms and controllers (depends on [S01T06](01-shared-design.md#s01t06), [S01T08](01-shared-design.md#s01t08), [S03T04](03-accounts-profiles.md#s03t04), [S03T05](03-accounts-profiles.md#s03t05) · decision [D11](../../docs/reviews/README.md#p02-d11))
+- [ ] <a id="s04t04"></a> 🟠 **S04T04** — Update booking creation and editing for the full app (depends on [S04T01](04-booking-management.md#s04t01), [S02T05](02-data-foundation.md#s02t05) · decisions [D08](../../docs/reviews/README.md#p02-d08), [D15](../../docs/reviews/README.md#p02-d15), [D18](../../docs/reviews/README.md#p02-d18))
+- [ ] <a id="s04t05"></a> 🟠 **S04T05** — Implement booking cancellation (depends on [S02T05](02-data-foundation.md#s02t05) · decision [D18](../../docs/reviews/README.md#p02-d18))
+- [ ] <a id="s04t06"></a> 🟠 **S04T06** — Load data for My bookings and Dashboard (depends on [S02T05](02-data-foundation.md#s02t05), [S05T03](05-participation-attendance.md#s05t03) · decisions [D10](../../docs/reviews/README.md#p02-d10), [D18](../../docs/reviews/README.md#p02-d18))
+- [ ] <a id="s04t07"></a> 🟠 **S04T07** — Build booking pages, forms and controllers (depends on [S01T06](01-shared-design.md#s01t06), [S01T08](01-shared-design.md#s01t08), [S03T04](03-accounts-profiles.md#s03t04), [S03T05](03-accounts-profiles.md#s03t05) · decisions [D11](../../docs/reviews/README.md#p02-d11), [D18](../../docs/reviews/README.md#p02-d18))
 - [ ] <a id="s04t08"></a> 🟠 **S04T08** — Check booking journeys and error handling (depends on [S04T04](#s04t04), [S04T05](#s04t05), [S04T06](#s04t06), [S04T07](#s04t07))
 
 ## Checks
@@ -102,6 +102,5 @@ Remaining checks, using a separate test database:
 | Decision and review                                                                               | Team response needed               | Blocks                                                                                                               |
 | ------------------------------------------------------------------------------------------------- | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | [D08 · Edits after others join](../../docs/reviews/README.md#p02-d08) — Needs proposal            | Backend owner, @Tammzz and @Bhavan | Which booking fields may change after others join, and what happens to those members in S04T04                       |
-| [D10 · Description search](../../docs/reviews/README.md#p02-d10) — Needs proposal                 | @Tammzz and backend owner          | Whether My bookings search in S04T06 includes descriptions                                                           |
 | [D11 · Uncertain save feedback](../../docs/reviews/README.md#p02-d11) — Needs proposal            | @Tammzz and backend owner          | What to show when an error occurs but the booking may have saved in S04T07                                           |
 | [D18 · Backend implementation details](../../docs/reviews/backend-contracts-review.md#d18) — Open | Backend owner, @Tammzz and @Bhavan | Organiser membership/initial-invitation saves, cancellation transactions and identity-based queries in S04T04–S04T06 |

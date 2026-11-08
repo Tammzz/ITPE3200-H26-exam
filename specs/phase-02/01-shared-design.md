@@ -64,7 +64,7 @@ Recovery anchors: registration fields `1317:28517`, blank-year editing `1317:268
 
 Booking information now uses four compact text rows beneath the title: programme, course, combined date/time, and room number/type. The public-booking badge is hidden. Draft master `1496:34283` reuses linked list `221:5007` and rows `633:8047` from the archived room layout, with icons hidden and dividers off. The block has no enclosing horizontal lines. All values retain regular Body 16/24 styling. Fields and access rules are unchanged.
 
-The plan is approved. Designs remain proposed on [Explorations](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=1445-20187). Invitation responses and Chat are unwired. Owner click-through/adoption is pending.
+The plan is approved. Designs remain proposed on [Explorations](https://www.figma.com/design/ATUGcwwUfPj8JXYPEdyhM9?node-id=1445-20187). Invitation responses and Chat are unwired for now. They will be designed in this exploration rather than in separate ones, reusing its booking-details screens and Chat tab. The full My bookings list joins the exploration too. Pending invitations get a third tab, Upcoming · Past · Invitations, which reuses the existing tab, search, date-filter and empty-state patterns. The Dashboard invitations section's View all opens it. [S01T08](#s01t08) and [S01T09](#s01t09) keep their own checkboxes and blockers: My bookings edits after others join wait for D08, and message validation states wait for D14. Owner click-through/adoption is pending.
 
 Use “seat” and “seats” for capacity and reservations throughout this journey. The join confirmation reads “You joined Nursing reading club. Your seat is reserved.” Search introduces it as “Find a public activity with an available seat.”
 
@@ -91,14 +91,14 @@ Alex joining Sara's Nursing reading club, with three Joined and two pending invi
 - [X] <a id="s01t03"></a> 🟢 **S01T03** — Design profile viewing, editing and password changes at mobile, tablet and desktop widths (depends on [S01T01](#s01t01), [S03T02](03-accounts-profiles.md#s03t02))
 - [X] <a id="s01t04"></a> 🟢 **S01T04** — Design guest booking using the basic-app room layouts and sign-in entry points (depends on [S01T01](#s01t01), [S03T02](03-accounts-profiles.md#s03t02))
 - [X] <a id="s01t05"></a> 🟢 **S01T05** — Organise the Figma workspace (depends on [S01T01](#s01t01))
-- [ ] <a id="s01t06"></a> 🟠 **S01T06** — Design booking creation and confirmation (depends on [S01T01](#s01t01) · decisions [D15](../../docs/reviews/README.md#p02-d15))
-- [ ] <a id="s01t07"></a> 🟠 **S01T07** — Design activity discovery and joining (depends on [S01T01](#s01t01) · decision [D16](../../docs/reviews/README.md#p02-d16))
+- [ ] <a id="s01t06"></a> 🟢 **S01T06** — Design booking creation and confirmation (depends on [S01T01](#s01t01) · decisions [D15](../../docs/reviews/README.md#p02-d15))
+- [ ] <a id="s01t07"></a> 🟢 **S01T07** — Design activity discovery and joining (depends on [S01T01](#s01t01) · decision [D16](../../docs/reviews/README.md#p02-d16))
 - [ ] <a id="s01t08"></a> 🟠 **S01T08** — Design My bookings and invitation responses (depends on [S01T01](#s01t01) · decision [D08](../../docs/reviews/README.md#p02-d08))
 - [ ] <a id="s01t09"></a> 🟠 **S01T09** — Design chat and message management (depends on [S01T01](#s01t01) · decisions [D14](../../docs/reviews/README.md#p02-d14))
-- [ ] <a id="s01t10"></a> 🟠 **S01T10** — Design attendance and session ending (depends on [S01T01](#s01t01) · decision [D07](../../docs/reviews/README.md#p02-d07))
+- [ ] <a id="s01t10"></a> 🟢 **S01T10** — Design attendance and session ending (depends on [S01T01](#s01t01) · decision [D07](../../docs/reviews/README.md#p02-d07))
 - [ ] <a id="s01t11"></a> 🟢 **S01T11** — Design account/profile deletion (depends on [S01T03](#s01t03))
 - [ ] <a id="s01t12"></a> 🟢 **S01T12** — Maintain the sitemap, user flows and device walkthroughs (updated with each journey)
-- [ ] <a id="s01t13"></a> 🟠 **S01T13** — Design the full-app ERD (model inputs [S02T05](02-data-foundation.md#s02t05), [S03T01](03-accounts-profiles.md#s03t01), [S05T01](05-participation-attendance.md#s05t01), [S05T02](05-participation-attendance.md#s05t02) · decision [D15](../../docs/reviews/README.md#p02-d15))
+- [ ] <a id="s01t13"></a> 🟠 **S01T13** — Design the full-app ERD (model inputs [S02T05](02-data-foundation.md#s02t05), [S03T01](03-accounts-profiles.md#s03t01), [S05T01](05-participation-attendance.md#s05t01), [S05T02](05-participation-attendance.md#s05t02) · decisions [D15](../../docs/reviews/README.md#p02-d15), [D18](../../docs/reviews/README.md#p02-d18))
 - [ ] <a id="s01t14"></a> 🟠 **S01T14** — Verify the designs and prepare the MVC handoff (final handoff needs [S01T02](#s01t02), [S01T03](#s01t03), [S01T04](#s01t04), [S01T05](#s01t05), [S01T06](#s01t06), [S01T07](#s01t07), [S01T08](#s01t08), [S01T09](#s01t09), [S01T10](#s01t10), [S01T11](#s01t11), [S01T12](#s01t12), [S01T13](#s01t13))
 
 ## Checks

@@ -69,7 +69,7 @@ Bhavan handles activity storage. Booking saves/cancellation need a backend owner
 
 Status: Approved
 
-@Tammzz approved these account choices for S03T04/S03T05. They are implemented on `feature/account-backend`, and [Spec 03](../../specs/phase-02/03-accounts-profiles.md#account-operations-and-sessions-s03t04s03t06) holds the details:
+@Tammzz approved these account choices for S03T04/S03T05. They are implemented in `main`, and [Spec 03](../../specs/phase-02/03-accounts-profiles.md#account-operations-and-sessions-s03t04s03t06) holds the details:
 
 - Email is the username. Identity requires unique emails, compares them ignoring case and enforces its unique username index. The server checks email format, so the extra username-character restriction is removed
 - The eight-hour limit counts from the original sign-in, even when Identity renews the cookie. Sliding expiration is off. Identity's security stamp is checked on every authenticated request. Logout changes the stamp before clearing the cookie, and a password change signs out rather than refreshing the login
@@ -77,7 +77,7 @@ Status: Approved
 
 ### Identity, profiles and existing samples
 
-Registration, password changes, sessions, seeding and profile reads/updates are implemented on `feature/account-backend` ([S03T04–S03T07](../../specs/phase-02/03-accounts-profiles.md#work)). GetBookings and Dashboard still use DemoStudent.Name. These proposals remain Open:
+Registration, password changes, sessions, seeding and profile reads/updates are implemented in `main` ([S03T04–S03T07](../../specs/phase-02/03-accounts-profiles.md#work)). GetBookings and Dashboard still use DemoStudent.Name. These proposals remain Open:
 
 - Reuse StudentRepository.FindStudentByEmail for invitations. It already uses Identity's email normaliser and finds the linked Student
 - Check deletion blockers, remove invitations, free Joined seats and delete Identity in one transaction using the same DbContext. Roll everything back on failure ([S03T09](../../specs/phase-02/03-accounts-profiles.md#s03t09))

@@ -46,7 +46,7 @@ The participant's separate key preserves multiple historical rows after Student 
 - [X] <a id="s02t03"></a> 🟢 **S02T03** — Apply migrations and seed sample data at startup (depends on [S02T02](#s02t02))
 - [X] <a id="s02t04"></a> 🟢 **S02T04** — Draft the Message and BookingParticipant models
 - [X] <a id="s02t05"></a> 🟢 **S02T05** — Implement domain relationships, keys and deletion behaviour (depends on [S02T04](#s02t04), [S03T01](03-accounts-profiles.md#s03t01))
-- [ ] <a id="s02t06"></a> 🟢 **S02T06** — Add the domain migration and map sample booking owners (depends on [S02T05](#s02t05), [S03T06](03-accounts-profiles.md#s03t06))
+- [ ] <a id="s02t06"></a> 🟠 **S02T06** — Add the domain migration and map sample booking owners (depends on [S02T05](#s02t05), [S03T06](03-accounts-profiles.md#s03t06) · decision [D18](../../docs/reviews/README.md#p02-d18))
 
 ## Checks
 
