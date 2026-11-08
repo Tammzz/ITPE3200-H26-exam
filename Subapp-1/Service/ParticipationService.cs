@@ -46,8 +46,8 @@ public class ParticipationService : IParticipationService
         var current = participants.Where(p => !expiredIds.Contains(p.BookingParticipantId)).ToList();
 
         var existing = current.FirstOrDefault(p => p.StudentId == student.StudentId);
-        if (existing?.Status == ParticipantStatus.Joined) return ResultsFromParticipation.AlreadyMember;
         if (existing?.Status == ParticipantStatus.Invited) return ResultsFromParticipation.AlreadyInvited;
+        if (existing != null) return ResultsFromParticipation.AlreadyMember; //Any other row is a membership. Former members get their own result once check-outs exist (S05T02).
 
         var seatsTaken = current.Count(p => ParticipationRules.HoldsSeat(p, booking, nowUtc));
         if (seatsTaken >= booking.Room.Capacity) return ResultsFromParticipation.Full;
@@ -74,7 +74,7 @@ public class ParticipationService : IParticipationService
 
         var invitation = await _participantDb.FindParticipation(bookingId, studentId);
         if (invitation == null) return ResultsFromParticipation.InvitationNotFound;
-        if (invitation.Status == ParticipantStatus.Joined) return ResultsFromParticipation.AlreadyMember; //A repeated Accept changes nothing.
+        if (invitation.Status != ParticipantStatus.Invited) return ResultsFromParticipation.AlreadyMember; //Only an invitation can be accepted. A repeated Accept changes nothing.
 
         if (!ParticipationRules.IsOpen(booking, nowUtc)) return ResultsFromParticipation.BookingClosed;
 
