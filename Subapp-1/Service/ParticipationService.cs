@@ -16,6 +16,14 @@ public class ParticipationService : IParticipationService
         _studentDb = studentDb;
     }
 
+    //A student's invitations that can still be answered, soonest first, for the My bookings tab and the Dashboard.
+    //Expired ones are only left out here: reading never removes anything.
+    public async Task<IEnumerable<BookingParticipant>> GetActiveInvitations(int studentId, DateTime nowUtc, string? search = null, DateTime? fromUtc = null, DateTime? toUtc = null)
+    {
+        var invitations = await _participantDb.GetInvitationsForStudent(studentId, search, fromUtc, toUtc);
+        return invitations.Where(p => !ParticipationRules.IsExpiredInvitation(p, p.Booking, nowUtc)).ToList();
+    }
+
     //The organiser invites a registered student by email (spec 05, D02). The invitation reserves a seat until it expires.
     //Everything runs in one transaction, so two invitations cannot both take the last seat.
     public async Task<ResultsFromParticipation> TryInviteStudent(int bookingId, int organiserStudentId, string email, DateTime nowUtc)

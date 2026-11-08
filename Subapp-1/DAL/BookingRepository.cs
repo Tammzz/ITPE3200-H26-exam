@@ -43,16 +43,7 @@ public class BookingRepository : IBookingRepository
                 ? bookings.Where(b => b.EndUtc > nowUtc) //A booking in progress still counts as upcoming.
                 : bookings.Where(b => b.EndUtc <= nowUtc);
 
-            if (!string.IsNullOrWhiteSpace(query.Search))
-            {
-                var pattern = "%" + EscapeLike(query.Search.Trim()) + "%"; //SQLite LIKE ignores case for A–Z only (not æ, ø, å).
-                bookings = bookings.Where(b => EF.Functions.Like(b.Title, pattern, "\\") || EF.Functions.Like(b.Room.Name, pattern, "\\"));
-            }
-
-            if (query.FromUtc is DateTime fromUtc && query.ToUtc is DateTime toUtc)
-            {
-                bookings = bookings.Where(b => b.StartUtc < toUtc && b.EndUtc > fromUtc); //Bookings that overlap the chosen range.
-            }
+            bookings = BookingListFilter.Apply(bookings, query.Search, query.FromUtc, query.ToUtc);
 
             return query.Tab == BookingTab.Upcoming
                 ? await bookings.OrderBy(b => b.StartUtc).ToListAsync()
@@ -135,8 +126,5 @@ public class BookingRepository : IBookingRepository
             throw;
         }
     }
-
-    private static string EscapeLike(string text) => //So a search for "50%" or "a_b" is matched literally.
-        text.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_");
 
 }
