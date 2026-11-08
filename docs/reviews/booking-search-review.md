@@ -10,6 +10,8 @@ Decision: [P02-D10](README.md#p02-d10)
 
 ## D10 · Description search
 
+Concerns: @Bhavan
+
 ### Current behaviour
 
 My bookings has one search field, labelled “Search bookings”. `BookingRepository.GetBookings` matches the text against the booking title or the room name, ignoring surrounding spaces. It uses SQLite `LIKE` with escaped wildcards, which ignores case for A–Z only (not æ, ø or å). The search combines with the Upcoming/Past tab and the date range. The search state lives in the address, so Back, refresh and bookmarks keep it.

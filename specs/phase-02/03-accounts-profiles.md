@@ -2,9 +2,9 @@
 
 Owners:
 
-* @Tara — contributed the Student/Identity storage foundation
-* @Tammzz — account operations/security, Student creation/validation, seeding, profile reads/updates and account/profile MVC
-* @Bhavan / @Tammzz — profile deletion. The individual backend owner remains unassigned
+* @Bhavan — [S03T09](#s03t09)
+* @Tammzz — [S03T02](#s03t02)–[S03T08](#s03t08), [S03T10](#s03t10), [S03T11](#s03t11)
+* @Tara — [S03T01](#s03t01)
 
 Status: In progress
 
@@ -54,15 +54,15 @@ Student creation uses registration's DbContext and transaction. S03T04 starts an
 
 ### Passwords and sessions
 
-| Control                  | Rule                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Passwords                | Identity handles hashing and verification. Accept 15–128 characters, including spaces and Unicode. Do not require particular character combinations or scheduled password changes. Reject entries in a local copy of [SecLists' Pwdb top-1,000,000 list](https://github.com/danielmiessler/SecLists/blob/master/Passwords/Common-Credentials/Pwdb_top-1000000.txt), filtered to its 15–128-character entries, during registration and password changes. Allow paste and autofill. |
-| Password changes         | Require current and new passwords, with an MVC form and failure/success states.                                                                                                                                                                                                                                                                                                                                                                                                   |
-| Account lockout          | Five failed logins trigger a five-minute lockout. Keep sign-in failures generic. Field-format errors can be specific.                                                                                                                                                                                                                                                                                                                                                             |
-| Submission limits        | Per IP: three login POSTs and three registration POSTs per minute, counted separately, including successful and invalid submissions. Reject excess requests with HTTP 429/retry feedback, without queuing. Shared IPs share the limits.                                                                                                                                                                                                                                           |
-| Session expiry           | Enforce an eight-hour maximum from sign-in on the server. No inactivity timeout or Remember me. An expiry dialog is optional.                                                                                                                                                                                                                                                                                                                                                     |
-| Cookies                  | HTTPS-only, HttpOnly and SameSite=Lax.                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| Signing out all sessions | Logout, password changes and account deletion sign the user out on every device. Check Identity's security stamp on protected requests to reject old sign-ins.                                                                                                                                                                                                                                                                                                                    |
+| Control                  | Rule                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Passwords                | Identity handles hashing and verification. Accept 15–128 characters, including spaces and Unicode. Do not require particular character combinations or scheduled password changes. Reject entries in a local copy of [SecLists&#39; Pwdb top-1,000,000 list](https://github.com/danielmiessler/SecLists/blob/master/Passwords/Common-Credentials/Pwdb_top-1000000.txt), filtered to its 15–128-character entries, during registration and password changes. Allow paste and autofill. |
+| Password changes         | Require current and new passwords, with an MVC form and failure/success states.                                                                                                                                                                                                                                                                                                                                                                                                       |
+| Account lockout          | Five failed logins trigger a five-minute lockout. Keep sign-in failures generic. Field-format errors can be specific.                                                                                                                                                                                                                                                                                                                                                                 |
+| Submission limits        | Per IP: three login POSTs and three registration POSTs per minute, counted separately, including successful and invalid submissions. Reject excess requests with HTTP 429/retry feedback, without queuing. Shared IPs share the limits.                                                                                                                                                                                                                                               |
+| Session expiry           | Enforce an eight-hour maximum from sign-in on the server. No inactivity timeout or Remember me. An expiry dialog is optional.                                                                                                                                                                                                                                                                                                                                                         |
+| Cookies                  | HTTPS-only, HttpOnly and SameSite=Lax.                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| Signing out all sessions | Logout, password changes and account deletion sign the user out on every device. Check Identity's security stamp on protected requests to reject old sign-ins.                                                                                                                                                                                                                                                                                                                        |
 
 The password list is checked offline and blocks only listed passwords. Keep its source URL and version beside the local copy. Check passwords exactly as entered. Do not trim spaces or change characters.
 
@@ -110,7 +110,7 @@ After sign-in, check that the selected room and times are still valid. Check ava
 
 ### Account and profile MVC (S03T08)
 
-S03T08 waits for [S02T06](02-data-foundation.md#s02t06)'s sample booking owners and [S04T06](04-booking-management.md#s04t06)'s booking queries for the signed-in student. Until then, Dashboard and My bookings can only show the demo student's bookings, so every signed-in student would see the same data.
+S03T08 waits for [S04T06](04-booking-management.md#s04t06)'s booking queries for the signed-in student. [S02T06](02-data-foundation.md#s02t06)'s sample booking owners are merged. Until then, Dashboard and My bookings can only show the demo student's bookings, so every signed-in student would see the same data.
 
 Agreed for when it resumes: the member header and menu leave out Join a room until [S05T08](05-participation-attendance.md#s05t08) builds that page. Record this as a design-to-code difference. The Dashboard greeting and registration success banner are decided then.
 
@@ -129,7 +129,7 @@ S03T07 implements loading and saving in `IStudentProfileService`/`StudentProfile
 
 ### Account deletion
 
-Block deletion while the student is checked in or organises a future or ongoing booking. Use [spec 05's check-out/ending actions](05-participation-attendance.md) and [spec 04's cancellation](04-booking-management.md) to resolve these before deletion.
+Block deletion while the student is checked in or organises a future or ongoing booking. Use [spec 05&#39;s check-out/ending actions](05-participation-attendance.md) and [spec 04&#39;s cancellation](04-booking-management.md) to resolve these before deletion.
 
 | Relationship                     | Outcome                                                                                                  |
 | -------------------------------- | -------------------------------------------------------------------------------------------------------- |
@@ -177,7 +177,7 @@ Seed demo profiles from the [account review](../../docs/reviews/authentication-r
 - [ ] Own-profile loading/editing, missing-profile handling and direct-request permissions work with two accounts
 - [ ] Account deletion enforces the attendance/organiser blockers, retains Deleted user history and frees future membership/invitation seats
 - [ ] Antiforgery and secret-free logging work; forms match the adopted responsive designs with keyboard/focus, announcements, measured contrast and 200% zoom
-- [ ] Independent owner review, testing and debugging; the profile-deletion backend owner still needs allocation
+- [ ] Independent owner review, testing and debugging
 
 ### S03T04–S03T07 checks
 
@@ -219,9 +219,9 @@ Separate account-link constraint tests were not run. Check the remaining account
 
 ## Open decisions
 
-| Decision and review                                                                               | Team response needed                                | Blocks                                                                                           |
-| ------------------------------------------------------------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| [D18 · Backend implementation details](../../docs/reviews/backend-contracts-review.md#d18) — Open | @Tammzz and @Bhavan; deletion backend owner pending | Deletion transaction details in S03T09. The approved identity/session choices are recorded above |
+| Decision and review                                                                               | Team response needed | Blocks                                                                                           |
+| ------------------------------------------------------------------------------------------------- | -------------------- | ------------------------------------------------------------------------------------------------ |
+| [D18 · Backend implementation details](../../docs/reviews/backend-contracts-review.md#d18) — Open | @Bhavan and @Tammzz  | Deletion transaction details in S03T09. The approved identity/session choices are recorded above |
 
 ## References
 

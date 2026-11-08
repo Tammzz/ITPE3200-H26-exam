@@ -10,6 +10,8 @@ Decision: [P02-D01](README.md#p02-d01)
 
 ## D01 · Email already registered
 
+Concerns: @Bhavan, @Tammzz
+
 Show that the email is already registered ([S03T04](../../specs/phase-02/03-accounts-profiles.md#s03t04)), with a Sign in link. Retain other entries and clear the password ([S03T08](../../specs/phase-02/03-accounts-profiles.md#s03t08)). The [accounts spec](../../specs/phase-02/03-accounts-profiles.md#accounts-and-registration) owns the exact message and registration behaviour.
 
 Registration reveals whether an account exists. Automatic sign-in already distinguishes successful and duplicate registrations. Identity handles credentials, with a separate Student profile. Security, destinations, profile operations and deletion are defined once in the accounts spec.

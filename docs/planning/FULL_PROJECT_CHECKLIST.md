@@ -21,7 +21,7 @@ Implementation progress stays in the source specs:
 - [Shared design](../../specs/phase-02/01-shared-design.md): remaining journeys, ERD and MVC handoff
 - [Data foundation](../../specs/phase-02/02-data-foundation.md): remaining seed-owner mapping
 - [Accounts and profiles](../../specs/phase-02/03-accounts-profiles.md): account operations, profile persistence/deletion and guest access
-- [Booking management](../../specs/phase-02/04-booking-management.md): saves, My bookings/Dashboard and before-start cancellation. Backend owner unassigned
+- [Booking management](../../specs/phase-02/04-booking-management.md): saves, My bookings/Dashboard and before-start cancellation
 - [Participation and attendance](../../specs/phase-02/05-participation-attendance.md): discovery, invitations, joining/re-entry, check-out, handover and ending/release
 - [Booking chat](../../specs/phase-02/06-booking-chat.md): message operations, validation and history access
 

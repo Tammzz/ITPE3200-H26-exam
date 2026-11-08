@@ -41,7 +41,7 @@ Integration: Merged to `main`
 Outstanding: Runtime checks. See [Checks](#checks).
 ```
 
-- **Owner / Owners:** name each person's part. Shared specs may use Owners with a contribution list.
+- **Owner / Owners:** list each person's task IDs, linked to the Work items, for example `@handle — SNNT01, SNNT02`. Use a range such as `SNNT01–SNNT04` for three or more consecutive tasks. Give each task one owner, so no task appears on two lines. Write `Unassigned` for a missing owner, such as `Unassigned — SNNT06`, and leave that line out when every task has an owner. Use Owners, one line per person, when several people own tasks.
 - **Status:** use `Planned`, `In progress` or `Implemented` for code, design and QA. Implemented means built. Checks and acceptance remain separate.
 - **Branches:** list the task's source branches, including branches already merged. Use the [branch naming convention](../docs/README.md#naming-new-branches) for new branches and record an actual rename here. A later documentation update on another branch does not change the source branch. If it is unknown, write `Not recorded`.
 - **Integration:** say `Merged to main`, `Partly merged to main` or `Not merged to main`, with `main` in backticks. For a partial merge, identify what remains on the source branch. Include PR numbers when known. Record phase acceptance in the shared phase plan.
@@ -90,8 +90,8 @@ Use the [overview](phase-02/README.md) for area status and handovers, the [phase
 | --------------------------------------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
 | [01](phase-02/01-shared-design.md)            | Shared design                | @Tammzz                                                                                                                                    |
 | [02](phase-02/02-data-foundation.md)          | Data foundation              | @Bhavan                                                                                                                                    |
-| [03](phase-02/03-accounts-profiles.md)        | Accounts and profiles        | @Tara: storage contribution. @Tammzz: accounts/registration/MVC. Other profile backend owners pending                                      |
-| [04](phase-02/04-booking-management.md)       | Booking management           | @Bhavan: service contribution. @Tammzz: MVC. Remaining backend owner unassigned                                                            |
+| [03](phase-02/03-accounts-profiles.md)        | Accounts and profiles        | @Tara: storage contribution. @Tammzz: accounts/registration/MVC. @Bhavan: profile deletion                                                 |
+| [04](phase-02/04-booking-management.md)       | Booking management           | @Bhavan: service, saves and list queries. @Tara: cancellation and checks. @Tammzz: MVC                                                          |
 | [05](phase-02/05-participation-attendance.md) | Participation and attendance | @Bhavan: discovery/joining/invitations and participant/attendance data access. @Tara: models/migration and attendance/ending. @Tammzz: MVC |
 | [06](phase-02/06-booking-chat.md)             | Booking chat                 | @Bhavan: backend. @Tammzz: MVC                                                                                                             |
 ## Phase 03: Subapp 2 · full app

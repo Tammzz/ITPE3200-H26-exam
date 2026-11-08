@@ -1,6 +1,6 @@
 # Spec NN: Spec name
 
-Owner: @handle — responsibility
+Owner: @handle — [SNNT01](#snnt01), [SNNT02](#snnt02)
 
 Status: Planned
 

@@ -2,8 +2,8 @@
 
 Owners:
 
-* @Bhavan — message data access, validation and chat operations
-* @Tammzz — MVC views, controllers and integration
+* @Bhavan — [S06T01](#s06t01), [S06T02](#s06t02), [S06T04](#s06t04)
+* @Tammzz — [S06T03](#s06t03)
 
 Status: Planned
 

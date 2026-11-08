@@ -10,6 +10,8 @@ Decision: [P02-D05](README.md#p02-d05), [P02-D12](README.md#p02-d12)
 
 ## D05 · Replacement titles
 
+Concerns: @Bhavan, @Tammzz
+
 Use the six replacement titles in the [sample-booking table](#sample-bookings) when mapping existing sample owners ([S02T06](../../specs/phase-02/02-data-foundation.md#s02t06)). New databases already use these titles.
 
 Use the same titles in booking creation/confirmation ([S01T06](../../specs/phase-02/01-shared-design.md#s01t06)), My bookings and invitation examples ([S01T08](../../specs/phase-02/01-shared-design.md#s01t08)).
@@ -17,6 +19,8 @@ Use the same titles in booking creation/confirmation ([S01T06](../../specs/phase
 <a id="d12"></a>
 
 ## D12 · Student profile rules
+
+Concerns: @Bhavan, @Tammzz, @Tara
 
 Student remains separate from IdentityUser ([S03T01](../../specs/phase-02/03-accounts-profiles.md#s03t01)). Registration creates the profile and account together ([S03T03](../../specs/phase-02/03-accounts-profiles.md#s03t03), [S03T04](../../specs/phase-02/03-accounts-profiles.md#s03t04)). Students view and edit their own profile ([S03T07](../../specs/phase-02/03-accounts-profiles.md#s03t07)).
 

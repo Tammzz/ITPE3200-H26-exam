@@ -2,9 +2,9 @@
 
 Owners:
 
-* @Bhavan — built the booking service and organiser-membership creation (part of S04T04)
-* Not assigned — backend changes for booking creation/editing, cancellation and loading data for My bookings and Dashboard
-* @Tammzz — booking pages, forms and controllers
+* @Bhavan — [S04T01](#s04t01)–[S04T04](#s04t04), [S04T06](#s04t06)
+* @Tammzz — [S04T07](#s04t07)
+* @Tara — [S04T05](#s04t05), [S04T08](#s04t08)
 
 Status: In progress
 
@@ -18,10 +18,11 @@ Outstanding: [S04T04–S04T08](#work) and the [open decisions](#open-decisions)
 
 Complete booking creation/editing, cancellation, My bookings and Dashboard for [Phase 02 MVC](../../docs/planning/phase-02.md#task-allocation). The basic app already saves bookings. Add the signed-in organiser, activity details and public/private visibility to these journeys.
 
-| Part    | Work                                                                                                                                                                | Owner        |
-| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| Backend | Save the organiser and activity fields with each booking, check room availability, cancel before start, and load bookings/invitations for My bookings and Dashboard | Not assigned |
-| MVC     | Reuse the basic-app layouts, process forms, convert campus times to UTC, check access and show results/errors                                                       | @Tammzz      |
+| Part    | Work                                                                                                                                           | Owner   |
+| ------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| Backend | Save the organiser and activity fields with each booking, check room availability, and load bookings/invitations for My bookings and Dashboard | @Bhavan |
+| Backend | Cancel before start and check the booking journeys                                                                                             | @Tara   |
+| MVC     | Reuse the basic-app layouts, process forms, convert campus times to UTC, check access and show results/errors                                  | @Tammzz |
 
 [Spec 01](01-shared-design.md) holds the designs and [spec 03](03-accounts-profiles.md) handles accounts. Activity fields, joining, invitations, attendance and ending belong to [spec 05](05-participation-attendance.md). Use its membership and ending rules when loading bookings or checking availability. Chat belongs to [spec 06](06-booking-chat.md).
 
@@ -51,7 +52,7 @@ Service inputs use UTC. End must be after start. Both times must be on :00 or :3
 
 ### Cancellation and failure feedback
 
-Only the organiser can use **Cancel booking**, and only before scheduled start, including after an early check-in ([D09](../../docs/reviews/booking-deletion-review.md#d09)). Delete the booking, its messages, participants and their attendance visits together. This frees the room while keeping Room and Student records. Remove it from everyone's My bookings and invitation lists. Reject cancellation at or after start, including requests from an old confirmation page. There is no separate Delete booking or personal-history removal action.
+Only the organiser can use **Cancel booking**, and only before scheduled start, including after an early check-in ([D09](../../docs/reviews/booking-deletion-review.md#d09)). Delete the booking, its messages, participants and their attendance records together. This frees the room while keeping Room and Student records. Remove it from everyone's My bookings and invitation lists. Reject cancellation at or after start, including requests from an old confirmation page. There is no separate Delete booking or personal-history removal action.
 
 Show whether a save or cancellation succeeded, failed validation, clashed with another booking, targeted a missing booking, was denied or failed to save. Keep non-sensitive form entries when the student can correct or retry them. D11 still needs wording for errors where the database change may have succeeded. Show success only after saving is confirmed.
 
@@ -72,7 +73,7 @@ Use typed view/input models, antiforgery protection and the responsive designs. 
 
 - [ ] Creating/editing saves valid entries for the selected room/time. Invalid entries, clashes and missing records show the correct error without losing usable form entries
 - [ ] Use the signed-in Student for access checks. Changing form IDs must not grant extra permissions
-- [ ] Cancellation before start removes only that booking, its messages, participants and attendance visits. Keep Room, Student and unrelated bookings. Reject at/after start or for another student, including from an old confirmation page
+- [ ] Cancellation before start removes only that booking, its messages, participants and attendance records. Keep Room, Student and unrelated bookings. Reject at/after start or for another student, including from an old confirmation page
 - [ ] Simultaneous saves/cancellations cannot double-book a room or save only part of a change. D11 errors do not claim success when the outcome is unknown
 - [ ] Dashboard, My bookings and timelines show current/past membership, organiser handover and actual ending. Empty results and loading failures look different
 - [ ] Pages show validation and success states at mobile/tablet/desktop widths, with keyboard access, visible focus, screen-reader announcements and 200% zoom
@@ -99,8 +100,8 @@ Remaining checks, using a separate test database:
 
 ## Open decisions
 
-| Decision and review                                                                               | Team response needed               | Blocks                                                                                                               |
-| ------------------------------------------------------------------------------------------------- | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| [D08 · Edits after others join](../../docs/reviews/README.md#p02-d08) — Needs proposal            | Backend owner, @Tammzz and @Bhavan | Which booking fields may change after others join, and what happens to those members in S04T04                       |
-| [D11 · Uncertain save feedback](../../docs/reviews/README.md#p02-d11) — Needs proposal            | @Tammzz and backend owner          | What to show when an error occurs but the booking may have saved in S04T07                                           |
-| [D18 · Backend implementation details](../../docs/reviews/backend-contracts-review.md#d18) — Open | Backend owner, @Tammzz and @Bhavan | Organiser membership/initial-invitation saves, cancellation transactions and identity-based queries in S04T04–S04T06 |
+| Decision and review                                                                               | Team response needed       | Blocks                                                                                                               |
+| ------------------------------------------------------------------------------------------------- | -------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| [D08 · Edits after others join](../../docs/reviews/README.md#p02-d08) — Needs proposal            | @Bhavan and @Tammzz        | Which booking fields may change after others join, and what happens to those members in S04T04                       |
+| [D11 · Uncertain save feedback](../../docs/reviews/README.md#p02-d11) — Needs proposal            | @Tammzz and @Tara          | What to show when an error occurs but the booking may have saved in S04T07                                           |
+| [D18 · Backend implementation details](../../docs/reviews/backend-contracts-review.md#d18) — Open | @Bhavan, @Tammzz and @Tara | Organiser membership/initial-invitation saves, cancellation transactions and identity-based queries in S04T04–S04T06 |

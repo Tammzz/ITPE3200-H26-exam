@@ -10,6 +10,8 @@ Decision: [P02-D04](README.md#p02-d04)
 
 ## D04 · Activity search and courses
 
+Concerns: @Bhavan, @Tammzz
+
 Programme/course describes the activity rather than the organiser ([S05T01](../../specs/phase-02/05-participation-attendance.md#s05t01)). Use them when labelling a booking ([S01T06](../../specs/phase-02/01-shared-design.md#s01t06)) and filtering activities ([S01T07](../../specs/phase-02/01-shared-design.md#s01t07), [S05T08](../../specs/phase-02/05-participation-attendance.md#s05t08)). The [participation contract](../../specs/phase-02/05-participation-attendance.md#activity-data-and-discovery) owns filters, preview fields and access rules.
 
 ### Course options

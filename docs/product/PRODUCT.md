@@ -26,7 +26,7 @@ These features are planned. Legacy Figma screens remain proposals until approved
 
 Invitations reserve seats; acceptance keeps the seat and grants member access. Decline or expiry frees it. All Joined members can see pending invitees' names and invitation status in a separate Members section. Joining uses free seats first come, first served. The [participation contract](../../specs/phase-02/05-participation-attendance.md#participant-operations) defines expiry, conflicts and repeated requests. [D06](../reviews/attendance-review.md#d06) defines check-out, freed seats, former-member re-entry and automatic organiser handover. Checked-out members retain booking details and read-only chat. A check-out leaving fewer than two attendees ends the booking immediately, including during the first 15 minutes.
 
-Only the organiser can use Cancel booking, and only before it starts. Cancellation deletes the booking, chat, participants and attendance visits for everyone and frees the slot ([D09](../reviews/booking-deletion-review.md#d09)). Ending a started booking keeps its history.
+Only the organiser can use Cancel booking, and only before it starts. Cancellation deletes the booking, chat, participants and attendance records for everyone and frees the slot ([D09](../reviews/booking-deletion-review.md#d09)). Ending a started booking keeps its history.
 
 ## Access and MVP identity limitation
 

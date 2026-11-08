@@ -1,6 +1,6 @@
 # Spec 01: Shared design
 
-Owner: @Tammzz
+Owner: @Tammzz — [S01T01](#s01t01)–[S01T14](#s01t14)
 
 Status: In progress
 
@@ -210,4 +210,4 @@ Decision IDs and proposals are listed in the [review guide](../../docs/reviews/R
 | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Booking/invitations        | [D08 · Organiser edits after joining](../../docs/reviews/README.md#p02-d08) still needs a proposal.                                                                                                                                                                  |
 | Chat                       | [D14 · Message validation](../../docs/reviews/README.md#p02-d14) needs a proposal for blank content and the length limit.                                                                                                                                            |
-| ERD and data-driven states | Use [Spec 05's membership fields](05-participation-attendance.md#membership-storage). [D18 · Backend implementation details](../../docs/reviews/backend-contracts-review.md#d18) still proposes legacy backfill, activity fields and the automatic check-out marker. |
+| ERD and data-driven states | Use [Spec 05's membership fields](05-participation-attendance.md#membership-storage). [D18 · Backend implementation details](../../docs/reviews/backend-contracts-review.md#d18) still proposes activity fields and the automatic check-out marker. |

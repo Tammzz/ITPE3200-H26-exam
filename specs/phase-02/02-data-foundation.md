@@ -1,14 +1,14 @@
 # Spec 02: Data foundation
 
-Owner: @Bhavan — shared schema, migrations and sample-owner mapping
+Owner: @Bhavan — [S02T01](#s02t01)–[S02T06](#s02t06)
 
-Status: In progress
+Status: Implemented
 
-Branches: `switch-to-migrations` and `participants-students-message` are merged. `feature/sample-owner-mapping` holds the sample-owner mapping (pull request pending)
+Branches: `switch-to-migrations` and `participants-students-message` are merged. `feature/sample-owner-mapping` supplied the sample-owner mapping and is merged
 
-Integration: Migrations merged through PR #7 (`01015cd`). Message/participant mapping through PR #9 (`26f5f60`)
+Integration: Migrations merged through PR #7 (`01015cd`). Message/participant mapping through PR #9 (`26f5f60`). Sample-owner mapping through PR #13 (`82b1d0c`)
 
-Outstanding: Merge the sample-owner mapping. The copied names are cleared later, with the signed-in booking pages
+Outstanding: Relationship rechecks and the independent review. See [Checks](#checks). The copied names are cleared later, with the signed-in booking pages
 
 ## Scope
 
@@ -37,7 +37,7 @@ S02T06 applies owners and titles from the [sample-booking table](../../docs/revi
 
 The participant's separate key preserves multiple historical rows after Student links are cleared. SQLite permits multiple nulls under the unique index. Invited/Joined are the current status values. Declined was removed. Participant DbSets/navigations and `AddMessagesAndParticipants` are active. Current mappings do not implement the feature operations.
 
-[S05T02](05-participation-attendance.md#s05t02) will add the [membership fields](05-participation-attendance.md#membership-storage) and move attendance times into one BookingAttendance row per visit under the [attendance storage contract](05-participation-attendance.md#attendance-storage). The table above describes the current stored schema. The attendance migration is not implemented. S06T01 supplies message validation after D14.
+[S05T02](05-participation-attendance.md#s05t02) will add the [membership fields](05-participation-attendance.md#membership-storage) and move attendance times into one BookingAttendance record per check-in under the [attendance storage contract](05-participation-attendance.md#attendance-storage). The table above describes the current stored schema. The attendance migration is not implemented. S06T01 supplies message validation after D14.
 
 ## Work
 

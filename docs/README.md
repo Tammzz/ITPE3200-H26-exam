@@ -132,9 +132,9 @@ git branch -r
 | `feature/auth-design`             | Earlier working branch for auth-design documentation.                                                                       | Retired from the plan. Documentation continues on `docs/phase-02-planning`.                                                               |
 | `feature/student-profile-backend` | Student/Identity storage foundation under spec 03, contributed by @Tara.                                                    | Included in shared `main` at `4e5db12`. Build and manual fresh/upgrade database checks pass. Remaining profile work continues separately. |
 | `feature/account-backend`         | Account operations, sessions, demo seeding, profile reads/updates and Student creation (spec 03), owned by @Tammzz.         | S03T03 merged through PR #12 at `0ea6c78`. S03T04–S03T07 included in `main` at `1771d8e`. Service checks pass.                            |
-| `feature/auth-mvc`                | Approved auth views/controllers under spec 03, owned by @Tammzz.                                                            | Planned. Not created. Auth wireframes approved. Paused until signed-in booking data exists (S02T06, S04T06).                              |
+| `feature/auth-mvc`                | Approved auth views/controllers under spec 03, owned by @Tammzz.                                                            | Planned. Not created. Auth wireframes approved. Paused until per-student booking queries exist (S04T06).                                  |
 | `feature/participant-data-access` | Participant data access, Student email lookup, invitation operations and the organiser's participant row, owned by @Bhavan. | Merged to `main` through PR #11 at `4bfbb77`. Attendance and remaining feature work continue under the specs.                             |
-| `feature/sample-owner-mapping`    | Links the sample bookings to their demo owners (spec 02), owned by @Bhavan.                                                 | Pull request pending.                                                                                                                     |
+| `feature/sample-owner-mapping`    | Links the sample bookings to their demo owners (spec 02), owned by @Bhavan.                                                 | Merged to `main` through PR #13 at `82b1d0c`.                                                                                             |
 
 #### Fixes (`fix/`)
 
@@ -144,10 +144,10 @@ git branch -r
 
 #### Documentation (`docs/`)
 
-| Branch                   | Purpose                                                                           | State                                                                                                    |
-| ------------------------ | --------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `docs/phase-02-planning` | Phase 02 specs, backend proposals, decisions, task references and Figma evidence. | Included in shared `main` at `20c8ad3`. Updated from `main` at `1771d8e` for spec 03 status. Not merged. |
-| `docs/booking-deletion`  | Booking-deletion and early-ending review from Bhavan.                             | Merged to `main` through PR #10 at `0a7c1f2`. Its rules are recorded in the current reviews and specs.   |
+| Branch                   | Purpose                                                                           | State                                                                                                  |
+| ------------------------ | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `docs/phase-02-planning` | Phase 02 specs, backend proposals, decisions, task references and Figma evidence. | Included in shared `main` at `8bc5e7d`. Status corrections in progress.                                |
+| `docs/booking-deletion`  | Booking-deletion and early-ending review from Bhavan.                             | Merged to `main` through PR #10 at `0a7c1f2`. Its rules are recorded in the current reviews and specs. |
 
 #### Housekeeping (`chore/`)
 
@@ -159,6 +159,6 @@ git branch -r
 
 These branches predate the naming convention. Keep their names while the work is active unless a rename is agreed with the owner.
 
-| Branch                          | Purpose                                                                 | State                                                                                                          |
-| ------------------------------- | ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `participants-students-message` | Message/participant mapping, migration and new sample titles (spec 02). | Merged to `main` through PR #9 at `26f5f60`. Sample-owner mapping continues on `feature/sample-owner-mapping`. |
+| Branch                          | Purpose                                                                 | State                                                                                                                  |
+| ------------------------------- | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `participants-students-message` | Message/participant mapping, migration and new sample titles (spec 02). | Merged to `main` through PR #9 at `26f5f60`. Sample-owner mapping followed on `feature/sample-owner-mapping` (PR #13). |
