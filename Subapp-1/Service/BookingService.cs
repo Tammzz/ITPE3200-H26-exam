@@ -51,9 +51,10 @@ public class BookingService : IBookingService
         {
             await _participantDb.AddParticipation(new BookingParticipant
             {
-                BookingId = booking.BookingId,
-                StudentId = organiserId,
-                Status = ParticipantStatus.Joined
+                BookingId = booking.BookingId, // BookingId of the booking, linking to the Booking entity.
+                StudentId = organiserId, // StudentId of the organiser, linking to the Student entity.
+                Status = ParticipantStatus.Joined, // The organiser is automatically considered to have joined the booking.
+                JoinedUtc = DateTime.UtcNow // The time the organiser joined the booking, set to the current UTC time.
             });
         }
         await transaction.CommitAsync(); // the staged data is actually applied to the db
@@ -82,4 +83,3 @@ public class BookingService : IBookingService
         return ResultsFromBooking.Success;
     }
 }
-

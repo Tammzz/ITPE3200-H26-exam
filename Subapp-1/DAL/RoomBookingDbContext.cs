@@ -7,12 +7,14 @@ namespace RoomBooking.DAL;
 
 // Database context for the RoomBooking application. Inherits from IdentityDbContext<IdentityUser› for user management.
 public class RoomBookingDbContext(
-    DbContextOptions<RoomBookingDbContext> options) : IdentityDbContext<IdentityUser>(options) {
+    DbContextOptions<RoomBookingDbContext> options) : IdentityDbContext<IdentityUser>(options)
+{
     // CRUD operations for Bookings, Rooms, Students, participants and messages are provided through DbSet properties.
     public DbSet<Booking> Bookings => Set<Booking>();
     public DbSet<Room> Rooms => Set<Room>();
     public DbSet<Student> Students => Set<Student>();
     public DbSet<BookingParticipant> BookingParticipants => Set<BookingParticipant>(); //The Student–Booking many-to-many.
+    public DbSet<BookingAttendance> BookingAttendances => Set<BookingAttendance>(); // BookingParticipant–BookingAttendance (one-to-many).
     public DbSet<Message> Messages => Set<Message>(); //Booking chat.
 
     // Configures the model relationships, keys and deletion rules.
@@ -22,7 +24,7 @@ public class RoomBookingDbContext(
 
         modelBuilder.Entity<Student>(entity =>
         {
-            entity.HasKey(student => student.StudentId); // Primary key for the Student entity.
+            entity.HasKey(student => student.StudentId); // PK for the Student entity.
             entity.Property(student => student.UserId).IsRequired(); // UserId is required for each Student entity.
             entity.HasIndex(student => student.UserId).IsUnique(); // Ensures that each UserId is unique across Student entities.
 
@@ -59,6 +61,21 @@ public class RoomBookingDbContext(
                 .WithMany(student => student.Participations)
                 .HasForeignKey(participant => participant.StudentId)
                 .OnDelete(DeleteBehavior.SetNull); // Keep membership/attendance history, clear the student.
+        });
+
+        modelBuilder.Entity<BookingAttendance>(entity =>
+        {
+            entity.HasKey(a => a.BookingAttendanceId);  // PK for the BookingAttendance entity.
+
+            entity.HasOne(a => a.BookingParticipant) // Each attendance record belongs to a booking participant.
+                .WithMany(p => p.Attendances) // One-to-many relationship: a booking participant can have multiple attendance records.
+                .HasForeignKey(a => a.BookingParticipantId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // Only one attendance record can exist for a booking participant at a time, and it must be the one that is currently active (i.e., not checked out).
+            entity.HasIndex(a => a.BookingParticipantId)
+                .IsUnique()
+                .HasFilter("\"CheckedOutUtc\" IS NULL");  // When `CheckedOutUtc` is null, it means the student has not checked out yet.
         });
 
         modelBuilder.Entity<Message>(entity =>

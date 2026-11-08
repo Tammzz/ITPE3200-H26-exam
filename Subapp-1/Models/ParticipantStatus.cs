@@ -3,7 +3,7 @@ namespace RoomBooking.Models;
 public enum ParticipantStatus
 {
 
-    Invited, //Invited to the booking 
-    Joined, //If succesfully joined booking 
-
+    Invited = 0, // The student has been invited to the booking but has not yet joined.
+    Joined = 1, // The student has joined the booking, but has not yet checked in or checked out.
+    CheckedOut = 2, // The student has checked out of the booking.
 }
