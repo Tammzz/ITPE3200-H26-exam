@@ -12,7 +12,7 @@ Decision: [P02-D18](README.md#p02-d18)
 
 Concerns: @Bhavan, @Tammzz, @Tara
 
-These proposals explain the remaining backend work behind the feature rules. Membership storage, the remaining membership details, accounts/sessions and sample booking owners are Approved. Other new proposals are Open; existing implementation is noted below.
+These proposals explain the remaining backend work behind the feature rules. Membership storage, the remaining membership details, accounts/sessions, sample booking owners and per-student booking lists are Approved. Other new proposals are Open; existing implementation is noted below.
 
 The original audit inspected `e06d05e` and participant data access at `3a062a5`. PR #11 (`fb46de7`) is now merged to `main` at `4bfbb77`. It adds Student email lookup, invitation operations and organiser-membership creation. Its build and 25 service/database checks passed; [Spec 05](../../specs/phase-02/05-participation-attendance.md#checks) records the results.
 
@@ -96,13 +96,12 @@ Concerns: @Tammzz
 
 Concerns: @Bhavan, @Tammzz
 
-Registration, password changes, sessions, seeding and profile reads/updates are implemented in `main` ([S03T04–S03T07](../../specs/phase-02/03-accounts-profiles.md#work)). GetBookings and Dashboard still use DemoStudent.Name. These proposals remain Open:
+Registration, password changes, sessions, seeding and profile reads/updates are implemented in `main` ([S03T04–S03T07](../../specs/phase-02/03-accounts-profiles.md#work)). These proposals remain Open:
 
 - Reuse StudentRepository.FindStudentByEmail for invitations. It already uses Identity's email normaliser and finds the linked Student
 - Check deletion blockers, remove invitations, free Joined seats and delete Identity in one transaction using the same DbContext. Roll everything back on failure ([S03T09](../../specs/phase-02/03-accounts-profiles.md#s03t09))
-- Use the signed-in StudentId in BookingListQuery. Load memberships/history separately from invitations, using actual ending times. Use OrganiserStudent for ownership/display. For student bookings, stop copying names into Booking.Name and clear known old copies during owner mapping, so deleting a profile cannot expose its old name ([S04T06](../../specs/phase-02/04-booking-management.md#s04t06))
 
-Tammzz handles accounts, security, seeding and profile reads/updates. Bhavan handles profile deletion ([S03T09](../../specs/phase-02/03-accounts-profiles.md#s03t09)). Bhavan handles the booking queries ([S04T06](../../specs/phase-02/04-booking-management.md#s04t06)). References: [Identity settings](https://learn.microsoft.com/en-us/aspnet/core/security/authentication/identity-configuration?view=aspnetcore-10.0), [cookie validation](https://learn.microsoft.com/en-us/aspnet/core/security/authentication/cookie?view=aspnetcore-10.0), [rate limiting](https://learn.microsoft.com/en-us/aspnet/core/performance/rate-limit?view=aspnetcore-10.0).
+Tammzz handles accounts, security, seeding and profile reads/updates. Bhavan handles profile deletion ([S03T09](../../specs/phase-02/03-accounts-profiles.md#s03t09)). References: [Identity settings](https://learn.microsoft.com/en-us/aspnet/core/security/authentication/identity-configuration?view=aspnetcore-10.0), [cookie validation](https://learn.microsoft.com/en-us/aspnet/core/security/authentication/cookie?view=aspnetcore-10.0), [rate limiting](https://learn.microsoft.com/en-us/aspnet/core/performance/rate-limit?view=aspnetcore-10.0).
 
 ### Sample booking owners
 
@@ -111,6 +110,14 @@ Status: Approved
 Concerns: @Bhavan
 
 Link each sample to its owner in the [sample-booking table](student-profile-review.md#sample-bookings), finding the Student through the owner's [demo account email](authentication-review.md#student-profiles), and add the organiser's membership ([mapping the sample owners](../../specs/phase-02/02-data-foundation.md#s02t06)). A sample is recognised only when its BookingId, room, old or new title and old copied name all match, it is a student booking and it has no organiser. Leave anything else alone. Keep the copied names until the booking pages use the signed-in student. Keep unknown join times empty and do not invent sample attendance. Implemented in `main` through PR #13 (`82b1d0c`).
+
+### Per-student booking lists
+
+Status: Approved
+
+Concerns: @Bhavan, @Tammzz
+
+Load My bookings and Dashboard by the signed-in StudentId, through the student's participant rows ([loading the lists](../../specs/phase-02/04-booking-management.md#s04t06)). Any row except a pending invitation counts, so checked-out bookings stay in history. Load invitations separately and leave out expired ones. Use EndUtc until early endings are stored, then the actual ending time. Use OrganiserStudent for ownership and display, and stop copying names into Booking.Name when the [booking pages use the signed-in student](../../specs/phase-02/03-accounts-profiles.md#s03t10). Clear known old copies at the same time, so deleting a profile cannot expose its old name.
 
 ### Operation results and chat
 

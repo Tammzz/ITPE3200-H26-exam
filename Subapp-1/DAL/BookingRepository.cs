@@ -31,28 +31,22 @@ public class BookingRepository : IBookingRepository
         }
     }
 
-    public async Task<IEnumerable<Booking>> GetBookings(BookingListQuery query) //My bookings: one organiser, one tab, optional search and date range.
+    public async Task<IEnumerable<Booking>> GetBookings(BookingListQuery query) //My bookings: one student, one tab, optional search and date range.
     {
         try
         {
-            var organiser = query.Organiser;
+            var studentId = query.StudentId;
             var nowUtc = query.NowUtc;
-            var bookings = _db.Bookings.AsNoTracking().Include(b => b.Room).Where(b => b.Name == organiser && b.Type == BookingType.StudentBooking); //Campus blocks never appear in My bookings.
+            //Bookings the student is or was a member of: any row except a pending invitation, which has its own list.
+            //Campus blocks never appear in My bookings. Upcoming and Past use EarlyEndedUtc ?? EndUtc once early endings are stored (S05T07).
+            var bookings = _db.Bookings.AsNoTracking().Include(b => b.Room)
+                .Where(b => b.Type == BookingType.StudentBooking && b.BookingParticipants.Any(p => p.StudentId == studentId && p.Status != ParticipantStatus.Invited));
 
             bookings = query.Tab == BookingTab.Upcoming
                 ? bookings.Where(b => b.EndUtc > nowUtc) //A booking in progress still counts as upcoming.
                 : bookings.Where(b => b.EndUtc <= nowUtc);
 
-            if (!string.IsNullOrWhiteSpace(query.Search))
-            {
-                var pattern = "%" + EscapeLike(query.Search.Trim()) + "%"; //SQLite LIKE ignores case for A–Z only (not æ, ø, å).
-                bookings = bookings.Where(b => EF.Functions.Like(b.Title, pattern, "\\") || EF.Functions.Like(b.Room.Name, pattern, "\\"));
-            }
-
-            if (query.FromUtc is DateTime fromUtc && query.ToUtc is DateTime toUtc)
-            {
-                bookings = bookings.Where(b => b.StartUtc < toUtc && b.EndUtc > fromUtc); //Bookings that overlap the chosen range.
-            }
+            bookings = BookingListFilter.Apply(bookings, query.Search, query.FromUtc, query.ToUtc);
 
             return query.Tab == BookingTab.Upcoming
                 ? await bookings.OrderBy(b => b.StartUtc).ToListAsync()
@@ -135,8 +129,5 @@ public class BookingRepository : IBookingRepository
             throw;
         }
     }
-
-    private static string EscapeLike(string text) => //So a search for "50%" or "a_b" is matched literally.
-        text.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_");
 
 }

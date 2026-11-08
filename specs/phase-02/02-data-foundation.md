@@ -4,7 +4,7 @@ Owner: @Bhavan — [S02T01](#s02t01)–[S02T06](#s02t06)
 
 Status: Implemented
 
-Branches: `switch-to-migrations` and `participants-students-message` are merged. `feature/sample-owner-mapping` supplied the sample-owner mapping and is merged
+Branches: `switch-to-migrations`, `participants-students-message` and `feature/sample-owner-mapping` are merged
 
 Integration: Migrations merged through PR #7 (`01015cd`). Message/participant mapping through PR #9 (`26f5f60`). Sample-owner mapping through PR #13 (`82b1d0c`)
 

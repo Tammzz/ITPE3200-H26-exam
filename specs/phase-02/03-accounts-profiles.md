@@ -12,7 +12,7 @@ Branches: `feature/student-profile-backend` and `feature/account-backend` (S03T0
 
 Integration: Storage foundation merged at `4e5db12`. S03T03 merged to `main` through PR #12 at `0ea6c78`. S03T04–S03T07 are included in `main` at `1771d8e`. Account/profile MVC remains unimplemented
 
-Outstanding: Account/profile MVC (paused until signed-in booking data exists), feature permissions, profile deletion and the HTTP-level checks. See [Checks](#checks)
+Outstanding: Account/profile MVC, feature permissions, profile deletion and the HTTP-level checks. See [Checks](#checks)
 
 ## Scope
 
@@ -110,7 +110,7 @@ After sign-in, check that the selected room and times are still valid. Check ava
 
 ### Account and profile MVC (S03T08)
 
-S03T08 waits for [S04T06](04-booking-management.md#s04t06)'s booking queries for the signed-in student. [S02T06](02-data-foundation.md#s02t06)'s sample booking owners are merged. Until then, Dashboard and My bookings can only show the demo student's bookings, so every signed-in student would see the same data.
+S03T08 needed [S02T06](02-data-foundation.md#s02t06)'s sample booking owners and [S04T06](04-booking-management.md#s04t06)'s booking queries for the signed-in student. Both are merged, so Dashboard and My bookings can show each signed-in student's own bookings.
 
 Agreed for when it resumes: the member header and menu leave out Join a room until [S05T08](05-participation-attendance.md#s05t08) builds that page. Record this as a design-to-code difference. The Dashboard greeting and registration success banner are decided then.
 
@@ -161,9 +161,9 @@ Seed demo profiles from the [account review](../../docs/reviews/authentication-r
 - [X] <a id="s03t05"></a> 🟢 **S03T05** — Implement session management and account security (depends on [S03T02](#s03t02), [S03T01](03-accounts-profiles.md#s03t01))
 - [X] <a id="s03t06"></a> 🟢 **S03T06** — Seed demo accounts and Student profiles (depends on [S03T04](#s03t04))
 - [X] <a id="s03t07"></a> 🟢 **S03T07** — Implement profile reads and updates (depends on [S03T03](#s03t03))
-- [ ] <a id="s03t08"></a> 🟠 **S03T08** — Build account and profile views/controllers (depends on [S01T02](01-shared-design.md#s01t02), [S01T03](01-shared-design.md#s01t03), [S01T04](01-shared-design.md#s01t04), [S02T06](02-data-foundation.md#s02t06), [S04T06](04-booking-management.md#s04t06))
+- [ ] <a id="s03t08"></a> 🟢 **S03T08** — Build account and profile views/controllers (depends on [S01T02](01-shared-design.md#s01t02), [S01T03](01-shared-design.md#s01t03), [S01T04](01-shared-design.md#s01t04), [S02T06](02-data-foundation.md#s02t06), [S04T06](04-booking-management.md#s04t06))
 - [ ] <a id="s03t09"></a> 🟠 **S03T09** — Implement profile deletion while preserving shared history (depends on [S02T05](02-data-foundation.md#s02t05), [S03T05](03-accounts-profiles.md#s03t05), [S05T03](05-participation-attendance.md#s05t03), [S05T02](05-participation-attendance.md#s05t02) · decision [D18](../../docs/reviews/README.md#p02-d18))
-- [ ] <a id="s03t10"></a> 🟠 **S03T10** — Connect identity and permissions to feature controllers (depends on [S03T04](#s03t04), [S03T05](#s03t05), [S04T06](04-booking-management.md#s04t06))
+- [ ] <a id="s03t10"></a> 🟢 **S03T10** — Connect identity and permissions to feature controllers (depends on [S03T04](#s03t04), [S03T05](#s03t05), [S04T06](04-booking-management.md#s04t06))
 - [ ] <a id="s03t11"></a> 🟠 **S03T11** — Verify accounts and profiles and prepare the handoff (depends on [S03T04](#s03t04), [S03T05](#s03t05), [S03T06](#s03t06), [S03T08](#s03t08))
 
 ## Checks

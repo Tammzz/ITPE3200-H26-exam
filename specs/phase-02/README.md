@@ -14,20 +14,20 @@ The checkboxes record when a task is completed.
 
 Update dots when dependencies, decisions or task dispositions change.
 
-**Task progress:** 21/54 completed
+**Task progress:** 22/54 completed
 
-**Available tasks:** 5
+**Available tasks:** 7
 
 Available tasks are unchecked tasks marked 🟢. Update both counts after completing a session or task, or after adding a spec or spec task.
 
-| Spec                                                               | Status      | Current boundary                                                                                                                      |
-| ------------------------------------------------------------------ | ----------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| [01: Shared design](01-shared-design.md)                           | In progress | Auth/profile/guest journeys adopted; remaining journeys, ERD and handoff pending                                                      |
-| [02: Data foundation](02-data-foundation.md)                       | Implemented | Migrations, model links and sample-owner mapping merged                                                                               |
-| [03: Accounts and profiles](03-accounts-profiles.md)               | In progress | Account backend (S03T01–S03T07) merged. MVC paused until per-student booking queries exist (S04T06). Permissions and deletion pending |
-| [04: Booking management](04-booking-management.md)                 | In progress | Service and organiser-membership creation merged; full-app saves, cancellation, queries and MVC pending                               |
-| [05: Participation and attendance](05-participation-attendance.md) | In progress | Participant data access, Student lookup and invitations merged; attendance, discovery/joining and MVC pending                         |
-| [06: Booking chat](06-booking-chat.md)                             | Planned     | Message operations, validation and member/history access                                                                              |
+| Spec                                                               | Status      | Current boundary                                                                                                           |
+| ------------------------------------------------------------------ | ----------- | -------------------------------------------------------------------------------------------------------------------------- |
+| [01: Shared design](01-shared-design.md)                           | In progress | Auth/profile/guest journeys adopted; remaining journeys, ERD and handoff pending                                           |
+| [02: Data foundation](02-data-foundation.md)                       | Implemented | Migrations, model links and sample-owner mapping merged                                                                    |
+| [03: Accounts and profiles](03-accounts-profiles.md)               | In progress | Account backend (S03T01–S03T07) merged. MVC ready to start. Permissions and deletion pending                               |
+| [04: Booking management](04-booking-management.md)                 | In progress | Service, organiser-membership creation and My bookings/Dashboard data merged; full-app saves, cancellation and MVC pending |
+| [05: Participation and attendance](05-participation-attendance.md) | In progress | Participant data access, Student lookup and invitations merged; attendance, discovery/joining and MVC pending              |
+| [06: Booking chat](06-booking-chat.md)                             | Planned     | Message operations, validation and member/history access                                                                   |
 
 ## Connections between specs
 
@@ -37,7 +37,7 @@ Work lists keep task-level prerequisites. These are the cross-area handovers; co
 | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Schema and accounts               | [S02T03](02-data-foundation.md#s02t03)'s migration startup precedes [S03T01](03-accounts-profiles.md#s03t01)'s Student/Identity foundation. Both are implemented                                                                                                                                                                                                                                                                                              |
 | Demo accounts and booking owners  | [S03T06](03-accounts-profiles.md#s03t06) seeds accounts/profiles before [S02T06](02-data-foundation.md#s02t06) maps existing sample owners/titles. Both steps run when rooms already exist                                                                                                                                                                                                                                                                    |
-| Participation storage             | [S02T05](02-data-foundation.md#s02t05) supplies existing relationships. [S05T02](05-participation-attendance.md#s05t02) adds CheckedOut/JoinedUtc and moves existing check-in times into BookingAttendance records. [S05T03](05-participation-attendance.md#s05t03) provides participant and attendance data access, saving their changes together                                                                                                                                 |
+| Participation storage             | [S02T05](02-data-foundation.md#s02t05) supplies existing relationships. [S05T02](05-participation-attendance.md#s05t02) adds CheckedOut/JoinedUtc and moves existing check-in times into BookingAttendance records. [S05T03](05-participation-attendance.md#s05t03) provides participant and attendance data access, saving their changes together                                                                                                            |
 | Identity and feature MVC          | Account operations [S03T04](03-accounts-profiles.md#s03t04)/[S03T05](03-accounts-profiles.md#s03t05) supply sign-in/sessions. [S03T10](03-accounts-profiles.md#s03t10) connects feature permissions; each feature enforces its own actions. The account pages ([S03T08](03-accounts-profiles.md#s03t08)) use [S02T06](02-data-foundation.md#s02t06)'s merged sample owners and wait for [S04T06](04-booking-management.md#s04t06) per-student booking queries |
 | Attendance and booking/chat state | [S05T06](05-participation-attendance.md#s05t06)/[S05T07](05-participation-attendance.md#s05t07) supply checkout, current organiser and ending to booking queries, re-entry, account deletion and chat                                                                                                                                                                                                                                                         |
 | Designs and implementation        | Spec 01 supplies approved journeys. Feature MVC tasks can progress against backend contracts; final checks need both. Model contracts can feed the ERD before code is complete                                                                                                                                                                                                                                                                                |
