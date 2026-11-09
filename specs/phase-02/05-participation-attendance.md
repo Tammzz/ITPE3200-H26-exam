@@ -78,14 +78,17 @@ Keep the unique BookingId/StudentId relationship on `BookingParticipant`. Store 
 | BookingParticipantId | Required link to the participation record           |
 | CheckedInUtc         | Arrival time in server UTC                          |
 | CheckedOutUtc        | Departure time in server UTC, null while checked in |
+| CheckedOutAutomatically | True when booking ends, false for manual check-out, null while open |
 
 Each check-in creates a attendance record. Check-out closes only the open attendance record. Rejoining restores membership on the same participant row; the next check-in starts another attendance record. Keep earlier attendance records unchanged. Repeated check-in requests while already checked in must leave one open attendance record, not add another.
 
 Count different students who are currently checked in, not the number of attendance records. Two attendance records for one student cannot satisfy the two-person requirement.
 
-The current schema still stores CheckedInUtc/CheckedOutUtc on BookingParticipant. Move those values into attendance rows before removing the old fields, preserving existing records through a migration. Tara owns the models and migration. Bhavan writes the participant and attendance data-access methods, including saving membership changes and attendance records together. Tara's check-in/out logic uses those methods. Keep one EF migration author at a time.
+S05T02 adds the attendance table and membership fields. Its migrations copy existing check-in/out values into attendance rows and change `Joined` to `CheckedOut` where a departure was recorded before removing the old fields. Legacy `JoinedUtc` values remain null. Tara owns the models and migrations. Bhavan writes the participant and attendance data-access methods, including saving membership changes and attendance records together. Tara's check-in/out logic uses those methods. Keep one EF migration author at a time.
 
-Student deletion keeps attendance through the retained participant record with its Student link cleared. Booking cancellation deletes attendance along with the booking's participants. This table and migration are not implemented.
+Student deletion keeps attendance through the retained participant record with its Student link cleared. Booking cancellation deletes attendance along with the booking's participants.
+
+Rolling back to the legacy schema restores only the latest attendance per participant; earlier attendance rows and automatic-checkout markers cannot be represented there.
 
 ### Organiser handover and ending
 
@@ -106,7 +109,7 @@ Operations take a booking, signed-in Student and server time, plus target email 
 ## Work
 
 - [ ] <a id="s05t01"></a> 🟠 **S05T01** — Implement activity fields, search filters and previews (depends on [S02T03](02-data-foundation.md#s02t03) · decisions [D15](../../docs/reviews/README.md#p02-d15), [D16](../../docs/reviews/README.md#p02-d16), [D18](../../docs/reviews/README.md#p02-d18))
-- [ ] <a id="s05t02"></a> 🟠 **S05T02** — Implement attendance records and membership storage (depends on [S02T05](02-data-foundation.md#s02t05) · decision [D18](../../docs/reviews/README.md#p02-d18))
+- [X] <a id="s05t02"></a> **S05T02** — Implement attendance records and membership storage (depends on [S02T05](02-data-foundation.md#s02t05) · decision [D18](../../docs/reviews/README.md#p02-d18))
 - [ ] <a id="s05t03"></a> 🟠 **S05T03** — Implement participant and attendance data access with shared transactions (depends on [S02T05](02-data-foundation.md#s02t05) · decision [D18](../../docs/reviews/README.md#p02-d18))
 - [ ] <a id="s05t04"></a> 🟠 **S05T04** — Implement joining, re-entry, capacity and conflict checks (depends on [S05T01](#s05t01), [S05T03](#s05t03))
 - [ ] <a id="s05t05"></a> 🟠 **S05T05** — Implement invitations, responses and expiry (depends on [S05T03](#s05t03) · decision [D18](../../docs/reviews/README.md#p02-d18))
@@ -129,7 +132,7 @@ Operations take a booking, signed-in Student and server time, plus target email 
 - [ ] Checkout frees one seat/conflict restriction and retains details/read-only chat. Re-entry preserves earlier attendance records and private eligibility; repeated requests do not duplicate state
 - [ ] Check-out saves CheckedOut and the current attendance record's departure together. Rejoining restores Joined on the same participant and resets JoinedUtc without creating a attendance record; repeated Join while already Joined leaves that time unchanged
 - [ ] Two check-ins by the same student keep one participant and two attendance records with separate times. Only the current attendance record closes on check-out; repeated requests cannot create two open attendance records or count one student twice
-- [ ] The migration preserves existing check-in/out values before removing the participant fields. Student deletion retains attendance history; booking cancellation removes that booking's attendance records
+- [ ] The migration preserves existing check-in/out values before removing the participant fields. Verified on a throwaway SQLite database: departure status conversion, open-attendance uniqueness, and rollback to the latest legacy attendance. Student deletion retains attendance history; booking cancellation removes that booking's attendance records
 - [ ] Organiser handover picks the earliest-joined attendee still present. A departure leaving one or nobody ends immediately, including during the first 15 minutes
 - [ ] Manual early ending and automatic release set EarlyEndedUtc without changing scheduled times. They preserve earlier departures, close attendees/invitations, release availability and reject further membership/attendance/chat writes, including without an open browser
 - [ ] Delayed release saves the missed deadline and uses it for automatic check-outs. Scheduled ending uses EndUtc. Only open attendance records close, earlier departures remain unchanged and generated departures are labelled automatic
