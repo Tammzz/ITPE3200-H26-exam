@@ -6,4 +6,5 @@ namespace RoomBooking.Service;
 public interface IActivityDiscoveryService
 {
     Task<IReadOnlyList<ActivityPreview>> SearchActivities(ActivitySearch search, DateTime nowUtc);
+    Task<ActivityPreviewResult?> GetActivityPreview(int bookingId, int studentId, DateTime nowUtc);
 }
