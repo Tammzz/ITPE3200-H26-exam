@@ -14,7 +14,7 @@ The checkboxes record when a task is completed.
 
 Update dots when dependencies, decisions or task dispositions change.
 
-**Task progress:** 22/54 completed
+**Task progress:** 23/54 completed
 
 **Available tasks:** 7
 
@@ -26,7 +26,7 @@ Available tasks are unchecked tasks marked 🟢. Update both counts after comple
 | [02: Data foundation](02-data-foundation.md)                       | Implemented | Migrations, model links and sample-owner mapping merged                                                                    |
 | [03: Accounts and profiles](03-accounts-profiles.md)               | In progress | Account backend (S03T01–S03T07) merged. MVC ready to start. Permissions and deletion pending                               |
 | [04: Booking management](04-booking-management.md)                 | In progress | Service, organiser-membership creation and My bookings/Dashboard data merged; full-app saves, cancellation and MVC pending |
-| [05: Participation and attendance](05-participation-attendance.md) | In progress | Participant data access, Student lookup and invitations merged; attendance, discovery/joining and MVC pending              |
+| [05: Participation and attendance](05-participation-attendance.md) | In progress | Participant data access, Student lookup and invitations merged; membership/attendance storage migrated; attendance behavior, discovery/joining and MVC pending |
 | [06: Booking chat](06-booking-chat.md)                             | Planned     | Message operations, validation and member/history access                                                                   |
 
 ## Connections between specs
