@@ -47,7 +47,7 @@ public static class BookingListBuilder
             CampusTimeConversion.CampusDayTimelineRange(sunday).EndTimeUtc);
     }
 
-    // The line under the search bar: "3 bookings", "1 booking matches “exam”",
+    // The screen-reader result count: "3 bookings", "1 booking matches “exam”",
     // "2 bookings this week (28 Sep – 4 Oct)", or the search and the week together.
     public static string CountText(int count, string? search, BookingWeek? week)
     {

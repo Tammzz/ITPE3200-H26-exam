@@ -1739,22 +1739,10 @@
     display: flex;
   }
 
-  .search-summary-count {
-    font-size: var(--text-body-small);
-    line-height: var(--text-body-small--line-height);
-    color: var(--color-muted);
-  }
-
   .search-summary-row {
-    justify-content: space-between;
     align-items: center;
     gap: var(--spacing-4) var(--spacing-8);
     flex-flow: wrap;
-  }
-
-  .search-summary-row .search-summary-count {
-    overflow-wrap: anywhere;
-    min-width: 0;
   }
 
   .search-summary-links {

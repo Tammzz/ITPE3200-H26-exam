@@ -98,12 +98,12 @@
                         </div>
                     }
 
-                    @* The count describes what each layout lists: free rooms on mobile and tablet, the room columns
-                       on desktop. Shown only while a filter is chosen. *@
+                    @* While a filter is chosen: the result count for screen readers only (the design shows no count line),
+                       describing what each layout lists: free rooms on mobile and tablet, the room columns on desktop. *@
                     if (Model.ActiveFilterCount > 0)
                     {
                         <div class="search-summary">
-                            <p class="search-summary-count"><span class="desktop:hidden">@Model.FreeCount</span><span class="max-desktop:hidden">@Model.DesktopCount</span> of @Model.TotalRooms rooms match your filters.</p>
+                            <p class="sr-only"><span class="desktop:hidden">@Model.FreeCount</span><span class="max-desktop:hidden">@Model.DesktopCount</span> of @Model.TotalRooms rooms match your filters.</p>
                             <a id="room-summary-clear-filters" class="btn-text desktop:hidden" href="@Model.ClearFiltersHref">Clear filters</a>
                         </div>
                     }

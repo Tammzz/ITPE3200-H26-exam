@@ -50,9 +50,9 @@
                 </a>
             </div>
 
-            @* Count on the left, the Clear links on the right; they wrap to a new line when space runs out. *@
+            @* The result count is for screen readers only (the design shows no count line). The Clear links stay visible. *@
             <div class="search-summary search-summary-row">
-                <p class="search-summary-count">@Model.CountText</p>
+                <p class="sr-only">@Model.CountText</p>
                 @if (hasItems && (Model.Search != null || weekApplied))
                 {
                     <span class="search-summary-links">
