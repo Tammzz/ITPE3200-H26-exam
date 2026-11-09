@@ -11,7 +11,8 @@ public static class BookingListFilter
         if (!string.IsNullOrWhiteSpace(search))
         {
             var pattern = "%" + EscapeLike(search.Trim()) + "%"; //SQLite LIKE ignores case for A–Z only (not æ, ø, å).
-            bookings = bookings.Where(b => EF.Functions.Like(b.Title, pattern, "\\") || EF.Functions.Like(b.Room.Name, pattern, "\\"));
+            bookings = bookings.Where(b => EF.Functions.Like(b.Title, pattern, "\\") || EF.Functions.Like(b.Room.Name, pattern, "\\")
+                || EF.Functions.Like(b.CourseCode, pattern, "\\")); //Matches what the card shows (D10).
         }
 
         if (fromUtc is DateTime from && toUtc is DateTime to)
