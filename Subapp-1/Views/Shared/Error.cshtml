@@ -12,9 +12,14 @@
     // so the page still renders if it is returned without one.
     var tryAgain = Url.IsLocalUrl(Model?.TryAgainHref) ? Model!.TryAgainHref : myBookings;
 
+    // After a failed form post the change may already be saved, so the student checks before trying again.
+    // Otherwise the copy makes no claim about saving.
+    var description = Model?.ChangeMayHaveSaved == true
+        ? "We couldn't confirm whether your change was saved. Check before you try again."
+        : "We couldn't finish your request. Try again in a moment.";
+
     // The panel's title is the page heading, so it is an h1 (it keeps the panel title's size).
-    var panel = new MessagePanelModel(MessagePanelType.EmptyState, "Something went wrong",
-        "We couldn't finish your request, and nothing was saved. Try again in a moment.")
+    var panel = new MessagePanelModel(MessagePanelType.EmptyState, "Something went wrong", description)
     {
         HeadingLevel = 1,
         PrimaryAction = new MessageActionModel("Try again", tryAgain),
