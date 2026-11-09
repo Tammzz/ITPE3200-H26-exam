@@ -26,18 +26,19 @@ S02T06 applies owners and titles from the [sample-booking table](../../docs/revi
 
 ### Implementation contract
 
-| Record/link          | Stored contract                                                                                                                                              |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Room and Booking     | Existing generated RoomId/BookingId and required RoomId relationship. Equipment remains Room data                                                            |
-| Student account link | Foundation contributed by Tara at `4e5db12`. A required unique UserId links Student to IdentityUser. Account behaviour belongs to the accounts spec          |
-| BookingParticipant   | Generated BookingParticipantId, required BookingId, nullable StudentId, Status, InvitedUtc, CheckedInUtc and CheckedOutUtc. Unique BookingId/StudentId index |
-| Message              | MessageId, required BookingId, nullable StudentId, Content, SentUtc and nullable EditedUtc. BookingId/SentUtc index                                          |
-| Student deletion     | Set Student links on Booking, participants and messages to null. Preserve shared history. Identity deletion cascades to Student, not the reverse             |
-| Booking cancellation | Cascade Booking deletion to its messages and participants, including pending invitations. Keep Room and Student records                                      |
+| Record/link          | Stored contract                                                                                                                                                            |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Room and Booking     | Existing generated RoomId/BookingId and required RoomId relationship. Nullable OrganiserStudentId links Booking to its organising Student. Equipment remains Room data     |
+| Student account link | Foundation contributed by Tara at `4e5db12`. A required unique UserId links Student to IdentityUser. Account behaviour belongs to the accounts spec                        |
+| BookingParticipant   | Generated BookingParticipantId, required BookingId, nullable StudentId, Status, InvitedUtc and JoinedUtc. Unique BookingId/StudentId index                                 |
+| BookingAttendance    | Generated BookingAttendanceId, required BookingParticipantId, CheckedInUtc, nullable CheckedOutUtc and CheckedOutAutomatically. One open record per participant            |
+| Message              | MessageId, required BookingId, nullable StudentId, Content, SentUtc and nullable EditedUtc. BookingId/SentUtc index                                                        |
+| Student deletion     | Set Student links on Booking (OrganiserStudentId), participants and messages to null. Preserve shared history. Identity deletion cascades to Student, not the reverse      |
+| Booking cancellation | Cascade Booking deletion to its messages and participants, including pending invitations, and from participants to their attendance records. Keep Room and Student records |
 
-The participant's separate key preserves multiple historical rows after Student links are cleared. SQLite permits multiple nulls under the unique index. Invited/Joined are the current status values. Declined was removed. Participant DbSets/navigations and `AddMessagesAndParticipants` are active. Current mappings do not implement the feature operations.
+The participant's separate key preserves multiple historical rows after Student links are cleared. SQLite permits multiple nulls under the unique index. Invited, Joined and CheckedOut are the current status values. Declined was removed. Participant DbSets/navigations and `AddMessagesAndParticipants` are active. Current mappings do not implement the feature operations.
 
-[S05T02](05-participation-attendance.md#s05t02) will add the [membership fields](05-participation-attendance.md#membership-storage) and move attendance times into one BookingAttendance record per check-in under the [attendance storage contract](05-participation-attendance.md#attendance-storage). The table above describes the current stored schema. The attendance migration is not implemented. S06T01 supplies message validation after D14.
+[S05T02](05-participation-attendance.md#s05t02) added the [membership fields](05-participation-attendance.md#membership-storage) and moved attendance times into BookingAttendance records under the [attendance storage contract](05-participation-attendance.md#attendance-storage). The table above describes the current stored schema. S06T01 adds message validation under D14.
 
 ## Work
 
@@ -124,9 +125,3 @@ PR #9 head `4ae4b37` was reviewed separately: build passed with 0 warnings/error
 The source spec merged through PR #9 also reports builds after each change, fresh/upgrade migrations, normal startup seeding (5 rooms, 12 bookings), duplicate rejection and Student SetNull/Booking cascade checks. It records using separate databases with `dotnet ef database update --connection` and Python sqlite3 with foreign keys enabled. These are the contributor's recorded results, not new checks run during this merge resolution.
 
 </details>
-
-## Open decisions
-
-| Decision and review                                                                               | Team response needed       | Blocks                                                                             |
-| ------------------------------------------------------------------------------------------------- | -------------------------- | ---------------------------------------------------------------------------------- |
-| [D18 · Backend implementation details](../../docs/reviews/backend-contracts-review.md#d18) — Open | @Bhavan, @Tara and @Tammzz | The schema handoff to feature migrations                                           |

@@ -61,7 +61,7 @@ The [root README](../README.md#install-and-run) covers running the app and reset
 
 ### Database and migrations
 
-SQLite stores the data in `Subapp-1/BookingRoom.db` (Git-ignored, with its `-shm` and `-wal` files). At startup, `Database.Migrate()` applies pending migrations. `DBInit` then adds sample rooms and bookings only when there are no rooms, and creates any missing default accounts. Existing data is kept. The sample bookings are listed in [Phase 01 spec 02](../specs/phase-01/02-backend-bhavan-tammzz.md#sample-data).
+SQLite stores the data in `Subapp-1/BookingRoom.db` (Git-ignored, with its `-shm` and `-wal` files). At startup, `Database.Migrate()` applies pending migrations. `DBInit` then adds sample rooms and bookings only when there are no rooms, and creates any missing default accounts. Existing data is kept. The sample bookings, with their owners and titles, are listed in the [sample-booking table](reviews/student-profile-review.md#sample-bookings).
 
 - Run `dotnet tool restore` on first setup and when `dotnet-tools.json` changes.
 - Pull shared changes before adding a migration. After changing an entity or DbContext, run `dotnet ef migrations add <name>` with a descriptive name.
@@ -127,28 +127,29 @@ git branch -r
 
 #### Features (`feature/`)
 
-| Branch                            | Purpose                                                                                                                     | State                                                                                                                                     |
-| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `feature/auth-design`             | Earlier working branch for auth-design documentation.                                                                       | Retired from the plan. Documentation continues on `docs/phase-02-planning`.                                                               |
-| `feature/student-profile-backend` | Student/Identity storage foundation under spec 03, contributed by @Tara.                                                    | Included in shared `main` at `4e5db12`. Build and manual fresh/upgrade database checks pass. Remaining profile work continues separately. |
-| `feature/account-backend`         | Account operations, sessions, demo seeding, profile reads/updates and Student creation (spec 03), owned by @Tammzz.         | S03T03 merged through PR #12 at `0ea6c78`. S03T04–S03T07 included in `main` at `1771d8e`. Service checks pass.                            |
-| `feature/auth-mvc`                | Approved auth views/controllers under spec 03, owned by @Tammzz.                                                            | Planned. Not created. Auth wireframes approved. Ready to start now that S04T06 is merged.                                                 |
-| `feature/participant-data-access` | Participant data access, Student email lookup, invitation operations and the organiser's participant row, owned by @Bhavan. | Merged to `main` through PR #11 at `4bfbb77`. Attendance and remaining feature work continue under the specs.                             |
-| `feature/sample-owner-mapping`    | Links the sample bookings to their demo owners (spec 02), owned by @Bhavan.                                                 | Merged to `main` through PR #13 at `82b1d0c`.                                                                                             |
-| `feature/student-booking-lists`   | My bookings and Dashboard data for the signed-in student (spec 04), owned by @Bhavan.                                       | Merged to `main` through PR #14 at `4ff8f40`.                                                                                             |
+| Branch                                 | Purpose                                                                                                                     | State                                                                                                                                     |
+| -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `feature/auth-design`                  | Earlier working branch for auth-design documentation.                                                                       | Retired from the plan. Documentation continues on `docs/phase-02-planning`.                                                               |
+| `feature/student-profile-backend`      | Student/Identity storage foundation under spec 03, contributed by @Tara.                                                    | Included in shared `main` at `4e5db12`. Build and manual fresh/upgrade database checks pass. Remaining profile work continues separately. |
+| `feature/account-backend`              | Account operations, sessions, demo seeding, profile reads/updates and Student creation (spec 03), owned by @Tammzz.         | S03T03 merged through PR #12 at `0ea6c78`. S03T04–S03T07 included in `main` at `1771d8e`. Service checks pass.                            |
+| `feature/auth-mvc`                     | Approved auth views/controllers under spec 03, owned by @Tammzz.                                                            | Planned. Not created. Auth wireframes approved. Ready to start now that S04T06 is merged.                                                 |
+| `feature/participant-data-access`      | Participant data access, Student email lookup, invitation operations and the organiser's participant row, owned by @Bhavan. | Merged to `main` through PR #11 at `4bfbb77`. Attendance and remaining feature work continue under the specs.                             |
+| `feature/attendance-membership-models` | Attendance records and membership storage (spec 05), owned by @Tara.                                                        | Merged to `main` through PR #15 at `89a626f`. Spec 05 updates followed through PR #16 at `2b17cdf`.                                       |
+| `feature/sample-owner-mapping`         | Links the sample bookings to their demo owners (spec 02), owned by @Bhavan.                                                 | Merged to `main` through PR #13 at `82b1d0c`.                                                                                             |
+| `feature/student-booking-lists`        | My bookings and Dashboard data for the signed-in student (spec 04), owned by @Bhavan.                                       | Merged to `main` through PR #14 at `4ff8f40`.                                                                                             |
 
 #### Fixes (`fix/`)
 
-| Branch | Purpose | State                    |
-| ------ | ------- | ------------------------ |
-| None   | —       | No listed task branches. |
+| Branch                   | Purpose                                                                                                    | State                                                       |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| `fix/error-page-wording` | Error-page wording after a failed form post ([D11](reviews/README.md#p02-d11), spec 04), owned by @Tammzz. | Planned. Not created. Delete after its pull request merges. |
 
 #### Documentation (`docs/`)
 
-| Branch                   | Purpose                                                                           | State                                                                                                    |
-| ------------------------ | --------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `docs/phase-02-planning` | Phase 02 specs, backend proposals, decisions, task references and Figma evidence. | Updated from `main` at `4ff8f40` with ownership, decision and terminology updates. Pull request pending. |
-| `docs/booking-deletion`  | Booking-deletion and early-ending review from Bhavan.                             | Merged to `main` through PR #10 at `0a7c1f2`. Its rules are recorded in the current reviews and specs.   |
+| Branch                   | Purpose                                                                           | State                                                                                                                                       |
+| ------------------------ | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `docs/phase-02-planning` | Phase 02 specs, backend proposals, decisions, task references and Figma evidence. | Merged to `main` at `ab26c7a` without a pull request. Fast-forwarded to `main` at `89a626f` for the attendance approval and S05T02 records. |
+| `docs/booking-deletion`  | Booking-deletion and early-ending review from Bhavan.                             | Merged to `main` through PR #10 at `0a7c1f2`. Its rules are recorded in the current reviews and specs.                                      |
 
 #### Housekeeping (`chore/`)
 

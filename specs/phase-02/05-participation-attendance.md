@@ -8,11 +8,11 @@ Owners:
 
 Status: In progress
 
-Branches: `feature/participant-data-access` supplied participant data access, Student lookup and invitation operations through `fb46de7`. `feature/student-booking-lists` added the active-invitation list. Other implementation branches are not assigned
+Branches: `feature/participant-data-access` supplied participant data access, Student lookup and invitation operations through `fb46de7`. `feature/student-booking-lists` added the active-invitation list. `feature/attendance-membership-models` supplied the attendance and membership storage. Other implementation branches are not assigned
 
-Integration: Partly merged to `main` through PR #11 at `4bfbb77` and PR #14 at `4ff8f40`. Attendance, discovery/joining and MVC remain unfinished
+Integration: Partly merged to `main` through PR #11 at `4bfbb77`, PR #14 at `4ff8f40` and PR #15 at `89a626f`. Attendance operations, discovery/joining and MVC remain unfinished
 
-Outstanding: Attendance data access, discovery/joining, remaining invitation integration, membership/attendance record storage, ending and MVC integration
+Outstanding: Attendance data access, discovery/joining, remaining invitation integration, check-in/out, ending and MVC integration
 
 ## Scope
 
@@ -24,7 +24,8 @@ Implement activity discovery and the participation lifecycle for Phase 02 MVC: i
 
 - Programme/course describes the activity, independently of its organiser's studies. Use the [D04 course table](../../docs/reviews/activity-search-review.md#course-options) and account programme options
 - Reuse Book a room's date/time, campus, building, floor, capacity and equipment filters, adding programme/course. Vacant only stays on room search
-- Signed-in students discover public bookings. Preview title, room, time, programme/course and remaining places. Hide private bookings from discovery and participant/chat details from previews
+- Signed-in students discover public bookings. Preview title, room, time, programme/course and reserved seats, such as “4/8 seats reserved”. Hide private bookings from discovery and participant/chat details from previews
+- Store `BookingVisibility` (Private or Public) and the optional strings `ActivityProgramme` and `CourseCode` on Booking. Share the programme and D04 course options, and store course codes
 - Default new bookings to Private. Programme and course are optional, including for public bookings. Choose Programme before enabling Course, and list only its D04 courses. Changing or clearing Programme clears Course. Validate the pair on the server
 - Migrate existing bookings to Private. Apply the [sample-booking labels](../../docs/reviews/student-profile-review.md#sample-bookings) to recognised samples, leave other existing bookings unlabelled and preserve their other values. Campus blocks have no labels and stay out of activity discovery
 - Selected programme/course filters exclude unlabelled bookings; Any includes them. Hide empty labels. New bookings use the organiser's choices
@@ -41,7 +42,7 @@ Implement activity discovery and the participation lifecycle for Phase 02 MVC: i
 
 Capacity is Room.Capacity. Count unexpired invitations and active Joined members, with the organiser once. Public joins are first come for free seats. Invite/accept/join/rejoin must check capacity and save atomically so only one request wins the last seat.
 
-Only the organiser invites registered students by email. Reject a student who already has a participant row for the booking: Joined, Invited or CheckedOut. A former member rejoins instead. Only the invitee responds: acceptance changes Invited to Joined without consuming another seat. Decline/expiry deletes the pending row, freeing it and allowing a later invite. All Joined members can see pending invitees' names/status in a separate Members group.
+Only the organiser invites registered students by email. Find the invitee with `StudentRepository.FindStudentByEmail`, which uses Identity's email normaliser. Reject a student who already has a participant row for the booking: Joined, Invited or CheckedOut. A former member rejoins instead. Only the invitee responds: acceptance changes Invited to Joined without consuming another seat. Decline/expiry deletes the pending row, freeing it and allowing a later invite. All Joined members can see pending invitees' names/status in a separate Members group.
 
 Invitations sent before scheduled start expire at that start. Those sent at/after start expire at ending/release. Expired rows cannot hold seats or be accepted before cleanup. Invitations do not extend the attendance deadline or gain a separate 15-minute timer.
 
@@ -66,26 +67,29 @@ Keep one BookingParticipant per student and booking. Add these changes under [S0
 
 Check-out changes Joined to CheckedOut and closes the current attendance record in the same transaction, freeing the seat and overlap restriction. Rejoining changes that same participant back to Joined and resets JoinedUtc to the new server time, putting them at the back of the handover order. Repeated Join requests for a current member leave JoinedUtc unchanged.
 
-Rejoining does not create an attendance record. The next check-in creates a new attendance record without changing previous attendance records. If two members have the same JoinedUtc, the lower BookingParticipantId comes first. Participants created before the [S05T02](#s05t02) migration have no recorded join time, so their JoinedUtc stays null. They come after members with a join time, then by BookingParticipantId. The same migration changes Joined to CheckedOut where a departure is recorded. `HasJoinedOverlappingBooking` takes the target BookingId and the current time, and skips that booking, CheckedOut rows and ended or released bookings ([S05T04](#s05t04), [S05T05](#s05t05)). The fields above are not implemented. These rules come from [D18](../../docs/reviews/backend-contracts-review.md#remaining-membership-details).
+Rejoining does not create an attendance record. The next check-in creates a new attendance record without changing previous attendance records. If two members have the same JoinedUtc, the lower BookingParticipantId comes first. Participants created before the [S05T02](#s05t02) migration have no recorded join time, so their JoinedUtc stays null. They come after members with a join time, then by BookingParticipantId. The same migration changes Joined to CheckedOut where a departure is recorded. `HasJoinedOverlappingBooking` takes the target BookingId and the current time, and skips that booking, CheckedOut rows and ended or released bookings ([S05T04](#s05t04), [S05T05](#s05t05)). [S05T02](#s05t02) implemented the fields and the migration. These rules come from [D18](../../docs/reviews/backend-contracts-review.md#remaining-membership-details).
 
 ### Attendance storage
 
 Keep the unique BookingId/StudentId relationship on `BookingParticipant`. Store attendance records in a separate `BookingAttendance` table, with many records linked to one participant ([D17](../../docs/reviews/attendance-review.md#d17)):
 
-| Field                | Meaning                                             |
-| -------------------- | --------------------------------------------------- |
-| BookingAttendanceId  | Generated primary key                               |
-| BookingParticipantId | Required link to the participation record           |
-| CheckedInUtc         | Arrival time in server UTC                          |
-| CheckedOutUtc        | Departure time in server UTC, null while checked in |
+| Field                   | Meaning                                                                             |
+| ----------------------- | ----------------------------------------------------------------------------------- |
+| BookingAttendanceId     | Generated primary key                                                               |
+| BookingParticipantId    | Required link to the participation record                                           |
+| CheckedInUtc            | Arrival time in server UTC                                                          |
+| CheckedOutUtc           | Departure time in server UTC, null while checked in                                 |
+| CheckedOutAutomatically | True for an automatic check-out, false for a manual one, null while open or unknown |
 
-Each check-in creates a attendance record. Check-out closes only the open attendance record. Rejoining restores membership on the same participant row; the next check-in starts another attendance record. Keep earlier attendance records unchanged. Repeated check-in requests while already checked in must leave one open attendance record, not add another.
+Each check-in creates an attendance record. A unique index on BookingParticipantId, filtered to records where CheckedOutUtc is null, allows only one open record per participant. Check-out requests name the record by BookingAttendanceId, so an old request cannot close a later one. Check-out closes only the open attendance record. Rejoining restores membership on the same participant row; the next check-in starts another attendance record. Keep earlier attendance records unchanged. Repeated check-in requests while already checked in must leave one open attendance record, not add another.
 
-Count different students who are currently checked in, not the number of attendance records. Two attendance records for one student cannot satisfy the two-person requirement.
+For the attendance deadline, check past attendance records for two different students present together between StartUtc and StartUtc + 15 minutes. Early arrivals count from StartUtc. Use the recorded times even if processing runs late. Later arrivals cannot fix a missed deadline. Two attendance records for one student cannot satisfy the two-person requirement. Before allowing early check-in, check other bookings and open attendance records for the room ([D18](../../docs/reviews/backend-contracts-review.md#attendance-records-the-deadline-and-automatic-check-out)).
 
-The current schema still stores CheckedInUtc/CheckedOutUtc on BookingParticipant. Move those values into attendance rows before removing the old fields, preserving existing records through a migration. Tara owns the models and migration. Bhavan writes the participant and attendance data-access methods, including saving membership changes and attendance records together. Tara's check-in/out logic uses those methods. Keep one EF migration author at a time.
+The S05T02 migrations copied the old CheckedInUtc/CheckedOutUtc values on BookingParticipant into attendance records, then removed the old columns. Tara owns the models and migration. Bhavan writes the participant and attendance data-access methods, including saving membership changes and attendance records together. Tara's check-in/out logic uses those methods. Keep one EF migration author at a time.
 
-Student deletion keeps attendance through the retained participant record with its Student link cleared. Booking cancellation deletes attendance along with the booking's participants. This table and migration are not implemented.
+Student deletion keeps attendance through the retained participant record with its Student link cleared. Booking cancellation deletes attendance along with the booking's participants. The table and migrations are in `main` through PR #15 (`89a626f`).
+
+Rolling the migrations back to the old schema keeps only each participant's latest attendance record, because the old columns hold one check-in and one check-out. Earlier records and the automatic check-out marker are lost.
 
 ### Organiser handover and ending
 
@@ -97,17 +101,37 @@ Keep scheduled StartUtc/EndUtc unchanged. Set nullable EarlyEndedUtc for manual 
 
 Allow zero or one attendee while waiting during the initial 15 minutes, until a check-out ends the booking or the attendance deadline is missed. Run automatic release on the server without an open browser. Recheck deadlines and ending inside membership transactions, so delayed processing cannot allow late joining, inviting or acceptance. Save ending, invitation expiry and automatic check-outs together. Search, room availability and chat use the same ending decision before cleanup.
 
+Put due-release checks in an attendance service. Feature operations call it, and a BackgroundService runs it at startup and every 30 seconds with a fresh DbContext for each run. A due release is saved before an operation returns an ended result. Add `bool AttendanceRulesApply` to Booking: true for new and current bookings, false for bookings that had already ended when the migration ran, including the historical seed examples. The release job skips bookings where it is false, so it never rewrites old bookings that have no attendance records.
+
+Each operation uses one DbContext and one transaction to save ending, open attendance records, invitation expiry and organiser changes together. Start the transaction before reading capacity or conflicts, so two requests cannot both pass the same check. `BeginTransactionAsync` already takes the SQLite write lock at the start, and SQLite waits up to 30 seconds for it. Do not add a retry. A lock error that still gets through goes to the central error page ([D18](../../docs/reviews/backend-contracts-review.md#ending-and-simultaneous-writes)).
+
+### Operations and results
+
+Each user action takes the signed-in Student and server UTC time. Repository methods use the service's DbContext and transaction.
+
+| Operation               | Additional input                                 | Saved together                                                               |
+| ----------------------- | ------------------------------------------------ | ---------------------------------------------------------------------------- |
+| Create booking          | Validated booking fields and invitee emails      | Booking, organiser membership, initial invitations                           |
+| Join/Rejoin/Accept      | BookingId                                        | Participant state and join time                                              |
+| Invite/Decline          | BookingId and target email for Invite            | Pending participant addition/removal                                         |
+| CheckIn                 | BookingId                                        | New attendance record after membership/room checks                           |
+| CheckOut                | BookingId and current BookingAttendanceId        | Attendance-record departure, membership, handover or ending                  |
+| Process due release/End | BookingId; signed-in Student only for manual End | EarlyEndedUtc where applicable, open attendance records, pending invitations |
+| Cancel                  | BookingId                                        | Booking deletion and child cascades                                          |
+
+Return saved IDs/data, field errors or a clear result: full, conflict, expired, ended, missing or denied. Once an invitation row is deleted, report it as unavailable. Unexpected database failures use central error handling. Hidden records return 404. Forbidden actions on visible records return 403 ([D18](../../docs/reviews/backend-contracts-review.md#operation-results-and-chat)).
+
 ### MVC integration
 
-Use the approved search/member/attendance designs, typed models, server validation and antiforgery. Pending invitees retain a limited preview. Former members retain details/read-only chat and Rejoin. Show empty, full, overlap, expired-invite, ended/released, access-denied and save/load-failure states. Retain filters/non-sensitive inputs on recoverable errors. Display server UTC in campus time.
+Use the approved search/member/attendance designs, typed models, server validation and antiforgery. Pending invitees retain a limited preview. Former members retain details/read-only chat and Rejoin. Show empty, full, overlap, expired-invite, ended/released, access-denied and load-failure states. An unexpected save failure shows the Something went wrong page, as in [spec 04](04-booking-management.md#cancellation-and-failure-feedback). Retain filters/non-sensitive inputs on recoverable errors. Display server UTC in campus time.
 
 Operations take a booking, signed-in Student and server time, plus target email for Invite or filter selections for search. Check missing records, active membership/permissions, expiry and ending on every write. An old page cannot bypass ending or checkout. Repeated requests must not duplicate attendance records, invitations or handovers.
 
 ## Work
 
-- [ ] <a id="s05t01"></a> 🟠 **S05T01** — Implement activity fields, search filters and previews (depends on [S02T03](02-data-foundation.md#s02t03) · decisions [D15](../../docs/reviews/README.md#p02-d15), [D16](../../docs/reviews/README.md#p02-d16), [D18](../../docs/reviews/README.md#p02-d18))
-- [ ] <a id="s05t02"></a> 🟠 **S05T02** — Implement attendance records and membership storage (depends on [S02T05](02-data-foundation.md#s02t05) · decision [D18](../../docs/reviews/README.md#p02-d18))
-- [ ] <a id="s05t03"></a> 🟠 **S05T03** — Implement participant and attendance data access with shared transactions (depends on [S02T05](02-data-foundation.md#s02t05) · decision [D18](../../docs/reviews/README.md#p02-d18))
+- [ ] <a id="s05t01"></a> 🟢 **S05T01** — Implement activity fields, search filters and previews (depends on [S02T03](02-data-foundation.md#s02t03) · decisions [D15](../../docs/reviews/README.md#p02-d15), [D16](../../docs/reviews/README.md#p02-d16), [D18](../../docs/reviews/README.md#p02-d18))
+- [X] <a id="s05t02"></a> 🟢 **S05T02** — Implement attendance records and membership storage (depends on [S02T05](02-data-foundation.md#s02t05) · decision [D18](../../docs/reviews/README.md#p02-d18))
+- [ ] <a id="s05t03"></a> 🟢 **S05T03** — Implement participant and attendance data access with shared transactions (depends on [S02T05](02-data-foundation.md#s02t05) · decision [D18](../../docs/reviews/README.md#p02-d18))
 - [ ] <a id="s05t04"></a> 🟠 **S05T04** — Implement joining, re-entry, capacity and conflict checks (depends on [S05T01](#s05t01), [S05T03](#s05t03))
 - [ ] <a id="s05t05"></a> 🟠 **S05T05** — Implement invitations, responses and expiry (depends on [S05T03](#s05t03) · decision [D18](../../docs/reviews/README.md#p02-d18))
 - [ ] <a id="s05t06"></a> 🟠 **S05T06** — Implement check-in, check-out and automatic organiser handover (depends on [S05T02](#s05t02), [S05T03](05-participation-attendance.md#s05t03) · decision [D18](../../docs/reviews/README.md#p02-d18))
@@ -121,23 +145,18 @@ Operations take a booking, signed-in Student and server time, plus target email 
 
 - [X] Review PR #11 at `fb46de7`: build and 25 service/database checks passed, including expiry, capacity/conflicts, simultaneous requests and rollback when organiser membership fails to save. Attendance data access remains unfinished
 - [X] Only a real invitation can be accepted, and a checked-out student cannot be invited into a second row. Result: using a row with the future checked-out value on throwaway databases, the earlier code crashed on invite and let accept overfill a 3-seat room. The fixed code returns AlreadyMember and keeps 3 of 3 seats. All 45 invitation checks pass
+- [X] S05T02 storage on fresh and upgraded throwaway databases. Result: the build at `c1f816a` passed with 0 warnings and errors (CSS regeneration skipped). An old-schema database with one student checked in and out, one still checked in and a pending invitation upgraded to one closed record with status CheckedOut, one open record still Joined and an unchanged invitation. Existing rows kept JoinedUtc empty. A fresh database applied all five migrations and gave each seeded organiser a JoinedUtc; a restart added no rows. The index rejected a second open record but allowed closed ones. Foreign-key and integrity checks passed, and Dashboard and My bookings loaded on both databases. Rollback migrations, Student deletion and booking cancellation were not run
 - [ ] Activity fields persist with Private defaults and optional labels. Programme/Course controls clear invalid combinations; server validation rejects them. Migration applies the sample labels and preserves other bookings
 - [ ] Search uses overlapping time windows, includes active ongoing sessions, excludes ended/released bookings before cleanup and hides private/member-only details
 - [ ] Join/invite/accept/rejoin preserve one participation, count the organiser once and cannot overfill under concurrent requests
 - [ ] Both invitation expiry rules apply before cleanup; only the organiser invites and the invitee responds. Result so far: on a throwaway database, an invitation sent before the start held its seat until the start, then could not be accepted and no longer blocked a new invitation. One sent at the start still held its seat afterwards. A member who was not the organiser was refused, a student with no link got not-found, and students could only accept or decline their own invitation. Still to check: expiry when a booking is released early, once the ending work (S05T07) exists
 - [ ] Early arrival/late arrival and the fixed two-member deadline behave as above. An occupied room rejects early check-in; two separate arrivals without two people together do not retain it
 - [ ] Checkout frees one seat/conflict restriction and retains details/read-only chat. Re-entry preserves earlier attendance records and private eligibility; repeated requests do not duplicate state
-- [ ] Check-out saves CheckedOut and the current attendance record's departure together. Rejoining restores Joined on the same participant and resets JoinedUtc without creating a attendance record; repeated Join while already Joined leaves that time unchanged
+- [ ] Check-out saves CheckedOut and the current attendance record's departure together. Rejoining restores Joined on the same participant and resets JoinedUtc without creating an attendance record; repeated Join while already Joined leaves that time unchanged
 - [ ] Two check-ins by the same student keep one participant and two attendance records with separate times. Only the current attendance record closes on check-out; repeated requests cannot create two open attendance records or count one student twice
-- [ ] The migration preserves existing check-in/out values before removing the participant fields. Student deletion retains attendance history; booking cancellation removes that booking's attendance records
+- [ ] The migration preserves existing check-in/out values before removing the participant fields. Student deletion retains attendance history; booking cancellation removes that booking's attendance records. Result so far: @Tara checked on a throwaway SQLite database that departures become CheckedOut, only one open record is allowed per participant and rolling back keeps the latest attendance record. Student deletion and cancellation are not checked yet
 - [ ] Organiser handover picks the earliest-joined attendee still present. A departure leaving one or nobody ends immediately, including during the first 15 minutes
 - [ ] Manual early ending and automatic release set EarlyEndedUtc without changing scheduled times. They preserve earlier departures, close attendees/invitations, release availability and reject further membership/attendance/chat writes, including without an open browser
 - [ ] Delayed release saves the missed deadline and uses it for automatic check-outs. Scheduled ending uses EndUtc. Only open attendance records close, earlier departures remain unchanged and generated departures are labelled automatic
 - [ ] Fresh/upgrade migrations preserve existing bookings/history. Responsive MVC journeys have clear focus, keyboard access, announcements and recoverable failures
 - [ ] Each contributor independently reviews, tests and debugs their work
-
-## Open decisions
-
-| Decision and review                                                                               | Team response needed       | Blocks                                                                                                           |
-| ------------------------------------------------------------------------------------------------- | -------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| [D18 · Backend implementation details](../../docs/reviews/backend-contracts-review.md#d18) — Open | @Tara, @Bhavan and @Tammzz | Automatic departure marker, deadline queries, early occupancy and remaining transaction details in S05T01–S05T07 |

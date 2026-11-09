@@ -88,7 +88,7 @@ The sign-in pages are not built yet. Until then, the app opens on the dashboard 
 ITPE3200-H26-exam/
 ├── Subapp-1/               Subapp 1: the ASP.NET Core MVC app
 │   ├── Controllers/        MVC actions
-│   ├── Models/             Domain entities: Room, Booking, Student, BookingParticipant and Message
+│   ├── Models/             Domain entities: Room, Booking, Student, BookingParticipant, BookingAttendance and Message
 │   ├── ViewModels/         Input and display models for the views
 │   ├── Views/              Razor views, the shared layout and partials
 │   ├── DAL/                Database context, repositories and sample data

@@ -131,16 +131,16 @@ S03T07 implements loading and saving in `IStudentProfileService`/`StudentProfile
 
 Block deletion while the student is checked in or organises a future or ongoing booking. Use [spec 05&#39;s check-out/ending actions](05-participation-attendance.md) and [spec 04&#39;s cancellation](04-booking-management.md) to resolve these before deletion.
 
-| Relationship                     | Outcome                                                                                                  |
-| -------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| Student and Identity account     | Delete both and end all logins through spec 03                                                           |
-| Historical booking and organiser | Keep the booking, clear its Student link and show “Deleted user”                                         |
-| Message and sender               | Keep the Message/Booking link, clear its Student link and show “Deleted user”                            |
-| Membership/attendance history    | Keep Booking links and history, clear the Student link and show “Deleted user”                           |
-| Future joined bookings           | End membership and free the reserved place                                                               |
-| Pending invitations              | Remove the rows and the student from active lists. Do not mark them declined. Free their reserved places |
+| Relationship                     | Outcome                                                                                                 |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Student and Identity account     | Delete both and end all logins through spec 03                                                          |
+| Historical booking and organiser | Keep the booking, clear its Student link and show “Deleted user”                                        |
+| Message and sender               | Keep the Message/Booking link, clear its Student link and show “Deleted user”                           |
+| Membership/attendance history    | Keep Booking links and history, clear the Student link and show “Deleted user”                          |
+| Future joined bookings           | End membership and free the reserved seat                                                               |
+| Pending invitations              | Remove the rows and the student from active lists. Do not mark them declined. Free their reserved seats |
 
-Follow [spec 02&#39;s keys and deletion relationships](02-data-foundation.md#implementation-contract). Its separate participant key preserves history after Student links are cleared. Account/session invalidation follows [spec 03](03-accounts-profiles.md#passwords-and-sessions).
+Follow [spec 02&#39;s keys and deletion relationships](02-data-foundation.md#implementation-contract). Its separate participant key preserves history after Student links are cleared. Account/session invalidation follows [spec 03](03-accounts-profiles.md#passwords-and-sessions). [S03T09](#s03t09) checks the deletion blockers, removes pending invitations, frees Joined seats and deletes the Identity account in one transaction on the same DbContext. Any failure rolls everything back.
 
 ### Access and deletion
 
@@ -216,12 +216,6 @@ Separate account-link constraint tests were not run. Check the remaining account
 - [ ] Each contributor independently reviews, tests and debugs their own work. Tara's foundation review remains separate from Bhavan/Tammzz's follow-up checks
 
 </details>
-
-## Open decisions
-
-| Decision and review                                                                               | Team response needed | Blocks                                                                                           |
-| ------------------------------------------------------------------------------------------------- | -------------------- | ------------------------------------------------------------------------------------------------ |
-| [D18 · Backend implementation details](../../docs/reviews/backend-contracts-review.md#d18) — Open | @Bhavan and @Tammzz  | Deletion transaction details in S03T09. The approved identity/session choices are recorded above |
 
 ## References
 

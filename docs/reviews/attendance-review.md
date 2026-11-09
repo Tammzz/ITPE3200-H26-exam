@@ -26,6 +26,6 @@ Concerns: @Bhavan, @Tammzz, @Tara
 
 Keep one participation record per student and booking. Store each check-in in a linked `BookingAttendance` row so returning does not overwrite earlier check-in/out times ([S05T02](../../specs/phase-02/05-participation-attendance.md#s05t02)).
 
-Rejoining restores membership in an active booking. Checking in starts a attendance record; checking out closes that attendance record. Repeated requests must not create duplicate open attendance records ([S05T03](../../specs/phase-02/05-participation-attendance.md#s05t03), [S05T06](../../specs/phase-02/05-participation-attendance.md#s05t06)). Earlier attendance times must remain intact after re-entry ([S05T11](../../specs/phase-02/05-participation-attendance.md#s05t11)).
+Rejoining restores membership in an active booking. Checking in starts an attendance record; checking out closes that attendance record. Repeated requests must not create duplicate open attendance records ([S05T03](../../specs/phase-02/05-participation-attendance.md#s05t03), [S05T06](../../specs/phase-02/05-participation-attendance.md#s05t06)). Earlier attendance times must remain intact after re-entry ([S05T11](../../specs/phase-02/05-participation-attendance.md#s05t11)).
 
 The [attendance storage contract](../../specs/phase-02/05-participation-attendance.md#attendance-storage) defines the fields and migration. Include the new relationship in the ERD ([S01T13](../../specs/phase-02/01-shared-design.md#s01t13)). This storage change is not implemented.
