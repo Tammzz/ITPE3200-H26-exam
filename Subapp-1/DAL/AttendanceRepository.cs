@@ -66,4 +66,68 @@ public class AttendanceRepository : IAttendanceRepository
             throw;
         }
     }
+
+    //Check-in: starts a new visit. If the member is already checked in, it returns that visit instead of adding another (D18).
+    public async Task<BookingAttendance> StartAttendance(int participantId, DateTime checkedInUtc)
+    {
+        try
+        {
+            var open = await FindOpenAttendance(participantId);
+            if (open != null) return open;
+
+            var attendance = new BookingAttendance { BookingParticipantId = participantId, CheckedInUtc = checkedInUtc };
+            _db.BookingAttendances.Add(attendance);
+            await _db.SaveChangesAsync();
+            return attendance;
+        }
+        catch (Exception e)
+        {
+            _logger.LogError("[AttendanceRepository] StartAttendance() failed for the BookingParticipantId {BookingParticipantId}, error message: {ErrorMessage}", participantId, e.Message);
+            throw;
+        }
+    }
+
+    //Manual check-out: closes this one visit. False if it is already closed, missing or another member's, so an old page cannot close a later visit (D18).
+    public async Task<bool> CloseAttendance(int bookingAttendanceId, int participantId, DateTime checkedOutUtc)
+    {
+        try
+        {
+            var attendance = await _db.BookingAttendances.FirstOrDefaultAsync(a =>
+                a.BookingAttendanceId == bookingAttendanceId && a.BookingParticipantId == participantId && a.CheckedOutUtc == null);
+            if (attendance == null) return false;
+
+            attendance.CheckedOutUtc = checkedOutUtc;
+            attendance.CheckedOutAutomatically = false;
+            await _db.SaveChangesAsync();
+            return true;
+        }
+        catch (Exception e)
+        {
+            _logger.LogError("[AttendanceRepository] CloseAttendance() failed for the BookingAttendanceId {BookingAttendanceId}, error message: {ErrorMessage}", bookingAttendanceId, e.Message);
+            throw;
+        }
+    }
+
+    //A booking ending: closes every visit still open, marked as automatic. Visits already closed keep their times. Returns how many it closed.
+    public async Task<int> CloseOpenAttendanceForBooking(int bookingId, DateTime checkedOutUtc)
+    {
+        try
+        {
+            var open = await _db.BookingAttendances
+                .Where(a => a.BookingParticipant.BookingId == bookingId && a.CheckedOutUtc == null)
+                .ToListAsync();
+            foreach (var attendance in open)
+            {
+                attendance.CheckedOutUtc = checkedOutUtc;
+                attendance.CheckedOutAutomatically = true;
+            }
+            await _db.SaveChangesAsync();
+            return open.Count;
+        }
+        catch (Exception e)
+        {
+            _logger.LogError("[AttendanceRepository] CloseOpenAttendanceForBooking() failed for the BookingId {BookingId}, error message: {ErrorMessage}", bookingId, e.Message);
+            throw;
+        }
+    }
 }

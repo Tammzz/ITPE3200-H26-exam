@@ -10,4 +10,7 @@ public interface IAttendanceRepository
     Task<BookingAttendance?> FindOpenAttendance(int participantId);
     Task<IEnumerable<BookingAttendance>> GetAttendanceForBooking(int bookingId);
     Task<bool> IsRoomOccupied(int roomId, int? exceptBookingId = null);
+    Task<BookingAttendance> StartAttendance(int participantId, DateTime checkedInUtc);
+    Task<bool> CloseAttendance(int bookingAttendanceId, int participantId, DateTime checkedOutUtc);
+    Task<int> CloseOpenAttendanceForBooking(int bookingId, DateTime checkedOutUtc);
 }
