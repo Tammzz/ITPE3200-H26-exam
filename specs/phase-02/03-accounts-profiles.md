@@ -162,7 +162,7 @@ Seed demo profiles from the [account review](../../docs/reviews/authentication-r
 - [X] <a id="s03t06"></a> 🟢 **S03T06** — Seed demo accounts and Student profiles (depends on [S03T04](#s03t04))
 - [X] <a id="s03t07"></a> 🟢 **S03T07** — Implement profile reads and updates (depends on [S03T03](#s03t03))
 - [ ] <a id="s03t08"></a> 🟢 **S03T08** — Build account and profile views/controllers (depends on [S01T02](01-shared-design.md#s01t02), [S01T03](01-shared-design.md#s01t03), [S01T04](01-shared-design.md#s01t04), [S02T06](02-data-foundation.md#s02t06), [S04T06](04-booking-management.md#s04t06))
-- [ ] <a id="s03t09"></a> 🟠 **S03T09** — Implement profile deletion while preserving shared history (depends on [S02T05](02-data-foundation.md#s02t05), [S03T05](03-accounts-profiles.md#s03t05), [S05T03](05-participation-attendance.md#s05t03), [S05T02](05-participation-attendance.md#s05t02) · decision [D18](../../docs/reviews/README.md#p02-d18))
+- [ ] <a id="s03t09"></a> 🟢 **S03T09** — Implement profile deletion while preserving shared history (depends on [S02T05](02-data-foundation.md#s02t05), [S03T05](03-accounts-profiles.md#s03t05), [S05T03](05-participation-attendance.md#s05t03), [S05T02](05-participation-attendance.md#s05t02) · decision [D18](../../docs/reviews/README.md#p02-d18))
 - [ ] <a id="s03t10"></a> 🟢 **S03T10** — Connect identity and permissions to feature controllers (depends on [S03T04](#s03t04), [S03T05](#s03t05), [S04T06](04-booking-management.md#s04t06))
 - [ ] <a id="s03t11"></a> 🟠 **S03T11** — Verify accounts and profiles and prepare the handoff (depends on [S03T04](#s03t04), [S03T05](#s03t05), [S03T06](#s03t06), [S03T08](#s03t08))
 

@@ -111,6 +111,26 @@ public class BookingRepository : IBookingRepository
         }
     }
 
+    //Organiser handover: only changes who organises the booking. False if the booking no longer exists.
+    //The service chooses the new organiser. Update() leaves the organiser alone, so handover needs its own write.
+    public async Task<bool> ChangeOrganiser(int bookingId, int organiserStudentId)
+    {
+        try
+        {
+            var booking = await _db.Bookings.FirstOrDefaultAsync(b => b.BookingId == bookingId); //Tracked, so only this field is saved.
+            if (booking == null) return false;
+
+            booking.OrganiserStudentId = organiserStudentId;
+            await _db.SaveChangesAsync();
+            return true;
+        }
+        catch (Exception e)
+        {
+            _logger.LogError("[BookingRepository] ChangeOrganiser() failed for the BookingId {BookingId}, error message: {ErrorMessage}", bookingId, e.Message);
+            throw;
+        }
+    }
+
     public async Task<bool> Delete(int id)
     {
         try

@@ -87,23 +87,25 @@ public class AttendanceRepository : IAttendanceRepository
         }
     }
 
-    //Manual check-out: closes this one visit. False if it is already closed, missing or another member's, so an old page cannot close a later visit (D18).
-    public async Task<bool> CloseAttendance(int bookingAttendanceId, int participantId, DateTime checkedOutUtc)
+    //Manual check-out: closes this one visit and changes the member to CheckedOut in one save, which frees their seat. Takes the tracked row from FindParticipation.
+    //False if the visit is already closed, missing or another member's, and then nothing changes, so an old page cannot close a later visit (D18).
+    public async Task<bool> CheckOutMember(BookingParticipant participation, int bookingAttendanceId, DateTime checkedOutUtc)
     {
         try
         {
             var attendance = await _db.BookingAttendances.FirstOrDefaultAsync(a =>
-                a.BookingAttendanceId == bookingAttendanceId && a.BookingParticipantId == participantId && a.CheckedOutUtc == null);
+                a.BookingAttendanceId == bookingAttendanceId && a.BookingParticipantId == participation.BookingParticipantId && a.CheckedOutUtc == null);
             if (attendance == null) return false;
 
             attendance.CheckedOutUtc = checkedOutUtc;
             attendance.CheckedOutAutomatically = false;
+            participation.Status = ParticipantStatus.CheckedOut;
             await _db.SaveChangesAsync();
             return true;
         }
         catch (Exception e)
         {
-            _logger.LogError("[AttendanceRepository] CloseAttendance() failed for the BookingAttendanceId {BookingAttendanceId}, error message: {ErrorMessage}", bookingAttendanceId, e.Message);
+            _logger.LogError("[AttendanceRepository] CheckOutMember() failed for the BookingAttendanceId {BookingAttendanceId}, error message: {ErrorMessage}", bookingAttendanceId, e.Message);
             throw;
         }
     }

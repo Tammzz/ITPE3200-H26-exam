@@ -11,5 +11,6 @@ public interface IBookingRepository
     Task<Booking?> FindBookingById(int id);
     Task Create(Booking booking);
     Task Update(Booking booking);
+    Task<bool> ChangeOrganiser(int bookingId, int organiserStudentId);
     Task<bool> Delete(int id);
 }
