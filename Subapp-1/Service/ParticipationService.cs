@@ -35,8 +35,9 @@ public class ParticipationService : IParticipationService
 
         if (booking.OrganiserStudentId != organiserStudentId)
         {
-            //Every booking counts as private until the visibility field exists (D15's default). A student with no link
-            //to it must not learn it exists (404). A member or invitee can see it, but may not invite.
+            //A Public booking is visible to every signed-in student, and a Private one only to its members and invitees.
+            //A student who cannot see it must not learn it exists (404). One who can see it may still not invite (access denied).
+            if (booking.Visibility == BookingVisibility.Public) return ResultsFromParticipation.AccessDenied;
             var callerRow = await _participantDb.FindParticipation(bookingId, organiserStudentId);
             return callerRow == null ? ResultsFromParticipation.BookingNotFound : ResultsFromParticipation.AccessDenied;
         }

@@ -27,11 +27,16 @@ public class BookingService : IBookingService
         return endUtc > startUtc && OnHalfHour(startUtc) && OnHalfHour(endUtc);
     }
 
+    //Private or Public, and a programme/course pair from D04 (spec 05). The form should stop a bad value first; this is the service-side guard.
+    private static bool IsValidActivity(Booking booking) =>
+        Enum.IsDefined(booking.Visibility) && ActivityOptions.IsValid(booking.ActivityProgramme, booking.CourseCode);
+        //The Enum.IsDefined captures if one enters a visibility that is nor private or public, as only 0 which is private and 1 Public exist in our visibility class. 
 
     public async Task<ResultsFromBooking> TryCreateBooking(Booking booking)
     {
 
-        if (!IsValidTimeRange(booking.StartUtc, booking.EndUtc)) return ResultsFromBooking.InvalidTimeRange; ////The overlap check below only works for a valid range. 
+        if (!IsValidTimeRange(booking.StartUtc, booking.EndUtc)) return ResultsFromBooking.InvalidTimeRange; ////The overlap check below only works for a valid range.
+        if (!IsValidActivity(booking)) return ResultsFromBooking.InvalidActivity;
         
         // if(booking.StartUtc <= currentUtc) return ResultsFromBooking.InPast() the currentUtc would be a value passed from the controller to the service. 
         //Not necessary to implement how the view handles this now, this can be done after the more imperative tasks are done. 
@@ -64,6 +69,7 @@ public class BookingService : IBookingService
     public async Task<ResultsFromBooking> TryUpdateBooking(Booking booking)
     {
         if (!IsValidTimeRange(booking.StartUtc, booking.EndUtc)) return ResultsFromBooking.InvalidTimeRange;
+        if (!IsValidActivity(booking)) return ResultsFromBooking.InvalidActivity;
         
         // if(booking.StartUtc <= currentUtc) return ResultsFromBooking.InPast() the currentUtc would be a value passed from the controller to the service. 
         //Not necessary to implement how the view handles this now, this can be done after the more imperative tasks are done. 
