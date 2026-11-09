@@ -44,14 +44,14 @@ Deferred: waitlists, notifications, public profiles, contact sharing, statistics
 
 Open questions use the IDs in the [decision guide](../reviews/README.md). Prepare proposals there before changing the affected requirements.
 
-The [backend contract review](../reviews/backend-contracts-review.md#d18) covers missing fields, operations and transactions for the Phase 02 rules. Its proposals are Open; feature specs remain the implementation source.
+The [backend contract review](../reviews/backend-contracts-review.md#d18) covers fields, operations and transactions for the Phase 02 rules. It is approved, and the feature specs hold the contracts.
 
 - **MVP identity limitation:** no real email delivery, email confirmation or email-based password recovery. Registration does not verify email ownership or university-student status. The account journeys still need implementation.
 - [ ] Include the identity limitation in the assessed report and verify that the implemented account journey matches the [auth spec](../../specs/phase-02/03-accounts-profiles.md).
 
-- [ ] [P02-D10](../reviews/README.md#p02-d10): Should My bookings search also match the description? It matches the title and room name. Source: [spec 02, Open questions](../../specs/phase-01/02-backend-bhavan-tammzz.md#open-questions-for-the-team)
+- [X] [P02-D10](../reviews/README.md#p02-d10): My bookings search matches the title and room name, not the description. Approved and built in [S04T06](../../specs/phase-02/04-booking-management.md#s04t06). Source: [spec 02, Open questions](../../specs/phase-01/02-backend-bhavan-tammzz.md#open-questions-for-the-team)
 - [ ] Search ignores case for A to Z only, so `Øving` does not match `øving` (SQLite `LIKE`). Source: spec 02.
-- [ ] [P02-D11](../reviews/README.md#p02-d11): The Something went wrong page says "nothing was saved". @Tara checked failure after a save; @Tammzz needs to revise the wording. Source: [spec 04](../../specs/phase-01/04-qa-reliability-tara.md)
+- [X] [P02-D11](../reviews/README.md#p02-d11): The Something went wrong page said "nothing was saved", which was false when a failure came after a save (found by @Tara). The page no longer claims this. After a failed form post it asks the student to check before trying again. Source: [spec 04](../../specs/phase-01/04-qa-reliability-tara.md)
 
 ## Implementation follow-ups
 

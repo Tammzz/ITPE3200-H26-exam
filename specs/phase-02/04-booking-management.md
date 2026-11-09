@@ -12,7 +12,7 @@ Branches: `backend-booking-service-layer` supplied the service. `feature/partici
 
 Integration: Booking service merged through PR #8 (`bc212e1`); organiser-membership creation through PR #11 (`4bfbb77`); My bookings and Dashboard data through PR #14 (`4ff8f40`). Remaining full-app changes are not implemented
 
-Outstanding: [S04T04, S04T05, S04T07 and S04T08](#work) and the [open decisions](#open-decisions)
+Outstanding: [S04T04, S04T05, S04T07 and S04T08](#work)
 
 ## Scope
 
@@ -39,23 +39,42 @@ Complete booking creation/editing, cancellation, My bookings and Dashboard for [
 
 The service returns `Success`, `Clash`, `NotFoundRoom`, `BookingNotFound` or `InvalidTimeRange`. The controller shows the existing messages and redirects. Unexpected database errors go to the app's central error handler. A transaction saves all changes together or rolls them back if the operation fails.
 
-Service inputs use UTC. End must be after start. Both times must be on :00 or :30, with seconds and milliseconds zero. Two bookings clash when `a.StartUtc < b.EndUtc && a.EndUtc > b.StartUtc`. One booking may start exactly when another ends.
+Service inputs use UTC. End must be after start. Both times must be on :00 or :30, with seconds and milliseconds zero. Two bookings clash when `a.StartUtc < b.EndUtc && a.EndUtc > b.StartUtc`. Booking creation must also respect someone already occupying the room after an early check-in ([S04T04](#s04t04), [D18](../../docs/reviews/backend-contracts-review.md#attendance-records-the-deadline-and-automatic-check-out)). One booking may start exactly when another ends.
 
 ### Create, edit and read bookings
 
 - Reuse the basic-app room selection, details form, review and confirmation layouts. Add visibility and optional programme/course fields from spec 05. Keep the selected room/date/time through sign-in
 - Save through `IBookingService`. Controllers validate form input and convert campus times to UTC. The service rechecks that the room exists, the times are valid and the slot is free before saving. Reviewing a booking does not reserve the room
-- Use the signed-in Student to identify the organiser. Do not trust a Student ID or organiser name sent in a form. D08 still needs to define which edits are allowed after others join
+- Carry visibility, programme and course through the input model, the protected BookingDraft, service validation and repository Update. Editing other fields preserves organiser, participation, attendance record and ending data
+- Save the Booking, the organiser's Joined participant and initial invitations in one transaction. Validate invitee emails, duplicates and capacity first. An invalid invitation blocks confirmation with field errors instead of being silently dropped. Spec 05 lists the [operation results](05-participation-attendance.md#operations-and-results)
+- Use the signed-in Student to identify the organiser. Do not trust a Student ID or organiser name sent in a form. [Edits after others join](#edits-after-others-join) limits room and time changes
 - My bookings includes the student's current and past bookings, including private bookings they checked out of and may rejoin. Keep history and apply spec 03's access rules when opening details
 - Dashboard shows saved bookings and invitations. Hide an empty section only after its data loads successfully. Show loading failures as errors. Keep Book a room and Join a room available
 - My bookings search matches the booking title or room name, never the description. Once activity labels appear on cards, it also matches the course code ([D10](../../docs/reviews/booking-search-review.md#d10)). Use spec 05's actual ending time in availability, timelines and booking lists
 - Load My bookings and Dashboard by StudentId, through participant rows. Any row except a pending invitation counts. `GetActiveInvitations` loads invitations for the Invitations tab and Dashboard once their views exist, leaving out expired ones. Create sets the organiser from the current student. Until the pages require sign-in, visitors use the demo student
 
+### Edits after others join
+
+Before the booking starts, and while nobody has checked in, the current organiser can change the room, date and times ([D08](../../docs/reviews/booking-edits-review.md#d08)). The change saves only if all of these hold ([S04T04](#s04t04)):
+
+- The new start is in the future and the times are on :00 or :30
+- The room is free at the new time
+- The room fits everyone holding a seat: joined members and unexpired invitations, with the organiser counted once
+- The organiser and every joined member are free at the new time, using the [D03](../../docs/reviews/invitations-joining-review.md#d03) overlap rule
+
+`TryUpdateBooking` runs these checks inside its existing transaction, after loading the stored booking with its participants and attendance records. This stops a simultaneous join or acceptance from overfilling a smaller room. Text-only edits skip them. The controller passes the server's UTC time. A failed check returns one new result for a refused room or time change. `Clash` and `InvalidTimeRange` stay as they are. No fields or migrations are added.
+
+A refused change removes nobody and cancels no invitation. The form keeps what was entered and shows “We couldn't change the room or time. Check that the room is free and fits everyone, then try again.” ([S04T07](#s04t07)).
+
+Once the booking starts or anyone checks in, the room, date and times are locked. The edit form shows them read-only, with a short note that End booking finishes the booking early ([S01T08](01-shared-design.md#s01t08), [S04T07](#s04t07)). Extending the end is not part of the MVP. Title, description, the other text fields and visibility stay editable until the booking ends. Changing visibility removes nobody; making a booking Private only hides it from discovery. There are no automatic notifications. Invitations sent before the start expire at the new start, because expiry follows `StartUtc`.
+
 ### Cancellation and failure feedback
 
-Only the organiser can use **Cancel booking**, and only before scheduled start, including after an early check-in ([D09](../../docs/reviews/booking-deletion-review.md#d09)). Delete the booking, its messages, participants and their attendance records together. This frees the room while keeping Room and Student records. Remove it from everyone's My bookings and invitation lists. Reject cancellation at or after start, including requests from an old confirmation page. There is no separate Delete booking or personal-history removal action.
+Only the organiser can use **Cancel booking**, and only before scheduled start, including after an early check-in ([D09](../../docs/reviews/booking-deletion-review.md#d09)). Delete the booking, its messages, participants and their attendance records together. This frees the room while keeping Room and Student records. Remove it from everyone's My bookings and invitation lists. Reject cancellation at or after start, including requests from an old confirmation page. Check the organiser and scheduled start inside the delete transaction, not before it. There is no separate Delete booking or personal-history removal action.
 
-Show whether a save or cancellation succeeded, failed validation, clashed with another booking, targeted a missing booking, was denied or failed to save. Keep non-sensitive form entries when the student can correct or retry them. D11 still needs wording for errors where the database change may have succeeded. Show success only after saving is confirmed.
+Show whether a save or cancellation succeeded, failed validation, clashed with another booking, targeted a missing booking, was denied or failed to save. Keep non-sensitive form entries when the student can correct or retry them. Show success only after saving is confirmed.
+
+An unexpected failure shows the Something went wrong page in every feature. There are no inline save-failure states. After a failed form post the page says “We couldn't confirm whether your change was saved. Check before you try again.”, because the failure may have come after the save, for example while redirecting to the next page. Other failures, including refused posts, say “We couldn't finish your request. Try again in a moment.” and make no claim about saving ([D11](../../docs/reviews/README.md#p02-d11)). Retrying is safe: a repeated booking clashes with itself and repeated joins, acceptances and check-ins add nothing.
 
 Use typed view/input models, antiforgery protection and the responsive designs. The cancellation dialog must explain that the booking and chat are removed for everyone. Hide Cancel booking once the booking starts and enforce the same time limit on the server.
 
@@ -64,15 +83,16 @@ Use typed view/input models, antiforgery protection and the responsive designs. 
 - [X] <a id="s04t01"></a> 🟢 **S04T01** — Implement the booking service and repository methods
 - [X] <a id="s04t02"></a> 🟢 **S04T02** — Connect booking creation and editing to the service (depends on [S04T01](#s04t01))
 - [X] <a id="s04t03"></a> 🟢 **S04T03** — Handle booking saves within transactions (depends on [S04T01](#s04t01))
-- [ ] <a id="s04t04"></a> 🟠 **S04T04** — Update booking creation and editing for the full app (depends on [S04T01](04-booking-management.md#s04t01), [S02T05](02-data-foundation.md#s02t05) · decisions [D08](../../docs/reviews/README.md#p02-d08), [D15](../../docs/reviews/README.md#p02-d15), [D18](../../docs/reviews/README.md#p02-d18))
-- [ ] <a id="s04t05"></a> 🟠 **S04T05** — Implement booking cancellation (depends on [S02T05](02-data-foundation.md#s02t05) · decision [D18](../../docs/reviews/README.md#p02-d18))
+- [ ] <a id="s04t04"></a> 🟢 **S04T04** — Update booking creation and editing for the full app (depends on [S04T01](04-booking-management.md#s04t01), [S02T05](02-data-foundation.md#s02t05) · decisions [D08](../../docs/reviews/README.md#p02-d08), [D15](../../docs/reviews/README.md#p02-d15), [D18](../../docs/reviews/README.md#p02-d18))
+- [ ] <a id="s04t05"></a> 🟢 **S04T05** — Implement booking cancellation (depends on [S02T05](02-data-foundation.md#s02t05) · decision [D18](../../docs/reviews/README.md#p02-d18))
 - [X] <a id="s04t06"></a> 🟢 **S04T06** — Load data for My bookings and Dashboard (depends on [S02T05](02-data-foundation.md#s02t05), the participant data access in [S05T03](05-participation-attendance.md#s05t03) · decision [D10](../../docs/reviews/README.md#p02-d10))
-- [ ] <a id="s04t07"></a> 🟠 **S04T07** — Build booking pages, forms and controllers (depends on [S01T06](01-shared-design.md#s01t06), [S01T08](01-shared-design.md#s01t08), [S03T04](03-accounts-profiles.md#s03t04), [S03T05](03-accounts-profiles.md#s03t05) · decisions [D11](../../docs/reviews/README.md#p02-d11), [D18](../../docs/reviews/README.md#p02-d18))
+- [ ] <a id="s04t07"></a> 🟠 **S04T07** — Build booking pages, forms and controllers (depends on [S01T06](01-shared-design.md#s01t06), [S01T08](01-shared-design.md#s01t08), [S03T04](03-accounts-profiles.md#s03t04), [S03T05](03-accounts-profiles.md#s03t05) · decisions [D08](../../docs/reviews/README.md#p02-d08), [D11](../../docs/reviews/README.md#p02-d11), [D18](../../docs/reviews/README.md#p02-d18))
 - [ ] <a id="s04t08"></a> 🟠 **S04T08** — Check booking journeys and error handling (depends on [S04T04](#s04t04), [S04T05](#s04t05), [S04T06](#s04t06), [S04T07](#s04t07))
 
 ## Checks
 
 - [ ] Creating/editing saves valid entries for the selected room/time. Invalid entries, clashes and missing records show the correct error without losing usable form entries
+- [ ] Room, date and time edits follow D08. They are refused after the start or any check-in, or when the room, seats or joined members' times don't fit. A refusal removes nobody, keeps the entries and shows the general message. Text and visibility edits save until the booking ends
 - [ ] Use the signed-in Student for access checks. Changing form IDs must not grant extra permissions
 - [ ] Cancellation before start removes only that booking, its messages, participants and attendance records. Keep Room, Student and unrelated bookings. Reject at/after start or for another student, including from an old confirmation page
 - [ ] Simultaneous saves/cancellations cannot double-book a room or save only part of a change. D11 errors do not claim success when the outcome is unknown
@@ -100,10 +120,3 @@ Remaining checks, using a separate test database:
 
 </details>
 
-## Open decisions
-
-| Decision and review                                                                               | Team response needed       | Blocks                                                                                         |
-| ------------------------------------------------------------------------------------------------- | -------------------------- | ---------------------------------------------------------------------------------------------- |
-| [D08 · Edits after others join](../../docs/reviews/README.md#p02-d08) — Needs proposal            | @Bhavan and @Tammzz        | Which booking fields may change after others join, and what happens to those members in S04T04 |
-| [D11 · Uncertain save feedback](../../docs/reviews/README.md#p02-d11) — Needs proposal            | @Tammzz and @Tara          | What to show when an error occurs but the booking may have saved in S04T07                     |
-| [D18 · Backend implementation details](../../docs/reviews/backend-contracts-review.md#d18) — Open | @Bhavan, @Tammzz and @Tara | Organiser membership/initial-invitation saves and cancellation transactions in S04T04–S04T05   |

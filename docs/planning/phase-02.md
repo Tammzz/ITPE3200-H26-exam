@@ -70,7 +70,7 @@ Each row is a project area. Task IDs link to the Work items in each spec. The [s
 
 Guests browse rooms and availability without activity/student details. Activity discovery requires sign-in, and booking actions require permission. Preserve selected room/date/time through auth without reserving a booking.
 
-The MVP has no email confirmation or email-based recovery and cannot verify student eligibility. Record this limitation in the assessed report. Account operations and sessions are in `main`; the MVC forms wait for signed-in booking data. See [spec 03](../../specs/phase-02/03-accounts-profiles.md#requirements-and-contracts) for destinations, session limits and recovery rules.
+The MVP has no email confirmation or email-based recovery and cannot verify student eligibility. Record this limitation in the assessed report. Account operations and sessions are in `main`, and the account MVC pages (S03T08) are ready to start. See [spec 03](../../specs/phase-02/03-accounts-profiles.md#requirements-and-contracts) for destinations, session limits and recovery rules.
 
 ## Agreed full-app scope
 
@@ -85,21 +85,14 @@ Branding and dark mode are deferred while the wireframes and behaviour are settl
 
 ## Remaining feature decisions
 
-The specs own current contracts. D01–D07, D09, D10, D12, D13 and D15–D17 are approved; the [decision register](../reviews/README.md#phase-02-decisions) links their outcomes/tasks. These choices remain unresolved:
-
-| Decision                                                                          | Affected work                                                                                            | Response needed            |
-| --------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | -------------------------- |
-| [D08: Edits after joining](../reviews/README.md#p02-d08)                          | [Booking management](../../specs/phase-02/04-booking-management.md#open-decisions)                       | @Bhavan/@Tammzz            |
-| [D11: Uncertain save feedback](../reviews/README.md#p02-d11)                      | Booking error/recovery copy, reused by other features                                                    | @Tammzz/@Tara              |
-| [D14: Message validation](../reviews/README.md#p02-d14)                           | [Chat](../../specs/phase-02/06-booking-chat.md#open-decisions): blank content and maximum length         | @Bhavan/@Tammzz            |
-| [D18: Backend implementation details](../reviews/backend-contracts-review.md#d18) | Fields, operation results, queries, migrations and shared transactions behind the existing feature rules | @Bhavan, @Tara and @Tammzz |
+The specs own current contracts. D01–D18 are approved; the [decision register](../reviews/README.md#phase-02-decisions) links their outcomes/tasks. No feature decisions remain open.
 
 Storage and the service foundation are merged; their evidence remains in specs 02–04. Feature operations are not completed by those foundations.
 
-The feature rules and Spec 05's membership fields, join order and remaining membership details are defined. D18's remaining technical proposals still need review; it does not reopen the approved product decisions.
+The feature rules and D18's backend rules are defined in the specs.
 ## Delivery sequence
 
-The [spec overview](../../specs/phase-02/README.md) links tasks and dependencies. Registration/sign-in, profile and guest booking (S01T04) are adopted, with separate mobile, tablet and desktop prototype pages. S01T07 discovery/joining has a proposed exploration at all three widths, including tabbed booking details, separate Joined and Invitations groups and proportional floor plans linked to the room-highlight master. Separate filter pages are limited to mobile/tablet. Desktop search groups its controls in the left sidebar and shows results in two columns. Its sources and prototypes remain on Explorations. Other journeys continue under spec 01. New views follow their design work. Design and backend work can progress in parallel.
+The [spec overview](../../specs/phase-02/README.md) links tasks and dependencies. Registration/sign-in, profile and guest booking (S01T04) are adopted, with separate mobile, tablet and desktop prototype pages. S01T07 discovery/joining is adopted at all three widths, together with invitation responses, the My bookings tabs, chat and the Book a room date picker. Its sources are on Full app · Screen masters and its prototypes on the device pages. S01T08 stays open for the D08 edit-form states and S01T09 for the D14 validation states. Other journeys continue under spec 01. New views follow their design work. Design and backend work can progress in parallel.
 
 The gates below cover the complete MVC delivery. Phase 03 has its own plan for React/API implementation.
 
