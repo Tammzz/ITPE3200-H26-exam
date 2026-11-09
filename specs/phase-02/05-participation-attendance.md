@@ -8,9 +8,9 @@ Owners:
 
 Status: In progress
 
-Branches: `feature/participant-data-access` supplied participant data access, Student lookup and invitation operations through `fb46de7`. `feature/student-booking-lists` added the active-invitation list. `feature/attendance-membership-models` supplied the attendance and membership storage. `feature/attendance-data-access` adds the attendance data access (pull request pending). Other implementation branches are not assigned
+Branches: `feature/participant-data-access` supplied participant data access, Student lookup and invitation operations through `fb46de7`. `feature/student-booking-lists` added the active-invitation list. `feature/attendance-membership-models` supplied the attendance and membership storage. `feature/attendance-data-access` supplied the attendance data access. `feature/activity-search` holds the activity fields and search (pull request pending). Other implementation branches are not assigned
 
-Integration: Partly merged to `main` through PR #11 at `4bfbb77`, PR #14 at `4ff8f40` and PR #15 at `89a626f`. Attendance operations, discovery/joining and MVC remain unfinished
+Integration: Partly merged to `main` through PR #11 at `4bfbb77`, PR #14 at `4ff8f40`, PR #15 at `89a626f` and PR #20 at `ba6ff81`. Check-in/out, ending, discovery/joining and MVC remain unfinished
 
 Outstanding: Discovery/joining, remaining invitation integration, check-in/out, ending and MVC integration
 

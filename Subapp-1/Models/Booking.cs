@@ -14,6 +14,10 @@ public class Booking
     public DateTime EndUtc { get; set; }
     public BookingType Type { get; set; } = BookingType.StudentBooking; //StudentBooking for everything made in the app; other values are campus blocks (see BookingType).
 
+    public BookingVisibility Visibility { get; set; } = BookingVisibility.Private; //Private unless the organiser chooses this booking to be Public (D15).
+    public string? ActivityProgramme { get; set; } //Optional label that describes the activity, not the organiser (D04).
+    public string? CourseCode { get; set; } //Optional, and only together with the programme it belongs to, such as "IT2100".
+
     public ICollection<Message> Messages { get; set; } = []; //The booking's chat.
     public ICollection<BookingParticipant> BookingParticipants { get; set; } = []; //Members and pending invitations, including the organiser.
 
