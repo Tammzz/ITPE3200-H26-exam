@@ -25,7 +25,7 @@ public class BookingListViewModel
     // The tab's bookings as cards: Upcoming soonest first, Past latest first.
     public required List<BookingCardModel> Items { get; init; }
 
-    // The line under the search bar ("3 bookings", "1 booking matches “exam”").
+    // The result count for screen readers ("3 bookings", "1 booking matches “exam”"). Not shown visually.
     public required string CountText { get; init; }
 
     public required BookingTabsModel Tabs { get; init; }

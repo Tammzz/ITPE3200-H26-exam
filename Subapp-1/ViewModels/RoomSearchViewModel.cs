@@ -47,7 +47,7 @@ public class RoomSearchViewModel
     public int MatchCount { get; init; } // Rooms that pass the filters.
     public int FreeCount { get; init; } // Of those, the rooms that are free at the chosen time.
 
-    // The count in "n of 5 rooms match your filters." describes what each layout lists:
+    // The screen-reader count "n of 5 rooms match your filters." describes what each layout lists:
     // free rooms on mobile and tablet (FreeCount); on desktop the matching rooms, or the free ones with Vacant only.
     public int DesktopCount => Input.VacantOnly ? FreeCount : MatchCount;
 

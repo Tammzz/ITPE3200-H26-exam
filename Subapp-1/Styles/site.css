@@ -1704,7 +1704,7 @@
     }
   }
 
-  /* Result count with its Clear filters link on the next line. Shown only while a filter is chosen. */
+  /* Clear filters/search links under the search controls. The result count beside them is screen-reader only. */
   .search-summary {
     display: flex;
     flex-direction: column;
@@ -1712,24 +1712,11 @@
     gap: var(--spacing-4);
   }
 
-  .search-summary-count {
-    font-size: var(--text-body-small);
-    line-height: var(--text-body-small--line-height);
-    color: var(--color-muted);
-  }
-
-  /* My bookings: the count on the left and its Clear links on the right, on one line while they fit.
-     A long search term breaks inside the count instead of widening the page. */
+  /* My bookings: the Clear links on one line while they fit. */
   .search-summary-row {
     flex-flow: row wrap;
     align-items: center;
-    justify-content: space-between;
     gap: var(--spacing-4) var(--spacing-8);
-
-    .search-summary-count {
-      min-width: 0;
-      overflow-wrap: anywhere;
-    }
   }
 
   .search-summary-links {
