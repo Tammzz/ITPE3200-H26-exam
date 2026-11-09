@@ -100,6 +100,12 @@ public class HomeController : Controller
 
         var tryAgain = ReturnAddress.FromReferrer(Request.Headers.Referer, Request.Scheme, Request.Host.Value ?? "",
             fallback: Url.Action("Index", "Bookings")!);
-        return View("Error", new ErrorPageModel(tryAgain));
+
+        /* Re-execution keeps the original method, so a POST here is a failed form post. A server error (5xx)
+           may have happened after the change was saved, for example while redirecting to the next page.
+           A refused request (4xx, such as a failed antiforgery check) never reached the save. */
+        var changeMayHaveSaved = !HttpMethods.IsGet(Request.Method) && !HttpMethods.IsHead(Request.Method)
+            && Response.StatusCode >= StatusCodes.Status500InternalServerError;
+        return View("Error", new ErrorPageModel(tryAgain, changeMayHaveSaved));
     }
 }
