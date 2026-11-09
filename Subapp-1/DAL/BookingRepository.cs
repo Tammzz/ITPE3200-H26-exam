@@ -59,6 +59,35 @@ public class BookingRepository : IBookingRepository
         }
     }
 
+    //Public student bookings that have not ended and overlap the window, with their room and participant rows (for seat counts).
+    //Ongoing sessions match. Later change: use EarlyEndedUtc ?? EndUtc once early endings are stored (S05T07).
+    public async Task<IEnumerable<Booking>> SearchPublicActivities(ActivitySearch search, DateTime nowUtc)
+    {
+        try
+        {
+            var rooms = RoomFilter.Apply(_db.Rooms, search.ToRoomSearch());
+            var bookings = _db.Bookings.AsNoTracking()
+                .Include(b => b.Room)
+                .Include(b => b.BookingParticipants)
+                .Where(b => b.Type == BookingType.StudentBooking && b.Visibility == BookingVisibility.Public && b.EndUtc > nowUtc)
+                .Where(b => rooms.Any(r => r.RoomId == b.RoomId));
+
+            if (search.StartUtc is DateTime start && search.EndUtc is DateTime end)
+                bookings = bookings.Where(b => b.StartUtc < end && b.EndUtc > start); //Overlaps the window (D16).
+            if (search.Programme is string programme)
+                bookings = bookings.Where(b => b.ActivityProgramme == programme);
+            if (search.CourseCode is string course)
+                bookings = bookings.Where(b => b.CourseCode == course);
+
+            return await bookings.OrderBy(b => b.StartUtc).ThenBy(b => b.BookingId).ToListAsync();
+        }
+        catch (Exception e)
+        {
+            _logger.LogError("[BookingRepository] ToListAsync() failed in SearchPublicActivities() for the Search {@Search}, error message: {ErrorMessage}", search, e.Message);
+            throw;
+        }
+    }
+
     public async Task<Booking?> FindBookingById(int id) //Read-only copy, so a later Update with the same id does not hit a tracking conflict.
     {
         try
