@@ -21,7 +21,7 @@ public static class ParticipationRules
         participant.Status == ParticipantStatus.Invited && nowUtc >= InvitationExpiresUtc(participant, booking);
 
     //Which rows take a seat: joined members, and invitations that have not expired yet.
-    //Once check-outs are stored (S05T02), only active members hold a seat. A checked-out member's seat is free.
+    //A checked-out member's seat is free.
     //An expired invitation holds no seat, even before it is cleaned up. Rows of deleted accounts hold no seat.
     public static bool HoldsSeat(BookingParticipant participant, Booking booking, DateTime nowUtc) =>
         participant.StudentId != null &&

@@ -36,8 +36,8 @@ public class ParticipantRepository : IParticipantRepository
     }
 
     //Every row on one booking: members, pending and expired invitations, and deleted users.
-    //Includes each student's details for showing names. Earliest first, so the booking's creator comes first.
-    //After an organiser handover, the creator may no longer be the organiser.
+    //Includes each student's details for showing names. Earliest joined first, which is the handover order (D18).
+    //Rows with no join time come last, including pending invitations. Equal times go by the lowest row ID.
     public async Task<IEnumerable<BookingParticipant>> GetParticipantsForBooking(int bookingId)
     {
         try
@@ -45,7 +45,9 @@ public class ParticipantRepository : IParticipantRepository
             return await _db.BookingParticipants.AsNoTracking()
                 .Include(p => p.Student)
                 .Where(p => p.BookingId == bookingId)
-                .OrderBy(p => p.BookingParticipantId)
+                .OrderBy(p => p.JoinedUtc == null)
+                .ThenBy(p => p.JoinedUtc)
+                .ThenBy(p => p.BookingParticipantId)
                 .ToListAsync();
         }
         catch (Exception e)
@@ -77,14 +79,15 @@ public class ParticipantRepository : IParticipantRepository
 
     //Does the student have an active membership in another booking at the same time? Joining or accepting would then be a conflict (D03).
     //Same overlap rule as the booking service: the other booking starts before this one ends and ends after it starts.
-    //Later changes: count only active members once check-outs are stored (S05T02), and use EarlyEndedUtc ?? EndUtc
-    //once early endings are stored (S05T07). Checked-out history and ended bookings do not conflict.
-    public async Task<bool> HasJoinedOverlappingBooking(int studentId, DateTime startUtc, DateTime endUtc, DateTime nowUtc)
+    //Checked-out history, ended bookings and the target booking itself do not conflict.
+    //Later change: use EarlyEndedUtc ?? EndUtc once early endings are stored (S05T07).
+    public async Task<bool> HasJoinedOverlappingBooking(int studentId, int bookingId, DateTime startUtc, DateTime endUtc, DateTime nowUtc)
     {
         try
         {
             return await _db.BookingParticipants.AnyAsync(p =>
                 p.StudentId == studentId && p.Status == ParticipantStatus.Joined &&
+                p.BookingId != bookingId &&
                 p.Booking.EndUtc > nowUtc && //A booking that has already ended is not an active membership, so it never conflicts.
                 p.Booking.StartUtc < endUtc && p.Booking.EndUtc > startUtc);
         }
