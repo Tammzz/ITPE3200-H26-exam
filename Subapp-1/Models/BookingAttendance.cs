@@ -1,6 +1,6 @@
 namespace RoomBooking.Models;
 
-// Junction between BookingParticipant and BookingAttendance (the one-to-many), with its own data: check-in time, check-out time, and whether the check-out was automatic or manual.
+// One visit by a member: check-in time, check-out time, and whether the check-out was automatic or manual. Each visit belongs to one BookingParticipant (the one-to-many).
 // Records the arrival and departure times of a student during a booking. A booking can have multiple attendances, e.g. if a student leaves and comes back.
 public class BookingAttendance
 {

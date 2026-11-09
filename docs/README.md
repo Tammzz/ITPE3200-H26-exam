@@ -137,6 +137,7 @@ git branch -r
 | `feature/attendance-membership-models` | Attendance records and membership storage (spec 05), owned by @Tara.                                                        | Merged to `main` through PR #15 at `89a626f`. Spec 05 updates followed through PR #16 at `2b17cdf`.                                       |
 | `feature/sample-owner-mapping`         | Links the sample bookings to their demo owners (spec 02), owned by @Bhavan.                                                 | Merged to `main` through PR #13 at `82b1d0c`.                                                                                             |
 | `feature/student-booking-lists`        | My bookings and Dashboard data for the signed-in student (spec 04), owned by @Bhavan.                                       | Merged to `main` through PR #14 at `4ff8f40`.                                                                                             |
+| `feature/attendance-data-access`       | Attendance data access and the remaining participant methods (spec 05), owned by @Bhavan.                                   | Pull request pending.                                                                                                                     |
 
 #### Fixes (`fix/`)
 

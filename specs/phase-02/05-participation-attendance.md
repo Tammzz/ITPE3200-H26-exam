@@ -8,11 +8,11 @@ Owners:
 
 Status: In progress
 
-Branches: `feature/participant-data-access` supplied participant data access, Student lookup and invitation operations through `fb46de7`. `feature/student-booking-lists` added the active-invitation list. `feature/attendance-membership-models` supplied the attendance and membership storage. Other implementation branches are not assigned
+Branches: `feature/participant-data-access` supplied participant data access, Student lookup and invitation operations through `fb46de7`. `feature/student-booking-lists` added the active-invitation list. `feature/attendance-membership-models` supplied the attendance and membership storage. `feature/attendance-data-access` adds the attendance data access (pull request pending). Other implementation branches are not assigned
 
 Integration: Partly merged to `main` through PR #11 at `4bfbb77`, PR #14 at `4ff8f40` and PR #15 at `89a626f`. Attendance operations, discovery/joining and MVC remain unfinished
 
-Outstanding: Attendance data access, discovery/joining, remaining invitation integration, check-in/out, ending and MVC integration
+Outstanding: Discovery/joining, remaining invitation integration, check-in/out, ending and MVC integration
 
 ## Scope
 
@@ -87,6 +87,8 @@ For the attendance deadline, check past attendance records for two different stu
 
 The S05T02 migrations copied the old CheckedInUtc/CheckedOutUtc values on BookingParticipant into attendance records, then removed the old columns. Tara owns the models and migration. Bhavan writes the participant and attendance data-access methods, including saving membership changes and attendance records together. Tara's check-in/out logic uses those methods. Keep one EF migration author at a time.
 
+`IAttendanceRepository` provides `FindOpenAttendance`, `GetAttendanceForBooking`, `IsRoomOccupied`, `StartAttendance`, `CheckOutMember` and `CloseOpenAttendanceForBooking`. `IBookingRepository.ChangeOrganiser` saves a handover. `GetParticipantsForBooking` returns members in handover order. Callers start the transaction first with `IParticipantRepository.StartTransaction`.
+
 Student deletion keeps attendance through the retained participant record with its Student link cleared. Booking cancellation deletes attendance along with the booking's participants. The table and migrations are in `main` through PR #15 (`89a626f`).
 
 Rolling the migrations back to the old schema keeps only each participant's latest attendance record, because the old columns hold one check-in and one check-out. Earlier records and the automatic check-out marker are lost.
@@ -131,10 +133,10 @@ Operations take a booking, signed-in Student and server time, plus target email 
 
 - [ ] <a id="s05t01"></a> 🟢 **S05T01** — Implement activity fields, search filters and previews (depends on [S02T03](02-data-foundation.md#s02t03) · decisions [D15](../../docs/reviews/README.md#p02-d15), [D16](../../docs/reviews/README.md#p02-d16), [D18](../../docs/reviews/README.md#p02-d18))
 - [X] <a id="s05t02"></a> 🟢 **S05T02** — Implement attendance records and membership storage (depends on [S02T05](02-data-foundation.md#s02t05) · decision [D18](../../docs/reviews/README.md#p02-d18))
-- [ ] <a id="s05t03"></a> 🟢 **S05T03** — Implement participant and attendance data access with shared transactions (depends on [S02T05](02-data-foundation.md#s02t05) · decision [D18](../../docs/reviews/README.md#p02-d18))
+- [X] <a id="s05t03"></a> 🟢 **S05T03** — Implement participant and attendance data access with shared transactions (depends on [S02T05](02-data-foundation.md#s02t05) · decision [D18](../../docs/reviews/README.md#p02-d18))
 - [ ] <a id="s05t04"></a> 🟠 **S05T04** — Implement joining, re-entry, capacity and conflict checks (depends on [S05T01](#s05t01), [S05T03](#s05t03))
-- [ ] <a id="s05t05"></a> 🟠 **S05T05** — Implement invitations, responses and expiry (depends on [S05T03](#s05t03) · decision [D18](../../docs/reviews/README.md#p02-d18))
-- [ ] <a id="s05t06"></a> 🟠 **S05T06** — Implement check-in, check-out and automatic organiser handover (depends on [S05T02](#s05t02), [S05T03](05-participation-attendance.md#s05t03) · decision [D18](../../docs/reviews/README.md#p02-d18))
+- [ ] <a id="s05t05"></a> 🟢 **S05T05** — Implement invitations, responses and expiry (depends on [S05T03](#s05t03) · decision [D18](../../docs/reviews/README.md#p02-d18))
+- [ ] <a id="s05t06"></a> 🟢 **S05T06** — Implement check-in, check-out and automatic organiser handover (depends on [S05T02](#s05t02), [S05T03](05-participation-attendance.md#s05t03) · decision [D18](../../docs/reviews/README.md#p02-d18))
 - [ ] <a id="s05t07"></a> 🟠 **S05T07** — Implement session ending and automatic release (depends on [S05T06](#s05t06) · decisions [D07](../../docs/reviews/README.md#p02-d07), [D18](../../docs/reviews/README.md#p02-d18))
 - [ ] <a id="s05t08"></a> 🟠 **S05T08** — Build discovery, joining and invitation views/controllers (depends on [S01T06](01-shared-design.md#s01t06), [S01T07](01-shared-design.md#s01t07), [S01T08](01-shared-design.md#s01t08), [S03T04](03-accounts-profiles.md#s03t04), [S03T05](03-accounts-profiles.md#s03t05))
 - [ ] <a id="s05t09"></a> 🟠 **S05T09** — Build attendance and ending views/controllers (depends on [S01T10](01-shared-design.md#s01t10), [S03T04](03-accounts-profiles.md#s03t04), [S03T05](03-accounts-profiles.md#s03t05))
@@ -146,6 +148,7 @@ Operations take a booking, signed-in Student and server time, plus target email 
 - [X] Review PR #11 at `fb46de7`: build and 25 service/database checks passed, including expiry, capacity/conflicts, simultaneous requests and rollback when organiser membership fails to save. Attendance data access remains unfinished
 - [X] Only a real invitation can be accepted, and a checked-out student cannot be invited into a second row. Result: using a row with the future checked-out value on throwaway databases, the earlier code crashed on invite and let accept overfill a 3-seat room. The fixed code returns AlreadyMember and keeps 3 of 3 seats. All 45 invitation checks pass
 - [X] S05T02 storage on fresh and upgraded throwaway databases. Result: the build at `c1f816a` passed with 0 warnings and errors (CSS regeneration skipped). An old-schema database with one student checked in and out, one still checked in and a pending invitation upgraded to one closed record with status CheckedOut, one open record still Joined and an unchanged invitation. Existing rows kept JoinedUtc empty. A fresh database applied all five migrations and gave each seeded organiser a JoinedUtc; a restart added no rows. The index rejected a second open record but allowed closed ones. Foreign-key and integrity checks passed, and Dashboard and My bookings loaded on both databases. Rollback migrations, Student deletion and booking cancellation were not run
+- [X] Participant and attendance data access on throwaway databases. Result: members sort by join time, with a rejoined member at the back and unknown times last. The overlap check skips the target booking. A repeated or simultaneous check-in leaves one open record. Check-out closes the record and sets CheckedOut in one save, and an old request changes nothing. Ending closes only open records, marked automatic. Check-out with handover saves together or rolls back. The attendance rules and pages are not built yet
 - [ ] Activity fields persist with Private defaults and optional labels. Programme/Course controls clear invalid combinations; server validation rejects them. Migration applies the sample labels and preserves other bookings
 - [ ] Search uses overlapping time windows, includes active ongoing sessions, excludes ended/released bookings before cleanup and hides private/member-only details
 - [ ] Join/invite/accept/rejoin preserve one participation, count the organiser once and cannot overfill under concurrent requests
