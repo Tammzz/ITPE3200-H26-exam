@@ -8,11 +8,11 @@ Owners:
 
 Status: In progress
 
-Branches: `feature/participant-data-access` supplied participant data access, Student lookup and invitation operations through `fb46de7`. `feature/student-booking-lists` added the active-invitation list. `feature/attendance-membership-models` supplied the attendance and membership storage. `feature/attendance-data-access` adds the attendance data access (pull request pending). Other implementation branches are not assigned
+Branches: `feature/participant-data-access` supplied participant data access, Student lookup and invitation operations through `fb46de7`. `feature/student-booking-lists` added the active-invitation list. `feature/attendance-membership-models` supplied the attendance and membership storage. `feature/attendance-data-access` supplied the attendance data access. `feature/activity-search` holds the activity fields and search (pull request pending). Other implementation branches are not assigned
 
-Integration: Partly merged to `main` through PR #11 at `4bfbb77`, PR #14 at `4ff8f40` and PR #15 at `89a626f`. Attendance operations, discovery/joining and MVC remain unfinished
+Integration: Partly merged to `main` through PR #11 at `4bfbb77`, PR #14 at `4ff8f40`, PR #15 at `89a626f` and PR #20 at `ba6ff81`. Check-in/out, ending, discovery/joining and MVC remain unfinished
 
-Outstanding: Discovery/joining, remaining invitation integration, check-in/out, ending and MVC integration
+Outstanding: Joining/rejoining, remaining invitation integration, check-in/out, ending and MVC integration
 
 ## Scope
 
@@ -27,10 +27,11 @@ Implement activity discovery and the participation lifecycle for Phase 02 MVC: i
 - Signed-in students discover public bookings. Preview title, room, time, programme/course and reserved seats, such as “4/8 seats reserved”. Hide private bookings from discovery and participant/chat details from previews
 - Store `BookingVisibility` (Private or Public) and the optional strings `ActivityProgramme` and `CourseCode` on Booking. Share the programme and D04 course options, and store course codes
 - Default new bookings to Private. Programme and course are optional, including for public bookings. Choose Programme before enabling Course, and list only its D04 courses. Changing or clearing Programme clears Course. Validate the pair on the server
-- Migrate existing bookings to Private. Apply the [sample-booking labels](../../docs/reviews/student-profile-review.md#sample-bookings) to recognised samples, leave other existing bookings unlabelled and preserve their other values. Campus blocks have no labels and stay out of activity discovery
+- Migrate existing bookings to Private. Apply the [sample-booking labels and visibility](../../docs/reviews/student-profile-review.md#sample-bookings) to recognised samples, leave other existing bookings unlabelled and preserve their other values. Campus blocks have no labels and stay out of activity discovery
 - Selected programme/course filters exclude unlabelled bookings; Any includes them. Hide empty labels. New bookings use the organiser's choices
 - Match public activities that overlap the selected window, including ongoing sessions. Use `effectiveEndUtc = EarlyEndedUtc ?? EndUtc`, `StartUtc < filterEndUtc && effectiveEndUtc > filterStartUtc`, and `effectiveEndUtc > nowUtc`. Exclude released bookings before cleanup. For a 14:00–16:00 search, 13:30–15:30 matches; ending at 14:00 or starting at 16:00 does not
 - Describe results as activities during the selected time and show full booking times. Matching does not guarantee a seat: recheck capacity and conflicts when joining. Convert campus-time filters to UTC on the server
+- `ActivityOptions` holds the D04 courses. The booking service refuses invalid visibility or labels with `InvalidActivity`. `IActivityDiscoveryService.SearchActivities` finds Public activities, and `GetActivityPreview` returns one preview, or nothing when the booking is hidden from that student. The preview's student status tells the page whether to offer Join, Accept, Rejoin or details. Both use the scheduled EndUtc until early endings are stored
 
 ### Participant operations
 
@@ -131,10 +132,10 @@ Operations take a booking, signed-in Student and server time, plus target email 
 
 ## Work
 
-- [ ] <a id="s05t01"></a> 🟢 **S05T01** — Implement activity fields, search filters and previews (depends on [S02T03](02-data-foundation.md#s02t03) · decisions [D15](../../docs/reviews/README.md#p02-d15), [D16](../../docs/reviews/README.md#p02-d16), [D18](../../docs/reviews/README.md#p02-d18))
+- [X] <a id="s05t01"></a> 🟢 **S05T01** — Implement activity fields, search filters and previews (depends on [S02T03](02-data-foundation.md#s02t03) · decisions [D15](../../docs/reviews/README.md#p02-d15), [D16](../../docs/reviews/README.md#p02-d16), [D18](../../docs/reviews/README.md#p02-d18))
 - [X] <a id="s05t02"></a> 🟢 **S05T02** — Implement attendance records and membership storage (depends on [S02T05](02-data-foundation.md#s02t05) · decision [D18](../../docs/reviews/README.md#p02-d18))
 - [X] <a id="s05t03"></a> 🟢 **S05T03** — Implement participant and attendance data access with shared transactions (depends on [S02T05](02-data-foundation.md#s02t05) · decision [D18](../../docs/reviews/README.md#p02-d18))
-- [ ] <a id="s05t04"></a> 🟠 **S05T04** — Implement joining, re-entry, capacity and conflict checks (depends on [S05T01](#s05t01), [S05T03](#s05t03))
+- [ ] <a id="s05t04"></a> 🟢 **S05T04** — Implement joining, re-entry, capacity and conflict checks (depends on [S05T01](#s05t01), [S05T03](#s05t03))
 - [ ] <a id="s05t05"></a> 🟢 **S05T05** — Implement invitations, responses and expiry (depends on [S05T03](#s05t03) · decision [D18](../../docs/reviews/README.md#p02-d18))
 - [ ] <a id="s05t06"></a> 🟢 **S05T06** — Implement check-in, check-out and automatic organiser handover (depends on [S05T02](#s05t02), [S05T03](05-participation-attendance.md#s05t03) · decision [D18](../../docs/reviews/README.md#p02-d18))
 - [ ] <a id="s05t07"></a> 🟠 **S05T07** — Implement session ending and automatic release (depends on [S05T06](#s05t06) · decisions [D07](../../docs/reviews/README.md#p02-d07), [D18](../../docs/reviews/README.md#p02-d18))
@@ -149,8 +150,8 @@ Operations take a booking, signed-in Student and server time, plus target email 
 - [X] Only a real invitation can be accepted, and a checked-out student cannot be invited into a second row. Result: using a row with the future checked-out value on throwaway databases, the earlier code crashed on invite and let accept overfill a 3-seat room. The fixed code returns AlreadyMember and keeps 3 of 3 seats. All 45 invitation checks pass
 - [X] S05T02 storage on fresh and upgraded throwaway databases. Result: the build at `c1f816a` passed with 0 warnings and errors (CSS regeneration skipped). An old-schema database with one student checked in and out, one still checked in and a pending invitation upgraded to one closed record with status CheckedOut, one open record still Joined and an unchanged invitation. Existing rows kept JoinedUtc empty. A fresh database applied all five migrations and gave each seeded organiser a JoinedUtc; a restart added no rows. The index rejected a second open record but allowed closed ones. Foreign-key and integrity checks passed, and Dashboard and My bookings loaded on both databases. Rollback migrations, Student deletion and booking cancellation were not run
 - [X] Participant and attendance data access on throwaway databases. Result: members sort by join time, with a rejoined member at the back and unknown times last. The overlap check skips the target booking. A repeated or simultaneous check-in leaves one open record. Check-out closes the record and sets CheckedOut in one save, and an old request changes nothing. Ending closes only open records, marked automatic. Check-out with handover saves together or rolls back. The attendance rules and pages are not built yet
-- [ ] Activity fields persist with Private defaults and optional labels. Programme/Course controls clear invalid combinations; server validation rejects them. Migration applies the sample labels and preserves other bookings
-- [ ] Search uses overlapping time windows, includes active ongoing sessions, excludes ended/released bookings before cleanup and hides private/member-only details
+- [ ] Activity fields persist with Private defaults and optional labels. Programme/Course controls clear invalid combinations; server validation rejects them. Migration applies the sample labels and preserves other bookings. Result so far: on fresh and upgraded throwaway databases, bookings default to Private, the five samples get their labels and other bookings are unchanged. The service refuses invalid pairs and visibility values. Still to check: the form's Programme/Course controls, once the booking pages add them
+- [ ] Search uses overlapping time windows, includes active ongoing sessions, excludes ended/released bookings before cleanup and hides private/member-only details. Result so far: search matches overlapping windows and running sessions and leaves out ended bookings, Private bookings and campus blocks. Previews show no members, chat or description, and Private previews only reach the organiser, members, former members and valid invitees. Still to check: released bookings, once early endings exist
 - [ ] Join/invite/accept/rejoin preserve one participation, count the organiser once and cannot overfill under concurrent requests
 - [ ] Both invitation expiry rules apply before cleanup; only the organiser invites and the invitee responds. Result so far: on a throwaway database, an invitation sent before the start held its seat until the start, then could not be accepted and no longer blocked a new invitation. One sent at the start still held its seat afterwards. A member who was not the organiser was refused, a student with no link got not-found, and students could only accept or decline their own invitation. Still to check: expiry when a booking is released early, once the ending work (S05T07) exists
 - [ ] Early arrival/late arrival and the fixed two-member deadline behave as above. An occupied room rejects early check-in; two separate arrivals without two people together do not retain it

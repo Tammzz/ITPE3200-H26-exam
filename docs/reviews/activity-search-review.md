@@ -30,7 +30,7 @@ Alderwick courses use fictional codes, based on real teaching topics.
 | BSc in Astrobiology | AST2200        | Planetary Habitability          |
 | BSc in Astrobiology | AST2300        | Life in Extreme Environments    |
 
-Activity fields are not implemented. The design spec records current Figma coverage.
+Activity fields and the course list are implemented in the backend. The design spec records current Figma coverage.
 
 ### Research basis
 

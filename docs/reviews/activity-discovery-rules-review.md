@@ -6,7 +6,7 @@ Specs: [01: Shared design](../../specs/phase-02/01-shared-design.md), [02: Data 
 
 Decision: [P02-D15](README.md#p02-d15), [P02-D16](README.md#p02-d16), [P02-D07](README.md#p02-d07)
 
-These rules are not implemented. The [participation spec](../../specs/phase-02/05-participation-attendance.md#requirements-and-contracts) holds the complete contracts and checks.
+D15 and D16 are implemented in the backend. D07 is not implemented yet. The [participation spec](../../specs/phase-02/05-participation-attendance.md#requirements-and-contracts) holds the complete contracts and checks.
 
 <a id="d15"></a>
 

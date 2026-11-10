@@ -113,7 +113,7 @@ public class RoomRepository : IRoomRepository
     {
         try
         {
-            return await ApplyFilters(_db.Rooms.AsNoTracking(), search).OrderBy(i => i.Name).ToListAsync();
+            return await RoomFilter.Apply(_db.Rooms.AsNoTracking(), search).OrderBy(i => i.Name).ToListAsync();
         }
         catch (Exception e)
         {
@@ -126,7 +126,7 @@ public class RoomRepository : IRoomRepository
     {
         try
         {
-            return await ApplyFilters(_db.Rooms.AsNoTracking(), search)
+            return await RoomFilter.Apply(_db.Rooms.AsNoTracking(), search)
             .Include(i => i.Bookings.Where(b => b.StartUtc < dayEndUtc && b.EndUtc > dayStartUtc).OrderBy(b => b.StartUtc))
             .OrderBy(i => i.Name).ToListAsync();
         }
@@ -135,37 +135,5 @@ public class RoomRepository : IRoomRepository
             _logger.LogError("[RoomRepository] ToListAsync() failed in GetRoomsWithBookings(dayStartUtc, dayEndUtc, search) for the Search {@Search}, between {DayStartUtc} and {DayEndUtc}, error message: {ErrorMessage}", search, dayStartUtc, dayEndUtc, e.Message);
             throw;
         }
-    }
-
-    private static IQueryable<Room> ApplyFilters(IQueryable<Room> rooms, RoomSearch search)
-    {
-        if (!string.IsNullOrWhiteSpace(search.Campus))
-        {
-            var campus = search.Campus;
-            rooms = rooms.Where(i => i.Campus == campus);
-        }
-        if (!string.IsNullOrWhiteSpace(search.Building))
-        {
-            var building = search.Building;
-            rooms = rooms.Where(i => i.Building == building);
-        }
-        if (search.Floor is int floor)
-        {
-            rooms = rooms.Where(i => i.Floor == floor);
-        }
-        if (search.MinCapacity is int minCapacity)
-        {
-            rooms = rooms.Where(i => i.Capacity >= minCapacity);
-        }
-        foreach (var item in search.Equipment.Distinct()) //One Where per item, so the room must have all of them. Each Contains translates to SQL on SQLite.
-        {
-            var equipment = item;
-            rooms = rooms.Where(i => i.Equipment.Contains(equipment));
-        }
-        if (search.VacantOnly && search.StartUtc is DateTime startUtc && search.EndUtc is DateTime endUtc)
-        {
-            rooms = rooms.Where(i => !i.Bookings.Any(b => endUtc > b.StartUtc && startUtc < b.EndUtc)); //Same overlap rule as GetAvailableRooms.
-        }
-        return rooms;
     }
 }

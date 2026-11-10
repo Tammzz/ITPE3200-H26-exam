@@ -50,7 +50,7 @@ Service inputs use UTC. End must be after start. Both times must be on :00 or :3
 - Use the signed-in Student to identify the organiser. Do not trust a Student ID or organiser name sent in a form. [Edits after others join](#edits-after-others-join) limits room and time changes
 - My bookings includes the student's current and past bookings, including private bookings they checked out of and may rejoin. Keep history and apply spec 03's access rules when opening details
 - Dashboard shows saved bookings and invitations. Hide an empty section only after its data loads successfully. Show loading failures as errors. Keep Book a room and Join a room available
-- My bookings search matches the booking title or room name, never the description. Once activity labels appear on cards, it also matches the course code ([D10](../../docs/reviews/booking-search-review.md#d10)). Use spec 05's actual ending time in availability, timelines and booking lists
+- My bookings search matches the booking title, room name or course code, never the description ([D10](../../docs/reviews/booking-search-review.md#d10)). The cards show the course code once the booking pages add the activity labels. Use spec 05's actual ending time in availability, timelines and booking lists
 - Load My bookings and Dashboard by StudentId, through participant rows. Any row except a pending invitation counts. `GetActiveInvitations` loads invitations for the Invitations tab and Dashboard once their views exist, leaving out expired ones. Create sets the organiser from the current student. Until the pages require sign-in, visitors use the demo student
 
 ### Edits after others join
