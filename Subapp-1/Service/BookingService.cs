@@ -10,13 +10,14 @@ public class BookingService : IBookingService
     private readonly IBookingRepository _bookingDb;
     private readonly IRoomRepository _roomDb;
     private readonly IParticipantRepository _participantDb;
+    private readonly IAttendanceRepository _attendanceDb;
 
-    public BookingService(IBookingRepository bookingDb, IRoomRepository roomDb, IParticipantRepository participantDb)
+    public BookingService(IBookingRepository bookingDb, IRoomRepository roomDb, IParticipantRepository participantDb, IAttendanceRepository attendanceDb)
     {
         _bookingDb = bookingDb;
         _roomDb = roomDb;
         _participantDb = participantDb;
-
+        _attendanceDb = attendanceDb;
     }
 
     //Bookings start and end on the hour or half hour, so the shortest booking is 30 minutes.
@@ -66,26 +67,55 @@ public class BookingService : IBookingService
         return ResultsFromBooking.Success;
     }
     
-    public async Task<ResultsFromBooking> TryUpdateBooking(Booking booking)
+    //Saves an edit (spec 04). Changing the room, date or time also follows D08 (Edits after others join); text-only edits skip those checks.
+    //Everything runs in one transaction, so a join or an invitation at the same moment cannot overfill a smaller room.
+    public async Task<ResultsFromBooking> TryUpdateBooking(Booking booking, DateTime nowUtc)
     {
         if (!IsValidTimeRange(booking.StartUtc, booking.EndUtc)) return ResultsFromBooking.InvalidTimeRange;
         if (!IsValidActivity(booking)) return ResultsFromBooking.InvalidActivity;
-        
-        // if(booking.StartUtc <= currentUtc) return ResultsFromBooking.InPast() the currentUtc would be a value passed from the controller to the service. 
-        //Not necessary to implement how the view handles this now, this can be done after the more imperative tasks are done. 
-        
+
         await using var transaction = await _bookingDb.StartTransaction(); //used to start and can use the var later to commit transaction. Transaction is for avoiding raceconflict situations when booking
-        var isExisting = await _bookingDb.FindBookingById(booking.BookingId);
-        if (isExisting == null) return ResultsFromBooking.BookingNotFound;
+        var stored = await _bookingDb.FindBookingById(booking.BookingId);
+        if (stored == null) return ResultsFromBooking.BookingNotFound;
+
+        var changesRoomOrTime = booking.RoomId != stored.RoomId || booking.StartUtc != stored.StartUtc || booking.EndUtc != stored.EndUtc;
+        if (changesRoomOrTime && await IsRoomOrTimeLocked(stored, booking, nowUtc)) return ResultsFromBooking.RoomOrTimeChangeRefused;
+
         var room = await _roomDb.GetRoomWithBookings(booking.RoomId, booking.StartUtc, booking.EndUtc);
         if (room == null) return ResultsFromBooking.NotFoundRoom;
-          bool checkBookingOverlap = room.Bookings.Any(b => booking.BookingId!=b.BookingId &&  // skips the booking being edited so we do not get clash for a say description change  
-             b.StartUtc < booking.EndUtc && b.EndUtc > booking.StartUtc
-            );
+        bool checkBookingOverlap = room.Bookings.Any(b => booking.BookingId != b.BookingId && // skips the booking being edited so we do not get clash for a say description change
+            b.StartUtc < booking.EndUtc && b.EndUtc > booking.StartUtc);
         if (checkBookingOverlap) return ResultsFromBooking.Clash;
+
+        if (changesRoomOrTime && !await EveryoneFitsAndIsFree(stored, booking, room.Capacity, nowUtc)) return ResultsFromBooking.RoomOrTimeChangeRefused;
 
         await _bookingDb.Update(booking);
         await transaction.CommitAsync();
         return ResultsFromBooking.Success;
+    }
+
+    //D08: the room, date and times are locked once the booking has started or anyone has checked in, and a new start must be in the future.
+    //End booking is the only way to finish early.
+    private async Task<bool> IsRoomOrTimeLocked(Booking stored, Booking changed, DateTime nowUtc) =>
+        stored.StartUtc <= nowUtc
+        || (await _attendanceDb.GetAttendanceForBooking(stored.BookingId)).Any()
+        || changed.StartUtc <= nowUtc;
+
+    //D08: the new room fits everyone holding a seat (joined members and unexpired invitations, the organiser's row once),
+    //and the organiser and every joined member are free at the new time (D03's overlap rule). Pending invitees are not checked.
+    //Invitation expiry follows the start, so seats are counted against the changed times.
+    private async Task<bool> EveryoneFitsAndIsFree(Booking stored, Booking changed, int newCapacity, DateTime nowUtc)
+    {
+        var participants = (await _participantDb.GetParticipantsForBooking(stored.BookingId)).ToList();
+        if (participants.Count(p => ParticipationRules.HoldsSeat(p, changed, nowUtc)) > newCapacity) return false;
+
+        var members = participants.Where(p => p.Status == ParticipantStatus.Joined && p.StudentId != null)
+            .Select(p => p.StudentId!.Value).ToHashSet();
+        if (stored.OrganiserStudentId is int organiserId) members.Add(organiserId); //Normally already a Joined row; added in case an older booking has none.
+        foreach (var studentId in members)
+        {
+            if (await _participantDb.HasJoinedOverlappingBooking(studentId, stored.BookingId, changed.StartUtc, changed.EndUtc, nowUtc)) return false;
+        }
+        return true;
     }
 }

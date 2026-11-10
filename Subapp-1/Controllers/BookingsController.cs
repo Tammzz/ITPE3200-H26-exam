@@ -398,7 +398,7 @@ public class BookingsController : Controller
             BookingId = id, RoomId = input.RoomId, Title = input.Title.Trim(), Description = input.Description,
             StartUtc = startUtc, EndUtc = endUtc,
             Visibility = existing.Visibility, ActivityProgramme = existing.ActivityProgramme, CourseCode = existing.CourseCode
-        });
+        }, DateTime.UtcNow);
         // A refused save writes one line with the result's name; a saved booking writes nothing.
         const string refused = "[BookingsController] Booking update failed with the result {Result} for the BookingId {BookingId} and RoomId {RoomId}";
         switch (result)
