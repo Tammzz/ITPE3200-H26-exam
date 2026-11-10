@@ -41,9 +41,6 @@ public class BookingService : IBookingService
 
         if (!IsValidTimeRange(booking.StartUtc, booking.EndUtc)) return ResultsFromBooking.InvalidTimeRange; ////The overlap check below only works for a valid range.
         if (!IsValidActivity(booking)) return ResultsFromBooking.InvalidActivity;
-        
-        // if(booking.StartUtc <= currentUtc) return ResultsFromBooking.InPast() the currentUtc would be a value passed from the controller to the service. 
-        //Not necessary to implement how the view handles this now, this can be done after the more imperative tasks are done. 
 
         await using var transaction = await _bookingDb.StartTransaction(); //used to start and can use the var later to commit transaction. Transaction is for avoiding raceconflict situations when booking
         var room = await _roomDb.GetRoomWithBookings(booking.RoomId, booking.StartUtc, booking.EndUtc);
@@ -52,6 +49,11 @@ public class BookingService : IBookingService
              b.StartUtc < booking.EndUtc && b.EndUtc > booking.StartUtc
             );
         if (checkBookingOverlap) return ResultsFromBooking.Clash;
+
+        //Someone may already be in the room after an early check-in for the next booking (D18). Bookings are on :00 or :30 and cannot
+        //overlap that next booking, so only a new booking that covers right now can meet them.
+        if (booking.StartUtc <= nowUtc && nowUtc < booking.EndUtc && await _attendanceDb.IsRoomOccupied(booking.RoomId, nowUtc))
+            return ResultsFromBooking.Clash;
 
         //Initial invitations (spec 04): every email must be usable and everyone must fit, or nothing is saved.
         var invitees = new List<Student>();
