@@ -62,10 +62,11 @@ public static class DBInit
 
         var bookings = new List<Booking>();
         //Start and end are campus clock times such as "13:30". Bookings start and end on :00 or :30, like the form times.
-        //programme and course are the activity labels from the sample-booking table. A new database gets them here;
+        //programme, course and visibility come from the sample-booking table. A new database gets them here;
         //an existing one got them from the AddActivityFields migration, because this seed only runs when there are no rooms.
         void AddBooking(Room room, string title, string name, string? description, int dayOffset, string start, string end,
-            BookingType type = BookingType.StudentBooking, string? programme = null, string? course = null)
+            BookingType type = BookingType.StudentBooking, string? programme = null, string? course = null,
+            BookingVisibility visibility = BookingVisibility.Private)
         {
             var day = today.AddDays(dayOffset);
             if (!CampusTimeConversion.TryConvertToUtc(day.ToDateTime(TimeOnly.ParseExact(start, "HH:mm", CultureInfo.InvariantCulture)), out var startUtc)
@@ -74,7 +75,7 @@ public static class DBInit
                 return; //Only times inside a summer/winter time change can fail, and none of these are.
             }
             bookings.Add(new Booking { RoomId = room.RoomId, Title = title, Name = name, Description = description, StartUtc = startUtc, EndUtc = endUtc, Type = type,
-                ActivityProgramme = programme, CourseCode = course });
+                ActivityProgramme = programme, CourseCode = course, Visibility = visibility });
         }
 
         //The demo student's bookings (My bookings).
@@ -88,9 +89,11 @@ public static class DBInit
         //Other students' bookings today, shown as Booked on the timeline. Titles from D05 (the sample-booking table in the student profile review).
         AddBooking(a204, "Exam revision", SampleStudent, null, 0, "09:00", "10:30");
         AddBooking(a206, "Group project", SampleStudent, null, 0, "10:00", "11:30");
-        AddBooking(b101, "Algorithms revision", SampleStudent, null, 0, "08:00", "09:00", programme: StudentProfileOptions.BachelorInIT);
+        AddBooking(b101, "Algorithms revision", SampleStudent, null, 0, "08:00", "09:00", programme: StudentProfileOptions.BachelorInIT,
+            visibility: BookingVisibility.Public);
         AddBooking(b105, "Nursing study group", SampleStudent, null, 0, "09:30", "12:00", programme: StudentProfileOptions.Nursing);
-        AddBooking(a206, "Nursing reading club", SampleStudent, null, 0, "13:30", "15:30", programme: StudentProfileOptions.Nursing);
+        AddBooking(a206, "Nursing reading club", SampleStudent, null, 0, "13:30", "15:30", programme: StudentProfileOptions.Nursing,
+            visibility: BookingVisibility.Public);
 
         //Campus blocks today, shown as Unavailable on the timeline. They use the same overlap check as bookings.
         AddBooking(a204, "Maintenance", CampusServices, null, 0, "12:00", "13:00", BookingType.Maintenance);
