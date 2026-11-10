@@ -11,13 +11,16 @@ public class BookingService : IBookingService
     private readonly IRoomRepository _roomDb;
     private readonly IParticipantRepository _participantDb;
     private readonly IAttendanceRepository _attendanceDb;
+    private readonly IStudentRepository _studentDb;
 
-    public BookingService(IBookingRepository bookingDb, IRoomRepository roomDb, IParticipantRepository participantDb, IAttendanceRepository attendanceDb)
+    public BookingService(IBookingRepository bookingDb, IRoomRepository roomDb, IParticipantRepository participantDb, IAttendanceRepository attendanceDb,
+        IStudentRepository studentDb)
     {
         _bookingDb = bookingDb;
         _roomDb = roomDb;
         _participantDb = participantDb;
         _attendanceDb = attendanceDb;
+        _studentDb = studentDb;
     }
 
     //Bookings start and end on the hour or half hour, so the shortest booking is 30 minutes.
@@ -33,7 +36,7 @@ public class BookingService : IBookingService
         Enum.IsDefined(booking.Visibility) && ActivityOptions.IsValid(booking.ActivityProgramme, booking.CourseCode);
         //The Enum.IsDefined captures if one enters a visibility that is nor private or public, as only 0 which is private and 1 Public exist in our visibility class. 
 
-    public async Task<ResultsFromBooking> TryCreateBooking(Booking booking)
+    public async Task<ResultsFromBooking> TryCreateBooking(Booking booking, DateTime nowUtc, IReadOnlyList<string>? inviteeEmails = null)
     {
 
         if (!IsValidTimeRange(booking.StartUtc, booking.EndUtc)) return ResultsFromBooking.InvalidTimeRange; ////The overlap check below only works for a valid range.
@@ -50,6 +53,17 @@ public class BookingService : IBookingService
             );
         if (checkBookingOverlap) return ResultsFromBooking.Clash;
 
+        //Initial invitations (spec 04): every email must be usable and everyone must fit, or nothing is saved.
+        var invitees = new List<Student>();
+        if (inviteeEmails is { Count: > 0 })
+        {
+            if (booking.OrganiserStudentId is not int inviterId) return ResultsFromBooking.InvalidInvitees; //Only an organiser invites.
+            var (found, problems) = await FindInvitees(inviterId, inviteeEmails);
+            if (problems.Count > 0) return ResultsFromBooking.InvalidInvitees;
+            if (1 + found.Count > room.Capacity) return ResultsFromBooking.TooManyInvitees; //The organiser takes one seat.
+            invitees = found;
+        }
+
         await _bookingDb.Create(booking);
         //The organiser is a member too, so they take one seat, can check in and appear in the member list (spec 05).
         //Saved in the same transaction as the booking: if this fails, the booking is not saved either.
@@ -60,11 +74,39 @@ public class BookingService : IBookingService
                 BookingId = booking.BookingId, // BookingId of the booking, linking to the Booking entity.
                 StudentId = organiserId, // StudentId of the organiser, linking to the Student entity.
                 Status = ParticipantStatus.Joined, // The organiser is automatically considered to have joined the booking.
-                JoinedUtc = DateTime.UtcNow // The time the organiser joined the booking, set to the current UTC time.
+                JoinedUtc = nowUtc // The time the organiser joined the booking: the server time passed in by the controller.
+            });
+        }
+        //One pending invitation per invitee, in the same transaction. Each holds a seat until it expires (spec 05).
+        foreach (var invitee in invitees)
+        {
+            await _participantDb.AddParticipation(new BookingParticipant
+            {
+                BookingId = booking.BookingId, StudentId = invitee.StudentId, Status = ParticipantStatus.Invited, InvitedUtc = nowUtc
             });
         }
         await transaction.CommitAsync(); // the staged data is actually applied to the db
         return ResultsFromBooking.Success;
+    }
+
+    //For the form's review step: which invitee emails are not usable, by their position in the list.
+    public async Task<IReadOnlyDictionary<int, InviteeProblem>> CheckInvitees(int organiserStudentId, IReadOnlyList<string> inviteeEmails) =>
+        (await FindInvitees(organiserStudentId, inviteeEmails)).Problems;
+
+    //Looks up each email with Identity's normaliser (StudentRepository.FindStudentByEmail). The same student twice counts as repeated.
+    private async Task<(List<Student> Found, Dictionary<int, InviteeProblem> Problems)> FindInvitees(int organiserStudentId, IReadOnlyList<string> emails)
+    {
+        var found = new List<Student>();
+        var problems = new Dictionary<int, InviteeProblem>();
+        for (var i = 0; i < emails.Count; i++)
+        {
+            var student = await _studentDb.FindStudentByEmail(emails[i]);
+            if (student == null) problems[i] = InviteeProblem.NotRegistered;
+            else if (student.StudentId == organiserStudentId) problems[i] = InviteeProblem.Organiser;
+            else if (found.Any(s => s.StudentId == student.StudentId)) problems[i] = InviteeProblem.Repeated;
+            else found.Add(student);
+        }
+        return (found, problems);
     }
     
     //Saves an edit (spec 04). Changing the room, date or time also follows D08 (Edits after others join); text-only edits skip those checks.

@@ -191,7 +191,7 @@ public class BookingsController : Controller
             StartUtc = startUtc, EndUtc = endUtc, Name = DemoStudent.Name, Type = BookingType.StudentBooking,
             OrganiserStudentId = studentId //From the current student, never the form. TryCreateBooking also saves their Joined row.
         };
-        var result = await _bookingService.TryCreateBooking(booking);
+        var result = await _bookingService.TryCreateBooking(booking, DateTime.UtcNow);
         // A refused save writes one line with the result's name; a saved booking writes nothing.
         const string refused = "[BookingsController] Booking creation failed with the result {Result} for the RoomId {RoomId}";
         switch (result)
