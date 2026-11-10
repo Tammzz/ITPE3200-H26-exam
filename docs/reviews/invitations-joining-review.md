@@ -26,6 +26,8 @@ Concerns: @Bhavan, @Tammzz
 
 Public joining is first come, first served for free seats ([S01T07](../../specs/phase-02/01-shared-design.md#s01t07), [S05T08](../../specs/phase-02/05-participation-attendance.md#s05t08)). Repeated requests do not add another membership or seat, and overlap checks use active memberships ([S03T10](../../specs/phase-02/03-accounts-profiles.md#s03t10), [S05T04](../../specs/phase-02/05-participation-attendance.md#s05t04)). [D06](attendance-review.md#d06) adds check-out/re-entry without treating historical participation as a reserved seat.
 
+Joining and rejoining are implemented in the backend. The Join a room pages are not built yet.
+
 <a id="d13"></a>
 
 ## D13 · Invitations sent after the start
