@@ -138,13 +138,14 @@ git branch -r
 | `feature/sample-owner-mapping`         | Links the sample bookings to their demo owners (spec 02), owned by @Bhavan.                                                 | Merged to `main` through PR #13 at `82b1d0c`.                                                                                             |
 | `feature/student-booking-lists`        | My bookings and Dashboard data for the signed-in student (spec 04), owned by @Bhavan.                                       | Merged to `main` through PR #14 at `4ff8f40`.                                                                                             |
 | `feature/attendance-data-access`       | Attendance data access and the remaining participant methods (spec 05), owned by @Bhavan.                                   | Merged to `main` through PR #20 at `ba6ff81`.                                                                                             |
-| `feature/activity-search`              | Activity fields, labels and activity search (spec 05), owned by @Bhavan.                                                    | Pull request pending.                                                                                                                     |
+| `feature/activity-search`              | Activity fields, labels and activity search (spec 05), owned by @Bhavan.                                                    | Merged to `main` through PR #21 at `052a8c6`.                                                                                             |
 
 #### Fixes (`fix/`)
 
-| Branch                   | Purpose                                                                                                    | State                                                       |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| `fix/error-page-wording` | Error-page wording after a failed form post ([D11](reviews/README.md#p02-d11), spec 04), owned by @Tammzz. | Planned. Not created. Delete after its pull request merges. |
+| Branch                     | Purpose                                                                                                    | State                                                       |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| `fix/error-page-wording`   | Error-page wording after a failed form post ([D11](reviews/README.md#p02-d11), spec 04), owned by @Tammzz. | Planned. Not created. Delete after its pull request merges. |
+| `fix/room-occupied-ending` | Room occupancy ignores attendance records from bookings past their end time (spec 05), owned by @Bhavan.   | Pull request pending. Delete after its pull request merges. |
 
 #### Documentation (`docs/`)
 
