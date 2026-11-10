@@ -119,4 +119,55 @@ public class ParticipationService : IParticipationService
         await transaction.CommitAsync();
         return expired ? ResultsFromParticipation.InvitationExpired : ResultsFromParticipation.Declined;
     }
+
+    //A student joins from Join a room, or rejoins after checking out (spec 05, D03). Free seats go first come, first served.
+    //The transaction starts before anything is read, so two requests cannot both take the last seat.
+    //Later change (S05T07): run the due-release check first, so a booking that should already be released cannot be joined.
+    public async Task<ResultsFromParticipation> TryJoinBooking(int bookingId, int studentId, DateTime nowUtc)
+    {
+        await using var transaction = await _participantDb.StartTransaction();
+
+        var booking = await _bookingDb.FindBookingById(bookingId); //Includes the room, for its capacity.
+        if (booking == null || booking.Type != BookingType.StudentBooking) return ResultsFromParticipation.BookingNotFound;
+
+        //The student's own row is checked before visibility, so members and former members of a Private booking do not get a 404.
+        var own = await _participantDb.FindParticipation(bookingId, studentId);
+        if (own?.Status == ParticipantStatus.Joined) return ResultsFromParticipation.AlreadyMember; //A repeated Join changes nothing, JoinedUtc included.
+        if (own != null && ParticipationRules.IsExpiredInvitation(own, booking, nowUtc))
+        {
+            //Removed so the one-row-per-student index allows the new membership. If the join fails below, the removal
+            //is rolled back with the transaction, which does no harm: an expired invitation is ignored everywhere.
+            await _participantDb.RemoveParticipation(own);
+            own = null;
+        }
+        if (own?.Status == ParticipantStatus.Invited) return ResultsFromParticipation.AlreadyInvited; //They accept the invitation instead.
+
+        //Left: no row, or a CheckedOut row. A former member needs no new invitation, even on a Private booking.
+        if (own == null && booking.Visibility != BookingVisibility.Public) return ResultsFromParticipation.BookingNotFound;
+        if (!ParticipationRules.IsOpen(booking, nowUtc)) return ResultsFromParticipation.BookingClosed;
+
+        if (await _participantDb.HasJoinedOverlappingBooking(studentId, bookingId, booking.StartUtc, booking.EndUtc, nowUtc))
+            return ResultsFromParticipation.Conflict;
+
+        var participants = await _participantDb.GetParticipantsForBooking(bookingId);
+        var seatsTaken = participants.Count(p => ParticipationRules.HoldsSeat(p, booking, nowUtc)); //The organiser's row counts once, like every other member.
+        if (seatsTaken >= booking.Room.Capacity) return ResultsFromParticipation.Full;
+
+        if (own != null)
+        {
+            await _participantDb.MarkJoined(own, nowUtc); //Back to Joined with a new JoinedUtc, so last in the handover order. No attendance record until they check in.
+            await transaction.CommitAsync();
+            return ResultsFromParticipation.Rejoined;
+        }
+
+        await _participantDb.AddParticipation(new BookingParticipant
+        {
+            BookingId = bookingId,
+            StudentId = studentId,
+            Status = ParticipantStatus.Joined,
+            JoinedUtc = nowUtc
+        });
+        await transaction.CommitAsync();
+        return ResultsFromParticipation.Joined;
+    }
 }
