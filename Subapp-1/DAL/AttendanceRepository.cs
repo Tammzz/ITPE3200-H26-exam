@@ -14,7 +14,7 @@ public class AttendanceRepository : IAttendanceRepository
         _logger = logger;
     }
 
-    //The member's current visit, or null if they are not checked in. Tracked, so check-out can close this same row.
+    //The member's open attendance record, or null if they are not checked in. Tracked, so check-out can close this same row.
     public async Task<BookingAttendance?> FindOpenAttendance(int participantId)
     {
         try
@@ -29,7 +29,7 @@ public class AttendanceRepository : IAttendanceRepository
         }
     }
 
-    //Every visit to one booking, earliest first, with its member and student. Open visits have no CheckedOutUtc.
+    //Every attendance record for one booking, earliest first, with its member and student. Open records have no CheckedOutUtc.
     //The service uses this for who is present, the two-person deadline, handover and the D08 lock.
     public async Task<IEnumerable<BookingAttendance>> GetAttendanceForBooking(int bookingId)
     {
@@ -69,7 +69,7 @@ public class AttendanceRepository : IAttendanceRepository
         }
     }
 
-    //Check-in: starts a new visit. If the member is already checked in, it returns that visit instead of adding another (D18).
+    //Check-in: starts a new attendance record. If the member is already checked in, it returns the open record instead of adding another (D18).
     public async Task<BookingAttendance> StartAttendance(int participantId, DateTime checkedInUtc)
     {
         try
@@ -89,8 +89,8 @@ public class AttendanceRepository : IAttendanceRepository
         }
     }
 
-    //Manual check-out: closes this one visit and changes the member to CheckedOut in one save, which frees their seat. Takes the tracked row from FindParticipation.
-    //False if the visit is already closed, missing or another member's, and then nothing changes, so an old page cannot close a later visit (D18).
+    //Manual check-out: closes this one attendance record and changes the member to CheckedOut in one save, which frees their seat. Takes the tracked row from FindParticipation.
+    //False if the record is already closed, missing or another member's, and then nothing changes, so an old page cannot close a later record (D18).
     public async Task<bool> CheckOutMember(BookingParticipant participation, int bookingAttendanceId, DateTime checkedOutUtc)
     {
         try
@@ -112,7 +112,7 @@ public class AttendanceRepository : IAttendanceRepository
         }
     }
 
-    //A booking ending: closes every visit still open, marked as automatic. Visits already closed keep their times. Returns how many it closed.
+    //A booking ending: closes every attendance record still open, marked as automatic. Records already closed keep their times. Returns how many it closed.
     public async Task<int> CloseOpenAttendanceForBooking(int bookingId, DateTime checkedOutUtc)
     {
         try

@@ -104,7 +104,8 @@ Design-to-code differences for the MVC tasks:
 - Date fields on mobile/tablet open a calendar popover. Arrow keys move between days, Enter selects and Escape closes it, returning focus to the field. The caret follows `aria-expanded`.
 - Page bottom spacing is 24px on mobile/tablet and 32px on desktop. Card padding is 16px on mobile/tablet and 24px on desktop. Booking card times are regular weight.
 - Add CSS custom properties for the new radius tokens where the styles need them.
-- Result counts are shown to screen readers only, and Check your booking drops the availability note. The Phase 01 MVC views still need these changes committed.
+- Result counts are shown to screen readers only, and Check your booking drops the availability note. Done in the MVC views through PR #19.
+- "Nothing is reserved yet." is removed from new bookings: Book a room, the room page, the selection bar and Add booking details. Only an edited booking keeps its note, "Your current booking stays reserved until changes are saved." Done in the MVC views on `fix/reserve-note` (pull request pending).
 
 Remaining design gaps: Send is not linked (a sent-message state and D14 validation are not designed), selecting your edited message does not open the menu yet, picking another day in the date picker is not prototyped, and popovers and menus have no shadow because the file has no effect styles.
 

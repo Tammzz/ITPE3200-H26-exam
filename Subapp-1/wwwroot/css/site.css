@@ -2192,10 +2192,6 @@
     display: flex;
   }
 
-  .booking-form-actions .reserve-note {
-    margin: 0;
-  }
-
   .booking-time-plain .field-row {
     gap: var(--spacing-12);
   }
