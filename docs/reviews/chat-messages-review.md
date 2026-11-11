@@ -36,6 +36,8 @@ Concerns: @Bhavan, @Tammzz
 
 The text rules and message data access are implemented. The service check (S06T02) and the input model and composer (S06T03) are not built yet.
 
+Line breaks: a browser posts each line break as `\r\n` but counts it as one character for `maxlength`. `MessageValidator.Normalise` therefore turns `\r\n` into `\n` before trimming and checking. `[StringLength(500)]` checks the posted text before that, so it would still count each line break as two and refuse messages the composer allowed. Proposed for the input model (S06T03): keep `[Required]` and check the length with `MessageValidator.Validate`, for example through `IValidatableObject`. Waiting for @Tammzz.
+
 ### Design
 
 The composer shows the error below the field and keeps the typed text ([S01T09](../../specs/phase-02/01-shared-design.md#s01t09)). An unexpected failure while sending shows the Something went wrong page, as for every other form ([spec 04](../../specs/phase-02/04-booking-management.md#cancellation-and-failure-feedback)).

@@ -7,9 +7,9 @@ Owners:
 
 Status: In progress
 
-Branches: `feature/booking-chat` holds message validation and data access (pull request pending)
+Branches: `feature/booking-chat` supplied message validation and data access and is merged. `feature/chat-operations` holds chat operations and permissions (in progress)
 
-Integration: Not merged to `main`
+Integration: Message validation and data access merged through PR #26 (`4371235`). Chat operations, MVC and checks remain unfinished
 
 Outstanding: [S06T02–S06T04](#work) and the [checks](#checks)
 
@@ -31,7 +31,7 @@ Implement booking chat for the full MVC app, following the [phase allocation](..
 
 Read operations take a booking and signed-in student. Writes also take message content or a message ID. Handle success, validation failure, missing booking/message, denied access and read-only booking, following spec 05's [operation results](05-participation-attendance.md#operations-and-results). An unexpected save failure shows the Something went wrong page, as in [spec 04](04-booking-management.md#cancellation-and-failure-feedback). A failed save must not display a fake persisted message.
 
-S06T01 adds `MessageValidator` and `IMessageRepository`. `MessageValidator.Normalise` trims the ends, and `Validate` returns `BlankError`, `TooLongError` or null. `MaxLength` and the two error texts are constants, so the chat input model ([S06T03](#s06t03)) can reuse them: `[Required(ErrorMessage = MessageValidator.BlankError)]` and `[StringLength(MessageValidator.MaxLength, ErrorMessage = MessageValidator.TooLongError)]`. `IMessageRepository` provides `GetMessagesForBooking`, `FindMessage`, `AddMessage`, `EditMessage`, `DeleteMessage` and `StartTransaction`. It never checks membership, authorship or ending; [S06T02](#s06t02) does that inside one transaction.
+S06T01 adds `MessageValidator` and `IMessageRepository`. `MessageValidator.Normalise` turns each `\r\n` into `\n` and trims the ends, so a line break counts as one character, as it does for the composer's `maxlength`. `Validate` returns `BlankError`, `TooLongError` or null. `MaxLength` and the two error texts are constants, so the chat input model ([S06T03](#s06t03)) can reuse them, for example `[Required(ErrorMessage = MessageValidator.BlankError)]`. `[StringLength]` would count each posted line break as two characters, so the input model should check the length with `MessageValidator.Validate` instead, as proposed in the [message validation review](../../docs/reviews/chat-messages-review.md#d14). `IMessageRepository` provides `GetMessagesForBooking`, `FindMessage`, `AddMessage`, `EditMessage`, `DeleteMessage` and `StartTransaction`. It never checks membership, authorship or ending; [S06T02](#s06t02) does that inside one transaction.
 
 MVC follows S01T09 at all three widths, using typed models and antiforgery protection. Keep entered text on recoverable errors. Show empty chat, unavailable chat and read-only states.
 
@@ -47,7 +47,7 @@ MVC follows S01T09 at all three widths, using typed models and antiforgery prote
 - [ ] Saved messages reload in time order with the correct sender and campus-time display. Updates/deletions persist. Result so far: on a throwaway database, a chat reloaded oldest first, with equal times by the lower ID, and each message had its sender. An edit kept the new text and its edit time, and a delete removed only that message. Still to check: campus-time display, once the chat page exists
 - [ ] Another student cannot edit/delete an author's message. Guests, pending invitees and unrelated students cannot read/write chat through direct requests
 - [ ] Check-out makes chat read-only, re-entry restores writing, and ending rejects all writes, including edits/deletes from old pages
-- [ ] D14 validation is applied on the server. HTML/script-like content is displayed as text, and recoverable failures retain the submitted text without showing false success. Result so far: MessageValidator trims only the ends, refuses blank text and more than 500 characters after trimming (an emoji counts as two), and keeps HTML as typed. A line break posted as \r\n counts as two characters, so try a message near the limit with line breaks against the composer. Still to check: the service using it (S06T02), and display and kept text on the chat page (S06T03)
+- [ ] D14 validation is applied on the server. HTML/script-like content is displayed as text, and recoverable failures retain the submitted text without showing false success. Result so far: MessageValidator trims only the ends, refuses blank text and more than 500 characters after trimming (an emoji counts as two), and keeps HTML as typed. A line break posted as \r\n is saved as \n and counts as one character, so 491 letters and 9 line breaks are allowed. Still to check: the service using it (S06T02), a message near the limit with line breaks sent from the composer, and display and kept text on the chat page (S06T03)
 - [ ] Student deletion retains messages with Deleted user. Booking cancellation removes only that booking's chat. Result so far: deleting a student's account kept their message and its text with no sender, and deleting a booking removed only its chat. Still to check: Deleted user on the chat page, and the same through profile deletion (S03T09) and cancellation (S04T05)
 - [ ] Empty, failed-load and read-only states work across mobile/tablet/desktop, with keyboard focus and accessible feedback
 - [ ] Each contributor independently reviews, tests and debugs their work
