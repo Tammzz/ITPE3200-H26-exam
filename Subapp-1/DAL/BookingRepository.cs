@@ -130,6 +130,9 @@ public class BookingRepository : IBookingRepository
             existing.Description = booking.Description;
             existing.StartUtc = booking.StartUtc;
             existing.EndUtc = booking.EndUtc;
+            existing.Visibility = booking.Visibility;
+            existing.ActivityProgramme = booking.ActivityProgramme;
+            existing.CourseCode = booking.CourseCode;
 
             await _db.SaveChangesAsync();
         }

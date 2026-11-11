@@ -139,7 +139,8 @@ git branch -r
 | `feature/student-booking-lists`        | My bookings and Dashboard data for the signed-in student (spec 04), owned by @Bhavan.                                       | Merged to `main` through PR #14 at `4ff8f40`.                                                                                             |
 | `feature/attendance-data-access`       | Attendance data access and the remaining participant methods (spec 05), owned by @Bhavan.                                   | Merged to `main` through PR #20 at `ba6ff81`.                                                                                             |
 | `feature/activity-search`              | Activity fields, labels and activity search (spec 05), owned by @Bhavan.                                                    | Merged to `main` through PR #21 at `052a8c6`.                                                                                             |
-| `feature/joining`                      | Joining Public bookings and rejoining after check-out (spec 05), owned by @Bhavan.                                          | Pull request pending.                                                                                                                     |
+| `feature/joining`                      | Joining Public bookings and rejoining after check-out (spec 05), owned by @Bhavan.                                          | Merged to `main` through PR #23 at `ed03f27`.                                                                                             |
+| `feature/booking-saves`                | Full-app booking creation and editing, with D08 edit rules and initial invitations (spec 04), owned by @Bhavan.             | Pull request pending.                                                                                                                     |
 
 #### Fixes (`fix/`)
 
