@@ -1688,8 +1688,8 @@
     min-width: 0;
   }
 
-  /* "Nothing is reserved yet.": the muted Caption note next to Continue to booking, on the selection bar
-     and on the room page. */
+  /* The muted Caption note next to Continue to booking, on the selection bar and on the room page. It only
+     shows while a booking is edited. */
   .reserve-note {
     font-size: var(--text-caption);
     line-height: var(--text-caption--line-height);
@@ -2186,9 +2186,6 @@
     flex-direction: column;
     gap: var(--spacing-16);
     min-width: 0;
-  }
-  .booking-form-actions .reserve-note {
-    margin: 0;
   }
 
   /* Edit booking (Figma MVC screens / edit): Date, Start and End are plain fields at every width, with no

@@ -102,10 +102,10 @@ public static class RoomSearchBuilder
         }
     }
 
-    // The line under the selection on Book a room and the room page. A new booking reserves nothing until it
-    // is confirmed; an edited booking keeps its old room and time until the changes are saved.
-    public static string ReserveNote(int? bookingId) => bookingId == null
-        ? "Nothing is reserved yet."
+    /* The line under the selection on Book a room and the room page. Only an edited booking gets one: it keeps
+       its old room and time until the changes are saved. A new booking shows no note (null). */
+    public static string? ReserveNote(int? bookingId) => bookingId == null
+        ? null
         : "Your current booking stays reserved until changes are saved.";
 
     // Room -> the model for a room result or room header, with its equipment in the fixed EquipmentOptions order.

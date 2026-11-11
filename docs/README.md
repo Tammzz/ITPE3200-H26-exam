@@ -148,6 +148,7 @@ git branch -r
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
 | `fix/error-page-wording`   | Error-page wording after a failed form post ([D11](reviews/README.md#p02-d11), spec 04), screen-reader-only result counts and the review page note (spec 01), owned by @Tammzz. | Merged to `main` through PR #17 at `a151cce` and PR #19 at `d64f893`. Delete the remote branch. |
 | `fix/room-occupied-ending` | Room occupancy ignores attendance records from bookings past their end time (spec 05), owned by @Bhavan.                                                                        | Merged to `main` through PR #22 at `9b100b4`.                                                   |
+| `fix/reserve-note`         | Removes "Nothing is reserved yet." from new bookings and keeps the note only while a booking is edited (spec 01), owned by @Tammzz.                                             | Pull request pending.                                                                           |
 
 #### Documentation (`docs/`)
 

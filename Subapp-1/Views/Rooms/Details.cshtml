@@ -64,7 +64,10 @@
                     formaction="@Url.Action("Details", "Rooms", new { id = Model.RoomId })">
                 Continue to booking
             </button>
-            <p class="reserve-note">@Model.ReserveNote</p>
+            @if (Model.ReserveNote != null)
+            {
+                <p class="reserve-note">@Model.ReserveNote</p>
+            }
             @* Back to the booking form as it was: Add booking details, or the edit form of the booking being changed. *@
             @if (Model.CancelHref != null)
             {
