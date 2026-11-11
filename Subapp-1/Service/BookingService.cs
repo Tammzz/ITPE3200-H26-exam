@@ -10,13 +10,18 @@ public class BookingService : IBookingService
     private readonly IBookingRepository _bookingDb;
     private readonly IRoomRepository _roomDb;
     private readonly IParticipantRepository _participantDb;
+    private readonly IEndingService _ending;
 
-    public BookingService(IBookingRepository bookingDb, IRoomRepository roomDb, IParticipantRepository participantDb)
+    public BookingService(
+        IBookingRepository bookingDb,
+        IRoomRepository roomDb,
+        IParticipantRepository participantDb,
+        IEndingService ending)
     {
         _bookingDb = bookingDb;
         _roomDb = roomDb;
         _participantDb = participantDb;
-
+        _ending = ending;
     }
 
     //Bookings start and end on the hour or half hour, so the shortest booking is 30 minutes.
@@ -42,10 +47,11 @@ public class BookingService : IBookingService
         //Not necessary to implement how the view handles this now, this can be done after the more imperative tasks are done. 
 
         await using var transaction = await _bookingDb.StartTransaction(); //used to start and can use the var later to commit transaction. Transaction is for avoiding raceconflict situations when booking
+        await _ending.ProcessDueReleasesInTransaction(DateTime.UtcNow);
         var room = await _roomDb.GetRoomWithBookings(booking.RoomId, booking.StartUtc, booking.EndUtc);
         if (room == null) return ResultsFromBooking.NotFoundRoom;
         bool checkBookingOverlap = room.Bookings.Any(b =>
-             b.StartUtc < booking.EndUtc && b.EndUtc > booking.StartUtc
+             b.StartUtc < booking.EndUtc && (b.EarlyEndedUtc ?? b.EndUtc) > booking.StartUtc
             );
         if (checkBookingOverlap) return ResultsFromBooking.Clash;
 
@@ -75,12 +81,13 @@ public class BookingService : IBookingService
         //Not necessary to implement how the view handles this now, this can be done after the more imperative tasks are done. 
         
         await using var transaction = await _bookingDb.StartTransaction(); //used to start and can use the var later to commit transaction. Transaction is for avoiding raceconflict situations when booking
+        await _ending.ProcessDueReleasesInTransaction(DateTime.UtcNow);
         var isExisting = await _bookingDb.FindBookingById(booking.BookingId);
         if (isExisting == null) return ResultsFromBooking.BookingNotFound;
         var room = await _roomDb.GetRoomWithBookings(booking.RoomId, booking.StartUtc, booking.EndUtc);
         if (room == null) return ResultsFromBooking.NotFoundRoom;
           bool checkBookingOverlap = room.Bookings.Any(b => booking.BookingId!=b.BookingId &&  // skips the booking being edited so we do not get clash for a say description change  
-             b.StartUtc < booking.EndUtc && b.EndUtc > booking.StartUtc
+               b.StartUtc < booking.EndUtc && (b.EarlyEndedUtc ?? b.EndUtc) > booking.StartUtc
             );
         if (checkBookingOverlap) return ResultsFromBooking.Clash;
 

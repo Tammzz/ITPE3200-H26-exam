@@ -58,7 +58,7 @@ public class AttendanceRepository : IAttendanceRepository
         {
             return await _db.BookingAttendances.AnyAsync(a =>
                 a.CheckedOutUtc == null &&
-                a.BookingParticipant.Booking.EndUtc > nowUtc && //Becomes (EarlyEndedUtc ?? EndUtc) with S05T07.
+                (a.BookingParticipant.Booking.EarlyEndedUtc ?? a.BookingParticipant.Booking.EndUtc) > nowUtc &&
                 a.BookingParticipant.Booking.RoomId == roomId &&
                 a.BookingParticipant.BookingId != exceptBookingId);
         }

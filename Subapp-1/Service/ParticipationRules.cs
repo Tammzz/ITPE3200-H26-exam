@@ -7,10 +7,11 @@ namespace RoomBooking.Service;
 public static class ParticipationRules
 {
     //Students can join and be invited until the booking ends. Campus blocks never accept members.
-    //When the ending work (S05T07) adds EarlyEndedUtc, use its ending decision here: EarlyEndedUtc ?? EndUtc,
-    //and a missed attendance deadline counts as ended even before the release job runs (D07).
+    //Write operations also call EnsureActiveInTransaction so a missed deadline counts as ended
+    //even before the background release job runs (D07).
     public static bool IsOpen(Booking booking, DateTime nowUtc) =>
-        booking.Type == BookingType.StudentBooking && nowUtc < booking.EndUtc;
+        booking.Type == BookingType.StudentBooking &&
+        nowUtc < (booking.EarlyEndedUtc ?? booking.EndUtc);
 
     //Sent before the start: expires at the start. Sent at or after the start: expires when the booking ends or is released.
     public static DateTime InvitationExpiresUtc(BookingParticipant participant, Booking booking) =>

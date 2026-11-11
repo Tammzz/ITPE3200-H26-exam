@@ -38,6 +38,9 @@ public class RoomBookingDbContext(
         // Deleting a Student never deletes shared history: their links are cleared instead and shown as "Deleted user" (specs 02 and 03).
         modelBuilder.Entity<Booking>(entity =>
         {
+            entity.Property(booking => booking.AttendanceRulesApply)
+                .HasDefaultValue(true);
+
             entity.HasOne(booking => booking.OrganiserStudent)
                 .WithMany(student => student.OrganisedBookings)
                 .HasForeignKey(booking => booking.OrganiserStudentId)

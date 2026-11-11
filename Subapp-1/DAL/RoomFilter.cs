@@ -33,7 +33,8 @@ public static class RoomFilter
         }
         if (search.VacantOnly && search.StartUtc is DateTime startUtc && search.EndUtc is DateTime endUtc)
         {
-            rooms = rooms.Where(i => !i.Bookings.Any(b => endUtc > b.StartUtc && startUtc < b.EndUtc)); //Same overlap rule as GetAvailableRooms.
+            rooms = rooms.Where(i => !i.Bookings.Any(b =>
+                endUtc > b.StartUtc && startUtc < (b.EarlyEndedUtc ?? b.EndUtc))); //Same overlap rule as GetAvailableRooms.
         }
         return rooms;
     }

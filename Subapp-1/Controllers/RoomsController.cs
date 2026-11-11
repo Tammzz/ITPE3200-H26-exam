@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using RoomBooking.DAL;
 using RoomBooking.Helpers;
 using RoomBooking.Models;
+using RoomBooking.Service;
 using RoomBooking.ViewModels;
 
 namespace RoomBooking.Controllers;
@@ -10,14 +11,16 @@ public class RoomsController : Controller
 {
     private readonly IRoomRepository _roomRepository;
     private readonly IBookingRepository _bookingRepository; // Only to check the booking whose room is being changed (bookingId).
+    private readonly IEndingService _ending;
     private readonly BookingDraftProtection _drafts;
     private readonly ILogger<RoomsController> _logger; // Warning lines for refused requests: ids, result names and counts only.
 
     public RoomsController(IRoomRepository roomRepository, IBookingRepository bookingRepository,
-        ILogger<RoomsController> logger, BookingDraftProtection drafts)
+        ILogger<RoomsController> logger, BookingDraftProtection drafts, IEndingService ending)
     {
         _roomRepository = roomRepository;
         _bookingRepository = bookingRepository;
+        _ending = ending;
         _drafts = drafts;
         _logger = logger;
     }
@@ -29,6 +32,7 @@ public class RoomsController : Controller
     // left out of the free check and the timeline, and Continue to booking goes back to its edit form.
     public async Task<IActionResult> Index(RoomSearchInput q)
     {
+        await _ending.ProcessDueReleases(DateTime.UtcNow);
         if (q.BookingId is int editedId && !await IsOwnBooking(editedId)) return BookingNotFound(editedId);
         if (!CheckDraft(q.Draft, q.DraftReturn, q.BookingId)) return RedirectToAction("DraftUnavailable", "Bookings", new { bookingId = q.BookingId });
         // "Now" in campus time decides today's date and the default start time.
@@ -198,6 +202,7 @@ public class RoomsController : Controller
     //   own time can be chosen again, and Continue to booking goes back to its edit form.
     public async Task<IActionResult> Details(int id, RoomPageInput q)
     {
+        await _ending.ProcessDueReleases(DateTime.UtcNow);
         if (q.BookingId is int editedId && !await IsOwnBooking(editedId)) return BookingNotFound(editedId);
         if (!CheckDraft(q.Draft, q.DraftReturn, q.BookingId)) return RedirectToAction("DraftUnavailable", "Bookings", new { bookingId = q.BookingId });
         // Edit time stays with the original room even if a carried link is altered.

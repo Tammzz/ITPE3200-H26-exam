@@ -87,7 +87,8 @@ public static class RoomSearchBuilder
     // Free at the chosen time: none of the room's loaded bookings overlaps it. Student bookings and campus blocks
     // (teaching, exams, maintenance) both count. This is the same overlap rule the repository uses when it saves a booking.
     public static bool IsFree(Room room, DateTime startUtc, DateTime endUtc) =>
-        !room.Bookings.Any(booking => booking.StartUtc < endUtc && booking.EndUtc > startUtc);
+        !room.Bookings.Any(booking =>
+            booking.StartUtc < endUtc && (booking.EarlyEndedUtc ?? booking.EndUtc) > startUtc);
 
     // While a booking's room is being changed (bookingId), that booking is taken out of the loaded rooms'
     // bookings. Doing it once, right after the query, keeps the free check, the counts, the Selected block and
@@ -133,7 +134,7 @@ public static class RoomSearchBuilder
                 isStudentBooking ? TimelineBlockKind.Booked : TimelineBlockKind.Unavailable,
                 isStudentBooking ? "Booked" : booking.Title,
                 CampusTimeConversion.TryToConvertToCampusTime(booking.StartUtc),
-                CampusTimeConversion.TryToConvertToCampusTime(booking.EndUtc),
+                CampusTimeConversion.TryToConvertToCampusTime(booking.EarlyEndedUtc ?? booking.EndUtc),
                 date);
             if (block != null) blocks.Add(block);
         }

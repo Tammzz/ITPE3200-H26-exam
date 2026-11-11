@@ -8,20 +8,100 @@ public class ParticipationService : IParticipationService
     private readonly IBookingRepository _bookingDb;
     private readonly IParticipantRepository _participantDb;
     private readonly IStudentRepository _studentDb;
+    private readonly IEndingService _ending;
 
-    public ParticipationService(IBookingRepository bookingDb, IParticipantRepository participantDb, IStudentRepository studentDb)
+    public ParticipationService(
+        IBookingRepository bookingDb,
+        IParticipantRepository participantDb,
+        IStudentRepository studentDb,
+        IEndingService ending)
     {
         _bookingDb = bookingDb;
         _participantDb = participantDb;
         _studentDb = studentDb;
+        _ending = ending;
     }
 
     //A student's invitations that can still be answered, soonest first, for the My bookings tab and the Dashboard.
     //Expired ones are only left out here: reading never removes anything.
     public async Task<IEnumerable<BookingParticipant>> GetActiveInvitations(int studentId, DateTime nowUtc, string? search = null, DateTime? fromUtc = null, DateTime? toUtc = null)
     {
+        await _ending.ProcessDueReleases(nowUtc);
         var invitations = await _participantDb.GetInvitationsForStudent(studentId, search, fromUtc, toUtc);
         return invitations.Where(p => !ParticipationRules.IsExpiredInvitation(p, p.Booking, nowUtc)).ToList();
+    }
+
+    public async Task<ResultsFromParticipation> TryJoinOrRejoin(int bookingId, int studentId, DateTime nowUtc)
+    {
+        await using var transaction = await _participantDb.StartTransaction();
+        await _ending.ProcessDueReleasesInTransaction(nowUtc);
+
+        var booking = await _bookingDb.FindBookingById(bookingId);
+        if (booking == null || booking.Type != BookingType.StudentBooking)
+            return ResultsFromParticipation.BookingNotFound;
+
+        var existing = await _participantDb.FindParticipation(bookingId, studentId);
+        if (!await _ending.EnsureActiveInTransaction(bookingId, nowUtc))
+        {
+            await transaction.CommitAsync();
+            return booking.Visibility == BookingVisibility.Public || existing != null
+                ? ResultsFromParticipation.BookingClosed
+                : ResultsFromParticipation.BookingNotFound;
+        }
+
+        if (booking.Visibility != BookingVisibility.Public && existing == null)
+            return ResultsFromParticipation.BookingNotFound;
+
+        if (existing?.Status == ParticipantStatus.Invited)
+        {
+            if (ParticipationRules.IsExpiredInvitation(existing, booking, nowUtc))
+            {
+                await _participantDb.RemoveParticipation(existing);
+                await transaction.CommitAsync();
+                return ResultsFromParticipation.InvitationExpired;
+            }
+
+            return ResultsFromParticipation.InvitationPending;
+        }
+
+        if (existing?.Status == ParticipantStatus.Joined)
+            return ResultsFromParticipation.AlreadyMember;
+
+        if (await _participantDb.HasJoinedOverlappingBooking(
+                studentId, bookingId, booking.StartUtc, booking.EarlyEndedUtc ?? booking.EndUtc, nowUtc))
+            return ResultsFromParticipation.Conflict;
+
+        var participants = (await _participantDb.GetParticipantsForBooking(bookingId)).ToList();
+        var expiredIds = participants
+            .Where(p => ParticipationRules.IsExpiredInvitation(p, booking, nowUtc))
+            .Select(p => p.BookingParticipantId)
+            .ToList();
+        await _participantDb.RemoveParticipationsById(expiredIds);
+
+        if (participants.Count(p =>
+                !expiredIds.Contains(p.BookingParticipantId) &&
+                ParticipationRules.HoldsSeat(p, booking, nowUtc)) >= booking.Room.Capacity)
+        {
+            await transaction.CommitAsync();
+            return ResultsFromParticipation.Full;
+        }
+
+        if (existing is null)
+        {
+            await _participantDb.AddParticipation(new BookingParticipant
+            {
+                BookingId = bookingId,
+                StudentId = studentId,
+                Status = ParticipantStatus.Joined,
+                JoinedUtc = nowUtc
+            });
+            await transaction.CommitAsync();
+            return ResultsFromParticipation.Joined;
+        }
+
+        await _participantDb.MarkJoined(existing, nowUtc);
+        await transaction.CommitAsync();
+        return ResultsFromParticipation.Rejoined;
     }
 
     //The organiser invites a registered student by email (spec 05, D02). The invitation reserves a seat until it expires.
@@ -29,6 +109,7 @@ public class ParticipationService : IParticipationService
     public async Task<ResultsFromParticipation> TryInviteStudent(int bookingId, int organiserStudentId, string email, DateTime nowUtc)
     {
         await using var transaction = await _participantDb.StartTransaction();
+        await _ending.ProcessDueReleasesInTransaction(nowUtc);
 
         var booking = await _bookingDb.FindBookingById(bookingId); //Includes the room, for its capacity.
         if (booking == null || booking.Type != BookingType.StudentBooking) return ResultsFromParticipation.BookingNotFound;
@@ -42,7 +123,11 @@ public class ParticipationService : IParticipationService
             return callerRow == null ? ResultsFromParticipation.BookingNotFound : ResultsFromParticipation.AccessDenied;
         }
 
-        if (!ParticipationRules.IsOpen(booking, nowUtc)) return ResultsFromParticipation.BookingClosed;
+        if (!await _ending.EnsureActiveInTransaction(bookingId, nowUtc))
+        {
+            await transaction.CommitAsync();
+            return ResultsFromParticipation.BookingClosed;
+        }
 
         var student = await _studentDb.FindStudentByEmail(email);
         if (student == null) return ResultsFromParticipation.StudentNotFound;
@@ -77,15 +162,20 @@ public class ParticipationService : IParticipationService
     public async Task<ResultsFromParticipation> TryAcceptInvitation(int bookingId, int studentId, DateTime nowUtc)
     {
         await using var transaction = await _participantDb.StartTransaction();
+        await _ending.ProcessDueReleasesInTransaction(nowUtc);
 
         var booking = await _bookingDb.FindBookingById(bookingId);
         if (booking == null || booking.Type != BookingType.StudentBooking) return ResultsFromParticipation.BookingNotFound;
 
+        if (!await _ending.EnsureActiveInTransaction(bookingId, nowUtc))
+        {
+            await transaction.CommitAsync();
+            return ResultsFromParticipation.BookingClosed;
+        }
+
         var invitation = await _participantDb.FindParticipation(bookingId, studentId);
         if (invitation == null) return ResultsFromParticipation.InvitationNotFound;
         if (invitation.Status != ParticipantStatus.Invited) return ResultsFromParticipation.AlreadyMember; //Only an invitation can be accepted. A repeated Accept changes nothing.
-
-        if (!ParticipationRules.IsOpen(booking, nowUtc)) return ResultsFromParticipation.BookingClosed;
 
         if (ParticipationRules.IsExpiredInvitation(invitation, booking, nowUtc))
         {
@@ -106,9 +196,16 @@ public class ParticipationService : IParticipationService
     public async Task<ResultsFromParticipation> TryDeclineInvitation(int bookingId, int studentId, DateTime nowUtc)
     {
         await using var transaction = await _participantDb.StartTransaction();
+        await _ending.ProcessDueReleasesInTransaction(nowUtc);
 
         var booking = await _bookingDb.FindBookingById(bookingId);
         if (booking == null || booking.Type != BookingType.StudentBooking) return ResultsFromParticipation.BookingNotFound;
+
+        if (!await _ending.EnsureActiveInTransaction(bookingId, nowUtc))
+        {
+            await transaction.CommitAsync();
+            return ResultsFromParticipation.BookingClosed;
+        }
 
         var invitation = await _participantDb.FindParticipation(bookingId, studentId);
         if (invitation == null) return ResultsFromParticipation.InvitationNotFound;

@@ -7,6 +7,7 @@ namespace RoomBooking.Service;
 public interface IParticipationService
 {
     Task<IEnumerable<BookingParticipant>> GetActiveInvitations(int studentId, DateTime nowUtc, string? search = null, DateTime? fromUtc = null, DateTime? toUtc = null);
+    Task<ResultsFromParticipation> TryJoinOrRejoin(int bookingId, int studentId, DateTime nowUtc);
     Task<ResultsFromParticipation> TryInviteStudent(int bookingId, int organiserStudentId, string email, DateTime nowUtc);
     Task<ResultsFromParticipation> TryAcceptInvitation(int bookingId, int studentId, DateTime nowUtc);
     Task<ResultsFromParticipation> TryDeclineInvitation(int bookingId, int studentId, DateTime nowUtc);

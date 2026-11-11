@@ -22,7 +22,6 @@ public class Booking
     public ICollection<BookingParticipant> BookingParticipants { get; set; } = []; //Members and pending invitations, including the organiser.
 
     public Room Room { get; set; } = default!; //Each booking will always have a room so that is why we use default! here 
+    public DateTime? EarlyEndedUtc { get; set; } // Time when booking is ended early (manually or automatically).
+    public bool AttendanceRulesApply { get; set; } = true; // Indicates whether attendance rules apply to this booking.
 }
-
-
-

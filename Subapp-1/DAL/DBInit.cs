@@ -74,8 +74,20 @@ public static class DBInit
             {
                 return; //Only times inside a summer/winter time change can fail, and none of these are.
             }
-            bookings.Add(new Booking { RoomId = room.RoomId, Title = title, Name = name, Description = description, StartUtc = startUtc, EndUtc = endUtc, Type = type,
-                ActivityProgramme = programme, CourseCode = course, Visibility = visibility });
+            bookings.Add(new Booking
+            {
+                RoomId = room.RoomId,
+                Title = title,
+                Name = name,
+                Description = description,
+                StartUtc = startUtc,
+                EndUtc = endUtc,
+                Type = type,
+                ActivityProgramme = programme,
+                CourseCode = course,
+                Visibility = visibility,
+                AttendanceRulesApply = endUtc > DateTime.UtcNow
+            });
         }
 
         //The demo student's bookings (My bookings).

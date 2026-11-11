@@ -43,7 +43,8 @@ public class RoomRepository : IRoomRepository
     {
         try
         {
-            return await _db.Rooms.AsNoTracking().Where(i => !i.Bookings.Any(b => endUtc > b.StartUtc && startUtc < b.EndUtc))
+            return await _db.Rooms.AsNoTracking().Where(i =>
+                    !i.Bookings.Any(b => endUtc > b.StartUtc && startUtc < (b.EarlyEndedUtc ?? b.EndUtc)))
             .OrderBy(i => i.Name).ToListAsync();
         }
         catch (Exception e)
@@ -56,7 +57,7 @@ public class RoomRepository : IRoomRepository
     {
         try
         {
-            return await _db.Rooms.AsNoTracking().Include(i => i.Bookings.Where(i => i.StartUtc < endUtc && i.EndUtc > startUtc)
+            return await _db.Rooms.AsNoTracking().Include(i => i.Bookings.Where(i => i.StartUtc < endUtc && (i.EarlyEndedUtc ?? i.EndUtc) > startUtc)
             .OrderBy(i => i.StartUtc))
             .FirstOrDefaultAsync(i => i.RoomId == roomId);
         }
@@ -127,7 +128,7 @@ public class RoomRepository : IRoomRepository
         try
         {
             return await RoomFilter.Apply(_db.Rooms.AsNoTracking(), search)
-            .Include(i => i.Bookings.Where(b => b.StartUtc < dayEndUtc && b.EndUtc > dayStartUtc).OrderBy(b => b.StartUtc))
+            .Include(i => i.Bookings.Where(b => b.StartUtc < dayEndUtc && (b.EarlyEndedUtc ?? b.EndUtc) > dayStartUtc).OrderBy(b => b.StartUtc))
             .OrderBy(i => i.Name).ToListAsync();
         }
         catch (Exception e)

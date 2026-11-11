@@ -18,16 +18,19 @@ public class BookingsController : Controller
     private readonly IBookingRepository _bookings;
     private readonly IBookingService _bookingService;
     private readonly ICurrentStudentService _currentStudent;
+    private readonly IEndingService _ending;
     private readonly BookingDraftProtection _drafts;
     private readonly ILogger<BookingsController> _logger; // Warning lines for refused requests: ids, result names and counts only.
 
     public BookingsController(IRoomRepository rooms, IBookingRepository bookings,
-        BookingDraftProtection drafts, ILogger<BookingsController> logger, IBookingService bookingService, ICurrentStudentService currentStudent)
+        BookingDraftProtection drafts, ILogger<BookingsController> logger, IBookingService bookingService,
+        ICurrentStudentService currentStudent, IEndingService ending)
     {
         _rooms = rooms;
         _bookings = bookings;
         _bookingService = bookingService;
         _currentStudent = currentStudent;
+        _ending = ending;
         _drafts = drafts;
         _logger = logger;
     }
@@ -41,6 +44,7 @@ public class BookingsController : Controller
 
         // One clock reading splits Upcoming from Past and picks the week.
         var nowUtc = DateTime.UtcNow;
+        await _ending.ProcessDueReleases(nowUtc);
         var today = DateOnly.FromDateTime(CampusTimeConversion.TryToConvertToCampusTime(nowUtc));
         var week = state.ThisWeek ? BookingListBuilder.Week(today) : null;
 
@@ -258,6 +262,7 @@ public class BookingsController : Controller
     // The page behind Details and Delete: the same booking and content, with or without the dialog.
     private async Task<IActionResult> DetailsPage(int id, bool deleteDialog)
     {
+        await _ending.ProcessDueReleases(DateTime.UtcNow);
         var booking = await FindOwnBooking(id);
         if (booking == null) return BookingNotFound(id);
 
@@ -556,7 +561,7 @@ public class BookingsController : Controller
     // My bookings on the tab that lists this booking: Past once it has ended, otherwise Upcoming (plain /Bookings).
     // The split is the repository's own: a booking in progress still counts as upcoming.
     private string ListHrefFor(Booking booking) => ListHref(new BookingListState(
-        booking.EndUtc <= DateTime.UtcNow ? BookingTab.Past : BookingTab.Upcoming, Search: null, ThisWeek: false, FiltersOpen: false));
+        (booking.EarlyEndedUtc ?? booking.EndUtc) <= DateTime.UtcNow ? BookingTab.Past : BookingTab.Upcoming, Search: null, ThisWeek: false, FiltersOpen: false));
 
     // A My bookings address for a list state; defaults are left out of the address.
     private string ListHref(BookingListState state) => Url.Action(nameof(Index), "Bookings",

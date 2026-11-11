@@ -95,6 +95,10 @@ builder.Services.AddScoped<IStudentProfileService, StudentProfileService>();
 builder.Services.AddScoped<IParticipationService, ParticipationService>();
 builder.Services.AddScoped<IActivityDiscoveryService, ActivityDiscoveryService>();
 builder.Services.AddScoped<ICurrentStudentService, CurrentStudentService>();
+builder.Services.AddScoped<IAttendanceService, AttendanceService>();
+builder.Services.AddScoped<IEndingService, EndingService>();
+builder.Services.AddScoped<IBookingChatService, BookingChatService>();
+builder.Services.AddHostedService<AttendanceReleaseBackgroundService>();
 
 
 // Add Serilog logging, configured from appsettings.json and the DI container.

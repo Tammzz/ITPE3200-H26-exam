@@ -38,13 +38,13 @@ public class BookingRepository : IBookingRepository
             var studentId = query.StudentId;
             var nowUtc = query.NowUtc;
             //Bookings the student is or was a member of: any row except a pending invitation, which has its own list.
-            //Campus blocks never appear in My bookings. Upcoming and Past use EarlyEndedUtc ?? EndUtc once early endings are stored (S05T07).
+            //Campus blocks never appear in My bookings. Early endings use their effective end.
             var bookings = _db.Bookings.AsNoTracking().Include(b => b.Room)
                 .Where(b => b.Type == BookingType.StudentBooking && b.BookingParticipants.Any(p => p.StudentId == studentId && p.Status != ParticipantStatus.Invited));
 
             bookings = query.Tab == BookingTab.Upcoming
-                ? bookings.Where(b => b.EndUtc > nowUtc) //A booking in progress still counts as upcoming.
-                : bookings.Where(b => b.EndUtc <= nowUtc);
+                ? bookings.Where(b => (b.EarlyEndedUtc ?? b.EndUtc) > nowUtc) //A booking in progress still counts as upcoming.
+                : bookings.Where(b => (b.EarlyEndedUtc ?? b.EndUtc) <= nowUtc);
 
             bookings = BookingListFilter.Apply(bookings, query.Search, query.FromUtc, query.ToUtc);
 
@@ -60,7 +60,7 @@ public class BookingRepository : IBookingRepository
     }
 
     //Public student bookings that have not ended and overlap the window, with their room and participant rows (for seat counts).
-    //Ongoing sessions match. Later change: use EarlyEndedUtc ?? EndUtc once early endings are stored (S05T07).
+    //Ongoing sessions match; early endings use their effective end.
     public async Task<IEnumerable<Booking>> SearchPublicActivities(ActivitySearch search, DateTime nowUtc)
     {
         try
@@ -69,11 +69,13 @@ public class BookingRepository : IBookingRepository
             var bookings = _db.Bookings.AsNoTracking()
                 .Include(b => b.Room)
                 .Include(b => b.BookingParticipants)
-                .Where(b => b.Type == BookingType.StudentBooking && b.Visibility == BookingVisibility.Public && b.EndUtc > nowUtc)
+                .Where(b => b.Type == BookingType.StudentBooking &&
+                            b.Visibility == BookingVisibility.Public &&
+                            (b.EarlyEndedUtc ?? b.EndUtc) > nowUtc)
                 .Where(b => rooms.Any(r => r.RoomId == b.RoomId));
 
             if (search.StartUtc is DateTime start && search.EndUtc is DateTime end)
-                bookings = bookings.Where(b => b.StartUtc < end && b.EndUtc > start); //Overlaps the window (D16).
+                bookings = bookings.Where(b => b.StartUtc < end && (b.EarlyEndedUtc ?? b.EndUtc) > start); //Overlaps the window (D16).
             if (search.Programme is string programme)
                 bookings = bookings.Where(b => b.ActivityProgramme == programme);
             if (search.CourseCode is string course)
