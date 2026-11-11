@@ -95,6 +95,7 @@ builder.Services.AddScoped<IAccountService, AccountService>();
 builder.Services.AddScoped<IStudentProfileService, StudentProfileService>();
 builder.Services.AddScoped<IParticipationService, ParticipationService>();
 builder.Services.AddScoped<IActivityDiscoveryService, ActivityDiscoveryService>();
+builder.Services.AddScoped<IMessageService, MessageService>();
 builder.Services.AddScoped<ICurrentStudentService, CurrentStudentService>();
 
 
