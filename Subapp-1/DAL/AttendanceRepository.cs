@@ -50,13 +50,15 @@ public class AttendanceRepository : IAttendanceRepository
     }
 
     //Is anyone checked in to this room right now? Early check-in and new bookings must respect someone already there (D18).
+    //A booking past its end time no longer holds the room, even before cleanup closes its attendance records (spec 05).
     //exceptBookingId leaves out the booking being checked, so its own members do not count.
-    public async Task<bool> IsRoomOccupied(int roomId, int? exceptBookingId = null)
+    public async Task<bool> IsRoomOccupied(int roomId, DateTime nowUtc, int? exceptBookingId = null)
     {
         try
         {
             return await _db.BookingAttendances.AnyAsync(a =>
                 a.CheckedOutUtc == null &&
+                a.BookingParticipant.Booking.EndUtc > nowUtc && //Becomes (EarlyEndedUtc ?? EndUtc) with S05T07.
                 a.BookingParticipant.Booking.RoomId == roomId &&
                 a.BookingParticipant.BookingId != exceptBookingId);
         }

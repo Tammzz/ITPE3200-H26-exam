@@ -191,7 +191,7 @@ public class BookingsController : Controller
             StartUtc = startUtc, EndUtc = endUtc, Name = DemoStudent.Name, Type = BookingType.StudentBooking,
             OrganiserStudentId = studentId //From the current student, never the form. TryCreateBooking also saves their Joined row.
         };
-        var result = await _bookingService.TryCreateBooking(booking);
+        var result = await _bookingService.TryCreateBooking(booking, DateTime.UtcNow);
         // A refused save writes one line with the result's name; a saved booking writes nothing.
         const string refused = "[BookingsController] Booking creation failed with the result {Result} for the RoomId {RoomId}";
         switch (result)
@@ -392,11 +392,13 @@ public class BookingsController : Controller
         }
 
         // Only what the form edits is sent. The repository keeps the organiser's name and the booking type.
+        // The form has no visibility or activity fields yet (S04T07), so the stored values are sent back unchanged.
         var result = await _bookingService.TryUpdateBooking(new Booking
         {
             BookingId = id, RoomId = input.RoomId, Title = input.Title.Trim(), Description = input.Description,
-            StartUtc = startUtc, EndUtc = endUtc
-        });
+            StartUtc = startUtc, EndUtc = endUtc,
+            Visibility = existing.Visibility, ActivityProgramme = existing.ActivityProgramme, CourseCode = existing.CourseCode
+        }, DateTime.UtcNow);
         // A refused save writes one line with the result's name; a saved booking writes nothing.
         const string refused = "[BookingsController] Booking update failed with the result {Result} for the BookingId {BookingId} and RoomId {RoomId}";
         switch (result)

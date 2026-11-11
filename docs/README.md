@@ -138,19 +138,23 @@ git branch -r
 | `feature/sample-owner-mapping`         | Links the sample bookings to their demo owners (spec 02), owned by @Bhavan.                                                 | Merged to `main` through PR #13 at `82b1d0c`.                                                                                             |
 | `feature/student-booking-lists`        | My bookings and Dashboard data for the signed-in student (spec 04), owned by @Bhavan.                                       | Merged to `main` through PR #14 at `4ff8f40`.                                                                                             |
 | `feature/attendance-data-access`       | Attendance data access and the remaining participant methods (spec 05), owned by @Bhavan.                                   | Merged to `main` through PR #20 at `ba6ff81`.                                                                                             |
+| `feature/activity-search`              | Activity fields, labels and activity search (spec 05), owned by @Bhavan.                                                    | Merged to `main` through PR #21 at `052a8c6`.                                                                                             |
+| `feature/joining`                      | Joining Public bookings and rejoining after check-out (spec 05), owned by @Bhavan.                                          | Merged to `main` through PR #23 at `ed03f27`.                                                                                             |
+| `feature/booking-saves`                | Full-app booking creation and editing, with D08 edit rules and initial invitations (spec 04), owned by @Bhavan.             | Merged to `main` through PR #25 at `250fb3e`.                                                                                             |
 
 #### Fixes (`fix/`)
 
-| Branch                   | Purpose                                                                                                                                                                         | State                                                                                           |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `fix/error-page-wording` | Error-page wording after a failed form post ([D11](reviews/README.md#p02-d11), spec 04), screen-reader-only result counts and the review page note (spec 01), owned by @Tammzz. | Merged to `main` through PR #17 at `a151cce` and PR #19 at `d64f893`. Delete the remote branch. |
+| Branch                     | Purpose                                                                                                                                                                         | State                                                                                           |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `fix/error-page-wording`   | Error-page wording after a failed form post ([D11](reviews/README.md#p02-d11), spec 04), screen-reader-only result counts and the review page note (spec 01), owned by @Tammzz. | Merged to `main` through PR #17 at `a151cce` and PR #19 at `d64f893`. Delete the remote branch. |
+| `fix/room-occupied-ending` | Room occupancy ignores attendance records from bookings past their end time (spec 05), owned by @Bhavan.                                                                        | Merged to `main` through PR #22 at `9b100b4`.                                                   |
 
 #### Documentation (`docs/`)
 
-| Branch                   | Purpose                                                                           | State                                                                                                                          |
-| ------------------------ | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `docs/phase-02-planning` | Phase 02 specs, backend proposals, decisions, task references and Figma evidence. | Merged to `main` at `ab26c7a` without a pull request, then through PR #18 at `8c1fd25`. Fast-forwarded to `main` at `d64f893`. |
-| `docs/booking-deletion`  | Booking-deletion and early-ending review from Bhavan.                             | Merged to `main` through PR #10 at `0a7c1f2`. Its rules are recorded in the current reviews and specs.                         |
+| Branch                   | Purpose                                                                           | State                                                                                                                     |
+| ------------------------ | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `docs/phase-02-planning` | Phase 02 specs, backend proposals, decisions, task references and Figma evidence. | Merged to `main` at `ab26c7a` without a pull request, then through PR #18 at `8c1fd25`. Updated from `main` at `250fb3e`. |
+| `docs/booking-deletion`  | Booking-deletion and early-ending review from Bhavan.                             | Merged to `main` through PR #10 at `0a7c1f2`. Its rules are recorded in the current reviews and specs.                    |
 
 #### Housekeeping (`chore/`)
 

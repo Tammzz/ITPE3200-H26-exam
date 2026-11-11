@@ -41,6 +41,8 @@ Concerns: @Bhavan, @Tammzz
 - Add one result for a refused room or time change. `Clash` and `InvalidTimeRange` stay as they are.
 - Running every check in the same transaction stops a join or an acceptance at the same moment from overfilling a smaller room.
 
+The room and time rules are implemented in the backend. The edit form does not show the locked fields or the message yet.
+
 ### Design
 
 The edit form shows the room, date and times as read-only once they are locked, with a short note that End booking finishes the booking early. A refused change shows the general message and keeps what was entered ([S01T08](../../specs/phase-02/01-shared-design.md#s01t08), [S04T07](../../specs/phase-02/04-booking-management.md#s04t07)). The message reads “We couldn't change the room or time. Check that the room is free and fits everyone, then try again.”
