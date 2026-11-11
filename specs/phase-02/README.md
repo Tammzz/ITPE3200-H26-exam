@@ -14,7 +14,7 @@ The checkboxes record when a task is completed.
 
 Update dots when dependencies, decisions or task dispositions change.
 
-**Task progress:** 28/54 completed
+**Task progress:** 29/54 completed
 
 **Available tasks:** 14
 
@@ -25,9 +25,9 @@ Available tasks are unchecked tasks marked 🟢. Update both counts after comple
 | [01: Shared design](01-shared-design.md)                           | In progress | Auth/profile/guest and Join a room journeys adopted. Remaining journeys, ERD and handoff pending                                                                                                        |
 | [02: Data foundation](02-data-foundation.md)                       | Implemented | Migrations, model links and sample-owner mapping merged                                                                                                                                                 |
 | [03: Accounts and profiles](03-accounts-profiles.md)               | In progress | Account backend (S03T01–S03T07) merged. MVC ready to start. Permissions and deletion pending                                                                                                            |
-| [04: Booking management](04-booking-management.md)                 | In progress | Service, organiser-membership creation and My bookings/Dashboard data merged; full-app saves on their branch; cancellation and MVC pending                                                              |
+| [04: Booking management](04-booking-management.md)                 | In progress | Service, organiser-membership creation, My bookings/Dashboard data and full-app saves merged; cancellation and MVC pending                                                                              |
 | [05: Participation and attendance](05-participation-attendance.md) | In progress | Participant data access, Student lookup, invitations, attendance storage and data access, activity fields, search and previews, and joining merged; check-in/out, ending and MVC pending                |
-| [06: Booking chat](06-booking-chat.md)                             | Planned     | Message operations, validation and member/history access                                                                                                                                                |
+| [06: Booking chat](06-booking-chat.md)                             | In progress | Message validation and data access on their branch; chat operations, MVC and checks pending                                                                                                             |
 
 ## Connections between specs
 

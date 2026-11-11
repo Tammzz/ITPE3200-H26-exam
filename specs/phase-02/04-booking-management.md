@@ -8,9 +8,9 @@ Owners:
 
 Status: In progress
 
-Branches: `backend-booking-service-layer` supplied the service. `feature/participant-data-access` supplied organiser-membership creation. `feature/student-booking-lists` supplied the My bookings and Dashboard data. All three are merged. `feature/booking-saves` holds the full-app creation and editing (pull request pending). Remaining branches are not assigned
+Branches: `backend-booking-service-layer` supplied the service. `feature/participant-data-access` supplied organiser-membership creation. `feature/student-booking-lists` supplied the My bookings and Dashboard data. `feature/booking-saves` supplied the full-app creation and editing. All four are merged. Remaining branches are not assigned
 
-Integration: Booking service merged through PR #8 (`bc212e1`); organiser-membership creation through PR #11 (`4bfbb77`); My bookings and Dashboard data through PR #14 (`4ff8f40`). Full-app creation and editing are on their branch; cancellation and MVC remain unfinished
+Integration: Booking service merged through PR #8 (`bc212e1`); organiser-membership creation through PR #11 (`4bfbb77`); My bookings and Dashboard data through PR #14 (`4ff8f40`); full-app creation and editing through PR #25 (`250fb3e`). Cancellation and MVC remain unfinished
 
 Outstanding: [S04T05, S04T07 and S04T08](#work)
 

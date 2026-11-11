@@ -34,6 +34,8 @@ Concerns: @Bhavan, @Tammzz
 - No entity change and no migration. A `[MaxLength(500)]` attribute on `Message.Content` would add a migration that changes nothing in SQLite, so it is optional.
 - Repeated or simultaneous sends are separate messages. The rules do not change existing data, because no messages exist yet.
 
+The text rules and message data access are implemented. The service check (S06T02) and the input model and composer (S06T03) are not built yet.
+
 ### Design
 
 The composer shows the error below the field and keeps the typed text ([S01T09](../../specs/phase-02/01-shared-design.md#s01t09)). An unexpected failure while sending shows the Something went wrong page, as for every other form ([spec 04](../../specs/phase-02/04-booking-management.md#cancellation-and-failure-feedback)).

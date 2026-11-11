@@ -5,11 +5,13 @@ Owners:
 * @Bhavan — [S06T01](#s06t01), [S06T02](#s06t02), [S06T04](#s06t04)
 * @Tammzz — [S06T03](#s06t03)
 
-Status: Planned
+Status: In progress
 
-Branches: Not created
+Branches: `feature/booking-chat` holds message validation and data access (pull request pending)
 
 Integration: Not merged to `main`
+
+Outstanding: [S06T02–S06T04](#work) and the [checks](#checks)
 
 ## Scope
 
@@ -29,21 +31,23 @@ Implement booking chat for the full MVC app, following the [phase allocation](..
 
 Read operations take a booking and signed-in student. Writes also take message content or a message ID. Handle success, validation failure, missing booking/message, denied access and read-only booking, following spec 05's [operation results](05-participation-attendance.md#operations-and-results). An unexpected save failure shows the Something went wrong page, as in [spec 04](04-booking-management.md#cancellation-and-failure-feedback). A failed save must not display a fake persisted message.
 
+S06T01 adds `MessageValidator` and `IMessageRepository`. `MessageValidator.Normalise` trims the ends, and `Validate` returns `BlankError`, `TooLongError` or null. `MaxLength` and the two error texts are constants, so the chat input model ([S06T03](#s06t03)) can reuse them: `[Required(ErrorMessage = MessageValidator.BlankError)]` and `[StringLength(MessageValidator.MaxLength, ErrorMessage = MessageValidator.TooLongError)]`. `IMessageRepository` provides `GetMessagesForBooking`, `FindMessage`, `AddMessage`, `EditMessage`, `DeleteMessage` and `StartTransaction`. It never checks membership, authorship or ending; [S06T02](#s06t02) does that inside one transaction.
+
 MVC follows S01T09 at all three widths, using typed models and antiforgery protection. Keep entered text on recoverable errors. Show empty chat, unavailable chat and read-only states.
 
 ## Work
 
-- [ ] <a id="s06t01"></a> 🟢 **S06T01** — Implement message data access and validation (depends on [S02T05](02-data-foundation.md#s02t05) · decisions [D14](../../docs/reviews/README.md#p02-d14), [D18](../../docs/reviews/README.md#p02-d18))
-- [ ] <a id="s06t02"></a> 🟠 **S06T02** — Implement chat operations and permissions (depends on [S06T01](#s06t01), [S05T03](05-participation-attendance.md#s05t03), [S05T02](05-participation-attendance.md#s05t02) · decision [D18](../../docs/reviews/README.md#p02-d18))
+- [X] <a id="s06t01"></a> 🟢 **S06T01** — Implement message data access and validation (depends on [S02T05](02-data-foundation.md#s02t05) · decisions [D14](../../docs/reviews/README.md#p02-d14), [D18](../../docs/reviews/README.md#p02-d18))
+- [ ] <a id="s06t02"></a> 🟢 **S06T02** — Implement chat operations and permissions (depends on [S06T01](#s06t01), [S05T03](05-participation-attendance.md#s05t03), [S05T02](05-participation-attendance.md#s05t02) · decision [D18](../../docs/reviews/README.md#p02-d18))
 - [ ] <a id="s06t03"></a> 🟠 **S06T03** — Build chat views/controllers (depends on [S01T09](01-shared-design.md#s01t09), [S03T04](03-accounts-profiles.md#s03t04), [S03T05](03-accounts-profiles.md#s03t05))
 - [ ] <a id="s06t04"></a> 🟠 **S06T04** — Verify chat and historical access (depends on [S06T02](#s06t02), [S06T03](#s06t03))
 
 ## Checks
 
-- [ ] Saved messages reload in time order with the correct sender and campus-time display. Updates/deletions persist
+- [ ] Saved messages reload in time order with the correct sender and campus-time display. Updates/deletions persist. Result so far: on a throwaway database, a chat reloaded oldest first, with equal times by the lower ID, and each message had its sender. An edit kept the new text and its edit time, and a delete removed only that message. Still to check: campus-time display, once the chat page exists
 - [ ] Another student cannot edit/delete an author's message. Guests, pending invitees and unrelated students cannot read/write chat through direct requests
 - [ ] Check-out makes chat read-only, re-entry restores writing, and ending rejects all writes, including edits/deletes from old pages
-- [ ] D14 validation is applied on the server. HTML/script-like content is displayed as text, and recoverable failures retain the submitted text without showing false success
-- [ ] Student deletion retains messages with Deleted user. Booking cancellation removes only that booking's chat
+- [ ] D14 validation is applied on the server. HTML/script-like content is displayed as text, and recoverable failures retain the submitted text without showing false success. Result so far: MessageValidator trims only the ends, refuses blank text and more than 500 characters after trimming (an emoji counts as two), and keeps HTML as typed. A line break posted as \r\n counts as two characters, so try a message near the limit with line breaks against the composer. Still to check: the service using it (S06T02), and display and kept text on the chat page (S06T03)
+- [ ] Student deletion retains messages with Deleted user. Booking cancellation removes only that booking's chat. Result so far: deleting a student's account kept their message and its text with no sender, and deleting a booking removed only its chat. Still to check: Deleted user on the chat page, and the same through profile deletion (S03T09) and cancellation (S04T05)
 - [ ] Empty, failed-load and read-only states work across mobile/tablet/desktop, with keyboard focus and accessible feedback
 - [ ] Each contributor independently reviews, tests and debugs their work
