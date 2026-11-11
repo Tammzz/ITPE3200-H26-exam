@@ -8,9 +8,9 @@ Owners:
 
 Status: In progress
 
-Branches: `feature/participant-data-access` supplied participant data access, Student lookup and invitation operations through `fb46de7`. `feature/student-booking-lists` added the active-invitation list. `feature/attendance-membership-models` supplied the attendance and membership storage. `feature/attendance-data-access` supplied the attendance data access. `feature/activity-search` supplied the activity fields, search and previews. `fix/room-occupied-ending` made room occupancy ignore bookings past their end time. `feature/joining` holds joining and rejoining (pull request pending). Other implementation branches are not assigned
+Branches: `feature/participant-data-access` supplied participant data access, Student lookup and invitation operations through `fb46de7`. `feature/student-booking-lists` added the active-invitation list. `feature/attendance-membership-models` supplied the attendance and membership storage. `feature/attendance-data-access` supplied the attendance data access. `feature/activity-search` supplied the activity fields, search and previews. `fix/room-occupied-ending` made room occupancy ignore bookings past their end time. `feature/joining` supplied joining and rejoining. Other implementation branches are not assigned
 
-Integration: Partly merged to `main` through PR #11 at `4bfbb77`, PR #14 at `4ff8f40`, PR #15 at `89a626f`, PR #20 at `ba6ff81`, PR #21 at `052a8c6` and PR #22 at `9b100b4`. Joining is on its branch; check-in/out, ending and MVC remain unfinished
+Integration: Partly merged to `main` through PR #11 at `4bfbb77`, PR #14 at `4ff8f40`, PR #15 at `89a626f`, PR #20 at `ba6ff81`, PR #21 at `052a8c6`, PR #22 at `9b100b4` and PR #23 at `ed03f27`. Check-in/out, ending and MVC remain unfinished
 
 Outstanding: Remaining invitation integration, check-in/out, ending (including the release check before joining) and MVC integration
 
