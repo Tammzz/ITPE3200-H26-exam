@@ -114,7 +114,7 @@ public class ParticipantRepository : IParticipantRepository
         }
     }
 
-    //Accepting an invitation: the same row, and the seat it holds, becomes a membership. Takes the tracked row from FindParticipation.
+    //Accepting an invitation or rejoining after check-out: the same row becomes a membership with a new join time. Takes the tracked row from FindParticipation.
     public async Task MarkJoined(BookingParticipant participation, DateTime joinedUtc)
     {
         try

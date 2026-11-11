@@ -1,12 +1,13 @@
 namespace RoomBooking.Service;
 
-//What an invitation or a response returns. The controller turns each value into a page or a message (spec 05).
-//Joining a public booking adds its own values later.
+//What an invitation, a response or a join returns. The controller turns each value into a page or a message (spec 05).
 public enum ResultsFromParticipation
 {
     Invited, //The invitation was saved and reserves a seat.
     Accepted, //The invitation became a membership and keeps its seat.
     Declined, //The invitation was removed and its seat is free again.
+    Joined, //The student joined a Public booking and now holds a seat.
+    Rejoined, //A former member is a member again, on the same row with a new join time. Earlier attendance records are kept.
     AlreadyMember, //The student is already a member. Nothing changed.
     AlreadyInvited, //The student already has an invitation that has not expired. Nothing changed.
     Full, //Every seat is taken by members or unexpired invitations.
