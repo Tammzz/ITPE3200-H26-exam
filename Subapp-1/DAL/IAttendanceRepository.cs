@@ -2,7 +2,7 @@ using RoomBooking.Models;
 
 namespace RoomBooking.DAL;
 
-//Reads and writes BookingAttendances rows, one row per visit. It never decides who may check in or when a booking ends:
+//Reads and writes BookingAttendances rows, one attendance record per check-in. It never decides who may check in or when a booking ends:
 //the attendance service decides that. Every repository shares the request's DbContext, so
 //IParticipantRepository.StartTransaction also covers the writes made here.
 public interface IAttendanceRepository

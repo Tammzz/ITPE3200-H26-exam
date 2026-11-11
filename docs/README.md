@@ -137,20 +137,20 @@ git branch -r
 | `feature/attendance-membership-models` | Attendance records and membership storage (spec 05), owned by @Tara.                                                        | Merged to `main` through PR #15 at `89a626f`. Spec 05 updates followed through PR #16 at `2b17cdf`.                                       |
 | `feature/sample-owner-mapping`         | Links the sample bookings to their demo owners (spec 02), owned by @Bhavan.                                                 | Merged to `main` through PR #13 at `82b1d0c`.                                                                                             |
 | `feature/student-booking-lists`        | My bookings and Dashboard data for the signed-in student (spec 04), owned by @Bhavan.                                       | Merged to `main` through PR #14 at `4ff8f40`.                                                                                             |
-| `feature/attendance-data-access`       | Attendance data access and the remaining participant methods (spec 05), owned by @Bhavan.                                   | Pull request pending.                                                                                                                     |
+| `feature/attendance-data-access`       | Attendance data access and the remaining participant methods (spec 05), owned by @Bhavan.                                   | Merged to `main` through PR #20 at `ba6ff81`.                                                                                             |
 
 #### Fixes (`fix/`)
 
-| Branch                   | Purpose                                                                                                    | State                                                       |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| `fix/error-page-wording` | Error-page wording after a failed form post ([D11](reviews/README.md#p02-d11), spec 04), owned by @Tammzz. | Planned. Not created. Delete after its pull request merges. |
+| Branch                   | Purpose                                                                                                                                                                         | State                                                                                           |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `fix/error-page-wording` | Error-page wording after a failed form post ([D11](reviews/README.md#p02-d11), spec 04), screen-reader-only result counts and the review page note (spec 01), owned by @Tammzz. | Merged to `main` through PR #17 at `a151cce` and PR #19 at `d64f893`. Delete the remote branch. |
 
 #### Documentation (`docs/`)
 
-| Branch                   | Purpose                                                                           | State                                                                                                                                       |
-| ------------------------ | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `docs/phase-02-planning` | Phase 02 specs, backend proposals, decisions, task references and Figma evidence. | Merged to `main` at `ab26c7a` without a pull request. Fast-forwarded to `main` at `89a626f` for the attendance approval and S05T02 records. |
-| `docs/booking-deletion`  | Booking-deletion and early-ending review from Bhavan.                             | Merged to `main` through PR #10 at `0a7c1f2`. Its rules are recorded in the current reviews and specs.                                      |
+| Branch                   | Purpose                                                                           | State                                                                                                                          |
+| ------------------------ | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `docs/phase-02-planning` | Phase 02 specs, backend proposals, decisions, task references and Figma evidence. | Merged to `main` at `ab26c7a` without a pull request, then through PR #18 at `8c1fd25`. Fast-forwarded to `main` at `d64f893`. |
+| `docs/booking-deletion`  | Booking-deletion and early-ending review from Bhavan.                             | Merged to `main` through PR #10 at `0a7c1f2`. Its rules are recorded in the current reviews and specs.                         |
 
 #### Housekeeping (`chore/`)
 
