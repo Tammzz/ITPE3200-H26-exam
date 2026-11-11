@@ -4,4 +4,7 @@ namespace RoomBooking.Service;
 public interface IMessageService
 {
     Task<BookingChat> GetChat(int bookingId, int studentId, DateTime nowUtc);
+    Task<ResultsFromMessage> TrySendMessage(int bookingId, int studentId, string? content, DateTime nowUtc);
+    Task<ResultsFromMessage> TryEditMessage(int bookingId, int messageId, int studentId, string? content, DateTime nowUtc);
+    Task<ResultsFromMessage> TryDeleteMessage(int bookingId, int messageId, int studentId, DateTime nowUtc);
 }
