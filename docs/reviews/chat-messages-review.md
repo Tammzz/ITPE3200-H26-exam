@@ -34,7 +34,7 @@ Concerns: @Bhavan, @Tammzz
 - No entity change and no migration. A `[MaxLength(500)]` attribute on `Message.Content` would add a migration that changes nothing in SQLite, so it is optional.
 - Repeated or simultaneous sends are separate messages. The rules do not change existing data, because no messages exist yet.
 
-The text rules and message data access are implemented. The service check (S06T02) and the input model and composer (S06T03) are not built yet.
+The text rules, message data access and the service check (S06T02) are implemented. The input model and composer (S06T03) are not built yet.
 
 Line breaks: a browser posts each line break as `\r\n` but counts it as one character for `maxlength`. `MessageValidator.Normalise` therefore turns `\r\n` into `\n` before trimming and checking. `[StringLength(500)]` checks the posted text before that, so it would still count each line break as two and refuse messages the composer allowed. Proposed for the input model (S06T03): keep `[Required]` and check the length with `MessageValidator.Validate`, for example through `IValidatableObject`. Waiting for @Tammzz.
 

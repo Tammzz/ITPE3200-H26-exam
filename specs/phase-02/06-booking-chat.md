@@ -7,11 +7,11 @@ Owners:
 
 Status: In progress
 
-Branches: `feature/booking-chat` supplied message validation and data access and is merged. `feature/chat-operations` holds chat operations and permissions (in progress)
+Branches: `feature/booking-chat` supplied message validation and data access and is merged. `feature/chat-operations` holds chat operations and permissions (pull request pending)
 
 Integration: Message validation and data access merged through PR #26 (`4371235`). Chat operations, MVC and checks remain unfinished
 
-Outstanding: [S06T02–S06T04](#work) and the [checks](#checks)
+Outstanding: [S06T03 and S06T04](#work) and the [checks](#checks)
 
 ## Scope
 
@@ -33,21 +33,52 @@ Read operations take a booking and signed-in student. Writes also take message c
 
 S06T01 adds `MessageValidator` and `IMessageRepository`. `MessageValidator.Normalise` turns each `\r\n` into `\n` and trims the ends, so a line break counts as one character, as it does for the composer's `maxlength`. `Validate` returns `BlankError`, `TooLongError` or null. `MaxLength` and the two error texts are constants, so the chat input model ([S06T03](#s06t03)) can reuse them, for example `[Required(ErrorMessage = MessageValidator.BlankError)]`. `[StringLength]` would count each posted line break as two characters, so the input model should check the length with `MessageValidator.Validate` instead, as proposed in the [message validation review](../../docs/reviews/chat-messages-review.md#d14). `IMessageRepository` provides `GetMessagesForBooking`, `FindMessage`, `AddMessage`, `EditMessage`, `DeleteMessage` and `StartTransaction`. It never checks membership, authorship or ending; [S06T02](#s06t02) does that inside one transaction.
 
+S06T02 adds `IMessageService`. Each method takes the signed-in student's ID and the server time, never values from a form.
+
+| Call                                                               | Behaviour                                                                                                                                                                                             |
+| ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GetChat(bookingId, studentId, nowUtc)`                            | Saves nothing. Returns a `BookingChat`: the student's `ChatAccess`, and the messages oldest first when they may read them. `CanRead`, `CanWrite` and `CanChange(message)` tell the page what to show. |
+| `TrySendMessage(bookingId, studentId, content, nowUtc)`            | In one transaction: check access, then the text with `MessageValidator`, then save the normalised text with `nowUtc` as `SentUtc`.                                                                    |
+| `TryEditMessage(bookingId, messageId, studentId, content, nowUtc)` | In one transaction: check access, find the message in this booking, check the author and the text, then save it with `nowUtc` as `EditedUtc`.                                                         |
+| `TryDeleteMessage(bookingId, messageId, studentId, nowUtc)`        | In one transaction: check access, find the message in this booking and check the author, then delete it.                                                                                              |
+
+Reading and every write use the same access rule:
+
+| The student's row     | Booking open         | Booking ended   |
+| --------------------- | -------------------- | --------------- |
+| None, Private booking | `Hidden` (404)       | `Hidden` (404)  |
+| None, Public booking  | `Denied` (403)       | `Denied` (403)  |
+| Unexpired invitation  | `Denied` (403)       | `Denied` (403)  |
+| Joined                | `CanWrite`           | `ReadOnlyEnded` |
+| CheckedOut            | `ReadOnlyCheckedOut` | `ReadOnlyEnded` |
+
+An expired invitation counts as no row, as in the activity preview. The ending comes from `ParticipationRules.IsOpen`, so chat follows the actual ending time once [S05T07](05-participation-attendance.md#s05t07) stores it. When S05T07 lands, the writes also run its due-release check first, which is one line in `CheckWriteAccess`.
+
+The writes return `Sent`, `Edited`, `Deleted`, `Blank`, `TooLong`, `BookingNotFound`, `MessageNotFound`, `AccessDenied`, `CheckedOut` or `BookingEnded`. Access is checked before the text, so a hidden booking always gives `BookingNotFound`.
+
+Notes for the chat pages ([S06T03](#s06t03)):
+
+- `Hidden`, `BookingNotFound` and `MessageNotFound` show 404. `Denied` and `AccessDenied` show 403
+- `Blank` and `TooLong` show `MessageValidator.BlankError` or `TooLongError` under the composer and keep the typed text
+- After `CheckedOut` or `BookingEnded`, show the chat again. `GetChat` then returns the read-only access, so the page shows its read-only state
+- Show Edit and Delete only where `CanChange(message)` is true. The writes check the author again
+- A repeated Delete returns `MessageNotFound`
+
 MVC follows S01T09 at all three widths, using typed models and antiforgery protection. Keep entered text on recoverable errors. Show empty chat, unavailable chat and read-only states.
 
 ## Work
 
 - [X] <a id="s06t01"></a> 🟢 **S06T01** — Implement message data access and validation (depends on [S02T05](02-data-foundation.md#s02t05) · decisions [D14](../../docs/reviews/README.md#p02-d14), [D18](../../docs/reviews/README.md#p02-d18))
-- [ ] <a id="s06t02"></a> 🟢 **S06T02** — Implement chat operations and permissions (depends on [S06T01](#s06t01), [S05T03](05-participation-attendance.md#s05t03), [S05T02](05-participation-attendance.md#s05t02) · decision [D18](../../docs/reviews/README.md#p02-d18))
+- [X] <a id="s06t02"></a> 🟢 **S06T02** — Implement chat operations and permissions (depends on [S06T01](#s06t01), [S05T03](05-participation-attendance.md#s05t03), [S05T02](05-participation-attendance.md#s05t02) · decision [D18](../../docs/reviews/README.md#p02-d18))
 - [ ] <a id="s06t03"></a> 🟠 **S06T03** — Build chat views/controllers (depends on [S01T09](01-shared-design.md#s01t09), [S03T04](03-accounts-profiles.md#s03t04), [S03T05](03-accounts-profiles.md#s03t05))
 - [ ] <a id="s06t04"></a> 🟠 **S06T04** — Verify chat and historical access (depends on [S06T02](#s06t02), [S06T03](#s06t03))
 
 ## Checks
 
-- [ ] Saved messages reload in time order with the correct sender and campus-time display. Updates/deletions persist. Result so far: on a throwaway database, a chat reloaded oldest first, with equal times by the lower ID, and each message had its sender. An edit kept the new text and its edit time, and a delete removed only that message. Still to check: campus-time display, once the chat page exists
-- [ ] Another student cannot edit/delete an author's message. Guests, pending invitees and unrelated students cannot read/write chat through direct requests
-- [ ] Check-out makes chat read-only, re-entry restores writing, and ending rejects all writes, including edits/deletes from old pages
-- [ ] D14 validation is applied on the server. HTML/script-like content is displayed as text, and recoverable failures retain the submitted text without showing false success. Result so far: MessageValidator trims only the ends, refuses blank text and more than 500 characters after trimming (an emoji counts as two), and keeps HTML as typed. A line break posted as \r\n is saved as \n and counts as one character, so 491 letters and 9 line breaks are allowed. Still to check: the service using it (S06T02), a message near the limit with line breaks sent from the composer, and display and kept text on the chat page (S06T03)
+- [ ] Saved messages reload in time order with the correct sender and campus-time display. Updates/deletions persist. Result so far: on a throwaway database, a chat reloaded oldest first, with equal times by the lower ID, and each message had its sender. An edit kept the new text and its edit time, and a delete removed only that message. Through the service, a sent message had the signed-in student as sender and the given server time as SentUtc, and an edit kept SentUtc. Still to check: campus-time display, once the chat page exists
+- [ ] Another student cannot edit/delete an author's message. Guests, pending invitees and unrelated students cannot read/write chat through direct requests. Result so far: on a throwaway database, the service refused another student's edit and delete, including a deleted user's message, and an edit through another booking's ID. Pending invitees and unrelated students got no messages and could not write. Pending invitees got 403, because they can see the booking's preview. Unrelated students got 404 for a Private booking and 403 for a Public one. Still to check: the same through the chat pages, and signed-out guests (S06T03)
+- [ ] Check-out makes chat read-only, re-entry restores writing, and ending rejects all writes, including edits/deletes from old pages. Result so far: on a throwaway database, a checked-out member could read but not send, edit or delete, and could write again after rejoining. After the end, every send, edit and delete was refused. A send from a page loaded before check-out was refused, and a send that started while a check-out was saving waited for it and was refused. Still to check: with Tara's check-out and ending (S05T06, S05T07) and from the chat page
+- [ ] D14 validation is applied on the server. HTML/script-like content is displayed as text, and recoverable failures retain the submitted text without showing false success. Result so far: MessageValidator trims only the ends, refuses blank text and more than 500 characters after trimming (an emoji counts as two), and keeps HTML as typed. A line break posted as \r\n is saved as \n and counts as one character, so 491 letters and 9 line breaks are allowed. The message service checks the text again and saves nothing when it is refused. Still to check: a message near the limit with line breaks sent from the composer, and display and kept text on the chat page (S06T03)
 - [ ] Student deletion retains messages with Deleted user. Booking cancellation removes only that booking's chat. Result so far: deleting a student's account kept their message and its text with no sender, and deleting a booking removed only its chat. Still to check: Deleted user on the chat page, and the same through profile deletion (S03T09) and cancellation (S04T05)
 - [ ] Empty, failed-load and read-only states work across mobile/tablet/desktop, with keyboard focus and accessible feedback
 - [ ] Each contributor independently reviews, tests and debugs their work
