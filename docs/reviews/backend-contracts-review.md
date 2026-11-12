@@ -77,7 +77,7 @@ Status: Approved
 
 Concerns: @Bhavan, @Tammzz, @Tara
 
-BookingType separates student bookings from campus blocks. Visibility/activity fields are missing from BookingFormInput and repository Update. Creation now saves the organiser's participant row with Booking when OrganiserStudentId is supplied. Initial invitations still need integration.
+BookingType separates student bookings from campus blocks. Creation saves the Booking with the organiser's participant row and any initial invitations, and repository Update saves visibility and the activity labels. BookingFormInput has no visibility or activity fields yet ([S04T07](../../specs/phase-02/04-booking-management.md#s04t07)).
 
 - Add BookingVisibility (Private/Public), defaulting to Private, plus optional strings ActivityProgramme and CourseCode. Share the programme/D04 course options and store course codes ([S05T01](../../specs/phase-02/05-participation-attendance.md#s05t01))
 - Carry those fields through the input model, protected BookingDraft, service validation and repository Update. Preserve organiser, participation, attendance record and ending data when editing other fields ([S04T04](../../specs/phase-02/04-booking-management.md#s04t04))
@@ -133,7 +133,7 @@ Status: Approved
 
 Concerns: @Bhavan
 
-Booking saves and invitation operations now have result enums. Invite, Accept and Decline are implemented. The remaining operations and shared transaction rules:
+Booking saves and participant operations have result enums. Create with initial invitations, Invite, Accept, Decline, Join and Rejoin are implemented. The remaining operations and shared transaction rules:
 
 Each user action takes the signed-in Student and server UTC time. Repository methods use the service's DbContext and transaction.
 

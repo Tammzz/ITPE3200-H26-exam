@@ -141,8 +141,8 @@ Operations take a booking, signed-in Student and server time, plus target email 
 - [ ] <a id="s05t05"></a> 🟢 **S05T05** — Implement invitations, responses and expiry (depends on [S05T03](#s05t03) · decision [D18](../../docs/reviews/README.md#p02-d18))
 - [ ] <a id="s05t06"></a> 🟢 **S05T06** — Implement check-in, check-out and automatic organiser handover (depends on [S05T02](#s05t02), [S05T03](05-participation-attendance.md#s05t03) · decision [D18](../../docs/reviews/README.md#p02-d18))
 - [ ] <a id="s05t07"></a> 🟠 **S05T07** — Implement session ending and automatic release (depends on [S05T06](#s05t06) · decisions [D07](../../docs/reviews/README.md#p02-d07), [D18](../../docs/reviews/README.md#p02-d18))
-- [ ] <a id="s05t08"></a> 🟠 **S05T08** — Build discovery, joining and invitation views/controllers (depends on [S01T06](01-shared-design.md#s01t06), [S01T07](01-shared-design.md#s01t07), [S01T08](01-shared-design.md#s01t08), [S03T04](03-accounts-profiles.md#s03t04), [S03T05](03-accounts-profiles.md#s03t05))
-- [ ] <a id="s05t09"></a> 🟠 **S05T09** — Build attendance and ending views/controllers (depends on [S01T10](01-shared-design.md#s01t10), [S03T04](03-accounts-profiles.md#s03t04), [S03T05](03-accounts-profiles.md#s03t05))
+- [ ] <a id="s05t08"></a> 🟢 **S05T08** — Build discovery, joining and invitation views/controllers (depends on [S01T06](01-shared-design.md#s01t06), [S01T07](01-shared-design.md#s01t07), [S01T08](01-shared-design.md#s01t08), [S03T04](03-accounts-profiles.md#s03t04), [S03T05](03-accounts-profiles.md#s03t05))
+- [ ] <a id="s05t09"></a> 🟢 **S05T09** — Build attendance and ending views/controllers (depends on [S01T10](01-shared-design.md#s01t10), [S03T04](03-accounts-profiles.md#s03t04), [S03T05](03-accounts-profiles.md#s03t05))
 - [ ] <a id="s05t10"></a> 🟠 **S05T10** — Verify discovery, joining and invitation journeys (depends on [S05T08](#s05t08))
 - [ ] <a id="s05t11"></a> 🟠 **S05T11** — Verify attendance, handover and ending journeys (depends on [S05T06](#s05t06), [S05T07](#s05t07), [S05T09](#s05t09))
 
