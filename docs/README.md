@@ -141,7 +141,8 @@ git branch -r
 | `feature/activity-search`              | Activity fields, labels and activity search (spec 05), owned by @Bhavan.                                                    | Merged to `main` through PR #21 at `052a8c6`.                                                                                             |
 | `feature/joining`                      | Joining Public bookings and rejoining after check-out (spec 05), owned by @Bhavan.                                          | Merged to `main` through PR #23 at `ed03f27`.                                                                                             |
 | `feature/booking-saves`                | Full-app booking creation and editing, with D08 edit rules and initial invitations (spec 04), owned by @Bhavan.             | Merged to `main` through PR #25 at `250fb3e`.                                                                                             |
-| `feature/booking-chat`                 | Message validation and data access (spec 06), owned by @Bhavan.                                                             | Pull request pending.                                                                                                                     |
+| `feature/booking-chat`                 | Message validation and data access (spec 06), owned by @Bhavan.                                                             | Merged to `main` through PR #26 at `4371235`.                                                                                             |
+| `feature/chat-operations`              | Chat operations and permissions (spec 06), owned by @Bhavan.                                                                | Pull request pending.                                                                                                                     |
 
 #### Fixes (`fix/`)
 
