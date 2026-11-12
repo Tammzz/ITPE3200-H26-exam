@@ -55,7 +55,7 @@ The [backend contract review](../reviews/backend-contracts-review.md#d18) covers
 
 ## Implementation follow-ups
 
-- [ ] **Repository error handling.** Repositories already log and rethrow unexpected failures; BookingService returns expected outcomes. Review duplicate logs/missing context while preserving the central exception handler. Source: [spec 02, Goal and boundary](../../specs/phase-01/02-backend-bhavan-tammzz.md#scope). Owner: @Bhavan.
+- [X] **Repository error handling.** Reviewed: repositories log unexpected failures with the IDs involved and rethrow them, so an open transaction rolls back and the central exception handler shows the error page. Services return expected outcomes as results. A specific database error with a known meaning, such as a duplicate registration, is caught and turned into a result. Each failure is logged twice, by the repository with its IDs and by the central handler with the stack trace, which is accepted. Source: [spec 02, Goal and boundary](../../specs/phase-01/02-backend-bhavan-tammzz.md#scope). Owner: @Bhavan.
 - **Database migrations:** implemented through [Phase 02 spec 02](../../specs/phase-02/02-data-foundation.md). Checks stay in that spec.
 - **Booking service:** implemented. Remaining checks stay in [Phase 02 spec 04](../../specs/phase-02/04-booking-management.md#checks).
 - [ ] **Unused client files.** Bootstrap is no longer used but its files are still in `wwwroot/lib`. jQuery is loaded on every page and is only needed by the validation scripts, which no page loads yet. Remove them or put them to use.
