@@ -142,7 +142,7 @@ git branch -r
 | `feature/joining`                      | Joining Public bookings and rejoining after check-out (spec 05), owned by @Bhavan.                                          | Merged to `main` through PR #23 at `ed03f27`.                                                                                             |
 | `feature/booking-saves`                | Full-app booking creation and editing, with D08 edit rules and initial invitations (spec 04), owned by @Bhavan.             | Merged to `main` through PR #25 at `250fb3e`.                                                                                             |
 | `feature/booking-chat`                 | Message validation and data access (spec 06), owned by @Bhavan.                                                             | Merged to `main` through PR #26 at `4371235`.                                                                                             |
-| `feature/chat-operations`              | Chat operations and permissions (spec 06), owned by @Bhavan.                                                                | Pull request pending.                                                                                                                     |
+| `feature/chat-operations`              | Chat operations and permissions (spec 06), owned by @Bhavan.                                                                | Merged to `main` through PR #27 at `0aa3b96`.                                                                                             |
 
 #### Fixes (`fix/`)
 
@@ -158,6 +158,7 @@ git branch -r
 | ------------------------ | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | `docs/phase-02-planning` | Phase 02 specs, backend proposals, decisions, task references and Figma evidence. | Merged to `main` at `ab26c7a` without a pull request, then through PR #18 at `8c1fd25`. Updated from `main` at `250fb3e`. |
 | `docs/booking-deletion`  | Booking-deletion and early-ending review from Bhavan.                             | Merged to `main` through PR #10 at `0a7c1f2`. Its rules are recorded in the current reviews and specs.                    |
+| `docs/spec-02-checks-db` | Spec 02 startup, migration and relationship checks, by @Bhavan.                   | Pull request pending.                                                                                                     |
 
 #### Housekeeping (`chore/`)
 

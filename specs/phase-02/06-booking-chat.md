@@ -7,9 +7,9 @@ Owners:
 
 Status: In progress
 
-Branches: `feature/booking-chat` supplied message validation and data access and is merged. `feature/chat-operations` holds chat operations and permissions (pull request pending)
+Branches: `feature/booking-chat` supplied message validation and data access, and `feature/chat-operations` supplied chat operations and permissions. Both are merged
 
-Integration: Message validation and data access merged through PR #26 (`4371235`). Chat operations, MVC and checks remain unfinished
+Integration: Message validation and data access merged through PR #26 (`4371235`); chat operations and permissions through PR #27 (`0aa3b96`). MVC and checks remain unfinished
 
 Outstanding: [S06T03 and S06T04](#work) and the [checks](#checks)
 
