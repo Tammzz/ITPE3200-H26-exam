@@ -8,11 +8,11 @@ Owners:
 
 Status: In progress
 
-Branches: `feature/student-profile-backend` and `feature/account-backend` (S03T03–S03T07) are merged. `feature/auth-mvc` is planned for S03T08, not created. The deletion branch is not assigned
+Branches: `feature/student-profile-backend` and `feature/account-backend` (S03T03–S03T07) are merged. `feature/auth-mvc` is planned for S03T08, not created. `feature/profile-deletion` holds profile deletion (S03T09, pull request pending)
 
 Integration: Storage foundation merged at `4e5db12`. S03T03 merged to `main` through PR #12 at `0ea6c78`. S03T04–S03T07 are included in `main` at `1771d8e`. Account/profile MVC remains unimplemented
 
-Outstanding: Account/profile MVC, feature permissions, profile deletion and the HTTP-level checks. See [Checks](#checks)
+Outstanding: Account/profile MVC, feature permissions and the HTTP-level checks. See [Checks](#checks)
 
 ## Scope
 
@@ -142,6 +142,14 @@ Block deletion while the student is checked in or organises a future or ongoing 
 
 Follow [spec 02&#39;s keys and deletion relationships](02-data-foundation.md#implementation-contract). Its separate participant key preserves history after Student links are cleared. Account/session invalidation follows [spec 03](03-accounts-profiles.md#passwords-and-sessions). [S03T09](#s03t09) checks the deletion blockers, removes pending invitations, frees Joined seats and deletes the Identity account in one transaction on the same DbContext. Any failure rolls everything back.
 
+S03T09 adds `IStudentProfileService.TryDeleteProfile(userId, nowUtc)`. It starts the transaction before its checks, so a check-in or a new booking saved at the same moment cannot slip in. It returns `CheckedIn` or `OrganisesUnfinishedBooking` without changing anything, `ProfileNotFound` for an account without a Student, or `Deleted`. On deletion it removes the student's invitations, changes their Joined rows in bookings that have not ended to CheckedOut, deletes the Student with `IStudentRepository.DeleteStudent`, and then deletes the Identity account. Memberships in bookings that have ended stay Joined as history. If Identity refuses, the service throws and the whole transaction rolls back. Student's CRUD is `TryCreateStudent`, `FindStudentByUserId`, `UpdateStudentProfile` and `DeleteStudent`. The blockers and memberships use `EndUtc` until [S05T07](05-participation-attendance.md#s05t07) stores early endings and adds its due-release check.
+
+Notes for the account pages ([S03T08](#s03t08)):
+
+- After `Deleted`, call `IAccountService.SignOut(User)` and redirect to the sign-in page with “Your account was deleted.” Other devices are signed out on their next request, because their account no longer exists
+- The design words only the organiser blocker. `CheckedIn` needs its own sentence, for example that the student checks out first
+- `ProfileNotFound` follows the missing-profile handling above
+
 ### Access and deletion
 
 Guests see rooms/availability without activity or student details. Activity discovery needs sign-in. My bookings/My profile use the signed-in student's records. Hidden records return 404. Forbidden actions on visible records return access denied.
@@ -162,7 +170,7 @@ Seed demo profiles from the [account review](../../docs/reviews/authentication-r
 - [X] <a id="s03t06"></a> 🟢 **S03T06** — Seed demo accounts and Student profiles (depends on [S03T04](#s03t04))
 - [X] <a id="s03t07"></a> 🟢 **S03T07** — Implement profile reads and updates (depends on [S03T03](#s03t03))
 - [ ] <a id="s03t08"></a> 🟢 **S03T08** — Build account and profile views/controllers (depends on [S01T02](01-shared-design.md#s01t02), [S01T03](01-shared-design.md#s01t03), [S01T04](01-shared-design.md#s01t04), [S02T06](02-data-foundation.md#s02t06), [S04T06](04-booking-management.md#s04t06))
-- [ ] <a id="s03t09"></a> 🟢 **S03T09** — Implement profile deletion while preserving shared history (depends on [S02T05](02-data-foundation.md#s02t05), [S03T05](03-accounts-profiles.md#s03t05), [S05T03](05-participation-attendance.md#s05t03), [S05T02](05-participation-attendance.md#s05t02) · decision [D18](../../docs/reviews/README.md#p02-d18))
+- [X] <a id="s03t09"></a> 🟢 **S03T09** — Implement profile deletion while preserving shared history (depends on [S02T05](02-data-foundation.md#s02t05), [S03T05](03-accounts-profiles.md#s03t05), [S05T03](05-participation-attendance.md#s05t03), [S05T02](05-participation-attendance.md#s05t02) · decision [D18](../../docs/reviews/README.md#p02-d18))
 - [ ] <a id="s03t10"></a> 🟢 **S03T10** — Connect identity and permissions to feature controllers (depends on [S03T04](#s03t04), [S03T05](#s03t05), [S04T06](04-booking-management.md#s04t06))
 - [ ] <a id="s03t11"></a> 🟠 **S03T11** — Verify accounts and profiles and prepare the handoff (depends on [S03T04](#s03t04), [S03T05](#s03t05), [S03T06](#s03t06), [S03T08](#s03t08))
 
@@ -175,7 +183,7 @@ Seed demo profiles from the [account review](../../docs/reviews/authentication-r
 - [ ] Eight-hour expiry, safe cookies and security-stamp checks reject expired/revoked sessions; logout/password change/deletion end all device sessions
 - [ ] Auth preserves interrupted room/date/time without reserving a booking, rejects unsafe returns and handles stale selections. Confirmation rechecks availability
 - [ ] Own-profile loading/editing, missing-profile handling and direct-request permissions work with two accounts
-- [ ] Account deletion enforces the attendance/organiser blockers, retains Deleted user history and frees future membership/invitation seats
+- [ ] Account deletion enforces the attendance/organiser blockers, retains Deleted user history and frees future membership/invitation seats. Result so far: on a throwaway database, a student who was checked in, or who organised a booking in progress, was refused and nothing changed. A deleted student's Student and account were removed. Their memberships in upcoming and in-progress bookings became CheckedOut with no student and held no seat. Their past membership, their messages and the bookings stayed, with the student cleared, and their invitations were removed. An open attendance record or an organised booking that had ended did not block. A refused Identity delete rolled everything back, and a deletion started during a check-in waited for it and was refused. Still to check: through the account page (S03T08)
 - [ ] Antiforgery and secret-free logging work; forms match the adopted responsive designs with keyboard/focus, announcements, measured contrast and 200% zoom
 - [ ] Independent owner review, testing and debugging
 

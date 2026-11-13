@@ -15,5 +15,7 @@ public interface IParticipantRepository
     Task MarkJoined(BookingParticipant participation, DateTime joinedUtc); // Participant has accepted the invitation or joined a public booking. The service checks that the student may join before calling this.
     Task RemoveParticipation(BookingParticipant participation);
     Task RemoveParticipationsById(IEnumerable<int> participationIds);
+    Task<int> RemoveInvitationsForStudent(int studentId);
+    Task<int> EndActiveMemberships(int studentId, DateTime nowUtc);
     Task<IDbContextTransaction> StartTransaction();
 }

@@ -69,6 +69,24 @@ public class AttendanceRepository : IAttendanceRepository
         }
     }
 
+    //Is this student checked in anywhere right now? It blocks account deletion until they check out (spec 03).
+    //Like IsRoomOccupied, a booking past its end time no longer counts, even before cleanup closes its attendance records (spec 05).
+    public async Task<bool> IsStudentCheckedIn(int studentId, DateTime nowUtc)
+    {
+        try
+        {
+            return await _db.BookingAttendances.AnyAsync(a =>
+                a.CheckedOutUtc == null &&
+                a.BookingParticipant.StudentId == studentId &&
+                a.BookingParticipant.Booking.EndUtc > nowUtc); //Becomes (EarlyEndedUtc ?? EndUtc) with S05T07.
+        }
+        catch (Exception e)
+        {
+            _logger.LogError("[AttendanceRepository] AnyAsync() failed in IsStudentCheckedIn() for the StudentId {StudentId}, error message: {ErrorMessage}", studentId, e.Message);
+            throw;
+        }
+    }
+
     //Check-in: starts a new attendance record. If the member is already checked in, it returns the open record instead of adding another (D18).
     public async Task<BookingAttendance> StartAttendance(int participantId, DateTime checkedInUtc)
     {

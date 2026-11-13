@@ -143,6 +143,7 @@ git branch -r
 | `feature/booking-saves`                | Full-app booking creation and editing, with D08 edit rules and initial invitations (spec 04), owned by @Bhavan.             | Merged to `main` through PR #25 at `250fb3e`.                                                                                             |
 | `feature/booking-chat`                 | Message validation and data access (spec 06), owned by @Bhavan.                                                             | Merged to `main` through PR #26 at `4371235`.                                                                                             |
 | `feature/chat-operations`              | Chat operations and permissions (spec 06), owned by @Bhavan.                                                                | Merged to `main` through PR #27 at `0aa3b96`.                                                                                             |
+| `feature/profile-deletion`             | Profile deletion (spec 03), owned by @Bhavan.                                                                               | Pull request pending.                                                                                                                     |
 
 #### Fixes (`fix/`)
 
