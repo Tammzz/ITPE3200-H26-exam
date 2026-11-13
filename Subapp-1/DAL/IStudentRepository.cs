@@ -16,4 +16,6 @@ public interface IStudentRepository
     Task<IDbContextTransaction> StartTransaction();
     // Saves the editable profile fields. False means the account has no Student profile.
     Task<bool> UpdateStudentProfile(string userId, string name, string programme, int? graduationYear);
+    // Account deletion: deletes the Student. Shared history keeps its rows with the student cleared. False means there was no Student.
+    Task<bool> DeleteStudent(int studentId);
 }
