@@ -163,6 +163,21 @@ public class BookingRepository : IBookingRepository
         }
     }
 
+    //Does this student organise a booking that has not ended, whether it is upcoming or in progress? It blocks account deletion (spec 03).
+    //Campus blocks have no organiser, so they never match. Later change: use EarlyEndedUtc ?? EndUtc once early endings are stored (S05T07).
+    public async Task<bool> OrganisesUnfinishedBooking(int studentId, DateTime nowUtc)
+    {
+        try
+        {
+            return await _db.Bookings.AnyAsync(b => b.OrganiserStudentId == studentId && b.EndUtc > nowUtc);
+        }
+        catch (Exception e)
+        {
+            _logger.LogError("[BookingRepository] AnyAsync() failed in OrganisesUnfinishedBooking() for the StudentId {StudentId}, error message: {ErrorMessage}", studentId, e.Message);
+            throw;
+        }
+    }
+
     public async Task<bool> Delete(int id)
     {
         try

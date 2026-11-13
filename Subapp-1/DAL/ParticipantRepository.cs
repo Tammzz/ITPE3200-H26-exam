@@ -164,4 +164,45 @@ public class ParticipantRepository : IParticipantRepository
             throw;
         }
     }
+
+    //Account deletion (spec 03): removes every invitation the student has not answered, expired or not.
+    //They leave every invitation list and their seats are free again. Invitations are deleted, never marked declined. Returns how many it removed.
+    public async Task<int> RemoveInvitationsForStudent(int studentId)
+    {
+        try
+        {
+            var invitations = await _db.BookingParticipants
+                .Where(p => p.StudentId == studentId && p.Status == ParticipantStatus.Invited)
+                .ToListAsync();
+            _db.BookingParticipants.RemoveRange(invitations);
+            await _db.SaveChangesAsync();
+            return invitations.Count;
+        }
+        catch (Exception e)
+        {
+            _logger.LogError("[ParticipantRepository] RemoveInvitationsForStudent() failed for the StudentId {StudentId}, error message: {ErrorMessage}", studentId, e.Message);
+            throw;
+        }
+    }
+
+    //Account deletion (spec 03): the student leaves every booking that has not ended, which frees their seats.
+    //The rows stay as CheckedOut history and show as Deleted user once the account is gone. Memberships in ended bookings are left as they are.
+    //Returns how many it changed. Later change: use EarlyEndedUtc ?? EndUtc once early endings are stored (S05T07).
+    public async Task<int> EndActiveMemberships(int studentId, DateTime nowUtc)
+    {
+        try
+        {
+            var memberships = await _db.BookingParticipants
+                .Where(p => p.StudentId == studentId && p.Status == ParticipantStatus.Joined && p.Booking.EndUtc > nowUtc)
+                .ToListAsync();
+            foreach (var membership in memberships) membership.Status = ParticipantStatus.CheckedOut;
+            await _db.SaveChangesAsync();
+            return memberships.Count;
+        }
+        catch (Exception e)
+        {
+            _logger.LogError("[ParticipantRepository] EndActiveMemberships() failed for the StudentId {StudentId}, error message: {ErrorMessage}", studentId, e.Message);
+            throw;
+        }
+    }
 }

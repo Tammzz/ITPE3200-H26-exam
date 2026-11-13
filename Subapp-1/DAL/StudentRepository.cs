@@ -106,4 +106,25 @@ public class StudentRepository : IStudentRepository
             throw;
         }
     }
+
+    /* Account deletion (S03T09): deletes the Student profile. The database clears this student from bookings, participant rows
+    and messages (SetNull), so shared history stays as Deleted user. The profile service deletes the Identity account straight after,
+    in the same transaction. False means the account has no Student profile. */
+    public async Task<bool> DeleteStudent(int studentId)
+    {
+        try
+        {
+            var student = await _db.Students.FirstOrDefaultAsync(s => s.StudentId == studentId); // Tracked, so it can be removed.
+            if (student == null) return false;
+
+            _db.Students.Remove(student);
+            await _db.SaveChangesAsync();
+            return true;
+        }
+        catch (Exception exception)
+        {
+            _logger.LogError("[StudentRepository] DeleteStudent() failed for the StudentId {StudentId}: {ErrorMessage}", studentId, exception.Message);
+            throw;
+        }
+    }
 }
