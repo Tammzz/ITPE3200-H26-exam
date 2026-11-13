@@ -18,7 +18,7 @@ Use the [documentation guide](../README.md) for phase boundaries and link picked
 
 Implementation progress stays in the source specs:
 
-- [Shared design](../../specs/phase-02/01-shared-design.md): remaining journeys, ERD and MVC handoff
+- [Shared design](../../specs/phase-02/01-shared-design.md): MVC handoff
 - [Data foundation](../../specs/phase-02/02-data-foundation.md): clearing the copied sample names
 - [Accounts and profiles](../../specs/phase-02/03-accounts-profiles.md): account operations, profile persistence/deletion and guest access
 - [Booking management](../../specs/phase-02/04-booking-management.md): saves, My bookings/Dashboard pages and before-start cancellation

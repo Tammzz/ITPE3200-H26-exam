@@ -6,9 +6,9 @@ Status: In progress
 
 Branches: `docs/phase-02-planning` for planning/evidence. `chore/project-organisation` for workspace organisation. Designs live in Figma
 
-Integration: Planning merged at `977629e`, organisation at `2f22177`. Auth, profile, guest-booking and Join a room designs are adopted. Join a room includes invitation responses, the My bookings tabs, chat and the Book a room date picker. Booking creation, booking edits and cancellation, chat checks, attendance and account deletion are adopted as section 05. The sitemap and prototype flow list are rebuilt, and section 06 adds a Full app journey on each device page
+Integration: Planning merged at `977629e`, organisation at `2f22177`. Auth, profile, guest-booking and Join a room designs are adopted. Join a room includes invitation responses, the My bookings tabs, chat and the Book a room date picker. Booking creation, booking edits and cancellation, chat checks, attendance and account deletion are adopted as section 05. The sitemap and prototype flow list are rebuilt, and section 06 adds a Full app journey on each device page. The owner approved the Full app journey, the flow list and the full-app ERD
 
-Outstanding: owner click-through of the Full app journey, ERD and MVC handoff. See Work
+Outstanding: MVC handoff (S01T14). See Work
 
 ## Scope
 
@@ -36,21 +36,22 @@ Figma file: `ATUGcwwUfPj8JXYPEdyhM9`. Official pages are linked from [Design](..
 | Basic-app masters      | `1247:27674`. Compact `609:4133`, desktop `759:12842`                                                                                                                                                                                                                                                    | Milestone foundation. Preserve it                                                        |
 | Full-app documentation | `286:5112`. Guide `1255:4523`, prototype flows `23:187`, sitemap `23:185`, ERD `1713:21489`                                                                                                                                                                                                              | Flows and sitemap cover all adopted journeys. ERD drawn from the code on `main` (S01T13) |
 | Full-app masters       | `1247:27675`. Accounts `1191:21199`, headers `1191:21202`. Guest sources `1364:24368`. Join a room components `1445:20196`, screens `1445:20197` (390), `1445:20199` (768), `1445:20201` (1440). Section 05 components `1811:92765`, screens `1811:92766` (390), `1811:92767` (768), `1811:92768` (1440) | Auth/profile/guest, Join a room and section 05 sources adopted                           |
-| Device pages           | Mobile `106:2001` (193 screens), tablet `1412:40005` (193), desktop `1412:40006` (185)                                                                                                                                                                                                                   | Linked compositions with no broken or cross-page links. 31, 31 and 30 starting points    |
+| Device pages           | Mobile `106:2001` (198 screens), tablet `1412:40005` (198), desktop `1412:40006` (188)                                                                                                                                                                                                                   | Linked compositions with no broken or cross-page links. 32, 32 and 31 starting points    |
 | Adoption notes         | Explorations `955:48820`. Auth `1339:30488`, profile `1339:30489`, guest booking `1339:30490`, Join a room `1703:81646`, section 05 `1811:109824`, sitemap components `1825:21960`                                                                                                                       | Explorations holds only proposals and adoption notes                                     |
 
 <details>
 <summary>Reusable sources and recovery anchors</summary>
 
-| Family                       | Existing components                                                                                                                                                                                                                                |
-| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Controls and navigation      | Button `794:20271`, Input field `799:39816`, Tabs `746:13697`, Website header `37:203`, desktop header `436:1357`, navigation link `806:40187`                                                                                                     |
-| Feedback and confirmation    | Banner `791:38505`, success toast `181:4131`, message panel `780:38243`, modal overlay `780:39293`                                                                                                                                                 |
-| Booking and room display     | Booking card `979:17558`, Overview `1047:28602`, Ticket `1063:62346`, Date and time `1063:62742`, Room summary `559:3809`, timeline event `434:1333`                                                                                               |
-| Existing full-app candidates | Visibility `446:11998`, editable member row `446:11999`, chat message `446:11996`, chat composer `436:1556`, attendance card `436:1517`                                                                                                            |
-| Added with Join a room       | Menu `1683:4767` and Menu / Item `1683:4766`, Calendar / Month `1681:6237` (Inline and Popover), Timeline / Hour line `1673:111434`, Divider `1678:58998`. Icons Send `1649:4454`, Edit `1653:11317`, Delete `1653:11321`, Dropdown up `1687:4771` |
-| Added with section 05        | Book / Overview `1728:58183`, Book / Step counter `1747:29491`, Menu / Student option `1777:35163`, Booking / Attendance status `1782:36154`, Chat / Message composer `1788:68862`. Input field State=Placeholder `1748:29505`                     |
-| Added with the sitemap       | Sitemap / Page `1825:21975` (Access Open or Signed in), Sitemap / Link `1825:21984` (Down or Across), beside the ERD components                                                                                                                    |
+| Family                        | Existing components                                                                                                                                                                                                                                |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Controls and navigation       | Button `794:20271`, Input field `799:39816`, Tabs `746:13697`, Website header `37:203`, desktop header `436:1357`, navigation link `806:40187`                                                                                                     |
+| Feedback and confirmation     | Banner `791:38505`, success toast `181:4131`, message panel `780:38243`, modal overlay `780:39293`                                                                                                                                                 |
+| Booking and room display      | Booking card `979:17558`, Overview `1047:28602`, Ticket `1063:62346`, Date and time `1063:62742`, Room summary `559:3809`, timeline event `434:1333`                                                                                               |
+| Existing full-app candidates  | Visibility `446:11998`, editable member row `446:11999`, chat message `446:11996`, attendance card `436:1517`                                                                                                                                      |
+| Added with Join a room        | Menu `1683:4767` and Menu / Item `1683:4766`, Calendar / Month `1681:6237` (Inline and Popover), Timeline / Hour line `1673:111434`, Divider `1678:58998`. Icons Send `1649:4454`, Edit `1653:11317`, Delete `1653:11321`, Dropdown up `1687:4771` |
+| Added with section 05         | Book / Overview `1728:58183`, Book / Step counter `1747:29491`, Menu / Student option `1777:35163`, Booking / Attendance status `1782:36154`, Chat / Message composer `1788:68862`. Input field State=Placeholder `1748:29505`                     |
+| Added with the sitemap        | Sitemap / Page `1825:21975` (Access Open or Signed in), Sitemap / Link `1825:21984` (Down or Across), beside the ERD components                                                                                                                    |
+| Added with the full-app audit | Header / Desktop `1901:42489` (Access, Current) in the headers frame `1191:21202`, replacing seven separate desktop headers. Token `size/content-frame-max` (648px). Manage / edit-date `1883:61878` (390) and `1883:62051` (768)                  |
 
 Check candidate components against tokens and agreed behaviour before reuse.
 
@@ -91,7 +92,7 @@ Activity cards show a person icon with “4/8 seats reserved”. Count active Jo
 
 The adopted guest example is A-204, Thu 1 Oct 2026, 14:00–16:00. One fixed room is connected and other controls are illustrative.
 
-The adopted journey has 57 screen masters at 390px and 768px and 55 at 1440px, and 63, 63 and 60 linked prototype frames.
+The adopted journey has 55 screen masters at 390px and 768px and 53 at 1440px, and 63, 63 and 60 linked prototype frames.
 
 Compact search reuses the basic-app stacked layout and separate filters. Desktop groups the calendar, Start/End, remaining filters, Clear filters and final Find activities action in the left sidebar. There is no desktop date dropdown or separate Apply filters action. Results use two equal columns with a 16px gap. A single result keeps one column's width; empty/error messages use the full results area. Details place four booking-information rows below the title, followed by Overview/Members/Chat tabs. Section headings in Overview and Members use Heading 3 18/24, including Joined, Invitations and Directions. Headers reserve a 44px content row (85px compact, 68px desktop). Standard buttons are 44px, text-only actions 24px. The sizing token still needs MVC implementation.
 
@@ -111,8 +112,7 @@ Design-to-code differences for the MVC tasks:
 
 Remaining design gaps: picking another day in the date picker is not prototyped, and popovers and menus have no shadow because the file has no effect styles.
 
-Under [D11](../../docs/reviews/README.md#p02-d11), unexpected failures show the Something went wrong page instead of inline states. It reads “We couldn't confirm whether your change was saved. Check before you try again.” after a failed form post and “We couldn't finish your request. Try again in a moment.” otherwise. The old Join save-failure and chat send-failure screen masters stay on Full app · Screen masters until their removal is approved.
-
+Under [D11](../../docs/reviews/README.md#p02-d11), unexpected failures show the Something went wrong page instead of inline states. It reads “We couldn't confirm whether your change was saved. Check before you try again.” after a failed form post and “We couldn't finish your request. Try again in a moment.” otherwise.
 ### Section 05 adoption
 
 Adopted as section 05 · Bookings, attendance, chat and deletion. It covers booking creation ([S01T06](#s01t06)), editing and cancelling a booking ([S01T08](#s01t08), D08), chat checks and sending ([S01T09](#s01t09), D14), attendance and ending ([S01T10](#s01t10), D07) and account deletion ([S01T11](#s01t11)).
@@ -123,7 +123,7 @@ Adopted as section 05 · Bookings, attendance, chat and deletion. It covers book
 | 768px  | `1811:23493` on Tablet `1412:40005`  | `1811:92767`                               | `1730:24672` |
 | 1440px | `1811:55481` on Desktop `1412:40006` | `1811:92768`                               | `1730:26222` |
 
-Each width has 35 screen masters and 42 prototype frames, plus the edit-date master and frame on mobile and tablet, in four groups: Book and manage, Attend, Chat checks and Account deletion. Starting points: Book a room, Book · Something went wrong, Manage · Refused change, Manage · Locked room and time, Attend · Check in, Attend · Room still in use, Attend · Checked in, Attend · Released automatically, Chat · Message checks, Chat · Message too long, Account · Delete account, Account · Deletion blocked and Account · Deleted user in chat. The example is Miya Cruz organising Database revision in A-204, Thu 1 Oct 2026, 14:00–16:00. Chat checks keep the adopted Nursing reading club example.
+Each width has 36 screen masters and 43 prototype frames, plus the edit-date master and frame on mobile and tablet, in four groups: Book and manage, Attend, Chat checks and Account deletion. Starting points: Book a room, Book · Something went wrong, Manage · Refused change, Manage · Locked room and time, Attend · Check in, Attend · Room still in use, Attend · Checked in, Attend · Released automatically, Chat · Message checks, Chat · Message too long, Account · Delete account, Account · Deletion blocked · Organiser, Account · Deletion blocked · Checked in and Account · Deleted user in chat. The example is Miya Cruz organising Database revision in A-204, Thu 1 Oct 2026, 14:00–16:00. Chat checks keep the adopted Nursing reading club example.
 
 Agreed design decisions:
 
@@ -131,9 +131,9 @@ Agreed design decisions:
 - **Editing and cancelling:** Edit booking and Cancel booking live on the Overview tab of the booking details. The edit form drops Invite students, because the Members tab manages invitations. Save changes then Discard changes, left-aligned outside the card on desktop. Saving shows “Changes saved”. On mobile and tablet, Edit in the Date & time card opens the date, start and end fields in place, and Cancel closes them (`Manage / edit-date`). Desktop shows these fields open on the form. The date and time can change only before the start and while nobody has checked in. A refused change shows “We couldn't change the room or time. Check that the room is free and fits everyone, then try again.” After the start the room and time are locked, with “The booking has started, so the room and time can't change. To finish early, use End booking.” The cancel dialog reads “Cancel booking?” and explains that the booking and its chat are removed for everyone.
 - **Attendance:** Booking / Attendance status replaces the upcoming-attendance card. Its action is the only Primary button on the page: Check in and Rejoin are Primary, Check out is Secondary. Once the booking starts, the organiser sees Edit booking and End booking and Cancel booking is hidden. States: check-in open, room still in use, waiting for a second member, checked in, check-out with handover, check-out that ends the booking, End booking, ended, released automatically, checked out, rejoined and checked in as a member. Member counts use digits: “2 members must check in by 14:15 to keep the room.” “Checked out automatically” appears only on the student's own released card, because no screen lists other members' departures.
 - **Chat checks:** Chat / Message composer replaces Chat / Composer. Its Error state shows “Write a message before sending.” or “Use 500 characters or fewer.” under the row and keeps the typed text. The message box grows to about 5 lines (`size/composer-max-height`) and then scrolls. An emptied edit shows the same blank-message error. Send opens a sent state with the new message at the bottom, and selecting your edited message opens its menu.
-- **Account deletion:** My profile ends with a divider, the note “Deleting your account signs you out on every device and can't be undone.” and a Secondary Delete account button. The dialog “Delete your account?” explains the sign-out, the left bookings and removed invitations, and that history stays as Deleted user. When the student organises an unfinished booking, an error banner explains why, with My bookings as a link inside the sentence. After deletion the sign-in page shows “Your account was deleted.” Messages from a deleted account show “Deleted user”.
+- **Account deletion:** My profile ends with a divider, the note “Deleting your account signs you out on every device and can't be undone.” and a Secondary Delete account button. The dialog “Delete your account?” explains the sign-out, the left bookings and removed invitations, and that history stays as Deleted user. When deletion is blocked, an error banner gives one reason, with My bookings as a link inside the sentence. A checked-in student is told to check out first. This reason comes first, because checking out can end the booking or hand it over. A student who organises an unfinished booking is told to cancel or end it first. After deletion the sign-in page shows “Your account was deleted.” Messages from a deleted account show “Deleted user”.
 
-Replaced components waiting for approval before deletion: Join a room / Upcoming attendance `1479:34327` (still used by the Join a room screens and the section 05 overview and saved screens) and Chat / Composer `436:1556` (still used by the adopted chat screens).
+Every screen uses Booking / Attendance status for the attendance card and Chat / Message composer for the composer. The components they replaced are deleted.
 
 Design-to-code differences for section 05:
 
@@ -189,9 +189,9 @@ Not linked, because they belong to other flows in sections 01–05: Decline, can
 - [X] <a id="s01t09"></a> 🟢 **S01T09** — Design chat and message management (depends on [S01T01](#s01t01) · decisions [D14](../../docs/reviews/README.md#p02-d14))
 - [X] <a id="s01t10"></a> 🟢 **S01T10** — Design attendance and session ending (depends on [S01T01](#s01t01) · decision [D07](../../docs/reviews/README.md#p02-d07))
 - [X] <a id="s01t11"></a> 🟢 **S01T11** — Design account/profile deletion (depends on [S01T03](#s01t03))
-- [ ] <a id="s01t12"></a> 🟢 **S01T12** — Maintain the sitemap, user flows and device walkthroughs (updated with each journey)
-- [ ] <a id="s01t13"></a> 🟢 **S01T13** — Design the full-app ERD (model inputs [S02T05](02-data-foundation.md#s02t05), [S03T01](03-accounts-profiles.md#s03t01), [S05T01](05-participation-attendance.md#s05t01), [S05T02](05-participation-attendance.md#s05t02) · decisions [D15](../../docs/reviews/README.md#p02-d15), [D18](../../docs/reviews/README.md#p02-d18))
-- [ ] <a id="s01t14"></a> 🟠 **S01T14** — Verify the designs and prepare the MVC handoff (final handoff needs [S01T02](#s01t02), [S01T03](#s01t03), [S01T04](#s01t04), [S01T05](#s01t05), [S01T06](#s01t06), [S01T07](#s01t07), [S01T08](#s01t08), [S01T09](#s01t09), [S01T10](#s01t10), [S01T11](#s01t11), [S01T12](#s01t12), [S01T13](#s01t13))
+- [X] <a id="s01t12"></a> 🟢 **S01T12** — Maintain the sitemap, user flows and device walkthroughs (updated with each journey)
+- [X] <a id="s01t13"></a> 🟢 **S01T13** — Design the full-app ERD (model inputs [S02T05](02-data-foundation.md#s02t05), [S03T01](03-accounts-profiles.md#s03t01), [S05T01](05-participation-attendance.md#s05t01), [S05T02](05-participation-attendance.md#s05t02) · decisions [D15](../../docs/reviews/README.md#p02-d15), [D18](../../docs/reviews/README.md#p02-d18))
+- [ ] <a id="s01t14"></a> 🟢 **S01T14** — Verify the designs and prepare the MVC handoff (final handoff needs [S01T02](#s01t02), [S01T03](#s01t03), [S01T04](#s01t04), [S01T05](#s01t05), [S01T06](#s01t06), [S01T07](#s01t07), [S01T08](#s01t08), [S01T09](#s01t09), [S01T10](#s01t10), [S01T11](#s01t11), [S01T12](#s01t12), [S01T13](#s01t13))
 
 ## Checks
 
@@ -202,7 +202,8 @@ Not linked, because they belong to other flows in sections 01–05: Decline, can
 - [X] Owner click-through and adoption for S01T07. Independent implementation review remains separate
 - [X] Owner review and adoption for S01T06 and S01T08–S01T11 (section 05). Independent implementation review remains separate
 - [X] Owner approval of the rebuilt sitemap (S01T12)
-- [ ] Owner click-through of the Full app journey and review of the prototype flow list at 390/768/1440px (S01T12)
+- [X] Owner click-through of the Full app journey and review of the prototype flow list at 390/768/1440px (S01T12)
+- [X] Owner review of the full-app ERD (S01T13)
 
 ### Verification summary
 
@@ -211,5 +212,20 @@ Not linked, because they belong to other flows in sections 01–05: Decline, can
 - Measured contrast: ink on white 14.07:1, muted on white 7.16:1, muted on panel 6.39:1, control outline on white 3.67:1 and on panel 3.27:1, error 5.83:1, information 5.62:1, focus ring on white 6.21:1 and on panel 5.54:1, and chat text on bubbles 11.27:1 and 12.55:1. Each meets WCAG 2.2 AA for its use.
 - Labels, focus order and announcements are specified in the design-to-code notes. Keyboard, screen-reader and 200% zoom checks need the running MVC app.
 - The ERD matches the entity classes, `RoomBookingDbContext` and the model snapshot on `main`: entities, keys, types, nullability, delete rules and indexes. Approved fields that are not built yet carry a Planned tag.
+- Full-app audit, structural (scripted): Shared, Full app · Screen masters, Documentation and the three device pages.
+  - Colours, spacing, radii and text are bound to variables and DM Sans styles in screen masters, prototypes and documentation boards. Desktop attendance and booking cards override their fill to white on the grey page, as agreed for desktop, using colour variables.
+  - Consistency per width, measured on every screen master: titles start at 24px (mobile), 84px (tablet) and at the page column on desktop (380px forms and details, 200px wide pages, 32px full-width pages). The back link sits 24px above the title, except where a step counter (48px) or success message (104px) sits between them. The title-to-subtitle gap is 8px on every page.
+  - Device pages: 198, 198 and 188 frames, with 625, 605 and 820 links and 32, 32 and 31 starting points. Rechecked after the checked-in deletion blocker and the attendance and composer swaps. None has standalone elements or overrides beyond text and links. None overlaps another frame or sits outside its section. No link is broken and every starting point resolves. Links between sections stay within sections 01–03, for sign-in, account and booking. Screens taller than the viewport scroll vertically. The section 06 chat and accepted-invitation frames are shorter than their masters because they hug the journey's own messages.
+  - Icons: none of the 3,748 icon instances on the masters page or the 469 on Shared is stretched against its master.
+  - Clipping: turned off on 2,243 layout frames on the masters page and 749 on Shared. Clipping stays on for deliberate crops: the timeline, the floor plan, the hatching, the ticket perforation, small controls with rotated chevrons and the message field, which scrolls. No content sits outside the message field.
+  - Unbound zero paddings and one map radius are now bound.
+- Full-app audit fixes, applied to the masters so the device pages inherit them:
+  - Tablet account and profile pages use the same 648px content frame as other tablet pages, so titles start at 84px and full-width buttons are 600px.
+  - Desktop booking pages have 24px between the back link and the title, as on every desktop page.
+  - Desktop full-width pages (Book a room, Join a room search) both use 32px side margins.
+  - Book a room columns, booking tabs and the Booking header sit on whole pixels.
+  - Shared board labels use DM Sans styles, and the ERD entity card radius uses `radius/card`.
+  - Seven desktop header components are merged into `Header / Desktop` `1901:42489` (Access, Current). Instances and desktop links are unchanged.
+  - The 648px content-frame width uses the new token `size/content-frame-max`.
+- Full-app audit, visual: spot checks of the changed masters (tablet profile and edit form, desktop joined, preview and Book a room, the header set and the Shared boards). Every screen still needs a visual pass at each width.
 - Explorations holds only proposals and adoption notes. Archived, rejected and superseded items were removed after checking that nothing used them, and names on the official pages carry no draft or exploration labels.
-
