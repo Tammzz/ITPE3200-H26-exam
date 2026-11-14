@@ -84,7 +84,7 @@ BookingType separates student bookings from campus blocks. Creation saves the Bo
 - Save Booking, the organiser's Joined participant and initial invitations together. Validate emails, duplicates and capacity first. An invalid invitation would block confirmation with field errors instead of being silently dropped
 - Move cancellation checks into the delete transaction, including organiser and scheduled start. The current controller/repository split leaves them outside it ([S04T05](../../specs/phase-02/04-booking-management.md#s04t05))
 
-Bhavan handles activity storage and booking saves. Tara handles cancellation ([S04T05](../../specs/phase-02/04-booking-management.md#s04t05)). Tammzz handles MVC ([S04T07](../../specs/phase-02/04-booking-management.md#s04t07)). [D08](booking-edits-review.md#d08) covers allowed edits after others join.
+Bhavan handles activity storage and booking saves. Tammzz handles cancellation ([S04T05](../../specs/phase-02/04-booking-management.md#s04t05)), taken over from Tara, and MVC ([S04T07](../../specs/phase-02/04-booking-management.md#s04t07)). [D08](booking-edits-review.md#d08) covers allowed edits after others join.
 
 ### Accounts and sessions
 

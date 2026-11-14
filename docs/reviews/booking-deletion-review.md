@@ -16,4 +16,4 @@ Cancel booking is organiser-only physical deletion before the scheduled start, i
 
 Keep past bookings. There is no personal delete/hide-history action. Ending preserves shared history. Cancelled bookings disappear from everyone's My bookings and invitation lists. No deletion notifications are included while notifications are deferred.
 
-The basic-app action still uses demo-name ownership and lacks the start-time check. PR #9 supplied the cascade relationships, but the cancellation workflow is not implemented.
+PR #9 supplied the cascade relationships. [S04T05](../../specs/phase-02/04-booking-management.md#s04t05) added the cancellation workflow: the booking service checks the current organiser and the scheduled start inside the delete transaction. The booking pages still find the booking by the demo student's name until [S03T10](../../specs/phase-02/03-accounts-profiles.md#s03t10).
