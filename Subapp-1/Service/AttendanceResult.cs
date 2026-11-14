@@ -19,5 +19,6 @@ public enum AttendanceEndResult
     AlreadyEnded,
     BookingNotFound,
     AccessDenied,
-    BookingClosed
+    BookingClosed,
+    NotStarted //Before the start the organiser cancels instead (spec 04).
 }

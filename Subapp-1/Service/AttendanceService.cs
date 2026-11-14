@@ -43,7 +43,10 @@ public class AttendanceService : IAttendanceService
         if (await _attendanceDb.FindOpenAttendance(participation.BookingParticipantId) != null)
             return AttendanceCheckResult.AlreadyCheckedIn;
 
-        if (await _attendanceDb.IsRoomOccupied(booking.RoomId, nowUtc, bookingId))
+        //The room must be free and empty: nobody checked in for another booking, and no other booking or campus block still using it.
+        //Campus blocks have no attendance records, so the second check is the only one that sees them during early check-in.
+        if (await _attendanceDb.IsRoomOccupied(booking.RoomId, nowUtc, bookingId) ||
+            await _bookingDb.IsRoomInUseByAnotherBooking(booking.RoomId, bookingId, nowUtc))
             return AttendanceCheckResult.RoomOccupied;
 
         await _attendanceDb.StartAttendance(participation.BookingParticipantId, nowUtc);
@@ -57,7 +60,9 @@ public class AttendanceService : IAttendanceService
         return AttendanceCheckResult.Success;
     }
 
-    public async Task<AttendanceCheckResult> TryCheckOut(int bookingId, int studentId, DateTime nowUtc)
+    //bookingAttendanceId is the check-in the page showed. If the student has since checked out and in again,
+    //an old page names a closed record, so nothing changes and an old request cannot close the newer check-in.
+    public async Task<AttendanceCheckResult> TryCheckOut(int bookingId, int studentId, int bookingAttendanceId, DateTime nowUtc)
     {
         await using var transaction = await _participantDb.StartTransaction();
         var booking = await _bookingDb.FindBookingById(bookingId);
@@ -74,18 +79,14 @@ public class AttendanceService : IAttendanceService
             return AttendanceCheckResult.BookingClosed;
         }
 
-        var openAttendance = await _attendanceDb.FindOpenAttendance(participation.BookingParticipantId);
-        if (openAttendance == null)
-            return AttendanceCheckResult.NoOpenAttendance;
-
-        if (!await _attendanceDb.CheckOutMember(participation, openAttendance.BookingAttendanceId, nowUtc))
+        if (!await _attendanceDb.CheckOutMember(participation, bookingAttendanceId, nowUtc))
             return AttendanceCheckResult.NoOpenAttendance;
 
         var remainingPresent = (await _attendanceDb.GetAttendanceForBooking(bookingId))
             .Count(a => a.CheckedOutUtc == null);
 
         if (remainingPresent < 2)
-            await EndBookingInternal(booking, nowUtc);
+            await EndBookingInternal(booking, nowUtc, recordEarlyEnding: true);
 
         if (booking.OrganiserStudentId == studentId)
         {
@@ -127,20 +128,21 @@ public class AttendanceService : IAttendanceService
         if (!ParticipationRules.IsOpen(booking, nowUtc))
             return AttendanceEndResult.BookingClosed;
 
-        await EndBookingInternal(booking, nowUtc);
+        //End booking is for a session that has started. Before the start, the page offers Cancel instead (spec 04).
+        if (nowUtc < booking.StartUtc)
+            return AttendanceEndResult.NotStarted;
+
+        await EndBookingInternal(booking, nowUtc, recordEarlyEnding: true);
         await transaction.CommitAsync();
         return AttendanceEndResult.Ended;
     }
 
+    //Runs every 30 seconds and before pages that show availability or membership. The repository only returns bookings
+    //that may still need a change, so finished bookings are not read again on every run.
     public async Task<int> ProcessDueRelease(DateTime nowUtc)
     {
         var ended = 0;
-        var bookings = (await _bookingDb.GetAll())
-            .Where(b => b.Type == BookingType.StudentBooking && b.AttendanceRulesApply &&
-                        b.EarlyEndedUtc == null &&
-                        (nowUtc >= b.EndUtc || nowUtc >= b.StartUtc.AddMinutes(15)))
-            .Select(b => b.BookingId)
-            .ToList();
+        var bookings = await _bookingDb.GetBookingIdsDueForRelease(nowUtc);
 
         foreach (var bookingId in bookings)
         {
@@ -154,6 +156,11 @@ public class AttendanceService : IAttendanceService
         return ended;
     }
 
+    /* True when the booking has ended, saving any due change first. Two kinds of ending:
+       - A missed attendance deadline releases the booking at the deadline, even when this runs later, and records it in EarlyEndedUtc.
+       - Reaching the scheduled end closes what is still open at EndUtc. EarlyEndedUtc stays null, because the booking did not end early.
+       The deadline is checked first, so a booking processed after its scheduled end still records a missed deadline.
+       Bookings without attendance rules (historical and sample bookings) are never changed here. */
     public async Task<bool> ProcessDueReleaseInTransaction(int bookingId, DateTime nowUtc)
     {
         var booking = await _bookingDb.FindBookingById(bookingId);
@@ -165,20 +172,20 @@ public class AttendanceService : IAttendanceService
             return !ParticipationRules.IsOpen(booking, nowUtc);
 
         var dueDeadline = booking.StartUtc.AddMinutes(15);
-        if (nowUtc >= ParticipationRules.EffectiveEndUtc(booking))
+        if (nowUtc > dueDeadline)
         {
-            await EndBookingInternal(booking, ParticipationRules.EffectiveEndUtc(booking));
-            return true;
+            var attendances = (await _attendanceDb.GetAttendanceForBooking(bookingId)).ToList();
+            if (!TwoDifferentStudentsPresentTogether(attendances, booking.StartUtc, dueDeadline))
+            {
+                await EndBookingInternal(booking, dueDeadline, recordEarlyEnding: true);
+                return true;
+            }
         }
 
-        if (nowUtc <= dueDeadline)
+        if (nowUtc < booking.EndUtc)
             return false;
 
-        var attendances = (await _attendanceDb.GetAttendanceForBooking(bookingId)).ToList();
-        if (TwoDifferentStudentsPresentTogether(attendances, booking.StartUtc, dueDeadline))
-            return false;
-
-        await EndBookingInternal(booking, dueDeadline);
+        await EndBookingInternal(booking, booking.EndUtc, recordEarlyEnding: false);
         return true;
     }
 
@@ -211,14 +218,19 @@ public class AttendanceService : IAttendanceService
         return false;
     }
 
-    private async Task EndBookingInternal(Booking booking, DateTime endedUtc)
+    //Closes open attendance records at endedUtc and removes pending invitations. Memberships stay Joined as history.
+    //recordEarlyEnding is true for a manual ending, a check-out that leaves fewer than two attendees and a missed deadline.
+    private async Task EndBookingInternal(Booking booking, DateTime endedUtc, bool recordEarlyEnding)
     {
         if (booking.EarlyEndedUtc != null)
             return;
 
-        if (!await _bookingDb.SetEarlyEndedUtc(booking.BookingId, endedUtc))
-            throw new InvalidOperationException($"Booking {booking.BookingId} disappeared while ending.");
-        booking.EarlyEndedUtc = endedUtc;
+        if (recordEarlyEnding)
+        {
+            if (!await _bookingDb.SetEarlyEndedUtc(booking.BookingId, endedUtc))
+                throw new InvalidOperationException($"Booking {booking.BookingId} disappeared while ending.");
+            booking.EarlyEndedUtc = endedUtc;
+        }
 
         var openAttendances = (await _attendanceDb.GetAttendanceForBooking(booking.BookingId))
             .Where(a => a.CheckedOutUtc == null)

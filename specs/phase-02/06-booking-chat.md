@@ -52,7 +52,7 @@ Reading and every write use the same access rule:
 | Joined                | `CanWrite`           | `ReadOnlyEnded` |
 | CheckedOut            | `ReadOnlyCheckedOut` | `ReadOnlyEnded` |
 
-An expired invitation counts as no row, as in the activity preview. The ending comes from `ParticipationRules.IsOpen`, so chat follows the actual ending time once [S05T07](05-participation-attendance.md#s05t07) stores it. When S05T07 lands, the writes also run its due-release check first, which is one line in `CheckWriteAccess`.
+An expired invitation counts as no row, as in the activity preview. The ending comes from `ParticipationRules.IsOpen`, which uses the actual ending time stored by [S05T07](05-participation-attendance.md#s05t07). The chat page and every write run its due-release check first, so a release that is due is saved before BookingEnded is returned.
 
 The writes return `Sent`, `Edited`, `Deleted`, `Blank`, `TooLong`, `BookingNotFound`, `MessageNotFound`, `AccessDenied`, `CheckedOut` or `BookingEnded`. Access is checked before the text, so a hidden booking always gives `BookingNotFound`.
 

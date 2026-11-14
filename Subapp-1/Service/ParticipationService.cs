@@ -20,7 +20,7 @@ public class ParticipationService : IParticipationService
     }
 
     //A student's invitations that can still be answered, soonest first, for the My bookings tab and the Dashboard.
-    //Expired ones are only left out here: reading never removes anything.
+    //Expired ones are only left out here. The due-release check first saves any ending that is due, which removes that booking's pending invitations.
     public async Task<IEnumerable<BookingParticipant>> GetActiveInvitations(int studentId, DateTime nowUtc, string? search = null, DateTime? fromUtc = null, DateTime? toUtc = null)
     {
         await _attendance.ProcessDueRelease(nowUtc);

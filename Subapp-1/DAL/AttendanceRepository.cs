@@ -131,19 +131,18 @@ public class AttendanceRepository : IAttendanceRepository
     }
 
     //A booking ending: closes every attendance record still open, marked as automatic. Records already closed keep their times. Returns how many it closed.
+    //Memberships stay as they are: Joined members of an ended booking are history, as with account deletion (spec 03).
     public async Task<int> CloseOpenAttendanceForBooking(int bookingId, DateTime checkedOutUtc)
     {
         try
         {
             var open = await _db.BookingAttendances
-                .Include(a => a.BookingParticipant)
                 .Where(a => a.BookingParticipant.BookingId == bookingId && a.CheckedOutUtc == null)
                 .ToListAsync();
             foreach (var attendance in open)
             {
                 attendance.CheckedOutUtc = checkedOutUtc;
                 attendance.CheckedOutAutomatically = true;
-                attendance.BookingParticipant.Status = ParticipantStatus.CheckedOut;
             }
             await _db.SaveChangesAsync();
             return open.Count;

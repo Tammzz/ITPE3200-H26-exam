@@ -102,6 +102,13 @@ public static class DBInit
 
         db.AddRange(bookings);
         db.SaveChanges();
+
+        /* Sample bookings follow their scheduled times only. Nobody checks in to them, so the attendance deadline would release
+           today's samples 15 minutes after they start (spec 05). AttendanceRulesApply has a database default of true, so EF Core
+           skips a false value when adding a booking. ExecuteUpdate writes it directly. */
+        var sampleIds = bookings.Select(b => b.BookingId).ToList();
+        db.Bookings.Where(b => sampleIds.Contains(b.BookingId))
+            .ExecuteUpdate(setters => setters.SetProperty(b => b.AttendanceRulesApply, false));
     }
 
     private static async Task MapSampleBookingOwners(RoomBookingDbContext db, IStudentRepository students, ILogger logger)

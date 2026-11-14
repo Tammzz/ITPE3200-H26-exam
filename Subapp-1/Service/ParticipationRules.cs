@@ -7,7 +7,7 @@ namespace RoomBooking.Service;
 public static class ParticipationRules
 {
     //Students can join and be invited until the booking ends. Campus blocks never accept members.
-    // A missed attendance deadline is treated as ended even before the release job runs.
+    //The actual ending time. A missed attendance deadline only counts once it is saved, so services run the due-release check first.
     public static DateTime EffectiveEndUtc(Booking booking) => booking.EarlyEndedUtc ?? booking.EndUtc;
 
     public static bool IsOpen(Booking booking, DateTime nowUtc) =>

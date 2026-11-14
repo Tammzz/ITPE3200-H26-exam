@@ -163,6 +163,50 @@ public class BookingRepository : IBookingRepository
         }
     }
 
+    /* Student bookings the release job may still need to change: past their attendance deadline, with attendance rules,
+       not already ended early, and one of these:
+       - still before the scheduled end, so the deadline check applies;
+       - someone is still checked in or an invitation is pending, so the scheduled ending has something to close;
+       - nobody ever checked in, so the booking is released at its deadline.
+       A booking that ended on schedule with nothing left open drops out, so it is not read again on every run. */
+    public async Task<IReadOnlyList<int>> GetBookingIdsDueForRelease(DateTime nowUtc)
+    {
+        try
+        {
+            var deadlinePassedForStartsBefore = nowUtc.AddMinutes(-15);
+            return await _db.Bookings.AsNoTracking()
+                .Where(b => b.Type == BookingType.StudentBooking && b.AttendanceRulesApply && b.EarlyEndedUtc == null &&
+                            b.StartUtc <= deadlinePassedForStartsBefore)
+                .Where(b => b.EndUtc > nowUtc ||
+                            b.BookingParticipants.Any(p => p.Status == ParticipantStatus.Invited ||
+                                                           p.Attendances.Any(a => a.CheckedOutUtc == null)) ||
+                            !b.BookingParticipants.Any(p => p.Attendances.Any()))
+                .Select(b => b.BookingId)
+                .ToListAsync();
+        }
+        catch (Exception e)
+        {
+            _logger.LogError("[BookingRepository] ToListAsync() failed in GetBookingIdsDueForRelease(), error message: {ErrorMessage}", e.Message);
+            throw;
+        }
+    }
+
+    //Is another booking or campus block using this room right now? Early check-in must wait until the room is free (spec 05).
+    //Uses the actual ending time, so a booking that was ended or released no longer holds the room.
+    public async Task<bool> IsRoomInUseByAnotherBooking(int roomId, int bookingId, DateTime nowUtc)
+    {
+        try
+        {
+            return await _db.Bookings.AnyAsync(b => b.RoomId == roomId && b.BookingId != bookingId &&
+                                                    b.StartUtc <= nowUtc && (b.EarlyEndedUtc ?? b.EndUtc) > nowUtc);
+        }
+        catch (Exception e)
+        {
+            _logger.LogError("[BookingRepository] AnyAsync() failed in IsRoomInUseByAnotherBooking() for the RoomId {RoomId}, error message: {ErrorMessage}", roomId, e.Message);
+            throw;
+        }
+    }
+
     //Organiser handover: only changes who organises the booking. False if the booking no longer exists.
     //The service chooses the new organiser. Update() leaves the organiser alone, so handover needs its own write.
     public async Task<bool> ChangeOrganiser(int bookingId, int organiserStudentId)
