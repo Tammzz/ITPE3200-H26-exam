@@ -15,7 +15,7 @@ public class BookingRepository : IBookingRepository
         _db = db;
         _logger = logger;
     }
-    
+
     public async Task<IEnumerable<Booking>> GetAll()
     {
         try
@@ -38,13 +38,16 @@ public class BookingRepository : IBookingRepository
             var studentId = query.StudentId;
             var nowUtc = query.NowUtc;
             //Bookings the student is or was a member of: any row except a pending invitation, which has its own list.
-            //Campus blocks never appear in My bookings. Upcoming and Past use EarlyEndedUtc ?? EndUtc once early endings are stored (S05T07).
             var bookings = _db.Bookings.AsNoTracking().Include(b => b.Room)
                 .Where(b => b.Type == BookingType.StudentBooking && b.BookingParticipants.Any(p => p.StudentId == studentId && p.Status != ParticipantStatus.Invited));
 
+            // Filter bookings based on their end time.
+            // If a booking ended early, use EarlyEndedUtc; otherwise, use its scheduled EndUtc.
             bookings = query.Tab == BookingTab.Upcoming
-                ? bookings.Where(b => b.EndUtc > nowUtc) //A booking in progress still counts as upcoming.
-                : bookings.Where(b => b.EndUtc <= nowUtc);
+                // Upcoming: Only include bookings whose end time is still in the future.
+                ? bookings.Where(b => (b.EarlyEndedUtc ?? b.EndUtc) > nowUtc)
+                // Past: Include bookings whose end time is now or has already passed.
+                : bookings.Where(b => (b.EarlyEndedUtc ?? b.EndUtc) <= nowUtc);
 
             bookings = BookingListFilter.Apply(bookings, query.Search, query.FromUtc, query.ToUtc);
 
@@ -60,7 +63,6 @@ public class BookingRepository : IBookingRepository
     }
 
     //Public student bookings that have not ended and overlap the window, with their room and participant rows (for seat counts).
-    //Ongoing sessions match. Later change: use EarlyEndedUtc ?? EndUtc once early endings are stored (S05T07).
     public async Task<IEnumerable<Booking>> SearchPublicActivities(ActivitySearch search, DateTime nowUtc)
     {
         try
@@ -69,11 +71,11 @@ public class BookingRepository : IBookingRepository
             var bookings = _db.Bookings.AsNoTracking()
                 .Include(b => b.Room)
                 .Include(b => b.BookingParticipants)
-                .Where(b => b.Type == BookingType.StudentBooking && b.Visibility == BookingVisibility.Public && b.EndUtc > nowUtc)
+                .Where(b => b.Type == BookingType.StudentBooking && b.Visibility == BookingVisibility.Public && (b.EarlyEndedUtc ?? b.EndUtc) > nowUtc)
                 .Where(b => rooms.Any(r => r.RoomId == b.RoomId));
 
             if (search.StartUtc is DateTime start && search.EndUtc is DateTime end)
-                bookings = bookings.Where(b => b.StartUtc < end && b.EndUtc > start); //Overlaps the window (D16).
+                bookings = bookings.Where(b => b.StartUtc < end && (b.EarlyEndedUtc ?? b.EndUtc) > start);
             if (search.Programme is string programme)
                 bookings = bookings.Where(b => b.ActivityProgramme == programme);
             if (search.CourseCode is string course)
@@ -101,8 +103,8 @@ public class BookingRepository : IBookingRepository
             throw;
         }
     }
-    
-    public async Task Create(Booking booking) 
+
+    public async Task Create(Booking booking)
     {
         try
         {
@@ -116,14 +118,14 @@ public class BookingRepository : IBookingRepository
         }
     }
     public Task<IDbContextTransaction> StartTransaction() => _db.Database.BeginTransactionAsync(); //transaction the service will use
-    
-    public async Task Update(Booking booking) 
+
+    public async Task Update(Booking booking)
     {
         try
         {
             var existing = await _db.Bookings.FirstOrDefaultAsync(b => b.BookingId == booking.BookingId)  //Tracked, so only the copied fields below are saved.
             ?? throw new InvalidOperationException($"Booking for bookingID:{booking.BookingId} was not found");
-            
+
             //Only the fields the edit form changes. Name and BookingId are never taken from a form.
             existing.RoomId = booking.RoomId;
             existing.Title = booking.Title;
@@ -138,8 +140,26 @@ public class BookingRepository : IBookingRepository
         }
         catch (Exception e)
         {
-            _logger.LogError("[BookingRepository] Update() failed for the BookingId {BookingId} and {RoomId}, between {StartUtc} and {EndUtc}  error message:{ErrorMessage}", booking.BookingId,booking.RoomId,  booking.StartUtc, booking.EndUtc, e.Message);
-            throw; 
+            _logger.LogError("[BookingRepository] Update() failed for the BookingId {BookingId} and {RoomId}, between {StartUtc} and {EndUtc}  error message:{ErrorMessage}", booking.BookingId, booking.RoomId, booking.StartUtc, booking.EndUtc, e.Message);
+            throw;
+        }
+    }
+
+    public async Task<bool> SetEarlyEndedUtc(int bookingId, DateTime endedUtc)
+    {
+        try
+        {
+            var booking = await _db.Bookings.FirstOrDefaultAsync(b => b.BookingId == bookingId);
+            if (booking == null) return false;
+
+            booking.EarlyEndedUtc = endedUtc;
+            await _db.SaveChangesAsync();
+            return true;
+        }
+        catch (Exception e)
+        {
+            _logger.LogError("[BookingRepository] SetEarlyEndedUtc() failed for the BookingId {BookingId}, error message: {ErrorMessage}", bookingId, e.Message);
+            throw;
         }
     }
 
@@ -164,12 +184,11 @@ public class BookingRepository : IBookingRepository
     }
 
     //Does this student organise a booking that has not ended, whether it is upcoming or in progress? It blocks account deletion (spec 03).
-    //Campus blocks have no organiser, so they never match. Later change: use EarlyEndedUtc ?? EndUtc once early endings are stored (S05T07).
     public async Task<bool> OrganisesUnfinishedBooking(int studentId, DateTime nowUtc)
     {
         try
         {
-            return await _db.Bookings.AnyAsync(b => b.OrganiserStudentId == studentId && b.EndUtc > nowUtc);
+            return await _db.Bookings.AnyAsync(b => b.OrganiserStudentId == studentId && (b.EarlyEndedUtc ?? b.EndUtc) > nowUtc);
         }
         catch (Exception e)
         {
@@ -182,7 +201,7 @@ public class BookingRepository : IBookingRepository
     {
         try
         {
-            var booking = await _db.Bookings.FindAsync(id);  
+            var booking = await _db.Bookings.FindAsync(id);
 
             if (booking == null) return false;
 

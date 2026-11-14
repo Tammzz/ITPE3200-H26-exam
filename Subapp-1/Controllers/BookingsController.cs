@@ -18,16 +18,19 @@ public class BookingsController : Controller
     private readonly IBookingRepository _bookings;
     private readonly IBookingService _bookingService;
     private readonly ICurrentStudentService _currentStudent;
+    private readonly IAttendanceService _attendance;
     private readonly BookingDraftProtection _drafts;
     private readonly ILogger<BookingsController> _logger; // Warning lines for refused requests: ids, result names and counts only.
 
     public BookingsController(IRoomRepository rooms, IBookingRepository bookings,
-        BookingDraftProtection drafts, ILogger<BookingsController> logger, IBookingService bookingService, ICurrentStudentService currentStudent)
+        BookingDraftProtection drafts, ILogger<BookingsController> logger, IBookingService bookingService,
+        ICurrentStudentService currentStudent, IAttendanceService attendance)
     {
         _rooms = rooms;
         _bookings = bookings;
         _bookingService = bookingService;
         _currentStudent = currentStudent;
+        _attendance = attendance;
         _drafts = drafts;
         _logger = logger;
     }
@@ -41,6 +44,7 @@ public class BookingsController : Controller
 
         // One clock reading splits Upcoming from Past and picks the week.
         var nowUtc = DateTime.UtcNow;
+        await _attendance.ProcessDueRelease(nowUtc);
         var today = DateOnly.FromDateTime(CampusTimeConversion.TryToConvertToCampusTime(nowUtc));
         var week = state.ThisWeek ? BookingListBuilder.Week(today) : null;
 

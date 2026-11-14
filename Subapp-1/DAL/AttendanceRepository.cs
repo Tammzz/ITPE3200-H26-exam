@@ -58,7 +58,7 @@ public class AttendanceRepository : IAttendanceRepository
         {
             return await _db.BookingAttendances.AnyAsync(a =>
                 a.CheckedOutUtc == null &&
-                a.BookingParticipant.Booking.EndUtc > nowUtc && //Becomes (EarlyEndedUtc ?? EndUtc) with S05T07.
+                (a.BookingParticipant.Booking.EarlyEndedUtc ?? a.BookingParticipant.Booking.EndUtc) > nowUtc &&
                 a.BookingParticipant.Booking.RoomId == roomId &&
                 a.BookingParticipant.BookingId != exceptBookingId);
         }
@@ -78,7 +78,7 @@ public class AttendanceRepository : IAttendanceRepository
             return await _db.BookingAttendances.AnyAsync(a =>
                 a.CheckedOutUtc == null &&
                 a.BookingParticipant.StudentId == studentId &&
-                a.BookingParticipant.Booking.EndUtc > nowUtc); //Becomes (EarlyEndedUtc ?? EndUtc) with S05T07.
+                (a.BookingParticipant.Booking.EarlyEndedUtc ?? a.BookingParticipant.Booking.EndUtc) > nowUtc);
         }
         catch (Exception e)
         {
@@ -136,12 +136,14 @@ public class AttendanceRepository : IAttendanceRepository
         try
         {
             var open = await _db.BookingAttendances
+                .Include(a => a.BookingParticipant)
                 .Where(a => a.BookingParticipant.BookingId == bookingId && a.CheckedOutUtc == null)
                 .ToListAsync();
             foreach (var attendance in open)
             {
                 attendance.CheckedOutUtc = checkedOutUtc;
                 attendance.CheckedOutAutomatically = true;
+                attendance.BookingParticipant.Status = ParticipantStatus.CheckedOut;
             }
             await _db.SaveChangesAsync();
             return open.Count;

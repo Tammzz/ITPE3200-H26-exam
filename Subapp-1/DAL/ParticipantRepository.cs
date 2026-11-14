@@ -80,7 +80,6 @@ public class ParticipantRepository : IParticipantRepository
     //Does the student have an active membership in another booking at the same time? Joining or accepting would then be a conflict (D03).
     //Same overlap rule as the booking service: the other booking starts before this one ends and ends after it starts.
     //Checked-out history, ended bookings and the target booking itself do not conflict.
-    //Later change: use EarlyEndedUtc ?? EndUtc once early endings are stored (S05T07).
     public async Task<bool> HasJoinedOverlappingBooking(int studentId, int bookingId, DateTime startUtc, DateTime endUtc, DateTime nowUtc)
     {
         try
@@ -88,8 +87,8 @@ public class ParticipantRepository : IParticipantRepository
             return await _db.BookingParticipants.AnyAsync(p =>
                 p.StudentId == studentId && p.Status == ParticipantStatus.Joined &&
                 p.BookingId != bookingId &&
-                p.Booking.EndUtc > nowUtc && //A booking that has already ended is not an active membership, so it never conflicts.
-                p.Booking.StartUtc < endUtc && p.Booking.EndUtc > startUtc);
+                (p.Booking.EarlyEndedUtc ?? p.Booking.EndUtc) > nowUtc &&
+                p.Booking.StartUtc < endUtc && (p.Booking.EarlyEndedUtc ?? p.Booking.EndUtc) > startUtc);
         }
         catch (Exception e)
         {
@@ -187,13 +186,12 @@ public class ParticipantRepository : IParticipantRepository
 
     //Account deletion (spec 03): the student leaves every booking that has not ended, which frees their seats.
     //The rows stay as CheckedOut history and show as Deleted user once the account is gone. Memberships in ended bookings are left as they are.
-    //Returns how many it changed. Later change: use EarlyEndedUtc ?? EndUtc once early endings are stored (S05T07).
     public async Task<int> EndActiveMemberships(int studentId, DateTime nowUtc)
     {
         try
         {
             var memberships = await _db.BookingParticipants
-                .Where(p => p.StudentId == studentId && p.Status == ParticipantStatus.Joined && p.Booking.EndUtc > nowUtc)
+                .Where(p => p.StudentId == studentId && p.Status == ParticipantStatus.Joined && (p.Booking.EarlyEndedUtc ?? p.Booking.EndUtc) > nowUtc)
                 .ToListAsync();
             foreach (var membership in memberships) membership.Status = ParticipantStatus.CheckedOut;
             await _db.SaveChangesAsync();

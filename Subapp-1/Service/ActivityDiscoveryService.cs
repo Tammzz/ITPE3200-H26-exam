@@ -7,22 +7,29 @@ public class ActivityDiscoveryService : IActivityDiscoveryService
 {
     private readonly IBookingRepository _bookingDb;
     private readonly IParticipantRepository _participantDb;
+    private readonly IAttendanceService _attendance;
 
-    public ActivityDiscoveryService(IBookingRepository bookingDb, IParticipantRepository participantDb)
+    public ActivityDiscoveryService(IBookingRepository bookingDb, IParticipantRepository participantDb,
+        IAttendanceService attendance)
     {
         _bookingDb = bookingDb;
         _participantDb = participantDb;
+        _attendance = attendance;
     }
 
     //Public activities for Join a room, soonest first. Seats use the same rule as invitations and joining, so the
     //count matches what joining will check. A full activity is still listed: a seat may free up before the student tries.
-    public async Task<IReadOnlyList<ActivityPreview>> SearchActivities(ActivitySearch search, DateTime nowUtc) =>
-        (await _bookingDb.SearchPublicActivities(search, nowUtc)).Select(b => ToPreview(b, nowUtc)).ToList();
+    public async Task<IReadOnlyList<ActivityPreview>> SearchActivities(ActivitySearch search, DateTime nowUtc)
+    {
+        await _attendance.ProcessDueRelease(nowUtc);
+        return (await _bookingDb.SearchPublicActivities(search, nowUtc)).Select(b => ToPreview(b, nowUtc)).ToList();
+    }
 
     //One activity as this student may see it before joining. Null when the booking is hidden from them, which the page shows as 404 (spec 03).
     //Public: any signed-in student. Private: only its organiser, members, former members and students with an unexpired invitation.
     public async Task<ActivityPreviewResult?> GetActivityPreview(int bookingId, int studentId, DateTime nowUtc)
     {
+        await _attendance.ProcessDueRelease(nowUtc);
         var booking = await _bookingDb.FindBookingById(bookingId); //Includes the room.
         if (booking == null || booking.Type != BookingType.StudentBooking) return null;
 

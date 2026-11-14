@@ -12,6 +12,7 @@ public interface IBookingRepository
     Task<Booking?> FindBookingById(int id);
     Task Create(Booking booking);
     Task Update(Booking booking);
+    Task<bool> SetEarlyEndedUtc(int bookingId, DateTime endedUtc);
     Task<bool> ChangeOrganiser(int bookingId, int organiserStudentId);
     Task<bool> OrganisesUnfinishedBooking(int studentId, DateTime nowUtc);
     Task<bool> Delete(int id);
