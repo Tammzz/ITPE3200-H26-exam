@@ -218,10 +218,18 @@ namespace RoomBooking.Migrations
                     b.Property<string>("ActivityProgramme")
                         .HasColumnType("TEXT");
 
+                    b.Property<bool>("AttendanceRulesApply")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValue(true);
+
                     b.Property<string>("CourseCode")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Description")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("EarlyEndedUtc")
                         .HasColumnType("TEXT");
 
                     b.Property<DateTime>("EndUtc")

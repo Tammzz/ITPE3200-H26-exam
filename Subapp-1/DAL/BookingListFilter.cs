@@ -17,7 +17,7 @@ public static class BookingListFilter
 
         if (fromUtc is DateTime from && toUtc is DateTime to)
         {
-            bookings = bookings.Where(b => b.StartUtc < to && b.EndUtc > from); //Bookings that overlap the chosen range.
+            bookings = bookings.Where(b => b.StartUtc < to && (b.EarlyEndedUtc ?? b.EndUtc) > from); // Bookings that overlap the chosen range.
         }
 
         return bookings;

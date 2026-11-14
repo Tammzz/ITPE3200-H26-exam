@@ -17,9 +17,9 @@ builder.Services.AddTransient<RoomBooking.Helpers.BookingDraftProtection>();
 builder.Services.AddDbContext<RoomBookingDbContext>(options =>
 {
     var dbConnection = new SqliteConnectionStringBuilder(
-    builder.Configuration["ConnectionStrings:RoomBookingDbContextConnection"]); 
-    dbConnection.DataSource = Path.Combine(builder.Environment.ContentRootPath, dbConnection.DataSource); 
-   options.UseSqlite(dbConnection.ToString()); //Telling it which DbContext it is to connect to, which is specified in appsettings. 
+    builder.Configuration["ConnectionStrings:RoomBookingDbContextConnection"]);
+    dbConnection.DataSource = Path.Combine(builder.Environment.ContentRootPath, dbConnection.DataSource);
+    options.UseSqlite(dbConnection.ToString()); //Telling it which DbContext it is to connect to, which is specified in appsettings. 
 });
 
 // Add Identity services for user authentication and authorisation, using the RoomBookingDbContext for storing user data.
@@ -83,7 +83,7 @@ builder.Services.ConfigureApplicationCookie(options =>
 
 builder.Services.AddRateLimiter(AccountRateLimits.Configure);
 
-builder.Services.AddScoped<IBookingRepository, BookingRepository>(); 
+builder.Services.AddScoped<IBookingRepository, BookingRepository>();
 builder.Services.AddScoped<IRoomRepository, RoomRepository>();
 builder.Services.AddScoped<IParticipantRepository, ParticipantRepository>();
 builder.Services.AddScoped<IAttendanceRepository, AttendanceRepository>();
@@ -96,7 +96,9 @@ builder.Services.AddScoped<IStudentProfileService, StudentProfileService>();
 builder.Services.AddScoped<IParticipationService, ParticipationService>();
 builder.Services.AddScoped<IActivityDiscoveryService, ActivityDiscoveryService>();
 builder.Services.AddScoped<IMessageService, MessageService>();
+builder.Services.AddScoped<IAttendanceService, AttendanceService>();
 builder.Services.AddScoped<ICurrentStudentService, CurrentStudentService>();
+builder.Services.AddHostedService<BookingReleaseBackgroundService>();
 
 
 // Add Serilog logging, configured from appsettings.json and the DI container.

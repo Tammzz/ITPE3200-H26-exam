@@ -12,6 +12,8 @@ public class Booking
 
     public DateTime StartUtc { get; set; }
     public DateTime EndUtc { get; set; }
+    public DateTime? EarlyEndedUtc { get; set; } // UTC time when the booking was ended early by the organiser, or null if it has not been ended early.
+    public bool AttendanceRulesApply { get; set; } = true; // False only for historical bookings that were already ended when the migration ran.
     public BookingType Type { get; set; } = BookingType.StudentBooking; //StudentBooking for everything made in the app; other values are campus blocks (see BookingType).
 
     public BookingVisibility Visibility { get; set; } = BookingVisibility.Private; //Private unless the organiser chooses this booking to be Public (D15).

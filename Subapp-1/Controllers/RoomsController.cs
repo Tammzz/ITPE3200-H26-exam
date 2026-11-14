@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using RoomBooking.DAL;
 using RoomBooking.Helpers;
 using RoomBooking.Models;
+using RoomBooking.Service;
 using RoomBooking.ViewModels;
 
 namespace RoomBooking.Controllers;
@@ -10,14 +11,16 @@ public class RoomsController : Controller
 {
     private readonly IRoomRepository _roomRepository;
     private readonly IBookingRepository _bookingRepository; // Only to check the booking whose room is being changed (bookingId).
+    private readonly IAttendanceService _attendance;
     private readonly BookingDraftProtection _drafts;
     private readonly ILogger<RoomsController> _logger; // Warning lines for refused requests: ids, result names and counts only.
 
     public RoomsController(IRoomRepository roomRepository, IBookingRepository bookingRepository,
-        ILogger<RoomsController> logger, BookingDraftProtection drafts)
+        ILogger<RoomsController> logger, BookingDraftProtection drafts, IAttendanceService attendance)
     {
         _roomRepository = roomRepository;
         _bookingRepository = bookingRepository;
+        _attendance = attendance;
         _drafts = drafts;
         _logger = logger;
     }
@@ -32,7 +35,9 @@ public class RoomsController : Controller
         if (q.BookingId is int editedId && !await IsOwnBooking(editedId)) return BookingNotFound(editedId);
         if (!CheckDraft(q.Draft, q.DraftReturn, q.BookingId)) return RedirectToAction("DraftUnavailable", "Bookings", new { bookingId = q.BookingId });
         // "Now" in campus time decides today's date and the default start time.
-        var campusNow = CampusTimeConversion.TryToConvertToCampusTime(DateTime.UtcNow);
+        var nowUtc = DateTime.UtcNow;
+        await _attendance.ProcessDueRelease(nowUtc);
+        var campusNow = CampusTimeConversion.TryToConvertToCampusTime(nowUtc);
         var today = DateOnly.FromDateTime(campusNow);
         RoomSearchBuilder.ApplyDefaults(q, campusNow);
         var (campuses, buildings, floors) = await CheckLocationFilters(q);
@@ -203,7 +208,9 @@ public class RoomsController : Controller
         // Edit time stays with the original room even if a carried link is altered.
         if (_drafts.Read(q.Draft) is { Purpose: "edit-time" } snapshot && snapshot.ToInput().RoomId != id)
             return RedirectToAction("DraftUnavailable", "Bookings");
-        var campusNow = CampusTimeConversion.TryToConvertToCampusTime(DateTime.UtcNow);
+        var nowUtc = DateTime.UtcNow;
+        await _attendance.ProcessDueRelease(nowUtc);
+        var campusNow = CampusTimeConversion.TryToConvertToCampusTime(nowUtc);
         var today = DateOnly.FromDateTime(campusNow);
 
         // A date too far ahead to work with counts as unreadable: the page treats it as not sent, so a visit
