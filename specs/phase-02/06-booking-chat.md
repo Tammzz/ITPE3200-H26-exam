@@ -35,12 +35,12 @@ S06T01 adds `MessageValidator` and `IMessageRepository`. `MessageValidator.Norma
 
 S06T02 adds `IMessageService`. Each method takes the signed-in student's ID and the server time, never values from a form.
 
-| Call                                                               | Behaviour                                                                                                                                                                                             |
-| ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Call                                                               | Behaviour                                                                                                                                                                                                                                      |
+| ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `GetChat(bookingId, studentId, nowUtc)`                            | Saves nothing except a release that is due (see below). Returns a `BookingChat`: the student's `ChatAccess`, and the messages oldest first when they may read them. `CanRead`, `CanWrite` and `CanChange(message)` tell the page what to show. |
-| `TrySendMessage(bookingId, studentId, content, nowUtc)`            | In one transaction: check access, then the text with `MessageValidator`, then save the normalised text with `nowUtc` as `SentUtc`.                                                                    |
-| `TryEditMessage(bookingId, messageId, studentId, content, nowUtc)` | In one transaction: check access, find the message in this booking, check the author and the text, then save it with `nowUtc` as `EditedUtc`.                                                         |
-| `TryDeleteMessage(bookingId, messageId, studentId, nowUtc)`        | In one transaction: check access, find the message in this booking and check the author, then delete it.                                                                                              |
+| `TrySendMessage(bookingId, studentId, content, nowUtc)`            | In one transaction: check access, then the text with `MessageValidator`, then save the normalised text with `nowUtc` as `SentUtc`.                                                                                                             |
+| `TryEditMessage(bookingId, messageId, studentId, content, nowUtc)` | In one transaction: check access, find the message in this booking, check the author and the text, then save it with `nowUtc` as `EditedUtc`.                                                                                                  |
+| `TryDeleteMessage(bookingId, messageId, studentId, nowUtc)`        | In one transaction: check access, find the message in this booking and check the author, then delete it.                                                                                                                                       |
 
 Reading and every write use the same access rule:
 

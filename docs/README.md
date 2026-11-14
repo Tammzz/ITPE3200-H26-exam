@@ -145,7 +145,7 @@ git branch -r
 | `feature/chat-operations`              | Chat operations and permissions (spec 06), owned by @Bhavan.                                                                | Merged to `main` through PR #27 at `0aa3b96`.                                                                                             |
 | `feature/profile-deletion`             | Profile deletion (spec 03), owned by @Bhavan.                                                                               | Merged to `main` through PR #29 at `799a5f8`.                                                                                             |
 | `feature/check-in-rules-release`       | Check-in, check-out, organiser handover, ending and automatic release (spec 05), owned by @Tara.                            | Merged to `main` through PR #30 at `e3778f7`.                                                                                             |
-| `feature/after-ending-updates`         | Invitation checks after stored endings (spec 05) and the due-release check in profile deletion (spec 03), owned by @Bhavan. | In progress. Pull request pending.                                                                                                        |
+| `feature/after-ending-updates`         | Invitation checks after stored endings (spec 05) and the due-release check in profile deletion (spec 03), owned by @Bhavan. | Merged to `main` through PR #31 at `eb5522d`.                                                                                             |
 
 #### Fixes (`fix/`)
 
@@ -154,7 +154,7 @@ git branch -r
 | `fix/error-page-wording`   | Error-page wording after a failed form post ([D11](reviews/README.md#p02-d11), spec 04), screen-reader-only result counts and the review page note (spec 01), owned by @Tammzz.                                                                                 | Merged to `main` through PR #17 at `a151cce` and PR #19 at `d64f893`. Deleted. |
 | `fix/room-occupied-ending` | Room occupancy ignores attendance records from bookings past their end time (spec 05), owned by @Bhavan.                                                                                                                                                        | Merged to `main` through PR #22 at `9b100b4`.                                  |
 | `fix/reserve-note`         | Removes "Nothing is reserved yet." from new bookings and keeps the note only while a booking is edited (spec 01), owned by @Tammzz.                                                                                                                             | Merged to `main` at `92f1346`. Deleted.                                        |
-| `fix/attendance-ending`    | Ending fixes after PR #30: no EarlyEndedUtc for scheduled endings, check-out by attendance record, early check-in during other bookings, End booking only after the start, memberships kept on ending and sample bookings excluded (spec 05), owned by @Tammzz. | In progress. Pull request pending.                                             |
+| `fix/attendance-ending`    | Ending fixes after PR #30: no EarlyEndedUtc for scheduled endings, check-out by attendance record, early check-in during other bookings, End booking only after the start, memberships kept on ending and sample bookings excluded (spec 05), owned by @Tammzz. | Merged to `main` at `5a2dd4f`, without a pull request.                         |
 
 #### Documentation (`docs/`)
 

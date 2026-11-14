@@ -8,9 +8,9 @@ Owners:
 
 Status: In progress
 
-Branches: `feature/student-profile-backend` and `feature/account-backend` (S03T03–S03T07) are merged. `feature/auth-mvc` is planned for S03T08, not created. `feature/profile-deletion` (S03T09) is merged. `feature/after-ending-updates` adds the due-release check to profile deletion (pull request pending)
+Branches: `feature/student-profile-backend` and `feature/account-backend` (S03T03–S03T07) are merged. `feature/auth-mvc` is planned for S03T08, not created. `feature/profile-deletion` (S03T09) is merged. `feature/after-ending-updates` added the due-release check to profile deletion and is merged
 
-Integration: Storage foundation merged at `4e5db12`. S03T03 merged to `main` through PR #12 at `0ea6c78`. S03T04–S03T07 are included in `main` at `1771d8e`. S03T09 merged to `main` through PR #29 at `799a5f8`. Account/profile MVC remains unimplemented
+Integration: Storage foundation merged at `4e5db12`. S03T03 merged to `main` through PR #12 at `0ea6c78`. S03T04–S03T07 are included in `main` at `1771d8e`. S03T09 merged to `main` through PR #29 at `799a5f8`, and its due-release check through PR #31 at `eb5522d`. Account/profile MVC remains unimplemented
 
 Outstanding: Account/profile MVC, feature permissions and the HTTP-level checks. See [Checks](#checks)
 
