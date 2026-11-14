@@ -91,7 +91,7 @@ Use the [overview](phase-02/README.md) for area status and handovers, the [phase
 | [01](phase-02/01-shared-design.md)            | Shared design                | @Tammzz                                                                                                                                    |
 | [02](phase-02/02-data-foundation.md)          | Data foundation              | @Bhavan                                                                                                                                    |
 | [03](phase-02/03-accounts-profiles.md)        | Accounts and profiles        | @Tara: storage contribution. @Tammzz: accounts/registration/MVC. @Bhavan: profile deletion                                                 |
-| [04](phase-02/04-booking-management.md)       | Booking management           | @Bhavan: service, saves and list queries. @Tara: cancellation and checks. @Tammzz: MVC                                                     |
+| [04](phase-02/04-booking-management.md)       | Booking management           | @Bhavan: service, saves and list queries. @Tara: booking journey checks. @Tammzz: cancellation and MVC                                     |
 | [05](phase-02/05-participation-attendance.md) | Participation and attendance | @Bhavan: discovery/joining/invitations and participant/attendance data access. @Tara: models/migration and attendance/ending. @Tammzz: MVC |
 | [06](phase-02/06-booking-chat.md)             | Booking chat                 | @Bhavan: backend. @Tammzz: MVC                                                                                                             |
 ## Phase 03: Subapp 2 · full app

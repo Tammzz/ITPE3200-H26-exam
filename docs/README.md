@@ -146,7 +146,7 @@ git branch -r
 | `feature/profile-deletion`             | Profile deletion (spec 03), owned by @Bhavan.                                                                               | Merged to `main` through PR #29 at `799a5f8`.                                                                                             |
 | `feature/check-in-rules-release`       | Check-in, check-out, organiser handover, ending and automatic release (spec 05), owned by @Tara.                            | Merged to `main` through PR #30 at `e3778f7`.                                                                                             |
 | `feature/after-ending-updates`         | Invitation checks after stored endings (spec 05) and the due-release check in profile deletion (spec 03), owned by @Bhavan. | Merged to `main` through PR #31 at `eb5522d`.                                                                                             |
-| `feature/booking-cancellation`         | Booking cancellation (spec 04), taken over from @Tara, owned by @Tammzz.                                                    | Cancellation backend and Delete post done and checked. Not pushed.                                                                        |
+| `feature/booking-cancellation`         | Booking cancellation (spec 04), taken over from @Tara, owned by @Tammzz.                                                    | Cancellation backend and Delete post done and checked. Pull request pending.                                                              |
 
 #### Fixes (`fix/`)
 
