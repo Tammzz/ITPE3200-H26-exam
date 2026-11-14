@@ -10,16 +10,19 @@ public class StudentProfileService : IStudentProfileService
     private readonly IAttendanceRepository _attendance;
     private readonly IBookingRepository _bookings;
     private readonly IParticipantRepository _participants;
+    private readonly IAttendanceService _attendanceService;
     private readonly UserManager<IdentityUser> _users;
     private readonly ILogger<StudentProfileService> _logger;
 
     public StudentProfileService(IStudentRepository students, IAttendanceRepository attendance, IBookingRepository bookings,
-        IParticipantRepository participants, UserManager<IdentityUser> users, ILogger<StudentProfileService> logger)
+        IParticipantRepository participants, IAttendanceService attendanceService, UserManager<IdentityUser> users,
+        ILogger<StudentProfileService> logger)
     {
         _students = students;
         _attendance = attendance;
         _bookings = bookings;
         _participants = participants;
+        _attendanceService = attendanceService;
         _users = users;
         _logger = logger;
     }
@@ -58,9 +61,12 @@ public class StudentProfileService : IStudentProfileService
 
     public async Task<ResultsFromProfileDeletion> TryDeleteProfile(string userId, DateTime nowUtc)
     {
+        // Saves any ending that is due first, so a booking that missed its attendance deadline no longer blocks the deletion.
+        // It runs before the transaction because it starts its own transaction for each booking.
+        await _attendanceService.ProcessDueRelease(nowUtc);
+
         // Started before the checks, so a check-in or a new booking saved at the same moment cannot slip in between the checks and the deletion.
         // The repositories and UserManager share this request's DbContext, so this one transaction covers every write below (spec 03).
-        // Later change (S05T07): run the due-release check first, so a booking that should already be released counts as ended.
         await using var transaction = await _students.StartTransaction();
 
         var student = await _students.FindStudentByUserId(userId);
