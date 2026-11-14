@@ -248,15 +248,37 @@ public class BookingsController : Controller
         var booking = await FindOwnBooking(id);
         if (booking == null) return BookingNotFound(id);
         var listHref = ListHrefFor(booking);
-        // The booking was found a moment ago, so a false answer here means it went in between.
-        if (!await _bookings.Delete(id))
-        {
-            _logger.LogWarning("[BookingsController] Booking deletion failed for the BookingId {BookingId}", id);
-            return NotFound();
-        }
 
-        TempData["Toast"] = "Booking deleted";
-        return LocalRedirect(listHref);
+        /* The service checks the organiser and the start again inside its transaction, so a booking that started
+           or changed organiser after this page loaded is refused. Refusals show the Something went wrong page
+           with its general message. */
+        //TODO: S04T07 replaces the 403 and 409 with the cancel page's own messages.
+        var studentId = await _currentStudent.GetStudentId(User);
+        if (studentId is not int organiserId)
+        {
+            _logger.LogWarning("[BookingsController] Booking cancellation without a student for the BookingId {BookingId}", id);
+            return StatusCode(StatusCodes.Status403Forbidden);
+        }
+        var result = await _bookingService.TryCancelBooking(id, organiserId, DateTime.UtcNow);
+        const string refused = "[BookingsController] Booking cancellation failed with the result {Result} for the BookingId {BookingId}";
+        switch (result)
+        {
+            case ResultsFromCancellation.Cancelled:
+                TempData["Toast"] = "Booking deleted";
+                return LocalRedirect(listHref);
+            case ResultsFromCancellation.BookingNotFound:
+                // The booking was found a moment ago, so it went in between, for example after a second press.
+                _logger.LogWarning(refused, result, id);
+                return NotFound();
+            case ResultsFromCancellation.AccessDenied:
+                _logger.LogWarning(refused, result, id);
+                return StatusCode(StatusCodes.Status403Forbidden);
+            case ResultsFromCancellation.AlreadyStarted:
+                _logger.LogWarning(refused, result, id);
+                return StatusCode(StatusCodes.Status409Conflict);
+            default:
+                throw new InvalidOperationException("Unexpected booking cancellation result.");
+        }
     }
 
     // The page behind Details and Delete: the same booking and content, with or without the dialog.

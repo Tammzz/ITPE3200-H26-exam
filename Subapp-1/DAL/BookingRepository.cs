@@ -241,6 +241,8 @@ public class BookingRepository : IBookingRepository
         }
     }
 
+    //Call through BookingService.TryCancelBooking, which checks the organiser and the start inside its transaction.
+    //The database cascades the delete to the booking's messages, participants and their attendance records.
     public async Task<bool> Delete(int id)
     {
         try

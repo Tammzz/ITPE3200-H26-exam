@@ -142,6 +142,25 @@ public class BookingService : IBookingService
         return ResultsFromBooking.Success;
     }
 
+    /* Cancel booking: only the current organiser, and only before the scheduled start.
+       An early check-in does not block it. Neither does an ending before the start (a check-out after an early check-in),
+       because a booking cancelled before it starts should not stay in anyone's history.
+       The checks and the delete share one transaction, so the booking cannot start, change organiser or be cancelled twice in between.
+       The database deletes the booking's messages, participants and their attendance records with it. Room and Student rows stay. */
+    public async Task<ResultsFromCancellation> TryCancelBooking(int bookingId, int studentId, DateTime nowUtc)
+    {
+        await using var transaction = await _bookingDb.StartTransaction();
+        var booking = await _bookingDb.FindBookingById(bookingId);
+        if (booking == null || booking.Type != BookingType.StudentBooking) return ResultsFromCancellation.BookingNotFound;
+        if (booking.OrganiserStudentId != studentId) return ResultsFromCancellation.AccessDenied;
+        if (nowUtc >= booking.StartUtc) return ResultsFromCancellation.AlreadyStarted; //Also refuses a request from an old confirmation page.
+
+        //No due-release check: a release only happens after the start, and cancellation stops at the start.
+        if (!await _bookingDb.Delete(bookingId)) return ResultsFromCancellation.BookingNotFound;
+        await transaction.CommitAsync();
+        return ResultsFromCancellation.Cancelled;
+    }
+
     //D08: the room, date and times are locked once the booking has started or anyone has checked in, and a new start must be in the future.
     //End booking is the only way to finish early.
     private async Task<bool> IsRoomOrTimeLocked(Booking stored, Booking changed, DateTime nowUtc) =>

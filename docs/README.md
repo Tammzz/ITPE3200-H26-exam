@@ -146,6 +146,7 @@ git branch -r
 | `feature/profile-deletion`             | Profile deletion (spec 03), owned by @Bhavan.                                                                               | Merged to `main` through PR #29 at `799a5f8`.                                                                                             |
 | `feature/check-in-rules-release`       | Check-in, check-out, organiser handover, ending and automatic release (spec 05), owned by @Tara.                            | Merged to `main` through PR #30 at `e3778f7`.                                                                                             |
 | `feature/after-ending-updates`         | Invitation checks after stored endings (spec 05) and the due-release check in profile deletion (spec 03), owned by @Bhavan. | Merged to `main` through PR #31 at `eb5522d`.                                                                                             |
+| `feature/booking-cancellation`         | Booking cancellation (spec 04), taken over from @Tara, owned by @Tammzz.                                                    | Cancellation backend and Delete post done and checked. Not pushed.                                                                        |
 
 #### Fixes (`fix/`)
 
@@ -158,11 +159,12 @@ git branch -r
 
 #### Documentation (`docs/`)
 
-| Branch                   | Purpose                                                                           | State                                                                                                                                 |
-| ------------------------ | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `docs/phase-02-planning` | Phase 02 specs, backend proposals, decisions, task references and Figma evidence. | Merged to `main` at `ab26c7a` without a pull request, through PR #18 at `8c1fd25` and at `ee76d5f`. Updated from `main` at `e24e558`. |
-| `docs/booking-deletion`  | Booking-deletion and early-ending review from Bhavan.                             | Merged to `main` through PR #10 at `0a7c1f2`. Its rules are recorded in the current reviews and specs.                                |
-| `docs/spec-02-checks-db` | Spec 02 startup, migration and relationship checks, owned by @Bhavan.             | Merged to `main` through PR #28 at `e24e558`.                                                                                         |
+| Branch                          | Purpose                                                                           | State                                                                                                                                 |
+| ------------------------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `docs/phase-02-planning`        | Phase 02 specs, backend proposals, decisions, task references and Figma evidence. | Merged to `main` at `ab26c7a` without a pull request, through PR #18 at `8c1fd25` and at `ee76d5f`. Updated from `main` at `e24e558`. |
+| `docs/booking-deletion`         | Booking-deletion and early-ending review from Bhavan.                             | Merged to `main` through PR #10 at `0a7c1f2`. Its rules are recorded in the current reviews and specs.                                |
+| `docs/spec-02-checks-db`        | Spec 02 startup, migration and relationship checks, owned by @Bhavan.             | Merged to `main` through PR #28 at `e24e558`.                                                                                         |
+| `docs/attendance-merge-records` | Records the attendance ending fixes and PR #31 as merged.                         | Merged to `main` at `7dfe05c` without a pull request.                                                                                 |
 
 #### Housekeeping (`chore/`)
 
