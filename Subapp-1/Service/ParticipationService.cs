@@ -66,7 +66,7 @@ public class ParticipationService : IParticipationService
 
         var existing = current.FirstOrDefault(p => p.StudentId == student.StudentId);
         if (existing?.Status == ParticipantStatus.Invited) return ResultsFromParticipation.AlreadyInvited;
-        if (existing != null) return ResultsFromParticipation.AlreadyMember; //Any other row is a membership. Former members get their own result once check-outs exist (S05T02).
+        if (existing != null) return ResultsFromParticipation.AlreadyMember; //Joined or CheckedOut. A former member cannot be invited again and uses Rejoin instead (D18).
 
         var seatsTaken = current.Count(p => ParticipationRules.HoldsSeat(p, booking, nowUtc));
         if (seatsTaken >= booking.Room.Capacity) return ResultsFromParticipation.Full;
@@ -144,7 +144,6 @@ public class ParticipationService : IParticipationService
 
     //A student joins from Join a room, or rejoins after checking out (spec 05, D03). Free seats go first come, first served.
     //The transaction starts before anything is read, so two requests cannot both take the last seat.
-    //Later change (S05T07): run the due-release check first, so a booking that should already be released cannot be joined.
     public async Task<ResultsFromParticipation> TryJoinBooking(int bookingId, int studentId, DateTime nowUtc)
     {
         await using var transaction = await _participantDb.StartTransaction();
