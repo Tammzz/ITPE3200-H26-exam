@@ -145,6 +145,7 @@ git branch -r
 | `feature/chat-operations`              | Chat operations and permissions (spec 06), owned by @Bhavan.                                                                | Merged to `main` through PR #27 at `0aa3b96`.                                                                                             |
 | `feature/profile-deletion`             | Profile deletion (spec 03), owned by @Bhavan.                                                                               | Merged to `main` through PR #29 at `799a5f8`.                                                                                             |
 | `feature/check-in-rules-release`       | Check-in, check-out, organiser handover, ending and automatic release (spec 05), owned by @Tara.                            | Merged to `main` through PR #30 at `e3778f7`.                                                                                             |
+| `feature/after-ending-updates`         | Invitation checks after stored endings (spec 05) and the due-release check in profile deletion (spec 03), owned by @Bhavan. | In progress. Pull request pending.                                                                                                        |
 
 #### Fixes (`fix/`)
 

@@ -14,9 +14,9 @@ The checkboxes record when a task is completed.
 
 Update dots when dependencies, decisions or task dispositions change.
 
-**Task progress:** 40/54 completed
+**Task progress:** 41/54 completed
 
-**Available tasks:** 9
+**Available tasks:** 8
 
 Available tasks are unchecked tasks marked 🟢. Update both counts after completing a session or task, or after adding a spec or spec task.
 
