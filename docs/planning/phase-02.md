@@ -93,19 +93,19 @@ Storage and the service foundation are merged; their evidence remains in specs 0
 The feature rules and D18's backend rules are defined in the specs.
 ## Delivery sequence
 
-The [spec overview](../../specs/phase-02/README.md) links tasks and dependencies. Registration/sign-in, profile and guest booking (S01T04) are adopted, with separate mobile, tablet and desktop prototype pages. S01T07 discovery/joining is adopted at all three widths, together with invitation responses, the My bookings tabs, chat and the Book a room date picker. Its sources are on Full app · Screen masters and its prototypes on the device pages. Booking creation (S01T06), booking edits and cancellation (S01T08), chat checks (S01T09), attendance and ending (S01T10) and account deletion (S01T11) are adopted as section 05 on the same pages. The sitemap and prototype flow list are rebuilt, and section 06 adds a Full app journey on each device page (S01T12). The full-app ERD (S01T13) is approved. The MVC handoff (S01T14) continues under spec 01. New views follow their design work. Design and backend work can progress in parallel.
+The [spec overview](../../specs/phase-02/README.md) links tasks and dependencies. Registration/sign-in, profile and guest booking (S01T04) are adopted, with separate mobile, tablet and desktop prototype pages. S01T07 discovery/joining is adopted at all three widths, together with invitation responses, the My bookings tabs, chat and the Book a room date picker. Its sources are on Full app · Screen masters and its prototypes on the device pages. Booking creation (S01T06), booking edits and cancellation (S01T08), chat checks (S01T09), attendance and ending (S01T10) and account deletion (S01T11) are adopted as section 05 on the same pages. The sitemap and prototype flow list are rebuilt, and section 06 adds a Full app journey on each device page (S01T12). The full-app ERD (S01T13) is approved. The [MVC handoff](../../specs/phase-02/mvc-handoff.md) (S01T14) is written, and its three design proposals are approved and adopted. New views follow their design work. Design and backend work can progress in parallel.
 
 The gates below cover the complete MVC delivery. Phase 03 has its own plan for React/API implementation.
 
 ## Design gate
 
-- [ ] Every agreed journey and required recovery state is approved at all three widths.
-- [ ] Masters, variables and styles are reused; changed components have library documentation.
-- [ ] Contrast is measured, layout/prototype checks are recorded, and accessibility behaviour is specified.
+- [x] Every agreed journey and required recovery state is approved at all three widths.
+- [x] Masters, variables and styles are reused; changed components have library documentation.
+- [x] Contrast is measured, layout/prototype checks are recorded, and accessibility behaviour is specified.
 - [x] Attendance, invitation, filtering and deletion rules are defined in the specs, following the [decision register](../reviews/README.md#phase-02-decisions).
-- [ ] Proposed sample data is reconciled with the agreed seed before adoption.
-- [ ] The full-app ERD matches the account, Student, participation, attendance-record, Booking and Message contracts. Authorship and read permissions are distinguished.
-- [ ] Design-to-code differences and remaining work are explicit in the handoff.
+- [x] Proposed sample data is reconciled with the agreed seed before adoption.
+- [x] The full-app ERD matches the account, Student, participation, attendance-record, Booking and Message contracts. Authorship and read permissions are distinguished.
+- [x] Design-to-code differences and remaining work are explicit in the handoff.
 
 ## Final MVC delivery gate
 

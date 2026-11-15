@@ -125,3 +125,9 @@ PR #9 head `4ae4b37` was reviewed separately: build passed with 0 warnings/error
 The source spec merged through PR #9 also reports builds after each change, fresh/upgrade migrations, normal startup seeding (5 rooms, 12 bookings), duplicate rejection and Student SetNull/Booking cascade checks. It records using separate databases with `dotnet ef database update --connection` and Python sqlite3 with foreign keys enabled. These are the contributor's recorded results, not new checks run during this merge resolution.
 
 </details>
+
+## Open decisions
+
+| Decision and review                                                                                | Team response needed | Blocks                                                               |
+| -------------------------------------------------------------------------------------------------- | -------------------- | -------------------------------------------------------------------- |
+| [D19 · Sample members, invitations and messages](../../docs/reviews/student-profile-review.md#d19) | @Bhavan, @Tammzz     | A seed task for members, invitations and chat on the sample bookings |

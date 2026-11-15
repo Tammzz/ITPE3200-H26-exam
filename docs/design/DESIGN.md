@@ -36,7 +36,7 @@ Follow the [Figma spec](../../specs/phase-02/01-shared-design.md). Reuse masters
 
 The workspace separates shared components, basic/full screen masters, documentation and device prototypes. Full-app mobile, tablet and desktop pages contain adopted journeys linked to the masters. Explorations holds proposals and compact adoption notes. See [Design references](DESIGN_REFERENCES.md) for page roles.
 
-Settle wireframes and behaviour before branding/dark mode. Track design-to-code differences until implementation. Phase 02 ends with a built and verified app.
+Settle wireframes and behaviour before branding/dark mode. Track design-to-code differences until implementation. Phase 02 ends with a built and verified app. The [MVC handoff](../../specs/phase-02/mvc-handoff.md) maps each full-app screen to its masters, route, access rules and service results, and lists the tokens, icons and code changes still to build.
 
 Spec 01 owns the Figma journeys. Implementation belongs to [accounts/profiles](../../specs/phase-02/03-accounts-profiles.md), [booking management](../../specs/phase-02/04-booking-management.md), [participation/attendance](../../specs/phase-02/05-participation-attendance.md) and [chat](../../specs/phase-02/06-booking-chat.md).
 
@@ -54,7 +54,7 @@ The sitemap shows every page a student can reach, grouped as before sign-in, mem
 
 ## Current implementation — basic-app screens
 
-Every agreed Phase 01 screen is built (spec 03). Migrations and the booking service are later backend changes. The full-app screens are still being designed. The theme holds Figma tokens in rem. DM Sans is self-hosted in `wwwroot/fonts` (variable, weights 100–1000, SIL Open Font License, no third-party requests) at optical size 14. Supported browsers: current Chrome, Edge, Firefox and Safari (Tailwind v4 baseline). Lines are 1px, and control outlines have at least 3:1 contrast on white.
+Every agreed Phase 01 screen is built (spec 03). Migrations and the booking service are later backend changes. The full-app screens are designed. The [MVC handoff](../../specs/phase-02/mvc-handoff.md) lists what each view still needs. The theme holds Figma tokens in rem. DM Sans is self-hosted in `wwwroot/fonts` (variable, weights 100–1000, SIL Open Font License, no third-party requests) at optical size 14. Supported browsers: current Chrome, Edge, Firefox and Safari (Tailwind v4 baseline). Lines are 1px, and control outlines have at least 3:1 contrast on white.
 
 Source: [site.css](../../Subapp-1/Styles/site.css) (the built file is `wwwroot/css/site.css`) and [shared layout](../../Subapp-1/Views/Shared/_Layout.cshtml).
 
