@@ -10,6 +10,7 @@ public interface IBookingRepository
     Task<IEnumerable<Booking>> SearchPublicActivities(ActivitySearch search, DateTime nowUtc);
     Task<IDbContextTransaction> StartTransaction();
     Task<Booking?> FindBookingById(int id);
+    Task<Booking?> FindBookingWithOrganiser(int id);
     Task Create(Booking booking);
     Task Update(Booking booking);
     Task<bool> SetEarlyEndedUtc(int bookingId, DateTime endedUtc);

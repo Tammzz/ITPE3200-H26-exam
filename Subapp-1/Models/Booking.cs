@@ -5,7 +5,7 @@ public class Booking
     public int BookingId { get; set; }
     public int RoomId { get; set; }
     public string Title { get; set; } = string.Empty;
-    public string Name { get; set; } = string.Empty; // Name of the person making the booking, which may be different from the organiser's name.
+    public string Name { get; set; } = string.Empty; // Who a campus block is for, such as "Campus services". Empty on student bookings, which show the organiser's profile name.
     public int? OrganiserStudentId { get; set; } // Organiser of booking.
     public Student? OrganiserStudent { get; set; } // Details of student who organised the booking.
     public string? Description { get; set; }

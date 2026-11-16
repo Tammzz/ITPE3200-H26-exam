@@ -4,11 +4,11 @@ Owner: @Bhavan — [S02T01](#s02t01)–[S02T07](#s02t07)
 
 Status: Implemented
 
-Branches: `switch-to-migrations`, `participants-students-message` and `feature/sample-owner-mapping` are merged. `feature/sample-members-seed` holds the sample members seed (S02T07), with the pull request pending
+Branches: `switch-to-migrations`, `participants-students-message` and `feature/sample-owner-mapping` are merged. `feature/sample-members-seed` (S02T07) is merged
 
-Integration: Migrations merged through PR #7 (`01015cd`). Message/participant mapping through PR #9 (`26f5f60`). Sample-owner mapping through PR #13 (`82b1d0c`)
+Integration: Migrations merged through PR #7 (`01015cd`). Message/participant mapping through PR #9 (`26f5f60`). Sample-owner mapping through PR #13 (`82b1d0c`). Sample members, invitations and messages through PR #34 (`9448765`)
 
-Outstanding: A relationship recheck after the S05T07 ending migration, which is now merged. See [Checks](#checks). The copied names are cleared later, with the signed-in booking pages
+Outstanding: A relationship recheck after the S05T07 ending migration, which is now merged. See [Checks](#checks)
 
 ## Scope
 
@@ -20,9 +20,9 @@ Maintain the shared model relationships, migration foundation and room/booking s
 
 Use EF migrations and startup `Database.Migrate()`. The [development guide](../../docs/README.md#database-and-migrations) owns commands and recovery instructions. The old `EnsureCreated()` schema has no migration history. No data-preserving conversion from that schema is implemented.
 
-Startup order is migration → room/booking seed → account/profile seed → sample-owner mapping → sample members, invitations and messages. The last step ([S02T07](#s02t07), [D19](../../docs/reviews/student-profile-review.md#d19)) runs only in the first run that seeded the rooms and bookings. Existing databases get that data after a reset. Only room/booking creation is skipped when rooms already exist. Account/profile and owner-mapping steps must still run. Keep changes to existing records and avoid duplicate seed data. The room/booking seed sets `AttendanceRulesApply` to false on its sample bookings, so they follow their scheduled times and are never released by the attendance deadline ([spec 05](05-participation-attendance.md#organiser-handover-and-ending)).
+Startup order is migration → room/booking seed → account/profile seed → sample-owner mapping → clearing copied names → sample members, invitations and messages. The last step ([S02T07](#s02t07), [D19](../../docs/reviews/student-profile-review.md#d19)) runs only in the first run that seeded the rooms and bookings. Existing databases get that data after a reset. Only room/booking creation is skipped when rooms already exist. Account/profile and owner-mapping steps must still run. Keep changes to existing records and avoid duplicate seed data. The room/booking seed sets `AttendanceRulesApply` to false on its sample bookings, so they follow their scheduled times and are never released by the attendance deadline ([spec 05](05-participation-attendance.md#organiser-handover-and-ending)).
 
-S02T06 applies owners and titles from the [sample-booking table](../../docs/reviews/student-profile-review.md#sample-bookings). Map Student IDs, preserve unmatched bookings and keep campus blocks ownerless. Recognise a sample by its BookingId, room, old or new title and old copied name. Keep the copied names until the booking pages use the signed-in student. New databases already receive the six renamed titles. Existing samples wait for owner/title mapping after account seeding. S05T01 applies the table's activity labels when adding those fields.
+S02T06 applies owners and titles from the [sample-booking table](../../docs/reviews/student-profile-review.md#sample-bookings). Map Student IDs, preserve unmatched bookings and keep campus blocks ownerless. Recognise a sample by its BookingId, room, old or new title and old copied name. Once the mapping has run, [S03T10](03-accounts-profiles.md#s03t10)'s startup step empties `Booking.Name` on student bookings, because the booking pages now show the organiser's profile name. A sample that is still unowned keeps its name, so it can be mapped once its demo account exists. Campus blocks keep "Campus services". New databases already receive the six renamed titles. Existing samples wait for owner/title mapping after account seeding. S05T01 applies the table's activity labels when adding those fields.
 
 [S02T07](#s02t07) adds the [D19](../../docs/reviews/student-profile-review.md#d19) members, pending invitations and messages, plus the Academic writing practice sample (B-105, day +2, 13:00–14:30, organised by Sara Adams). It runs after the owner mapping and skips, with a warning, a sample whose owner was not mapped or whose demo accounts are missing. It inserts the rows directly, with one save per booking, so the D19 table itself keeps the joining rules: no overlapping memberships and no booking over capacity. Members and invitations get the run time, and invitations to a booking that has already started are left out. Messages are five minutes apart, the last one five minutes before the earlier of the run and the booking's start. It adds no attendance records and needs no migration.
 
@@ -132,4 +132,4 @@ The source spec merged through PR #9 also reports builds after each change, fres
 
 ## Open decisions
 
-None. [D19](../../docs/reviews/student-profile-review.md#d19) is approved and assigned to [S02T07](#s02t07).
+None.

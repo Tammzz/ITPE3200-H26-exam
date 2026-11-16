@@ -1,7 +1,7 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Identity;
 using RoomBooking.DAL;
-using RoomBooking.Helpers;
+using RoomBooking.Models;
 
 namespace RoomBooking.Service;
 
@@ -16,12 +16,12 @@ public class CurrentStudentService : ICurrentStudentService
         _students = students;
     }
 
-    public async Task<int?> GetStudentId(ClaimsPrincipal user)
+    public async Task<int?> GetStudentId(ClaimsPrincipal user) => (await GetStudent(user))?.StudentId;
+
+    //Guests have no account ID, so they get no student. Pages that need a student require sign-in.
+    public async Task<Student?> GetStudent(ClaimsPrincipal user)
     {
         var userId = _users.GetUserId(user);
-        //TEMPORARY until students can sign in (S03T08, S03T10): visitors see the demo student's bookings, as they do today.
-        //Delete this line when the pages require sign-in.
-        if (userId == null) return (await _students.FindStudentByEmail(DemoStudent.Email))?.StudentId;
-        return (await _students.FindStudentByUserId(userId))?.StudentId;
+        return userId == null ? null : await _students.FindStudentByUserId(userId);
     }
 }

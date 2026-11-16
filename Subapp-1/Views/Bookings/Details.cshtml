@@ -19,20 +19,28 @@
         <partial name="_Toast" model="new ToastModel(toast)" />
     }
 
+    @* Members who don't organise the booking get neither the actions nor the lead that names them.
+       The member view of the booking page (tabs, attendance) comes with the later booking and attendance pages. *@
     <div class="page-heading">
         <h1>Booking details</h1>
-        <p class="page-lead">Review your reservation, make changes or delete the booking.</p>
+        @if (Model.CanManage)
+        {
+            <p class="page-lead">Review your reservation, make changes or delete the booking.</p>
+        }
     </div>
 
     @* The booking title is the list's heading. Both actions are links: Edit opens the form, and Delete
        opens this page again with the confirmation dialog, so nothing is deleted from here. *@
     <div class="booking-details">
         <partial name="_InfoList" model="Model.Info" />
-        <div class="booking-details-actions">
-            <a class="btn btn-primary" href="@Model.EditHref">Edit booking</a>
-            @* Keep booking and Escape in the dialog come back to #delete-booking; site.js then puts focus here. *@
-            <a class="btn btn-secondary" id="delete-booking" href="@Model.DeleteHref" data-return-focus>Delete booking</a>
-        </div>
+        @if (Model.CanManage)
+        {
+            <div class="booking-details-actions">
+                <a class="btn btn-primary" href="@Model.EditHref">Edit booking</a>
+                @* Keep booking and Escape in the dialog come back to #delete-booking; site.js then puts focus here. *@
+                <a class="btn btn-secondary" id="delete-booking" href="@Model.DeleteHref" data-return-focus>Delete booking</a>
+            </div>
+        }
     </div>
 
     <partial name="_FloorPlan" model="Model.Directions" />

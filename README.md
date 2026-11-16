@@ -72,17 +72,17 @@ On macOS and Linux: `rm -f BookingRoom.db BookingRoom.db-shm BookingRoom.db-wal`
 
 ## Default accounts
 
-Every default account uses the password `tst123.stalder!`.
+Every default account uses the password tst123.stalder!.
 
-| Student      | Email                    | Password          |
-| ------------ | ------------------------ | ----------------- |
-| Miya Cruz    | student-01@alderwick.edu | `tst123.stalder!` |
-| Alex Chen    | student-02@alderwick.edu | `tst123.stalder!` |
-| Idris Bayan  | student-03@alderwick.edu | `tst123.stalder!` |
-| Jonas Larsen | student-04@alderwick.edu | `tst123.stalder!` |
-| Sara Adams   | student-05@alderwick.edu | `tst123.stalder!` |
+| Student      | Email                    | Password        |
+| ------------ | ------------------------ | --------------- |
+| Miya Cruz    | student-01@alderwick.edu | tst123.stalder! |
+| Alex Chen    | student-02@alderwick.edu | tst123.stalder! |
+| Idris Bayan  | student-03@alderwick.edu | tst123.stalder! |
+| Jonas Larsen | student-04@alderwick.edu | tst123.stalder! |
+| Sara Adams   | student-05@alderwick.edu | tst123.stalder! |
 
-The sign-in pages are not built yet. Until then, the app opens on the dashboard as Miya Cruz.
+Guests can browse Book a room and the room pages. The Dashboard, My bookings, the booking pages and My profile need sign-in.
 
 ## Project structure
 

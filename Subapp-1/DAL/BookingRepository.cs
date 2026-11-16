@@ -104,6 +104,22 @@ public class BookingRepository : IBookingRepository
         }
     }
 
+    /* The booking pages' read: FindBookingById plus the organiser's Student, for "Booked by".
+       Kept separate so the services' reads stay as they are. A null organiser is a deleted account. */
+    public async Task<Booking?> FindBookingWithOrganiser(int id)
+    {
+        try
+        {
+            return await _db.Bookings.AsNoTracking().Include(b => b.Room).Include(b => b.OrganiserStudent)
+            .FirstOrDefaultAsync(b => b.BookingId == id);
+        }
+        catch (Exception e)
+        {
+            _logger.LogError("[BookingRepository] FirstOrDefaultAsync() failed in FindBookingWithOrganiser(id) for the BookingId {BookingId}, error message: {ErrorMessage}", id, e.Message);
+            throw;
+        }
+    }
+
     public async Task Create(Booking booking)
     {
         try
