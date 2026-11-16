@@ -2,13 +2,13 @@
 
 Owner: @Bhavan — [S02T01](#s02t01)–[S02T07](#s02t07)
 
-Status: In progress
+Status: Implemented
 
-Branches: `switch-to-migrations`, `participants-students-message` and `feature/sample-owner-mapping` are merged
+Branches: `switch-to-migrations`, `participants-students-message` and `feature/sample-owner-mapping` are merged. `feature/sample-members-seed` holds the sample members seed (S02T07), with the pull request pending
 
 Integration: Migrations merged through PR #7 (`01015cd`). Message/participant mapping through PR #9 (`26f5f60`). Sample-owner mapping through PR #13 (`82b1d0c`)
 
-Outstanding: Sample members, invitations and messages ([S02T07](#s02t07)). A relationship recheck after the S05T07 ending migration, which is now merged. See [Checks](#checks). The copied names are cleared later, with the signed-in booking pages
+Outstanding: A relationship recheck after the S05T07 ending migration, which is now merged. See [Checks](#checks). The copied names are cleared later, with the signed-in booking pages
 
 ## Scope
 
@@ -23,6 +23,8 @@ Use EF migrations and startup `Database.Migrate()`. The [development guide](../.
 Startup order is migration → room/booking seed → account/profile seed → sample-owner mapping → sample members, invitations and messages. The last step ([S02T07](#s02t07), [D19](../../docs/reviews/student-profile-review.md#d19)) runs only in the first run that seeded the rooms and bookings. Existing databases get that data after a reset. Only room/booking creation is skipped when rooms already exist. Account/profile and owner-mapping steps must still run. Keep changes to existing records and avoid duplicate seed data. The room/booking seed sets `AttendanceRulesApply` to false on its sample bookings, so they follow their scheduled times and are never released by the attendance deadline ([spec 05](05-participation-attendance.md#organiser-handover-and-ending)).
 
 S02T06 applies owners and titles from the [sample-booking table](../../docs/reviews/student-profile-review.md#sample-bookings). Map Student IDs, preserve unmatched bookings and keep campus blocks ownerless. Recognise a sample by its BookingId, room, old or new title and old copied name. Keep the copied names until the booking pages use the signed-in student. New databases already receive the six renamed titles. Existing samples wait for owner/title mapping after account seeding. S05T01 applies the table's activity labels when adding those fields.
+
+[S02T07](#s02t07) adds the [D19](../../docs/reviews/student-profile-review.md#d19) members, pending invitations and messages, plus the Academic writing practice sample (B-105, day +2, 13:00–14:30, organised by Sara Adams). It runs after the owner mapping and skips, with a warning, a sample whose owner was not mapped or whose demo accounts are missing. It inserts the rows directly, with one save per booking, so the D19 table itself keeps the joining rules: no overlapping memberships and no booking over capacity. Members and invitations get the run time, and invitations to a booking that has already started are left out. Messages are five minutes apart, the last one five minutes before the earlier of the run and the booking's start. It adds no attendance records and needs no migration.
 
 ### Implementation contract
 
@@ -48,7 +50,7 @@ The participant's separate key preserves multiple historical rows after Student 
 - [X] <a id="s02t04"></a> 🟢 **S02T04** — Draft the Message and BookingParticipant models
 - [X] <a id="s02t05"></a> 🟢 **S02T05** — Implement domain relationships, keys and deletion behaviour (depends on [S02T04](#s02t04), [S03T01](03-accounts-profiles.md#s03t01))
 - [X] <a id="s02t06"></a> 🟢 **S02T06** — Add the domain migration and map sample booking owners (depends on [S02T05](#s02t05), [S03T06](03-accounts-profiles.md#s03t06))
-- [ ] <a id="s02t07"></a> 🟢 **S02T07** — Seed sample members, invitations and messages on new databases (depends on [S02T06](#s02t06) · decision [D19](../../docs/reviews/README.md#p02-d19))
+- [X] <a id="s02t07"></a> 🟢 **S02T07** — Seed sample members, invitations and messages on new databases (depends on [S02T06](#s02t06) · decision [D19](../../docs/reviews/README.md#p02-d19))
 
 ## Checks
 
@@ -59,6 +61,7 @@ The participant's separate key preserves multiple historical rows after Student 
 | PR #9 verification          | Build: 0 warnings/errors. Sixteen disposable-database checks passed: fresh/repeat seed (5 rooms/12 bookings), snapshot consistency, six titles, upgrade preservation, persistence, duplicate rejection, Student SetNull and Booking cascade, with unrelated records retained |
 
 - [X] Verify the remaining sample-owner/title mapping on fresh and existing seeded databases, including unmatched bookings and campus blocks. Result: 43 checks passed in each of two runs on throwaway databases. The nine samples got the right owner, title and one Joined row, and a restart changed nothing. Campus blocks and a user-created booking stayed ownerless. Edited samples were left alone, and a missing demo profile logged a warning without stopping startup. The existing pages behaved as before
+- [X] Seed the sample members, invitations and messages on new databases only (S02T07). Result: the build passed with 0 warnings and 0 errors (CSS regeneration skipped). The app started on a throwaway database at 12:40 on day 0 and created 13 bookings. Every sample got exactly its D19 organiser, members, invitations and messages: 21 participant rows and 12 messages. The Nursing study group invitation was left out because 09:30 had passed, and the Database revision one was kept. Every message was before the run and its booking's start, five minutes apart and valid under D14. No student had overlapping memberships, no booking was over capacity, there were no attendance records, and the campus blocks kept BookingIds 10–12. A restart added nothing. On copies of that database, the seed step run at 08:00, 10:00 and 15:00 on day 0, and after every start, created exactly the invitations whose bookings had not started. A missing demo account skipped only the bookings that need it, with a warning, and a sample without an organiser was skipped. Through the participation service, Miya accepted the Academic writing practice invitation. Miya, Jonas and Sara got Conflict for Nursing reading club, and Idris joined it and then got Conflict accepting Database revision. A database created by `main` gained nothing when the new code started on it
 - [ ] Recheck relationships when feature migrations change them; lifecycle/chat verification belongs to their feature specs. Result so far: after the attendance migrations (S05T02), a copy of a fresh database matched every row of the implementation contract: foreign keys, delete actions, the unique participant index, the message index and the one-open-attendance-record index. With foreign keys on, a duplicate membership and a second open attendance record were rejected, deleting a Student or an account kept shared history with the student cleared, and deleting a booking removed only its participants, attendance records and messages. Deleting a room also deletes its bookings. The contract does not cover this, and rooms cannot be deleted in the app. Still to check: after the ending migration (S05T07)
 - [X] Independent owner review, testing and debugging. Result: the startup, migration and relationship checks on throwaway databases, recorded here and under Earlier migration checks
 
