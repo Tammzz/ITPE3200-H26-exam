@@ -1,18 +1,10 @@
 @model DashboardViewModel
 @{
     ViewData["Title"] = "Dashboard";
-
-    // 00b empty state: shown in place of the booking card when there is no upcoming booking.
-    // Its title is an h3, under the "Next booking" h2.
-    var noUpcoming = new MessagePanelModel(MessagePanelType.EmptyState, "No upcoming bookings", "Book a room for your group.")
-    {
-        HeadingLevel = 3,
-        PrimaryAction = new MessageActionModel("Book a room", Url.Action("Index", "Rooms")!)
-    };
 }
 
-@* Dashboard (Figma MVC screens / dashboard, 00 and 00b): greeting, the two main actions,
-   then the next upcoming booking or the empty state. *@
+@* Dashboard (Figma Account / dashboard and registered): greeting, the two main actions, then the next
+   upcoming booking. Next booking only appears when there is one, as in the registered master. *@
 <div class="page-content">
     <div class="dashboard">
         <div class="dashboard-intro">
@@ -21,51 +13,42 @@
                 <p class="page-lead">Book a room or manage your bookings.</p>
             </div>
 
-            @* After registration (Figma Account / registered): "Account created. You are signed in." *@
-            @if (Model.Banner != null)
-            {
-                <partial name="_Banner" model="Model.Banner" />
-            }
+            @* The banner and the actions are one group (Figma Dashboard / Welcome actions): on desktop the
+               banner is as wide as the two buttons. *@
+            <div class="dashboard-welcome">
+                @* After registration (Figma Account / registered): "Account created. You are signed in." *@
+                @if (Model.Banner != null)
+                {
+                    <partial name="_Banner" model="Model.Banner" />
+                }
 
-            @* Main actions (Button, Icon=Top). They share the row on mobile and tablet and have a fixed width on desktop. *@
-            <div class="dashboard-actions">
-                <a class="btn btn-primary btn-top" asp-controller="Rooms" asp-action="Index">
-                    <partial name="_Icon" model='"calendar"' />
-                    Book a room
-                </a>
-                <a class="btn btn-secondary btn-top" asp-controller="Bookings" asp-action="Index">
-                    <partial name="_Icon" model='"calendar-check"' />
-                    My bookings
-                </a>
+                @* Main actions (Button, Icon=Top). They share the row on mobile and tablet and have a fixed width on desktop. *@
+                <div class="dashboard-actions">
+                    <a class="btn btn-primary btn-top" asp-controller="Rooms" asp-action="Index">
+                        <partial name="_Icon" model='"calendar"' />
+                        Book a room
+                    </a>
+                    <a class="btn btn-secondary btn-top" asp-controller="Bookings" asp-action="Index">
+                        <partial name="_Icon" model='"calendar-check"' />
+                        My bookings
+                    </a>
+                </div>
             </div>
         </div>
 
-        @* Next booking: the first upcoming booking as a card, with a link to the full list. *@
-        <section class="dashboard-next" aria-labelledby="next-booking-title">
-            <div class="section-header">
-                <h2 id="next-booking-title">Next booking</h2>
-                @* The visible text is "View all (n)"; screen readers get "View all upcoming bookings (n)".
-                   With no upcoming booking there is no count, as on 00b. *@
-                <a class="btn-text" asp-controller="Bookings" asp-action="Index">
-                    @if (Model.UpcomingCount > 0)
-                    {
-                        <text>View all<span class="sr-only"> upcoming bookings</span> (@Model.UpcomingCount)</text>
-                    }
-                    else
-                    {
-                        <text>View all<span class="sr-only"> bookings</span></text>
-                    }
-                </a>
-            </div>
-
-            @if (Model.NextBooking != null)
-            {
+        @* Next booking: the first upcoming booking as a card, with a link to the full list.
+           The visible link text is "View all (n)"; screen readers get "View all upcoming bookings (n)". *@
+        @if (Model.NextBooking != null)
+        {
+            <section class="dashboard-next" aria-labelledby="next-booking-title">
+                <div class="section-header">
+                    <h2 id="next-booking-title">Next booking</h2>
+                    <a class="btn-text" asp-controller="Bookings" asp-action="Index">
+                        View all<span class="sr-only"> upcoming bookings</span> (@Model.UpcomingCount)
+                    </a>
+                </div>
                 <partial name="_BookingCard" model="Model.NextBooking" />
-            }
-            else
-            {
-                <partial name="_MessagePanel" model="noUpcoming" />
-            }
-        </section>
+            </section>
+        }
     </div>
 </div>

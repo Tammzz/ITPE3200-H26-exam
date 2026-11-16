@@ -269,11 +269,14 @@
     background-color: var(--color-white);
   }
 
+  /* Mobile and tablet: the brand and menu button line up with the page content, so on tablet the side padding grows
+     to keep them inside the same centred 600px column. The border still runs across the full width. */
   .site-header-bar {
     display: flex;
     align-items: center;
     gap: var(--spacing-16);
-    padding: var(--spacing-20) var(--spacing-screen-padding);
+    padding-block: var(--spacing-20);
+    padding-inline: max(var(--spacing-screen-padding), calc((100% - var(--container-tablet-content-max)) / 2));
     border-bottom: 1px solid var(--color-border);
 
     .brand {
@@ -284,6 +287,7 @@
       justify-content: space-between;
       gap: var(--spacing-24);
       padding-block: var(--spacing-12);
+      padding-inline: var(--spacing-screen-padding);
       border-bottom: 0;
 
       .brand {
@@ -354,7 +358,8 @@
   .menu-button {
     display: flex;
     align-items: center;
-    justify-content: center;
+    /* The icon sits at the right of its 44px touch area, so its edge lines up with the content's right edge. */
+    justify-content: flex-end;
     width: var(--spacing-44);
     height: var(--spacing-44);
     flex-shrink: 0;
@@ -773,7 +778,8 @@
   }
 
   /* Modal overlay (Figma Panel / Modal overlay): the backdrop over the whole window with the dialog centred
-     inside the screen padding. The dialog fills the width on mobile and tablet and has its guide width on desktop.
+     inside the screen padding. The dialog fills the width on mobile and has the desktop guide width from tablet up,
+     as in the tablet masters.
      The auto margin centres it and still lets a dialog taller than the window scroll from its top. */
   .modal-overlay {
     position: fixed;
@@ -790,7 +796,7 @@
     margin: auto;
     overflow-wrap: anywhere; /* a long booking title breaks instead of widening the dialog */
 
-    @variant desktop {
+    @variant tablet {
       max-width: var(--container-dialog-width);
     }
   }
@@ -1006,11 +1012,13 @@
     }
   }
 
-  /* Back navigation. Mobile and tablet: a full-width row with a divider. Desktop: a plain link above the page title. */
+  /* Back navigation. Mobile and tablet: a full-width row with a divider, its link on the page content's left edge
+     (inside the centred 600px column on tablet, as in the header). Desktop: a plain link above the page title. */
   .back-row {
     display: flex;
     align-items: center;
-    padding: var(--spacing-12) var(--spacing-screen-padding);
+    padding-block: var(--spacing-12);
+    padding-inline: max(var(--spacing-screen-padding), calc((100% - var(--container-tablet-content-max)) / 2));
     border-bottom: 1px solid var(--color-border);
 
     @variant desktop {
@@ -1119,6 +1127,18 @@
     display: flex;
     flex-direction: column;
     gap: var(--spacing-page-title-gap);
+  }
+
+  /* The registration banner and the main actions. On desktop the group is as wide as the two buttons and their gap,
+     so the banner lines up with them (Figma Dashboard / Welcome actions, 416px). */
+  .dashboard-welcome {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-page-title-gap);
+
+    @variant desktop {
+      width: calc(2 * var(--spacing-dashboard-action-width) + var(--spacing-item-gap));
+    }
   }
 
   /* The two main actions share the row equally on mobile and tablet; on desktop each has the fixed guide width. */

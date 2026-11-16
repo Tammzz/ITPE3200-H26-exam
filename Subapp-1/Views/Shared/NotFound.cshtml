@@ -3,17 +3,15 @@
     ViewData["PageWidth"] = "narrow";
     // Error pages highlight no nav item (the action lives on HomeController, which would mark Dashboard).
     ViewData["ActiveNav"] = "None";
-
-    // The panel's title is the page heading, so it is an h1 (it keeps the panel title's size).
-    var panel = new MessagePanelModel(MessagePanelType.EmptyState, "Page not found",
-        "The booking or page you're looking for doesn't exist. It may have been deleted, or the link is wrong.")
-    {
-        HeadingLevel = 1,
-        PrimaryAction = new MessageActionModel("Go to My bookings", Url.Action("Index", "Bookings")!),
-        SecondaryAction = new MessageActionModel("Book a room", Url.Action("Index", "Rooms")!)
-    };
 }
-@* Page not found (Figma screen 13): shown for any 404, through HomeController.StatusPage. No back link. *@
-<div class="page-content">
-    <partial name="_MessagePanel" model="panel" />
+@* Page not found (Figma Account / not-found): shown for any 404, through HomeController.StatusPage.
+   The same layout as Access denied. Book a room is open to guests too, so it works for every visitor. *@
+<div class="page-content account-page">
+    <div class="page-heading">
+        <h1>Page not found</h1>
+        <p class="page-lead">This page is unavailable.</p>
+    </div>
+    <div class="account-content">
+        <a class="btn btn-primary w-full" asp-controller="Rooms" asp-action="Index">Book a room</a>
+    </div>
 </div>
