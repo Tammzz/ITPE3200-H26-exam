@@ -14,16 +14,16 @@ The checkboxes record when a task is completed.
 
 Update dots when dependencies, decisions or task dispositions change.
 
-**Task progress:** 43/55 completed
+**Task progress:** 44/55 completed
 
-**Available tasks:** 7
+**Available tasks:** 6
 
 Available tasks are unchecked tasks marked 🟢. Update both counts after completing a session or task, or after adding a spec or spec task.
 
 | Spec                                                               | Status      | Current boundary                                                                                                                                                                                                               |
 | ------------------------------------------------------------------ | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | [01: Shared design](01-shared-design.md)                           | Implemented | All journeys adopted, ERD approved and MVC handoff written                                                                                                                                                                     |
-| [02: Data foundation](02-data-foundation.md)                       | In progress | Migrations, model links and sample-owner mapping merged. Sample members, invitations and messages (S02T07) pending                                                                                                             |
+| [02: Data foundation](02-data-foundation.md)                       | Implemented | Migrations, model links and sample-owner mapping merged. Sample members, invitations and messages (S02T07) built on their branch                                                                                               |
 | [03: Accounts and profiles](03-accounts-profiles.md)               | In progress | Account backend (S03T01–S03T07), profile deletion (S03T09) and the account and profile pages (S03T08, PR #33) merged. Permissions pending                                                                                      |
 | [04: Booking management](04-booking-management.md)                 | In progress | Service, organiser-membership creation, My bookings/Dashboard data and full-app saves merged. Cancellation merged (PR #32). MVC pending                                                                                        |
 | [05: Participation and attendance](05-participation-attendance.md) | In progress | Participant data access, Student lookup, invitations, attendance storage and data access, activity fields, search and previews, joining, check-in/out, handover, ending and release merged, with the ending fixes. MVC pending |
