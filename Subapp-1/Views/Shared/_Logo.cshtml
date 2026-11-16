@@ -1,5 +1,6 @@
-@* Brand: the Alderwick logo (Figma Brand / Alderwick logo, Tree shield) and the site name. Links to the Dashboard on every page. *@
-<a class="brand" asp-area="" asp-controller="Home" asp-action="Index">
+@* Brand: the Alderwick logo (Figma Brand / Alderwick logo, Tree shield) and the site name. Links to the Dashboard
+   when signed in. The Dashboard needs sign-in, so a guest goes to Book a room instead, the page guests can use. *@
+<a class="brand" asp-area="" asp-controller="@(User.Identity?.IsAuthenticated == true ? "Home" : "Rooms")" asp-action="Index">
     @* Logo artwork exported from the library, placed in its 27 × 30 box. It is decorative here; the site name is the link text. *@
     <svg class="brand-logo" viewBox="0 0 27 30" fill="none" aria-hidden="true" focusable="false">
         <g transform="translate(1 1.6667)">

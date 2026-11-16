@@ -2,11 +2,23 @@
 @{
     // The Figma type picks the colour pair (class) and the status icon.
     var name = Model.Type.ToString().ToLowerInvariant();
+
+    // A link inside the sentence: the text before it, the link text and the text after it.
+    var linkAt = Model.LinkText != null && Model.LinkHref != null
+        ? Model.Message.IndexOf(Model.LinkText, StringComparison.Ordinal)
+        : -1;
 }
 @* Inline feedback banner (Figma Feedback / Banner): a status icon and one sentence.
    Only an error gets role="alert", so screen readers announce it when the page loads with it;
    warnings and information are read in the normal page order. *@
 <div class="banner banner-@name" role="@(Model.Type == BannerType.Error ? "alert" : null)">
     <partial name="_Icon" model='"status-" + name' />
-    <p class="banner-message">@Model.Message</p>
+    @if (linkAt >= 0)
+    {
+        <p class="banner-message">@Model.Message[..linkAt]<a class="banner-link" href="@Model.LinkHref">@Model.LinkText</a>@Model.Message[(linkAt + Model.LinkText!.Length)..]</p>
+    }
+    else
+    {
+        <p class="banner-message">@Model.Message</p>
+    }
 </div>

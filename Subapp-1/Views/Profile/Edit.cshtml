@@ -1,0 +1,41 @@
+@model ProfileEditViewModel
+@{
+    ViewData["Title"] = "Edit profile";
+    ViewData["PageWidth"] = "narrow";
+}
+@* Edit profile (Figma Account / edit, edit-no-year, edit-cleared, edit-name-long): name, programme and year.
+   Email belongs to the account and is shown read only. Nothing is saved until Save changes. *@
+<div class="page-content account-page">
+    <div class="page-heading">
+        <h1>Edit profile</h1>
+        <p class="page-lead">Update your name and study details.</p>
+    </div>
+
+    <form class="account-content" method="post" asp-action="Edit" novalidate>
+        @* Enter in a field presses the form's first submit button. This hidden one comes first, so Enter saves
+           instead of pressing Clear year. It is not a tab stop and is not announced. *@
+        <button type="submit" class="sr-only" tabindex="-1" aria-hidden="true"></button>
+
+        @if (Model.Banner != null)
+        {
+            <partial name="_Banner" model="Model.Banner" />
+        }
+        @Html.EditorFor(m => m.Input.Name, "Field", new { FieldAutocomplete = "name" })
+        <dl class="account-details">
+            <div class="account-detail">
+                <dt>Email</dt>
+                <dd>@Model.Email</dd>
+            </div>
+        </dl>
+        @Html.EditorFor(m => m.Input.Programme, "Field", new { FieldKind = "select", FieldOptions = Model.ProgrammeOptions })
+        @Html.EditorFor(m => m.Input.GraduationYear, "Field", new { FieldKind = "select", FieldOptions = Model.YearOptions })
+
+        @* Clear year shows the form again with the year set to Not provided. It saves nothing on its own. *@
+        @if (Model.Input.GraduationYear != null)
+        {
+            <button type="submit" class="btn-text self-start" name="command" value="clear-year" formnovalidate>Clear year</button>
+        }
+        <button type="submit" class="btn btn-primary w-full">Save changes</button>
+        <a class="btn btn-secondary w-full" asp-action="Index">Cancel</a>
+    </form>
+</div>

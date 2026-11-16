@@ -1,4 +1,6 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using RoomBooking.DAL;
 using RoomBooking.Helpers;
@@ -10,20 +12,42 @@ namespace RoomBooking.Controllers;
 
 public class HomeController : Controller
 {
+    // Set by registration, so the Dashboard opens once with "Account created. You are signed in."
+    public const string RegisteredKey = "Registered";
+
     private readonly IBookingRepository _bookingRepository;
     private readonly ICurrentStudentService _currentStudent;
+    private readonly IStudentProfileService _profiles;
+    private readonly IAccountService _accounts;
+    private readonly UserManager<IdentityUser> _users;
     private readonly ILogger<HomeController> _logger; // For the QA & Reliability owner's log calls (spec 03, Error hand-off).
 
-    public HomeController(IBookingRepository bookingRepository, ICurrentStudentService currentStudent, ILogger<HomeController> logger)
+    public HomeController(IBookingRepository bookingRepository, ICurrentStudentService currentStudent,
+        IStudentProfileService profiles, IAccountService accounts, UserManager<IdentityUser> users, ILogger<HomeController> logger)
     {
         _bookingRepository = bookingRepository;
         _currentStudent = currentStudent;
+        _profiles = profiles;
+        _accounts = accounts;
+        _users = users;
         _logger = logger;
     }
 
-    // Dashboard (screens 00 and 00b): the current student's next booking and the number of upcoming ones.
+    // Dashboard (screens 00 and 00b): the signed-in student's greeting, next booking and number of upcoming ones.
+    // Guests are sent to Sign in, which comes back here.
+    [Authorize]
     public async Task<IActionResult> Index()
     {
+        // The greeting uses the profile name. An account without a profile is signed out, as on My profile.
+        var userId = _users.GetUserId(User)!;
+        var profile = await _profiles.GetProfile(userId);
+        if (profile == null)
+        {
+            _logger.LogError("[HomeController] Account {UserId} has no Student profile. The request was signed out.", userId);
+            await _accounts.SignOut(User);
+            return RedirectToAction("Unavailable", "Account");
+        }
+
         // GetBookings returns Upcoming soonest first (ordered by StartUtc), so the first one is the next booking.
         var studentId = await _currentStudent.GetStudentId(User);
         List<Booking> upcoming = studentId is int id
@@ -37,7 +61,11 @@ public class HomeController : Controller
             ? null
             : BookingDisplay.ToCard(next, Url.Action("Details", "Bookings", new { id = next.BookingId })!, headingLevel: 3);
 
-        return View(new DashboardViewModel(DemoStudent.Name, nextCard, upcoming.Count));
+        var registered = TempData[RegisteredKey] is true;
+        return View(new DashboardViewModel(profile.Name, nextCard, upcoming.Count)
+        {
+            Banner = registered ? new BannerModel(BannerType.Information, AccountMessages.Registered) : null
+        });
     }
 
     // Something went wrong (screen 14), at /Home/Error. UseExceptionHandler runs a failed request again here.
@@ -87,7 +115,55 @@ public class HomeController : Controller
             }
         }
 
-        return code == StatusCodes.Status404NotFound ? View("NotFound") : ErrorPage();
+        return code switch
+        {
+            StatusCodes.Status404NotFound => View("NotFound"),
+            StatusCodes.Status403Forbidden => View("AccessDenied"),
+            StatusCodes.Status429TooManyRequests when LimitedAccountForm() is IActionResult form => form,
+            _ => ErrorPage()
+        };
+    }
+
+    /* The rate limiter refuses the fourth sign-in or registration post in a minute before MVC runs, so the
+       refusal arrives here. The form is shown again, still with status 429, with the limit banner and the entries
+       that were sent (never the password). The limiter has not read the form, so it can still be read here.
+       Null for any other address, which then gets the general error page. */
+    private IActionResult? LimitedAccountForm()
+    {
+        var path = HttpContext.Features.Get<IStatusCodeReExecuteFeature>()?.OriginalPath;
+        if (path == null || !Request.HasFormContentType) return null;
+
+        var form = Request.Form;
+        string? returnUrl = Url.IsLocalUrl(form["returnUrl"]) ? form["returnUrl"].ToString() : null;
+        var banner = new BannerModel(BannerType.Error, AccountMessages.TooManyAttempts);
+
+        if (path.Equals("/Account/Login", StringComparison.OrdinalIgnoreCase))
+        {
+            return View("~/Views/Account/Login.cshtml", new LoginViewModel
+            {
+                Input = new LoginInput { Email = form["Input.Email"] },
+                ReturnUrl = returnUrl,
+                Banner = banner
+            });
+        }
+
+        if (path.Equals("/Account/Register", StringComparison.OrdinalIgnoreCase))
+        {
+            return View("~/Views/Account/Register.cshtml", new RegisterViewModel
+            {
+                Input = new RegisterInput
+                {
+                    Name = form["Input.Name"],
+                    Email = form["Input.Email"],
+                    Programme = form["Input.Programme"],
+                    GraduationYear = int.TryParse(form["Input.GraduationYear"], out var year) ? year : null
+                },
+                ReturnUrl = returnUrl,
+                Banner = banner
+            });
+        }
+
+        return null;
     }
 
     // The Something went wrong view with its "Try again" address: the page the student came from when it is

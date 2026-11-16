@@ -1,0 +1,16 @@
+@{
+    ViewData["Title"] = "Access denied";
+    ViewData["PageWidth"] = "narrow";
+    ViewData["ActiveNav"] = "None";
+}
+@* Access denied (Figma Account / access-denied): one page and one sentence for every refused action (403),
+   from AccountController.AccessDenied and from HomeController.StatusPage. *@
+<div class="page-content account-page">
+    <div class="page-heading">
+        <h1>Access denied</h1>
+        <p class="page-lead">You do not have permission to do this.</p>
+    </div>
+    <div class="account-content">
+        <a class="btn btn-primary w-full" asp-controller="Home" asp-action="Index">Go to Dashboard</a>
+    </div>
+</div>

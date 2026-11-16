@@ -1,6 +1,6 @@
 # Student profiles and sample bookings
 
-Status: Open
+Status: Approved
 
 Specs: [01: Shared design](../../specs/phase-02/01-shared-design.md), [02: Data foundation](../../specs/phase-02/02-data-foundation.md), [03: Accounts and profiles](../../specs/phase-02/03-accounts-profiles.md), [05: Participation and attendance](../../specs/phase-02/05-participation-attendance.md), [06: Booking chat](../../specs/phase-02/06-booking-chat.md)
 
@@ -54,9 +54,11 @@ New databases already use the renamed titles. Owners are assigned at startup. Ac
 
 ## D19 · Sample members, invitations and messages
 
-Status: Open
+Status: Approved
 
 Concerns: @Bhavan, @Tammzz
+
+Task: [S02T07](../../specs/phase-02/02-data-foundation.md#s02t07), owned by @Bhavan
 
 ### Current behaviour
 
@@ -126,15 +128,17 @@ Messages follow [D14](chat-messages-review.md#d14): trimmed, never blank and at 
 ### Backend work
 
 - **Where**: a new step in `DBInit`, after the sample owners are mapped, because members and senders need Student IDs.
-- **When**: per sample booking, only while it still has just its organiser and no messages. Restarting the app then adds nothing twice, and a booking that users have already changed is left alone.
+- **When**: new databases only, in the same first run that seeds the rooms and bookings. Existing databases get the data after a reset. On an existing database, demo students may already have joined other bookings at the same times, and the seed does not go through the joining rules, so it could give them overlapping memberships. Their samples may also have ended already.
 - **How**: direct EF Core inserts of `BookingParticipant` and `Message` rows, like the existing owner mapping, with one `SaveChanges` per booking so each booking gets all of its rows or none. The participation services cannot do this, because they refuse joins on bookings that have started or ended. So the table above must be checked against the joining rules by hand, and a seed check should confirm no overlaps and no booking over capacity.
 - **Times**: `JoinedUtc` and `InvitedUtc` are the time of the run. Messages are timed a few minutes before the run, so none is in the future. Web development practice's messages are timed before its own start, two days earlier. Skip an invitation whose booking has already started, because it would be expired at once.
 - **No attendance records** are seeded. Samples keep `AttendanceRulesApply = false`, so none is released at the deadline.
 - **No migration**: the schema does not change.
 
-### Choices to settle
+### Decisions
 
-1. **Owner**: a new spec 02 task for the seed (sample data, @Bhavan), or part of the demo seeding and chat work (@Tammzz).
-2. **Existing databases**: run the step on every database whose samples are untouched, as the owner mapping does, or on new databases only.
-3. **Miya's invitation**: the only incoming invitation for the main demo account ends at 09:30 on the first-run day. Accept that, or add one future sample booking owned by another student so it lasts longer.
-4. **Message text**: confirm the examples above.
+@Bhavan approved the proposal and answered the four choices:
+
+1. **Owner**: @Bhavan, as a new spec 02 task, [S02T07](../../specs/phase-02/02-data-foundation.md#s02t07).
+2. **Existing databases**: new databases only, as described under When above.
+3. **Miya's invitation**: add one future sample booking. Because only new databases are seeded, day 0 is always the first run, so a database started after 09:30 skips the Nursing study group invitation and Miya has none. The new booking is Private, on day +2 or +3, organised by Sara or Alex, with Miya invited (2 seats used). S02T07 picks its title, room and time. It must keep the overlap and capacity rules above, and the seed check covers it too.
+4. **Message text**: the examples above are confirmed.

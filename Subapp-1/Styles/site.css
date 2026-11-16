@@ -143,6 +143,7 @@
   /* Radius. */
   --radius-control: 0.625rem; /* 10px */
   --radius-card: 0.625rem; /* 10px */
+  --radius-small: 0.1875rem; /* 3px, radius/small: the focus ring of a link inside a sentence */
 
   /* Type scale: size, then line height (Mobile mode of the Responsive variables). */
   --text-heading-1: 1.75rem; /* 28px */
@@ -394,10 +395,11 @@
     }
   }
 
+  /* The section buttons, then the Sign out and Close menu text links, an item gap apart (Figma Account / menu). */
   .site-menu-links {
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-24);
+    gap: var(--spacing-item-gap);
   }
 
   /*
@@ -646,6 +648,18 @@
   .banner-message {
     flex: 1 1 0;
     min-width: 0;
+  }
+
+  /* A link inside the banner sentence ("My bookings"): ink and underlined, like the text links. */
+  .banner-link {
+    color: var(--color-ink);
+    text-decoration-line: underline;
+    text-decoration-thickness: from-font;
+    text-underline-position: from-font;
+
+    &:focus-visible {
+      border-radius: var(--radius-small);
+    }
   }
 
   .banner-error {
@@ -1021,6 +1035,61 @@
   }
 
   .page-lead {
+    color: var(--color-muted);
+  }
+
+  /*
+    Account and profile pages (Figma Account / … masters): the page heading, then the account content a page
+    title gap below it. The content holds the banner or toast, the fields or details and the actions, an item gap
+    apart. Mobile and tablet: on the white page. Desktop: a white card on the grey page.
+  */
+  .account-page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-page-title-gap);
+  }
+
+  .account-content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-item-gap);
+    overflow-wrap: anywhere; /* a long name or email breaks instead of widening the page */
+
+    @variant desktop {
+      padding: var(--spacing-card-padding);
+      border-radius: var(--radius-card);
+      background-color: var(--color-white);
+    }
+  }
+
+  /* Read-only details (My profile, and Email on Edit profile): a muted Body small label over the Body value. */
+  .account-details {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-item-gap);
+  }
+
+  .account-detail {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-4);
+
+    dt {
+      font-size: var(--text-body-small);
+      line-height: var(--text-body-small--line-height);
+      color: var(--color-muted);
+    }
+  }
+
+  /* Figma Divider above the Delete account section. */
+  .account-divider {
+    border: 0;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .account-note {
+    font-size: var(--text-body-small);
+    line-height: var(--text-body-small--line-height);
     color: var(--color-muted);
   }
 

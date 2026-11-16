@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace RoomBooking.Service;
 
 /* Field keys and messages shared by AccountService and the account forms.
@@ -19,6 +21,16 @@ public static class AccountFields
     public const string PasswordCommon = "This password is too common. Choose a less common one.";
     public const string CurrentPasswordRequired = "Enter your current password.";
     public const string NewPasswordRequired = "Enter a new password.";
+    // Sign in asks for the password the student already has, so it does not use the registration wording.
+    public const string SignInPasswordRequired = "Enter your password.";
+
+    /* The email format rule shared by registration and sign-in: required, at most 256 characters (Identity's
+    username limit) and a valid address. Returns the message for the Email field, or null when the email is usable.
+    The caller trims the email first. */
+    public static string? EmailFormatError(string email) =>
+        email.Length == 0 ? EmailRequired
+        : email.Length > 256 || !new EmailAddressAttribute().IsValid(email) ? EmailInvalid
+        : null;
 }
 
 public enum ResultsFromRegistration

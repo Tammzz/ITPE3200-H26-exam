@@ -124,7 +124,8 @@ public class RoomsController : Controller
         var selection = selectedRoom == null ? null : new SelectionModel(
             $"{selectedRoom.Name} · {dateText} · {BookingDisplay.TimeRangeText(date.ToDateTime(start), date.ToDateTime(end))}",
             ContinueHref(q),
-            RoomSearchBuilder.ReserveNote(q.BookingId));
+            RoomSearchBuilder.ReserveNote(q.BookingId),
+            ContinueLabel);
 
         // Another day keeps the times, filters and selected room; it starts on the first page of rooms and
         // puts the calendar back on that day's month.
@@ -251,9 +252,10 @@ public class RoomsController : Controller
 
         // Valid and free: on to Add booking details, or back to the edit form of the booking whose room is being
         // changed. The date and times go along in both cases, because they may have been changed on this page.
+        // A guest signs in first and then comes back to the same form address.
         if (q.Continue && errors.Count == 0 && isFree)
         {
-            return LocalRedirect(BookingHref(q.BookingId,
+            return LocalRedirect(SignInFirst(BookingHref(q.BookingId,
             [
                 new("roomId", room.RoomId.ToString()),
                 new("date", BookingTimeOptions.Value(q.Date!.Value)),
@@ -261,7 +263,7 @@ public class RoomsController : Controller
                 new("end", BookingTimeOptions.Value(q.End!.Value)),
                 new("draft", q.Draft),
                 new("draftReturn", q.DraftReturn)
-            ]));
+            ])));
         }
 
         // The form helpers show what ModelState holds before they look at the model (see Index), so it is reset
@@ -326,6 +328,7 @@ public class RoomsController : Controller
             StartOptions = RoomSearchBuilder.TimeOptions(BookingTimeOptions.StartTimes, q.Start),
             EndOptions = RoomSearchBuilder.TimeOptions(BookingTimeOptions.EndTimes, q.End),
             Timeline = new TimelineGridModel([roomModel], 1) { Dividers = false },
+            ContinueLabel = ContinueLabel,
             ReserveNote = RoomSearchBuilder.ReserveNote(q.BookingId),
             CancelHref = CancelHref(q.BookingId, q.Draft)
         });
@@ -400,7 +403,17 @@ public class RoomsController : Controller
     // While a room is being changed for an existing booking, it goes back to that booking's edit form with the
     // same values, because the day and the times can be changed here too.
     private string ContinueHref(RoomSearchInput q) =>
-        BookingHref(q.BookingId, RoomSearchBuilder.Only(RoomSearchBuilder.Fields(q), "roomId", "date", "start", "end", "draft", "draftReturn"));
+        SignInFirst(BookingHref(q.BookingId, RoomSearchBuilder.Only(RoomSearchBuilder.Fields(q), "roomId", "date", "start", "end", "draft", "draftReturn")));
+
+    /* Guests can browse rooms but must sign in to book. Their Continue to booking ("Sign in to book room") opens
+       Sign in with the booking form as the return address, so the room, date and times are kept and nothing is
+       reserved. A signed-in student goes straight to the form. */
+    private bool SignedIn => User.Identity?.IsAuthenticated == true;
+
+    private string ContinueLabel => SignedIn ? "Continue to booking" : "Sign in to book room";
+
+    private string SignInFirst(string bookingHref) =>
+        SignedIn ? bookingHref : Url.Action("Login", "Account", new { returnUrl = bookingHref })!;
 
     // Where Continue to booking leads, from the desktop selection bar and from the room page: Add booking details,
     // or the edit form of the booking whose room is being changed.

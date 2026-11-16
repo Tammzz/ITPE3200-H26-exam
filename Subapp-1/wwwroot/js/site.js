@@ -154,6 +154,14 @@ const pageReloadFocus = (function () {
         if (event.key === "Escape" && isOpen()) closeMenu(true);
     });
 
+    // Close menu inside the panel works like the close button: the menu shuts and focus goes back to the button.
+    menu.querySelectorAll("[data-menu-close]").forEach(function (close) {
+        close.addEventListener("click", function (event) {
+            event.preventDefault();
+            closeMenu(true);
+        });
+    });
+
     // Widening to desktop while the menu is open closes it, so the page content is not left hidden.
     desktop.addEventListener("change", function (event) {
         if (event.matches && isOpen()) closeMenu(false);

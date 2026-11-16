@@ -1,14 +1,14 @@
 # Spec 02: Data foundation
 
-Owner: @Bhavan — [S02T01](#s02t01)–[S02T06](#s02t06)
+Owner: @Bhavan — [S02T01](#s02t01)–[S02T07](#s02t07)
 
-Status: Implemented
+Status: In progress
 
 Branches: `switch-to-migrations`, `participants-students-message` and `feature/sample-owner-mapping` are merged
 
 Integration: Migrations merged through PR #7 (`01015cd`). Message/participant mapping through PR #9 (`26f5f60`). Sample-owner mapping through PR #13 (`82b1d0c`)
 
-Outstanding: A relationship recheck after the S05T07 ending migration, which is now merged. See [Checks](#checks). The copied names are cleared later, with the signed-in booking pages
+Outstanding: Sample members, invitations and messages ([S02T07](#s02t07)). A relationship recheck after the S05T07 ending migration, which is now merged. See [Checks](#checks). The copied names are cleared later, with the signed-in booking pages
 
 ## Scope
 
@@ -20,7 +20,7 @@ Maintain the shared model relationships, migration foundation and room/booking s
 
 Use EF migrations and startup `Database.Migrate()`. The [development guide](../../docs/README.md#database-and-migrations) owns commands and recovery instructions. The old `EnsureCreated()` schema has no migration history. No data-preserving conversion from that schema is implemented.
 
-Startup order is migration → room/booking seed → account/profile seed → sample-owner mapping. Only room/booking creation is skipped when rooms already exist. Account/profile and owner-mapping steps must still run. Keep changes to existing records and avoid duplicate seed data. The room/booking seed sets `AttendanceRulesApply` to false on its sample bookings, so they follow their scheduled times and are never released by the attendance deadline ([spec 05](05-participation-attendance.md#organiser-handover-and-ending)).
+Startup order is migration → room/booking seed → account/profile seed → sample-owner mapping → sample members, invitations and messages. The last step ([S02T07](#s02t07), [D19](../../docs/reviews/student-profile-review.md#d19)) runs only in the first run that seeded the rooms and bookings. Existing databases get that data after a reset. Only room/booking creation is skipped when rooms already exist. Account/profile and owner-mapping steps must still run. Keep changes to existing records and avoid duplicate seed data. The room/booking seed sets `AttendanceRulesApply` to false on its sample bookings, so they follow their scheduled times and are never released by the attendance deadline ([spec 05](05-participation-attendance.md#organiser-handover-and-ending)).
 
 S02T06 applies owners and titles from the [sample-booking table](../../docs/reviews/student-profile-review.md#sample-bookings). Map Student IDs, preserve unmatched bookings and keep campus blocks ownerless. Recognise a sample by its BookingId, room, old or new title and old copied name. Keep the copied names until the booking pages use the signed-in student. New databases already receive the six renamed titles. Existing samples wait for owner/title mapping after account seeding. S05T01 applies the table's activity labels when adding those fields.
 
@@ -48,6 +48,7 @@ The participant's separate key preserves multiple historical rows after Student 
 - [X] <a id="s02t04"></a> 🟢 **S02T04** — Draft the Message and BookingParticipant models
 - [X] <a id="s02t05"></a> 🟢 **S02T05** — Implement domain relationships, keys and deletion behaviour (depends on [S02T04](#s02t04), [S03T01](03-accounts-profiles.md#s03t01))
 - [X] <a id="s02t06"></a> 🟢 **S02T06** — Add the domain migration and map sample booking owners (depends on [S02T05](#s02t05), [S03T06](03-accounts-profiles.md#s03t06))
+- [ ] <a id="s02t07"></a> 🟢 **S02T07** — Seed sample members, invitations and messages on new databases (depends on [S02T06](#s02t06) · decision [D19](../../docs/reviews/README.md#p02-d19))
 
 ## Checks
 
@@ -128,6 +129,4 @@ The source spec merged through PR #9 also reports builds after each change, fres
 
 ## Open decisions
 
-| Decision and review                                                                                | Team response needed | Blocks                                                               |
-| -------------------------------------------------------------------------------------------------- | -------------------- | -------------------------------------------------------------------- |
-| [D19 · Sample members, invitations and messages](../../docs/reviews/student-profile-review.md#d19) | @Bhavan, @Tammzz     | A seed task for members, invitations and chat on the sample bookings |
+None. [D19](../../docs/reviews/student-profile-review.md#d19) is approved and assigned to [S02T07](#s02t07).

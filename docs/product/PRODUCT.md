@@ -44,7 +44,7 @@ Identity owns credentials; Student holds the profile. [Spec 03](../../specs/phas
 
 Phase 02 includes design, development and verification. Approve each journey before building its views.
 
-`main` has the basic screens, migrations, the booking service, the account and profile backend, invitations, per-student My bookings and Dashboard data, and attendance and membership storage. The account pages and most full-app feature operations remain unfinished. See the [phase plan](../planning/phase-02.md) for remaining work.
+`main` has the basic screens, migrations, the booking service, the account and profile backend, invitations, per-student My bookings and Dashboard data, attendance and membership storage, and the account and profile pages (PR #33). Most full-app feature operations remain unfinished. See the [phase plan](../planning/phase-02.md) for remaining work.
 
 The scope adds accounts, own profiles/deletion, public/private bookings, invitations, joining, check-out, chat and attendance. [Spec 03](../../specs/phase-02/03-accounts-profiles.md#account-deletion) defines account/profile deletion. [Participation/attendance](../../specs/phase-02/05-participation-attendance.md), [booking management](../../specs/phase-02/04-booking-management.md) and [chat](../../specs/phase-02/06-booking-chat.md) own the remaining feature operations. Every Phase 02 decision is approved and recorded in those specs.
 
