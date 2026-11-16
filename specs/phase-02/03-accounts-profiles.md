@@ -8,9 +8,9 @@ Owners:
 
 Status: In progress
 
-Branches: `feature/student-profile-backend` and `feature/account-backend` (S03T03–S03T07) are merged. `feature/auth-mvc` (S03T08) is merged. `feature/profile-deletion` (S03T09) is merged. `feature/after-ending-updates` added the due-release check to profile deletion and is merged. `feature/booking-access` (S03T10) is built, with its pull request pending. `fix/account-pages-figma` holds the S03T08 visual-check fixes, with its pull request pending
+Branches: `feature/student-profile-backend` and `feature/account-backend` (S03T03–S03T07) are merged. `feature/auth-mvc` (S03T08) is merged. `feature/profile-deletion` (S03T09) is merged. `feature/after-ending-updates` added the due-release check to profile deletion and is merged. `feature/booking-access` (S03T10) and `fix/account-pages-figma` (the S03T08 visual-check fixes) are merged through one pull request from `fix/account-pages-figma`
 
-Integration: Storage foundation merged at `4e5db12`. S03T03 merged to `main` through PR #12 at `0ea6c78`. S03T04–S03T07 are included in `main` at `1771d8e`. S03T09 merged to `main` through PR #29 at `799a5f8`, and its due-release check through PR #31 at `eb5522d`. S03T08 merged to `main` through PR #33 at `7a93df4`. S03T10 merge pending
+Integration: Storage foundation merged at `4e5db12`. S03T03 merged to `main` through PR #12 at `0ea6c78`. S03T04–S03T07 are included in `main` at `1771d8e`. S03T09 merged to `main` through PR #29 at `799a5f8`, and its due-release check through PR #31 at `eb5522d`. S03T08 merged to `main` through PR #33 at `7a93df4`. S03T10 and the S03T08 visual-check fixes merged to `main` through PR #35
 
 Outstanding: The remaining checks. See [Checks](#checks)
 
