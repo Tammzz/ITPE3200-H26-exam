@@ -31,6 +31,9 @@ public class RoomPageViewModel
     // The chosen day's timeline with this room as its one column.
     public required TimelineGridModel Timeline { get; init; }
 
+    // "Continue to booking" for a signed-in student, "Sign in to book room" for a guest.
+    public required string ContinueLabel { get; init; }
+
     // The line under Continue to booking while a booking's room is being changed. Null for a new booking.
     public string? ReserveNote { get; init; }
 

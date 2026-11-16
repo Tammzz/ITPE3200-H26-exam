@@ -4,7 +4,9 @@
     Use: @Html.EditorFor(m => m.Input.Title, "Field")
          @Html.EditorFor(m => m.Input.Description, "Field", new { FieldKind = "textarea" })
          @Html.EditorFor(m => m.Input.Start, "Field", new { FieldKind = "select", FieldOptions = Model.StartOptions })
-         Add FieldDisabled = true for a disabled field.
+         @Html.EditorFor(m => m.Input.Password, "Field", new { FieldKind = "password", FieldAutocomplete = "current-password" })
+         Add FieldDisabled = true for a disabled field, FieldInputType (for example "email") for another text
+         input type and FieldAutocomplete for the browser's autofill hint. A password field never shows a posted value.
     It is an editor template, not a partial, because only a template receives the property's own metadata:
     the label text comes from [Display(Name)] and the client validation attributes from the Data Annotations.
 *@
@@ -25,6 +27,14 @@
     {
         attributes["disabled"] = "disabled";
     }
+    if (ViewData["FieldAutocomplete"] is string autocomplete)
+    {
+        attributes["autocomplete"] = autocomplete;
+    }
+    if (ViewData["FieldInputType"] is string inputType)
+    {
+        attributes["type"] = inputType;
+    }
 }
 <div class="field">
     @Html.Label("", null, new { @class = "field-label" })
@@ -40,6 +50,11 @@
             @Html.DropDownList("", options, attributes)
             <partial name="_Icon" model='"dropdown"' />
         </div>
+    }
+    else if (kind == "password")
+    {
+        @* Html.Password leaves the value out, so a password is never sent back to the browser. *@
+        @Html.Password("", null, attributes)
     }
     else
     {

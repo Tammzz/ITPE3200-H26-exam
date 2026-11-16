@@ -15,6 +15,15 @@ public static class StudentProfileOptions
 
     public static readonly IReadOnlyList<int> GraduationYears = Array.AsReadOnly(new[] { 2027, 2028, 2029 });
 
+    /* The label the account pages show for a stored programme, with the short form students know.
+    The forms post the stored label, so the short forms never reach the database. */
+    public static string DisplayLabel(string programme) => programme switch
+    {
+        BachelorInIT => "Bachelor in IT (BIT)",
+        Nursing => "MSc in Nursing (MSN)",
+        _ => programme
+    };
+
     // These input variants represent the same stored programme labels in demo data and the design.
     public static string? NormaliseProgramme(string? programme) => programme?.Trim() switch
     {

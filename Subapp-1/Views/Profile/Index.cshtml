@@ -1,0 +1,71 @@
+@model ProfileViewModel
+@{
+    ViewData["Title"] = Model.DeleteDialog != null ? "Delete your account?" : "My profile";
+    ViewData["PageWidth"] = "narrow";
+    // With the dialog open the layout makes the header and this page inert (see _Layout).
+    ViewData["ModalOpen"] = Model.DeleteDialog != null;
+
+    var details = new[]
+    {
+        ("Name", Model.Name),
+        ("Email", Model.Email),
+        ("Study programme", Model.Programme),
+        ("Graduation year (optional)", Model.GraduationYear)
+    };
+}
+@* My profile (Figma Account / profile, profile-no-year, saved, saved-no-year, profile-delete and
+   delete-blocked-*): the saved details, then Edit profile, Change password, Sign out and the Delete account section. *@
+<div class="page-content account-page">
+    <div class="page-heading">
+        <h1>My profile</h1>
+        <p class="page-lead">Your account and study details.</p>
+    </div>
+
+    <div class="account-content">
+        @if (Model.Toast != null)
+        {
+            <partial name="_Toast" model="new ToastModel(Model.Toast)" />
+        }
+        @* A deletion blocker, with My bookings as a link inside the sentence. *@
+        @if (Model.Banner != null)
+        {
+            <partial name="_Banner" model="Model.Banner" />
+        }
+
+        <dl class="account-details">
+            @foreach (var (label, value) in details)
+            {
+                <div class="account-detail">
+                    <dt>@label</dt>
+                    <dd>@value</dd>
+                </div>
+            }
+        </dl>
+
+        <a class="btn btn-primary w-full" asp-action="Edit">Edit profile</a>
+        <a class="btn btn-secondary w-full" asp-action="ChangePassword">Change password</a>
+        <form method="post" asp-controller="Account" asp-action="Logout">
+            <button type="submit" class="btn btn-secondary w-full">Sign out</button>
+        </form>
+
+        @* Delete account opens this page again with the confirmation dialog, so nothing is deleted from here.
+           Keep account and Escape in the dialog come back to #delete-account; site.js then puts focus here. *@
+        <hr class="account-divider" />
+        <p class="account-note">Deleting your account signs you out on every device and can’t be undone.</p>
+        <a class="btn btn-secondary w-full" id="delete-account" asp-action="Delete" data-return-focus>Delete account</a>
+    </div>
+</div>
+
+@* Delete account confirmation (Figma Account / delete-confirm), rendered by GET /Profile/Delete. It works like the
+   Delete booking dialog: the page behind is inert, the title takes focus, Delete account posts with the
+   antiforgery token, Keep account is a link back, and Escape goes where Keep account goes. *@
+@section Overlay {
+    @if (Model.DeleteDialog != null)
+    {
+        <div class="modal-overlay" data-modal data-modal-close-href="@Model.KeepHref">
+            <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="@Model.DeleteDialog.TitleId">
+                <partial name="_MessagePanel" model="Model.DeleteDialog" />
+            </div>
+        </div>
+    }
+}

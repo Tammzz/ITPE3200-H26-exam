@@ -54,10 +54,8 @@ public class AccountService : IAccountService
         var errors = StudentProfileValidator.Validate(StudentProfileValidator.Normalise(profile));
         var emailAlreadyRegistered = false;
 
-        if (email.Length == 0)
-            errors[AccountFields.Email] = AccountFields.EmailRequired;
-        else if (email.Length > 256 || !new EmailAddressAttribute().IsValid(email))
-            errors[AccountFields.Email] = AccountFields.EmailInvalid;
+        if (AccountFields.EmailFormatError(email) is string emailError)
+            errors[AccountFields.Email] = emailError;
         else if (await _users.FindByEmailAsync(email) != null)
         {
             errors[AccountFields.Email] = AccountFields.EmailRegistered;

@@ -1,0 +1,33 @@
+@model LoginViewModel
+@{
+    ViewData["Title"] = "Sign in";
+    ViewData["PageWidth"] = "narrow";
+    // No nav item is current. HomeController can also show this view, after the rate limit refuses a post.
+    ViewData["ActiveNav"] = "None";
+}
+@* Sign in (Figma Account / signin, signin-error, signin-locked, signin-limited, signin-safe-return, password-saved
+   and deleted). Mobile and tablet: the form on the white page. Desktop: the form in a white card.
+   Controller and action are named in every link and form, because the view is also shown from HomeController. *@
+<div class="page-content account-page">
+    <div class="page-heading">
+        <h1>Sign in</h1>
+        <p class="page-lead">Book a room or join a study session.</p>
+    </div>
+
+    @* novalidate: the server checks the fields and its messages are the ones the design uses. *@
+    <form class="account-content" method="post" asp-controller="Account" asp-action="Login" novalidate>
+        @if (Model.Banner != null)
+        {
+            <partial name="_Banner" model="Model.Banner" />
+        }
+        @* A booking selection (or another page) to continue with after signing in. Checked again by the controller. *@
+        @if (Model.ReturnUrl != null)
+        {
+            <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+        }
+        @Html.EditorFor(m => m.Input.Email, "Field", new { FieldInputType = "email", FieldAutocomplete = "username" })
+        @Html.EditorFor(m => m.Input.Password, "Field", new { FieldKind = "password", FieldAutocomplete = "current-password" })
+        <button type="submit" class="btn btn-primary w-full">Sign in</button>
+        <a class="btn-text self-start" asp-controller="Account" asp-action="Register" asp-route-returnUrl="@Model.ReturnUrl">Create an account</a>
+    </form>
+</div>

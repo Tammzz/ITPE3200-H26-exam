@@ -1,0 +1,39 @@
+@model RegisterViewModel
+@{
+    ViewData["Title"] = "Create your account";
+    ViewData["PageWidth"] = "narrow";
+    // No nav item is current. HomeController can also show this view, after the rate limit refuses a post.
+    ViewData["ActiveNav"] = "None";
+}
+@* Create your account (Figma Account / register, register-error, register-required, register-password-*,
+   register-email-registered, register-limited, register-failed and register-safe-return).
+   After a refused post the entries stay, except the password, which is never sent back. *@
+<div class="page-content account-page">
+    <div class="page-heading">
+        <h1>Create your account</h1>
+        <p class="page-lead">Create an account to book or join a study session.</p>
+    </div>
+
+    <form class="account-content" method="post" asp-controller="Account" asp-action="Register" novalidate>
+        @if (Model.Banner != null)
+        {
+            <partial name="_Banner" model="Model.Banner" />
+        }
+        @if (Model.ReturnUrl != null)
+        {
+            <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+        }
+        @Html.EditorFor(m => m.Input.Name, "Field", new { FieldAutocomplete = "name" })
+        @Html.EditorFor(m => m.Input.Email, "Field", new { FieldInputType = "email", FieldAutocomplete = "email" })
+        @* The email already has an account, so the student can go and sign in instead. *@
+        @if (Model.EmailRegistered)
+        {
+            <a class="btn-text self-start" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Model.ReturnUrl">Sign in</a>
+        }
+        @Html.EditorFor(m => m.Input.Password, "Field", new { FieldKind = "password", FieldAutocomplete = "new-password" })
+        @Html.EditorFor(m => m.Input.Programme, "Field", new { FieldKind = "select", FieldOptions = Model.ProgrammeOptions })
+        @Html.EditorFor(m => m.Input.GraduationYear, "Field", new { FieldKind = "select", FieldOptions = Model.YearOptions })
+        <button type="submit" class="btn btn-primary w-full">Create account</button>
+        <a class="btn-text self-start" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Model.ReturnUrl">Already have an account? Sign in</a>
+    </form>
+</div>

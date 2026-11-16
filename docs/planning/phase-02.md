@@ -71,7 +71,7 @@ Each row is a project area. Task IDs link to the Work items in each spec. The [s
 
 Guests browse rooms and availability without activity/student details. Activity discovery requires sign-in, and booking actions require permission. Preserve selected room/date/time through auth without reserving a booking.
 
-The MVP has no email confirmation or email-based recovery and cannot verify student eligibility. Record this limitation in the assessed report. Account operations and sessions are in `main`, and the account MVC pages (S03T08) are ready to start. See [spec 03](../../specs/phase-02/03-accounts-profiles.md#requirements-and-contracts) for destinations, session limits and recovery rules.
+The MVP has no email confirmation or email-based recovery and cannot verify student eligibility. Record this limitation in the assessed report. Account operations and sessions are in `main`. The account and profile pages (S03T08) are built on `feature/auth-mvc`. See [spec 03](../../specs/phase-02/03-accounts-profiles.md#requirements-and-contracts) for destinations, session limits and recovery rules.
 
 ## Agreed full-app scope
 

@@ -62,7 +62,8 @@
 
             <button type="submit" class="btn btn-primary w-full" name="continue" value="true"
                     formaction="@Url.Action("Details", "Rooms", new { id = Model.RoomId })">
-                Continue to booking
+                @* "Sign in to book room" for a guest: the same checks run, then Sign in opens with the booking form as its return address. *@
+                @Model.ContinueLabel
             </button>
             @if (Model.ReserveNote != null)
             {

@@ -58,6 +58,8 @@ dotnet run
 
 For HTTPS, run `dotnet dev-certs https --trust` once, then start with `dotnet run --launch-profile https`.
 
+Use the HTTPS address (https://localhost:7143) to sign in. The sign-in cookie is always marked Secure, so it is only sent over HTTPS. Chrome, Edge and Firefox treat http://localhost as secure and accept the cookie anyway, but Safari does not, so signing in at http://localhost:5242 fails there.
+
 The first start creates the SQLite database `Subapp-1/BookingRoom.db` with sample rooms, bookings and the default accounts. Times are stored in UTC and shown in campus time (Europe/Oslo).
 
 To start again with fresh sample data, stop the app, delete the database files from `Subapp-1` and run it again:

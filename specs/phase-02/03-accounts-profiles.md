@@ -8,11 +8,11 @@ Owners:
 
 Status: In progress
 
-Branches: `feature/student-profile-backend` and `feature/account-backend` (S03T03–S03T07) are merged. `feature/auth-mvc` is planned for S03T08, not created. `feature/profile-deletion` (S03T09) is merged. `feature/after-ending-updates` added the due-release check to profile deletion and is merged
+Branches: `feature/student-profile-backend` and `feature/account-backend` (S03T03–S03T07) are merged. `feature/auth-mvc` holds the account and profile pages (S03T08). `feature/profile-deletion` (S03T09) is merged. `feature/after-ending-updates` added the due-release check to profile deletion and is merged
 
-Integration: Storage foundation merged at `4e5db12`. S03T03 merged to `main` through PR #12 at `0ea6c78`. S03T04–S03T07 are included in `main` at `1771d8e`. S03T09 merged to `main` through PR #29 at `799a5f8`, and its due-release check through PR #31 at `eb5522d`. Account/profile MVC remains unimplemented
+Integration: Storage foundation merged at `4e5db12`. S03T03 merged to `main` through PR #12 at `0ea6c78`. S03T04–S03T07 are included in `main` at `1771d8e`. S03T09 merged to `main` through PR #29 at `799a5f8`, and its due-release check through PR #31 at `eb5522d`. The account and profile pages are on `feature/auth-mvc`, with the pull request pending
 
-Outstanding: Account/profile MVC, feature permissions and the HTTP-level checks. See [Checks](#checks)
+Outstanding: Feature permissions (S03T10) and the remaining checks. See [Checks](#checks)
 
 ## Scope
 
@@ -112,7 +112,21 @@ After sign-in, check that the selected room and times are still valid. Check ava
 
 S03T08 needed [S02T06](02-data-foundation.md#s02t06)'s sample booking owners and [S04T06](04-booking-management.md#s04t06)'s booking queries for the signed-in student. Both are merged, so Dashboard and My bookings can show each signed-in student's own bookings.
 
-Agreed for when it resumes: the member header and menu leave out Join a room until [S05T08](05-participation-attendance.md#s05t08) builds that page. Record this as a design-to-code difference. The Dashboard greeting and registration success banner are decided then.
+The member header and menu leave out Join a room until [S05T08](05-participation-attendance.md#s05t08) builds that page. [Spec 01](01-shared-design.md) records this as a design-to-code difference.
+
+What the pages do:
+
+- **Routes:** `AccountController` has Login, Register, Logout (POST only), AccessDenied and Unavailable. `ProfileController` requires sign-in and has Index, Edit, ChangePassword and Delete. Delete is a GET for the confirmation dialog and a POST to delete, like Delete booking. Every POST checks the antiforgery token. The Login and Register POSTs use the `sign-in` and `register` rate-limit policies.
+- **Results:** each service result opens its Figma state. Field errors appear beside their fields, and a banner sums them up. Its wording depends on which fields failed: required fields, a password problem or anything else. Passwords are never sent back to the browser. A graduation year that does not bind (only possible in a changed request) counts as a year outside the list, so the shared validator refuses it.
+- **Sign-in field checks:** before the account is looked up, an empty field or an invalid email gets its message beside the field (`Account / signin-invalid`, `signin-required`). The email check is the same rule registration uses (`AccountFields.EmailFormatError`). These messages show nothing about which accounts exist and never count towards the lockout. A wrong email and password pair still gets the generic banner.
+- **Too many attempts:** the rate limiter refuses a post before MVC runs. `HomeController.StatusPage` then shows the Sign in or Create your account form again with status 429, the banner "Too many attempts. Wait a minute, then try again." and the entries that were sent.
+- **Return addresses:** a return URL is followed only when `Url.IsLocalUrl` accepts it. Otherwise sign-in and registration open the Dashboard, and Sign out opens Book a room. On the room page and the desktop selection bar a guest sees "Sign in to book room". After the same time checks, it opens Sign in with the booking form address (room, date and times) as the return URL. Nothing is reserved.
+- **Dashboard:** requires sign-in. The greeting uses the profile name ("Hi, Miya Cruz"). After registration it shows "Account created. You are signed in." once.
+- **Header:** guests see only the brand, which links to Book a room because the Dashboard needs sign-in. Members get Dashboard, Book a room, My bookings and My profile. The menu ends with Sign out (a form post) and Close menu.
+- **Access denied:** one page, "You do not have permission to do this.", for the cookie's access-denied path and for every 403 shown through the status pages.
+- **Missing profile:** an account without a Student profile is signed out, logged and sent to "Unable to open your account". The session check usually catches this before a page runs.
+- **Clear year:** posts the form back with the year set to Not provided and saves nothing. Save changes saves it.
+- **Not reachable:** `Account / profile-error` ("Your changes were not saved. Try again.") has no matching result, because `UpdateProfile` has no Failed result. An unexpected failure reaches the error page. A failed password change (`Failed`) also reaches the error page.
 
 ### Profile operations
 
@@ -176,16 +190,29 @@ Seed demo profiles from the [account review](../../docs/reviews/authentication-r
 
 ## Checks
 
-- [ ] Registration saves account/Student together, leaves neither on failure and automatically signs in on success
-- [ ] D01 duplicate feedback, generic login failures and retained non-sensitive fields work without redisplaying passwords
-- [ ] Name/programme/year validation and all password controls above run on the server, including the local common-password list
-- [ ] Account lockout and separate three-per-minute login/registration IP limits work, including shared-IP requests, 429 feedback and no writes on rejection
-- [ ] Eight-hour expiry, safe cookies and security-stamp checks reject expired/revoked sessions; logout/password change/deletion end all device sessions
-- [ ] Auth preserves interrupted room/date/time without reserving a booking, rejects unsafe returns and handles stale selections. Confirmation rechecks availability
-- [ ] Own-profile loading/editing, missing-profile handling and direct-request permissions work with two accounts
-- [ ] Account deletion enforces the attendance/organiser blockers, retains Deleted user history and frees future membership/invitation seats. Result so far: on a throwaway database, a student who was checked in, or who organised a booking in progress, was refused and nothing changed. A deleted student's Student and account were removed. Their memberships in upcoming and in-progress bookings became CheckedOut with no student and held no seat. Their past membership, their messages and the bookings stayed, with the student cleared, and their invitations were removed. An open attendance record or an organised booking that had ended did not block. A refused Identity delete rolled everything back, and a deletion started during a check-in waited for it and was refused. With the stored endings, a student checked in alone to a booking that had missed its attendance deadline, not yet processed, was deleted after the release was saved at the deadline. Students in bookings that met the deadline were still refused. Still to check: through the account page (S03T08)
-- [ ] Antiforgery and secret-free logging work; forms match the adopted responsive designs with keyboard/focus, announcements, measured contrast and 200% zoom
+- [X] Registration saves account/Student together, leaves neither on failure and automatically signs in on success. Result: the S03T04 service checks cover the transaction and rollback. Through the page, a valid registration redirected to the Dashboard, already signed in
+- [X] D01 duplicate feedback, generic login failures and retained non-sensitive fields work without redisplaying passwords. Result: through the pages, see [S03T08 checks](#s03t08-checks)
+- [X] Name/programme/year validation and all password controls above run on the server, including the local common-password list. Result: the service checks below, and through the pages the required, name-length, unreadable-year, password-length and common-password states
+- [ ] Account lockout and separate three-per-minute login/registration IP limits work, including shared-IP requests, 429 feedback and no writes on rejection. Result so far: through the pages, the fourth sign-in post and the fourth registration post in a minute got 429 with `Retry-After` and the limit banner, and the refused registration saved no account. All requests came from one IP address, so separate browser sessions shared the limit. Lockout is covered by the service checks only
+- [ ] Eight-hour expiry, safe cookies and security-stamp checks reject expired/revoked sessions; logout/password change/deletion end all device sessions. Result so far: the cookie is Secure, HttpOnly, SameSite=Lax and a session cookie. Sign out, a password change and account deletion each signed out a second session as well. The eight-hour limit is covered by the service checks only
+- [ ] Auth preserves interrupted room/date/time without reserving a booking, rejects unsafe returns and handles stale selections. Confirmation rechecks availability. Result so far: a guest's Sign in to book room opened Sign in with the booking form address, and signing in returned to it. An external return URL opened the Dashboard instead. Stale selections and the confirmation recheck belong to the booking pages (S04T07)
+- [ ] Own-profile loading/editing, missing-profile handling and direct-request permissions work with two accounts. Result so far: each account saw and changed only its own profile, which comes from the sign-in cookie. Guests asking for profile pages were sent to Sign in. A missing profile was not produced through the pages
+- [ ] Account deletion enforces the attendance/organiser blockers, retains Deleted user history and frees future membership/invitation seats. Result so far: on a throwaway database, a student who was checked in, or who organised a booking in progress, was refused and nothing changed. A deleted student's Student and account were removed. Their memberships in upcoming and in-progress bookings became CheckedOut with no student and held no seat. Their past membership, their messages and the bookings stayed, with the student cleared, and their invitations were removed. An open attendance record or an organised booking that had ended did not block. A refused Identity delete rolled everything back, and a deletion started during a check-in waited for it and was refused. With the stored endings, a student checked in alone to a booking that had missed its attendance deadline, not yet processed, was deleted after the release was saved at the deadline. Students in bookings that met the deadline were still refused. Through the account page, a checked-in student and an organiser of an unfinished booking each got their banner with a My bookings link, and nothing changed. A student with neither was deleted, signed out on both devices and shown "Your account was deleted."
+- [ ] Antiforgery and secret-free logging work; forms match the adopted responsive designs with keyboard/focus, announcements, measured contrast and 200% zoom. Result so far: a sign-in post without the antiforgery token got 400, and the request log held no passwords. The pages have not been compared with Figma or checked for keyboard use and zoom in a browser. They add no new colour pairs
 - [ ] Independent owner review, testing and debugging
+
+### S03T08 checks
+
+- [X] Build with `dotnet build Subapp-1/RoomBooking.csproj --no-restore`, with the CSS rebuilt by the Tailwind CLI: 0 warnings and 0 errors
+- [X] Run the app with the `https` profile on a throwaway database and send real HTTP requests (curl with cookie jars and antiforgery tokens). All 90 checks pass. Six failed on the first run because of mistakes in the check script, and passed when checked again: three searches missed text the page encodes as HTML (en dash and apostrophes), one expected the empty year option to be marked as selected, one post was refused because the rate limit was already used up, and Git Bash turned `/Rooms` into a Windows path
+- [X] Guests: the Dashboard and profile pages redirect to Sign in. The header shows only the brand, which links to Book a room. Sign in and Create your account open. Access denied answers 403 with its sentence, also through the status pages
+- [X] Sign in: a wrong password shows the generic banner (`role="alert"`), keeps the email and leaves the password empty. Success opens the Dashboard or a local return URL. An external return URL is ignored. A signed-in student opening Sign in goes to the Dashboard
+- [X] Sign-in field checks, on a second throwaway database: empty fields show "Complete the required fields below." with both field messages and both fields marked invalid. An invalid email shows "Check the highlighted field and try again." and "Enter a valid email address." and keeps the email. A wrong password for a real email still shows only the generic banner. The database then held one failed attempt for that account, so the field errors were not counted. Registration still shows both email messages after its check moved to `AccountFields.EmailFormatError`
+- [X] Create your account: empty fields show "Complete the required fields below." and four field messages. A registered email (in another letter case) shows the D01 message and a Sign in link that keeps the return URL. The other entries stay and the password is not sent back. Success signs in, and the Dashboard shows the registered banner once
+- [X] Profile: My profile shows the name, email, programme label and year, or Not provided. Edit profile shows the email read only, refuses a 201-character name and an unreadable year, and keeps the entries. Clear year saves nothing. Save changes redirects to My profile with the toast and the new values
+- [X] Change password: the required, wrong current password, length and common states each show their banner and messages with empty boxes. Success opens Sign in with "Password changed. Sign in again."
+- [X] Guest booking entry: the room page and the desktop selection bar say "Sign in to book room". Continue opens Sign in with the booking form address as the return URL. A signed-in student sees "Continue to booking" and goes straight to the form
+- [ ] Compare each page with its Figma masters at 390, 768 and 1440px. Check keyboard use, focus, screen-reader announcements and 200% zoom in a browser
 
 ### S03T04–S03T07 checks
 
@@ -196,7 +223,7 @@ Seed demo profiles from the [account review](../../docs/reviews/authentication-r
 - [X] The session claim is valid at 7 h 59 min and expired at 8 h. A missing claim counts as expired, and rebuilt claims keep the original time. Password change reports a wrong current password and new-password errors without changing the stamp. Success replaces the stamp, swaps the password and removes this request's cookie. Sign-out replaces the stamp
 - [X] Profile read includes the Identity email. Update trims, maps programme labels and clears the year. Invalid updates and missing profiles save nothing. Seeding creates the five demo profiles. A second run adds nothing and keeps a changed password. Passwords are hashed and SQLite integrity passes
 - [X] Start the app on a disposable database: migrations apply and the five demo accounts are created through the normal checks
-- [ ] Rate limits, cookie flags, eight-hour expiry, cross-device sign-out and missing-profile rejection through real HTTP requests. These need S03T08's forms and actions
+- [ ] Rate limits, cookie flags, eight-hour expiry, cross-device sign-out and missing-profile rejection through real HTTP requests. Result so far: rate limits, cookie flags and cross-device sign-out pass through S03T08's pages (see [S03T08 checks](#s03t08-checks)). The eight-hour expiry and missing-profile rejection were not tested over HTTP
 
 Limitation kept for the MVP: the adopted locked-out message is specific. Unknown emails never lock, so it shows that an account exists. Registration already discloses registered emails under D01.
 

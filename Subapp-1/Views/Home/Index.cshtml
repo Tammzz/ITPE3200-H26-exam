@@ -21,6 +21,12 @@
                 <p class="page-lead">Book a room or manage your bookings.</p>
             </div>
 
+            @* After registration (Figma Account / registered): "Account created. You are signed in." *@
+            @if (Model.Banner != null)
+            {
+                <partial name="_Banner" model="Model.Banner" />
+            }
+
             @* Main actions (Button, Icon=Top). They share the row on mobile and tablet and have a fixed width on desktop. *@
             <div class="dashboard-actions">
                 <a class="btn btn-primary btn-top" asp-controller="Rooms" asp-action="Index">

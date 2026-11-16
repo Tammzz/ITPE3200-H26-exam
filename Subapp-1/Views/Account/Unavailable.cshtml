@@ -1,0 +1,17 @@
+@{
+    ViewData["Title"] = "Unable to open your account";
+    ViewData["PageWidth"] = "narrow";
+    ViewData["ActiveNav"] = "None";
+}
+@* Account unavailable (Figma Account / account-unavailable): the account has no Student profile, so the student
+   was signed out. Sign in again, or browse rooms as a guest. *@
+<div class="page-content account-page">
+    <div class="page-heading">
+        <h1>Unable to open your account</h1>
+        <p class="page-lead">You have been signed out. Try signing in again.</p>
+    </div>
+    <div class="account-content">
+        <a class="btn btn-primary w-full" asp-controller="Account" asp-action="Login">Sign in</a>
+        <a class="btn btn-secondary w-full" asp-controller="Rooms" asp-action="Index">Book a room</a>
+    </div>
+</div>
