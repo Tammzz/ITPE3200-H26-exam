@@ -6,11 +6,13 @@
 <partial name="_BackLink" model='new BackLinkModel("Add booking details", Model.BackHref)' />
 <div class="page-content booking-page">
     <div class="page-heading">
+        <p class="caption-caps">Step 3 of 3</p>
         <h1>Check your booking</h1>
         <p class="page-lead">Make sure everything is right. Nothing is reserved until you confirm.</p>
     </div>
     <partial name="_BookingOverview" model="Model.Receipt" />
-    @* Review saves nothing. Every hidden value below is checked again by Create before calling the repository. *@
+    @* Review saves nothing. Every hidden value below is checked again by Create before calling the booking service,
+       which also checks the invited students again when it saves. *@
     <form asp-action="Create" method="post" class="booking-review-actions">
         <input asp-for="Input.Title" type="hidden" />
         <input asp-for="Input.Description" type="hidden" />
@@ -18,6 +20,13 @@
         <input name="Input.Date" type="hidden" value="@Model.Input.Date?.ToString("yyyy-MM-dd")" />
         <input name="Input.Start" type="hidden" value="@Model.Input.Start?.ToString("HH:mm")" />
         <input name="Input.End" type="hidden" value="@Model.Input.End?.ToString("HH:mm")" />
+        <input name="Input.Visibility" type="hidden" value="@Model.Input.Visibility" />
+        <input name="Input.ActivityProgramme" type="hidden" value="@Model.Input.ActivityProgramme" />
+        <input name="Input.CourseCode" type="hidden" value="@Model.Input.CourseCode" />
+        @for (var i = 0; i < Model.Input.Invitees.Count; i++)
+        {
+            <input name="Input.Invitees[@i]" type="hidden" value="@Model.Input.Invitees[i]" />
+        }
         <button class="btn btn-primary" type="submit">Confirm booking</button>
     </form>
 </div>

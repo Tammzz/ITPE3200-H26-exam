@@ -23,6 +23,24 @@ public static class BookingDisplay
 
     public const string DeletedUser = "Deleted user";
 
+    //A course as the Course dropdown shows it: "IT2100 · Database Systems". An unknown code is shown as it is.
+    public static string CourseText(string courseCode) =>
+        ActivityOptions.Courses.FirstOrDefault(c => c.Code == courseCode) is { } course ? $"{course.Code} · {course.Name}" : courseCode;
+
+    //The Activity row on Check your booking: "Bachelor in IT · IT2100 Database Systems", the programme alone,
+    //or null when the booking has no labels.
+    public static string? ActivityText(string? programme, string? courseCode)
+    {
+        if (programme == null) return null;
+        var course = courseCode == null ? null : ActivityOptions.Courses.FirstOrDefault(c => c.Code == courseCode);
+        return course == null ? programme : $"{programme} · {course.Code} {course.Name}";
+    }
+
+    //The Who can join row on Check your booking. The wording follows the two choices on the form.
+    public static string VisibilityText(BookingVisibility visibility) => visibility == BookingVisibility.Public
+        ? "Public · students can find and join"
+        : "Private · only students you invite";
+
     //Booking -> the _BookingCard model. The booking must be loaded with its Room (the repository queries include it).
     //Times are stored in UTC and converted to campus time here; the date shown is the start date.
     //headingLevel is the card title's level under the page's own headings.

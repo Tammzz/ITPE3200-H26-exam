@@ -59,7 +59,7 @@ public class HomeController : Controller
         // View booking opens Booking details. The card title is an h3, under the page's "Next booking" h2.
         var nextCard = next == null
             ? null
-            : BookingDisplay.ToCard(next, Url.Action("Details", "Bookings", new { id = next.BookingId })!, headingLevel: 3);
+            : BookingDisplay.ToCard(next, Url.Action("Details", "Bookings", new { id = next.BookingId, from = "dashboard" })!, headingLevel: 3);
 
         var registered = TempData[RegisteredKey] is true;
         return View(new DashboardViewModel(profile.Name, nextCard, upcoming.Count)

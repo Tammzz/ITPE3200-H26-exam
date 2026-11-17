@@ -1,6 +1,19 @@
 @model BookingFormViewModel
 @{
     ViewData["Title"] = "Add booking details";
+
+    // The email field's attributes. aria-invalid and autofocus are only written when they apply: the helper would
+    // write an empty attribute for a null value, and an empty autofocus still moves focus.
+    var inviteAttributes = new Dictionary<string, object>
+    {
+        ["class"] = "field-control", ["type"] = "email", ["autocomplete"] = "off",
+        ["placeholder"] = "Find student by email",
+        ["aria-describedby"] = "invite-hint Input_InviteeEmail-error",
+        ["data-invite-email"] = ""
+    };
+    if (ViewData.ModelState["Input.InviteeEmail"]?.Errors.Count > 0) inviteAttributes["aria-invalid"] = "true";
+    // Set after Add or Remove, which open the page anew: focus goes back to the field for the next student.
+    if (ViewData["FocusInvite"] is true) inviteAttributes["autofocus"] = "autofocus";
 }
 @* Enter in a field presses the form's first submit button, which would be the back control below.
    This button comes first and has no address of its own, so Enter goes to Check your booking like
@@ -21,6 +34,7 @@
 </div>
 <div class="page-content booking-page">
     <div class="page-heading">
+        <p class="caption-caps">Step 2 of 3</p>
         <h1>Add booking details</h1>
         <p class="page-lead">Add a title and check your selected room and time.</p>
     </div>
@@ -36,18 +50,69 @@
             }
             @Html.EditorFor(m => m.Input.Title, "Field")
             @Html.EditorFor(m => m.Input.Description, "Field", new { FieldKind = "textarea" })
+            <partial name="_BookingActivityFields" model="Model" />
+
+            @* Invite students (Figma Book / create-form, invite-error). Add and Remove post the whole form to
+               Invitees, which changes the list and shows the form again; nothing is saved until Confirm booking.
+               The added emails travel as hidden fields. An email left in the field is added by Review booking. *@
+            <section class="booking-form-section" aria-labelledby="invite-heading">
+                <h2 id="invite-heading" class="booking-form-section-title">Invite students</h2>
+                <p class="booking-form-hint" id="invite-hint">Invited students hold a seat until they answer.</p>
+                <div class="invite-add">
+                    <div class="field">
+                        <label class="sr-only" asp-for="Input.InviteeEmail"></label>
+                        <div class="field-has-icon">
+                            <span class="field-icon"><partial name="_Icon" model='"search"' /></span>
+                            @Html.TextBoxFor(m => m.Input.InviteeEmail, inviteAttributes)
+                        </div>
+                        @Html.ValidationMessageFor(m => m.Input.InviteeEmail, null, new { @class = "field-error", id = "Input_InviteeEmail-error" })
+                    </div>
+                    <button type="submit" class="btn btn-secondary" formaction="@Url.Action("Invitees")" formnovalidate data-invite-add>Add</button>
+                </div>
+
+                @if (Model.Invitees.Count > 0)
+                {
+                    <ul class="invitee-list" role="list" aria-label="Invited students">
+                        @foreach (var invitee in Model.Invitees)
+                        {
+                            <li class="invitee">
+                                <input type="hidden" name="Input.Invitees[@invitee.Index]" value="@invitee.Email" />
+                                <div class="invitee-person">
+                                    @* A student whose account went since they were added has no name; the email then stands alone. *@
+                                    @if (invitee.Name != null)
+                                    {
+                                        <span>@invitee.Name</span>
+                                    }
+                                    <span class="invitee-email">@invitee.Email</span>
+                                    @if (invitee.Error != null)
+                                    {
+                                        <span class="field-error" id="invitee-@invitee.Index-error">@invitee.Error</span>
+                                    }
+                                </div>
+                                <button type="submit" class="invitee-remove" formaction="@Url.Action("Invitees")" formnovalidate
+                                        name="remove" value="@invitee.Index"
+                                        aria-describedby="@(invitee.Error != null ? $"invitee-{invitee.Index}-error" : null)">
+                                    Remove<span class="sr-only"> @(invitee.Name ?? invitee.Email)</span>
+                                </button>
+                            </li>
+                        }
+                    </ul>
+                }
+                @* Screen readers hear what Add or Remove changed after the form comes back. *@
+                <p class="sr-only" role="status">@ViewData["InviteStatus"]</p>
+            </section>
         </div>
 
         <section class="booking-selected booking-panel" aria-labelledby="selected-room-heading">
             <h2 id="selected-room-heading">Your selected room</h2>
             <partial name="_RoomSummary" model="Model.Room" />
             <button type="submit" class="btn btn-secondary w-full" formaction="@Url.Action("Navigate")"
-                    formnovalidate name="Command" value="change-room">@(Model.Clash ? "Choose another room" : "Change room")</button>
+                    formnovalidate name="Command" value="change-room">Change room</button>
         </section>
 
         <partial name="_DateTimeSection" model="Model" />
         <div class="booking-form-actions">
-            <button type="submit" class="btn btn-primary">@(Model.Clash ? "Try again" : "Review booking")</button>
+            <button type="submit" class="btn btn-primary">Review booking</button>
         </div>
     </form>
 </div>

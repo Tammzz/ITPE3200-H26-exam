@@ -6,8 +6,8 @@ The [documentation guide](docs/README.md) explains where the product, design, pl
 
 ## Deliveries and status
 
-| Phase | Delivery             | Purpose and architecture                                                        |
-| ----- | -------------------- | ------------------------------------------------------------------------------- |
+| Phase | Delivery              | Purpose and architecture                                                        |
+| ----- | --------------------- | ------------------------------------------------------------------------------- |
 | 01    | Subapp 1 · basic app | Early progress delivery for TA feedback. A simplified ASP.NET Core MVC app.     |
 | 02    | Subapp 1 · full app  | Final MVC implementation with server-rendered Razor views. In progress.         |
 | 03    | Subapp 2 · full app  | The same full product with a separate React frontend and .NET API. Not started. |
@@ -16,16 +16,16 @@ Both final subapps share features, behaviour and design.
 
 ### Phase 01 · Subapp 1 · basic app
 
-- [x] MVC foundation ([spec 01](specs/phase-01/01-mvc-foundation-tammzz.md))
-- [x] Backend: data layer, sample data and repository queries ([spec 02](specs/phase-01/02-backend-bhavan-tammzz.md))
-- [x] Views and forms ([spec 03](specs/phase-01/03-views-and-forms-tammzz.md))
-- [x] Error handling, logging and integrated QA ([spec 04](specs/phase-01/04-qa-reliability-tara.md))
-- [x] Reviewed and accepted by the team ([Phase 01 quality gate](docs/planning/phase-01.md#quality-gate))
+- [X] MVC foundation ([spec 01](specs/phase-01/01-mvc-foundation-tammzz.md))
+- [X] Backend: data layer, sample data and repository queries ([spec 02](specs/phase-01/02-backend-bhavan-tammzz.md))
+- [X] Views and forms ([spec 03](specs/phase-01/03-views-and-forms-tammzz.md))
+- [X] Error handling, logging and integrated QA ([spec 04](specs/phase-01/04-qa-reliability-tara.md))
+- [X] Reviewed and accepted by the team ([Phase 01 quality gate](docs/planning/phase-01.md#quality-gate))
 
 ### Phase 02 · Subapp 1 · full app
 
-- [x] Basic-app quality gate accepted and full-app design started.
-- [x] Shared design scope and initial Figma structural audit recorded.
+- [X] Basic-app quality gate accepted and full-app design started.
+- [X] Shared design scope and initial Figma structural audit recorded.
 - [ ] Redesign and approve each journey using the existing library.
 - [ ] Prepare each approved journey's MVC handoff and implementation spec. Auth can precede the remaining full-app design.
 - [ ] Implement and verify the full MVC app against the final-delivery requirements.
@@ -38,11 +38,11 @@ Subapp 1 is an ASP.NET Core 10 MVC app written in C#, with server-rendered Razor
 
 | Part     | Technology                                                            |
 | -------- | --------------------------------------------------------------------- |
-| Runtime  | .NET 10 SDK (check with `dotnet --list-sdks`)                         |
+| Runtime  | .NET 10 SDK (check with `dotnet --list-sdks`)                       |
 | Data     | Entity Framework Core with SQLite. Migrations run at startup          |
 | Accounts | ASP.NET Core Identity with cookie sign-in                             |
 | Styling  | Tailwind CSS v4. The built CSS is committed, so Node.js is not needed |
-| Logging  | Serilog, to the console and `Subapp-1/Logs/`                          |
+| Logging  | Serilog, to the console and `Subapp-1/Logs/`                        |
 | Browsers | Current Chrome, Edge, Firefox and Safari                              |
 
 ## Install and run
@@ -72,7 +72,7 @@ On macOS and Linux: `rm -f BookingRoom.db BookingRoom.db-shm BookingRoom.db-wal`
 
 ## Default accounts
 
-Every default account uses the password tst123.stalder!.
+Every default account uses the password tst123.stalder!
 
 | Student      | Email                    | Password        |
 | ------------ | ------------------------ | --------------- |

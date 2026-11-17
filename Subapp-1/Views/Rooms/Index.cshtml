@@ -21,6 +21,10 @@
 <div class="page-content">
     <div class="room-search">
         <div class="page-heading">
+            @if (Model.StepText != null)
+            {
+                <p class="caption-caps">@Model.StepText</p>
+            }
             <h1>Book a room</h1>
             <p class="page-lead">Compare availability before choosing a room.</p>
             @* Cancel restores all original booking fields, not the current search selection. It goes back to
@@ -56,7 +60,7 @@
                     </div>
 
                     <div class="desktop:hidden">
-                        @Html.EditorFor(m => m.Input.Date, "Field", "date", new { FieldKind = "select", FieldOptions = Model.DateOptions })
+                        @Html.EditorFor(m => m.Input.Date, "Field", "date", new { FieldKind = "select", FieldOptions = Model.DateOptions, FieldIcon = "calendar" })
                     </div>
                     <div class="field-row">
                         @Html.EditorFor(m => m.Input.Start, "Field", "start", new { FieldKind = "select", FieldOptions = Model.StartOptions })

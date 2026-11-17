@@ -1,13 +1,22 @@
 @model FloorPlanModel
-@* These exported library illustrations describe the seeded fictional campus, never a live navigation service. *@
-<section class="booking-panel booking-directions" aria-labelledby="directions-heading">
-    <h2 id="directions-heading" class="icon-text"><partial name="_Icon" model='"campus-and-area"' />Directions</h2>
-    <p>@Model.Location</p>
-    @if (Model.FloorPlan != null)
-    {
-        <div class="booking-floor-plan">
-            <img src="~/maps/@(Model.FloorPlan).svg" asp-append-version="true"
-                 alt="Illustrative floor plan, not to scale. Room @Model.RoomName highlighted. @Model.Location. Floor access via stairs or lift." />
+@* These exported library illustrations describe the seeded fictional campus, never a live navigation service.
+   Room reserved: one card with the heading and its icon inside (Booking continuation / confirmed).
+   The booking page: a Heading 3 above a white card with the location and the plan (Join a room / Directions). *@
+@if (Model.HeadingOutside)
+{
+    <section class="booking-section" aria-labelledby="directions-heading">
+        <h2 id="directions-heading" class="booking-section-title">Directions</h2>
+        <div class="booking-panel booking-directions">
+            <p>@Model.Location</p>
+            <partial name="_FloorPlanImage" model="Model" />
         </div>
-    }
-</section>
+    </section>
+}
+else
+{
+    <section class="booking-panel booking-directions" aria-labelledby="directions-heading">
+        <h2 id="directions-heading" class="icon-text"><partial name="_Icon" model='"campus-and-area"' />Directions</h2>
+        <p>@Model.Location</p>
+        <partial name="_FloorPlanImage" model="Model" />
+    </section>
+}

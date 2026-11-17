@@ -37,6 +37,9 @@ public class RoomPageViewModel
     // The line under Continue to booking while a booking's room is being changed. Null for a new booking.
     public string? ReserveNote { get; init; }
 
+    // "Step 1 of 3" above the title, as on Book a room. Null for guests and for a room change on an existing booking.
+    public string? StepText { get; init; }
+
     // Back to the booking form the student came from, with what was typed there. Null on an ordinary visit.
     public string? CancelHref { get; init; }
 }

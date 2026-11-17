@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using RoomBooking.Models;
 
 namespace RoomBooking.ViewModels;
 
@@ -20,6 +21,24 @@ public class BookingFormInput
     public DateOnly? Date { get; set; }
     public TimeOnly? Start { get; set; }
     public TimeOnly? End { get; set; }
+
+    /* Who can join and the optional activity labels. The controller checks them against ActivityOptions,
+       and the booking service checks them again when it saves. */
+    public BookingVisibility Visibility { get; set; } = BookingVisibility.Private;
+
+    [Display(Name = "Programme (optional)")]
+    public string? ActivityProgramme { get; set; }
+
+    [Display(Name = "Course (optional)")]
+    public string? CourseCode { get; set; }
+
+    /* Invite students, on Add booking details only. Invitees are the emails already added to the list; they travel
+       as hidden fields, so the controller checks them again with the booking service on Review and Confirm.
+       InviteeEmail is the email typed in the search field and not yet added. */
+    public List<string> Invitees { get; set; } = [];
+
+    [Display(Name = "Student email")]
+    public string? InviteeEmail { get; set; }
 }
 
 // Navigation captures unfinished input without requiring a valid booking.

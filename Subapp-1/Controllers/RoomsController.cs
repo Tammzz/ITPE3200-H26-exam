@@ -148,6 +148,7 @@ public class RoomsController : Controller
         return View(new RoomSearchViewModel
         {
             Input = q,
+            StepText = StepText(q.BookingId),
             DateOptions = RoomSearchBuilder.DateOptions(date, campusNow),
             StartOptions = RoomSearchBuilder.TimeOptions(BookingTimeOptions.StartTimes),
             EndOptions = RoomSearchBuilder.TimeOptions(BookingTimeOptions.EndTimes),
@@ -208,10 +209,10 @@ public class RoomsController : Controller
     public async Task<IActionResult> Details(int id, RoomPageInput q)
     {
         if (await EditedBookingRefusal(q.BookingId) is IActionResult refusal) return refusal;
-        if (!CheckDraft(q.Draft, q.DraftReturn, q.BookingId)) return RedirectToAction("DraftUnavailable", "Bookings", new { bookingId = q.BookingId });
+        if (!CheckDraft(q.Draft, q.DraftReturn, q.BookingId)) return RedirectToAction("DraftUnavailable", "Bookings", new { bookingId = q.BookingId, roomId = q.BookingId == null ? id : (int?)null });
         // Edit time stays with the original room even if a carried link is altered.
         if (_drafts.Read(q.Draft) is { Purpose: "edit-time" } snapshot && snapshot.ToInput().RoomId != id)
-            return RedirectToAction("DraftUnavailable", "Bookings");
+            return RedirectToAction("DraftUnavailable", "Bookings", new { roomId = id });
         var nowUtc = DateTime.UtcNow;
         await _attendance.ProcessDueRelease(nowUtc);
         var campusNow = CampusTimeConversion.TryToConvertToCampusTime(nowUtc);
@@ -310,6 +311,7 @@ public class RoomsController : Controller
         {
             RoomId = room.RoomId,
             Title = $"Room {room.Name}",
+            StepText = StepText(q.BookingId),
             Back = new BackLinkModel("Book a room", BookRoomHref(backFields)),
             Banner = bannerText == null ? null : new BannerModel(BannerType.Error, bannerText),
             Location = new InfoListModel(
@@ -414,6 +416,10 @@ public class RoomsController : Controller
     private bool SignedIn => User.Identity?.IsAuthenticated == true;
 
     private string ContinueLabel => SignedIn ? "Continue to booking" : "Sign in to book room";
+
+    // The booking steps are counted for a signed-in student making a new booking. A guest has not started one yet,
+    // and a room change for an existing booking (bookingId) is part of Edit booking, which has no steps.
+    private string? StepText(int? bookingId) => SignedIn && bookingId == null ? "Step 1 of 3" : null;
 
     private string SignInFirst(string bookingHref) =>
         SignedIn ? bookingHref : Url.Action("Login", "Account", new { returnUrl = bookingHref })!;

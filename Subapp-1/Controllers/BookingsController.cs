@@ -25,16 +25,23 @@ public class BookingsController : Controller
     private readonly IBookingAccessService _access;
     private readonly IAccountService _accounts;
     private readonly IAttendanceService _attendance;
+    private readonly IStudentRepository _students; // Names for the invited students on Add booking details and Check your booking.
+    private readonly IParticipantRepository _participants; // The Members tab.
+    private readonly IAttendanceRepository _attendanceRecords; // Whether anyone has checked in, which locks the room and time on Edit booking.
     private readonly BookingDraftProtection _drafts;
     private readonly ILogger<BookingsController> _logger; // Warning lines for refused requests: ids, result names and counts only.
 
     public BookingsController(IRoomRepository rooms, IBookingRepository bookings,
         BookingDraftProtection drafts, ILogger<BookingsController> logger, IBookingService bookingService,
         ICurrentStudentService currentStudent, IBookingAccessService access, IAccountService accounts,
-        IAttendanceService attendance)
+        IAttendanceService attendance, IStudentRepository students, IParticipantRepository participants,
+        IAttendanceRepository attendanceRecords)
     {
         _rooms = rooms;
         _bookings = bookings;
+        _students = students;
+        _participants = participants;
+        _attendanceRecords = attendanceRecords;
         _bookingService = bookingService;
         _currentStudent = currentStudent;
         _access = access;
@@ -44,59 +51,39 @@ public class BookingsController : Controller
         _logger = logger;
     }
 
-    // My bookings (screens 05 to 05g, 09, 10 and 12). The whole list state lives in the address:
-    // tab, search, range (always the applied range) and filters=open for the panel.
+    /* My bookings (Figma Join a room / my-bookings and my-bookings-past). The list state lives in the address:
+       tab (Upcoming by default, or past) and search. The cards open the booking page. */
     [HttpGet]
-    public async Task<IActionResult> Index(string? tab, string? search, string? range, string? filters)
+    public async Task<IActionResult> Index(string? tab, string? search)
     {
-        var state = BookingListBuilder.Read(tab, search, range, filters);
+        var state = BookingListBuilder.Read(tab, search);
 
-        // One clock reading splits Upcoming from Past and picks the week.
+        // One clock reading splits Upcoming from Past.
         var nowUtc = DateTime.UtcNow;
         await _attendance.ProcessDueRelease(nowUtc);
-        var today = DateOnly.FromDateTime(CampusTimeConversion.TryToConvertToCampusTime(nowUtc));
-        var week = state.ThisWeek ? BookingListBuilder.Week(today) : null;
 
-        // The repository ignores a range unless both bounds are set, so they are sent together or not at all.
         if (await _currentStudent.GetStudentId(User) is not int studentId) return await MissingStudent();
         var bookings = (await _bookings.GetBookings(new BookingListQuery
         {
             StudentId = studentId,
             Tab = state.Tab,
             Search = state.Search,
-            FromUtc = week?.FromUtc,
-            ToUtc = week?.ToUtc,
             NowUtc = nowUtc
         })).ToList();
 
-        // Every link closes the panel except the filter button, which toggles it.
-        var closed = state with { FiltersOpen = false };
-        var clearSearchHref = ListHref(closed with { Search = null });
-        var clearFiltersHref = ListHref(closed with { ThisWeek = false });
-
-        // The dropdown reads ModelState before the model, so an unknown range in the address would leave it unselected.
-        ModelState.Clear();
+        var clearSearchHref = ListHref(state with { Search = null });
         return View(new BookingListViewModel
         {
             Tab = state.Tab,
             Search = state.Search,
-            Range = state.Range,
-            FiltersOpen = state.FiltersOpen,
             Items = bookings.Select(b => BookingDisplay.ToCard(b, Url.Action(nameof(Details), new { id = b.BookingId })!)).ToList(),
-            CountText = BookingListBuilder.CountText(bookings.Count, state.Search, week),
+            CountText = BookingListBuilder.CountText(bookings.Count, state.Search),
             Tabs = new BookingTabsModel(state.Tab,
-                ListHref(closed with { Tab = BookingTab.Upcoming }),
-                ListHref(closed with { Tab = BookingTab.Past })),
-            RangeOptions =
-            [
-                new SelectListItem("Any time", BookingListBuilder.AnyRange, !state.ThisWeek),
-                new SelectListItem("This week", BookingListBuilder.WeekRange, state.ThisWeek)
-            ],
-            FiltersHref = ListHref(state with { FiltersOpen = !state.FiltersOpen }),
+                ListHref(state with { Tab = BookingTab.Upcoming }),
+                ListHref(state with { Tab = BookingTab.Past })),
             ClearSearchHref = clearSearchHref,
-            ClearFiltersHref = clearFiltersHref,
             Empty = bookings.Count > 0 ? null
-                : BookingListBuilder.EmptyPanel(state, Url.Action("Index", "Rooms")!, clearSearchHref, clearFiltersHref)
+                : BookingListBuilder.EmptyPanel(state, Url.Action("Index", "Rooms")!, clearSearchHref)
         });
     }
 
@@ -111,11 +98,11 @@ public class BookingsController : Controller
         {
             var snapshot = _drafts.Read(draft);
             // A draft taken on Edit booking belongs to that booking; it never opens as a new booking.
-            if (snapshot == null || !snapshot.IsFor(null) || draftReturn is not ("restore" or "selection")) return DraftUnavailable();
+            if (snapshot == null || !snapshot.IsFor(null) || draftReturn is not ("restore" or "selection")) return await DraftUnavailable(roomId: roomId);
             input = snapshot.ToInput();
             if (draftReturn == "selection")
             {
-                if (snapshot.Purpose == "return") return DraftUnavailable();
+                if (snapshot.Purpose == "return") return await DraftUnavailable(roomId: roomId);
                 if (snapshot.Purpose == "change-room") input.RoomId = roomId;
                 input.Date = date;
                 input.Start = start;
@@ -126,7 +113,7 @@ public class BookingsController : Controller
             ShowValue("Description", snapshot.Description);
         }
         var room = await _rooms.GetById(input.RoomId);
-        return room == null ? RoomNotFound(input.RoomId) : Form(input, room);
+        return room == null ? RoomNotFound(input.RoomId) : await Form(input, room);
     }
 
     // Navigation posts current controls even without JavaScript. It neither validates a booking nor saves one.
@@ -165,26 +152,89 @@ public class BookingsController : Controller
             : RedirectToAction("Index", "Rooms", new { values.date, values.start, values.end, bookingId = navigation.BookingId, values.draft, values.draftReturn });
     }
 
+    /* Add and Remove under Invite students. Both post the whole form here, so typed entries survive without
+       JavaScript, and the form comes back with the list changed. Nothing is validated except the email being
+       added, and nothing is saved: the list travels on as hidden fields until Confirm booking.
+       remove is the place in the list of the student to take off; without it, the typed email is added. */
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Invitees([Bind(Prefix = "Input")] BookingFormInput input, int? remove)
+    {
+        var room = await _rooms.GetById(input.RoomId);
+        if (room == null) return RoomNotFound(input.RoomId);
+        if (await _currentStudent.GetStudentId(User) is not int studentId) return await MissingStudent();
+
+        // The rest of the form is not checked here, so the binder's messages go. The text fields keep what was typed.
+        var title = Attempted("Title");
+        var description = Attempted("Description");
+        var typed = ModelState["Input.InviteeEmail"]?.AttemptedValue ?? "";
+        ModelState.Clear();
+        ShowValue("Title", title);
+        ShowValue("Description", description);
+
+        if (remove is int index)
+        {
+            if (index >= 0 && index < input.Invitees.Count)
+            {
+                var removed = input.Invitees[index];
+                input.Invitees.RemoveAt(index);
+                ViewData["InviteStatus"] = $"{await StudentLabel(removed)} removed.";
+            }
+            ShowValue("InviteeEmail", typed);
+        }
+        else if (!string.IsNullOrWhiteSpace(typed))
+        {
+            // A refused email stays in the field with its message, so it can be corrected. An added one leaves the field empty.
+            var emails = input.Invitees.Append(typed.Trim()).ToList();
+            var problems = await _bookingService.CheckInvitees(studentId, emails);
+            var error = problems.TryGetValue(emails.Count - 1, out var problem) ? InviteeMessage(problem)
+                : 1 + emails.Count > room.Capacity ? SeatsMessage(room.Capacity) : null;
+            if (error == null)
+            {
+                input.Invitees = emails;
+                input.InviteeEmail = null;
+                ViewData["InviteStatus"] = $"{await StudentLabel(emails[^1])} added.";
+            }
+            else
+            {
+                ModelState.AddModelError("Input.InviteeEmail", error);
+                ShowValue("InviteeEmail", typed);
+            }
+        }
+        // The page is new after the post, so focus goes back to the email field, ready for the next student.
+        ViewData["FocusInvite"] = true;
+        return await Form(input, room);
+    }
+
     // Review deliberately does not call Create or reserve availability. It renders directly after validation.
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Review([Bind(Prefix = "Input")] BookingFormInput input)
     {
         var room = await _rooms.GetById(input.RoomId);
         if (room == null) return RoomNotFound(input.RoomId);
+        // "Booked by" on the receipt is the signed-in student, who becomes the organiser on Confirm booking.
+        if (await _currentStudent.GetStudent(User) is not Student student) return await MissingStudent();
         var banner = Validate(input, out _, out _);
+        await CheckInviteesOnForm(input, student.StudentId, room);
         if (!ModelState.IsValid)
         {
             // The count only: the messages and the typed values stay out of the log.
             _logger.LogWarning("[BookingsController] Booking review failed validation with {ErrorCount} errors for the RoomId {RoomId}",
                 ModelState.ErrorCount, input.RoomId);
-            return Form(input, room, banner);
+            return await Form(input, room, banner);
         }
-        // "Booked by" on the receipt is the signed-in student, who becomes the organiser on Confirm booking.
-        if (await _currentStudent.GetStudent(User) is not Student student) return await MissingStudent();
         var payload = _drafts.Protect(Capture(input, "return"));
         var back = Url.Action(nameof(Create), new { draft = payload, draftReturn = "restore" })!;
         ViewData["ActiveNav"] = "Rooms";
-        return View(new BookingReviewViewModel(input, Receipt(input, room, student.Name), back));
+
+        // The extra rows: who can join, the labels when there are any, and the invited students' names.
+        var invited = await InviteeNames(input.Invitees);
+        var receipt = Receipt(input, room, student.Name) with
+        {
+            Visibility = BookingDisplay.VisibilityText(input.Visibility),
+            Activity = BookingDisplay.ActivityText(input.ActivityProgramme, input.CourseCode),
+            Invited = invited.Count == 0 ? null : string.Join(", ", invited.Select(i => i.Name ?? i.Email))
+        };
+        return View(new BookingReviewViewModel(input, receipt, back));
     }
 
     // Hidden fields are untrusted input. A fresh clock reading rejects a start that passed during Review.
@@ -198,7 +248,7 @@ public class BookingsController : Controller
         {
             _logger.LogWarning("[BookingsController] Booking creation failed validation with {ErrorCount} errors for the RoomId {RoomId}",
                 ModelState.ErrorCount, input.RoomId);
-            return Form(input, room, banner);
+            return await Form(input, room, banner);
         }
 
         if (await _currentStudent.GetStudentId(User) is not int studentId) return await MissingStudent();
@@ -208,9 +258,11 @@ public class BookingsController : Controller
         {
             RoomId = input.RoomId, Title = input.Title.Trim(), Description = input.Description,
             StartUtc = startUtc, EndUtc = endUtc, Type = BookingType.StudentBooking,
+            Visibility = input.Visibility, ActivityProgramme = input.ActivityProgramme, CourseCode = input.CourseCode,
             OrganiserStudentId = studentId //From the current student, never the form. TryCreateBooking also saves their Joined row.
         };
-        var result = await _bookingService.TryCreateBooking(booking, DateTime.UtcNow);
+        // The invitees were checked on Review. The service checks them again, with the seats, in the same transaction as the save.
+        var result = await _bookingService.TryCreateBooking(booking, DateTime.UtcNow, input.Invitees);
         // A refused save writes one line with the result's name; a saved booking writes nothing.
         const string refused = "[BookingsController] Booking creation failed with the result {Result} for the RoomId {RoomId}";
         switch (result)
@@ -218,8 +270,17 @@ public class BookingsController : Controller
             case ResultsFromBooking.Success:
                 return RedirectToAction(nameof(Confirmation), new { id = booking.BookingId });
             case ResultsFromBooking.Clash:
+            {
+                /* Someone booked the room after Check your booking (Figma booking-unavailable). Book a room opens with
+                   the room and time chosen, and what was typed travels as a protected draft, so another room or time
+                   leads back to the filled-in form. */
                 _logger.LogWarning(refused, result, input.RoomId);
-                return Form(input, room, BookingTimeValidator.RoomUnavailable, clash: true);
+                var time = $"{BookingTimeOptions.Value(input.Start!.Value)}-{BookingTimeOptions.Value(input.End!.Value)}";
+                return await SelectionUnavailable("Choose another time or room.",
+                    $"{room.Name} is no longer available at {BookingTimeOptions.Value(input.Start.Value)}–{BookingTimeOptions.Value(input.End.Value)}. Nothing was reserved.",
+                    new SelectionInput { RoomId = room.RoomId, Date = input.Date is DateOnly day ? BookingTimeOptions.Value(day) : null, Time = time },
+                    _drafts.Protect(Capture(input, "change-room")));
+            }
             case ResultsFromBooking.NotFoundRoom:
                 _logger.LogWarning(refused, result, input.RoomId);
                 return NotFound();
@@ -227,7 +288,20 @@ public class BookingsController : Controller
                 // The form rules should stop this first, so a line here points to a gap between them and the repository.
                 _logger.LogWarning(refused, result, input.RoomId);
                 ModelState.AddModelError("Input.End", $"Choose an end time after {BookingTimeOptions.Value(input.Start!.Value)}.");
-                return Form(input, room, "The end time must be later than the start time.");
+                return await Form(input, room, "The end time must be later than the start time.");
+            case ResultsFromBooking.InvalidActivity:
+                // Also stopped by the form rules first. The labels are shown again with the course marked.
+                _logger.LogWarning(refused, result, input.RoomId);
+                ModelState.AddModelError("Input.CourseCode", CourseMismatch);
+                return await Form(input, room, CheckFields);
+            case ResultsFromBooking.InvalidInvitees:
+            case ResultsFromBooking.TooManyInvitees:
+                /* An email stopped being usable, or seats ran out, after Check your booking. The form comes back with
+                   the message beside the student or under the email field. Nothing was saved. */
+                _logger.LogWarning(refused, result, input.RoomId);
+                await CheckInviteesOnForm(input, studentId, room);
+                if (ModelState.IsValid) ModelState.AddModelError("Input.InviteeEmail", SeatsMessage(room.Capacity));
+                return await Form(input, room);
             default:
                 throw new InvalidOperationException("Unexpected booking creation result.");
         }
@@ -245,38 +319,42 @@ public class BookingsController : Controller
         return View(Receipt(ToInput(booking!), booking!.Room, BookingDisplay.OrganiserName(booking)) with { BookingId = booking.BookingId });
     }
 
-    /* Booking details (screens 04 and 07): the booking with its directions. The organiser also gets Edit booking
-       and Delete booking. Joined and checked-out members read the same page without them.
+    /* The booking page (Figma Manage / organiser-overview and Join a room / members): the title with the booking's
+       labels, date and room, then the Overview and Members tabs. The organiser also gets Edit booking and
+       Cancel booking on the Overview. Joined and checked-out members read the same page without them.
+       tab picks the tab ("members", or the Overview by default). from=dashboard means the page was opened from the
+       Dashboard: the back link and the highlighted header item then follow it. Anything else counts as My bookings.
        The view shows the "Changes saved" toast when TempData holds one. */
     [HttpGet]
-    public async Task<IActionResult> Details(int id)
+    public async Task<IActionResult> Details(int id, string? tab, string? from)
     {
         if (await _currentStudent.GetStudentId(User) is not int studentId) return await MissingStudent();
         var result = await _access.GetAccess(id, studentId, DateTime.UtcNow);
+        var pageTab = tab == "members" ? BookingPageTab.Members : BookingPageTab.Overview;
         return result.Access switch
         {
-            BookingAccess.Organiser => DetailsPage(result.Booking!, canManage: true, deleteDialog: false),
-            BookingAccess.Member => DetailsPage(result.Booking!, canManage: false, deleteDialog: false),
+            BookingAccess.Organiser => await DetailsPage(result.Booking!, studentId, canManage: true, pageTab, from),
+            BookingAccess.Member => await DetailsPage(result.Booking!, studentId, canManage: false, pageTab, from),
             BookingAccess.Denied => BookingDenied(id, result.Access),
             _ => BookingNotFound(id)
         };
     }
 
-    // Delete confirmation (screen 08): Booking details with the "Delete booking?" dialog over it.
-    // It has its own address, so it works without JavaScript and the browser's Back closes it. Nothing is deleted here.
+    // Cancel confirmation (Figma Manage / cancel-confirm): the Overview with the "Cancel booking?" dialog over it.
+    // It has its own address, so it works without JavaScript and the browser's Back closes it. Nothing is cancelled here.
     [HttpGet]
-    public async Task<IActionResult> Delete(int id)
+    public async Task<IActionResult> Delete(int id, string? from)
     {
         if (await _currentStudent.GetStudentId(User) is not int studentId) return await MissingStudent();
         var (booking, refusal) = await FindOrganisedBooking(id, studentId);
-        return refusal ?? DetailsPage(booking!, canManage: true, deleteDialog: true);
+        return refusal ?? await DetailsPage(booking!, studentId, canManage: true, BookingPageTab.Overview, from, cancelDialog: true);
     }
 
-    // Delete booking in the dialog (screens 09 and 12). The booking must still be the student's own;
-    // a second press, or a booking that is already gone, answers 404. A delete redirects to My bookings,
-    // which reads the toast once (Post/Redirect/Get), on the tab the booking was listed on.
+    /* Cancel booking in the dialog. The booking must still be the student's own; a second press, or a booking that
+       is already gone, answers 404. A cancellation redirects to My bookings, which reads the "Booking cancelled"
+       toast once (Post/Redirect/Get), on the tab the booking was listed on. */
     [HttpPost, ActionName(nameof(Delete)), ValidateAntiForgeryToken]
-    public async Task<IActionResult> DeleteConfirmed(int id)
+    public async Task<IActionResult> DeleteConfirmed(int id, string? from)
     {
         if (await _currentStudent.GetStudentId(User) is not int studentId) return await MissingStudent();
         var (booking, refusal) = await FindOrganisedBooking(id, studentId);
@@ -284,80 +362,133 @@ public class BookingsController : Controller
         var listHref = ListHrefFor(booking!);
 
         /* The service checks the organiser and the start again inside its transaction, so a booking that started
-           or changed organiser after this page loaded is refused. Refusals show the Something went wrong page
-           with its general message. */
-        //TODO: S04T07 replaces the 403 and 409 with the cancel page's own messages.
+           or changed organiser after this page loaded is refused, also from a dialog left open. */
         var result = await _bookingService.TryCancelBooking(id, studentId, DateTime.UtcNow);
         const string refused = "[BookingsController] Booking cancellation failed with the result {Result} for the BookingId {BookingId}";
         switch (result)
         {
             case ResultsFromCancellation.Cancelled:
-                TempData["Toast"] = "Booking deleted";
+                TempData["Toast"] = "Booking cancelled";
                 return LocalRedirect(listHref);
             case ResultsFromCancellation.BookingNotFound:
                 // The booking was found a moment ago, so it went in between, for example after a second press.
                 _logger.LogWarning(refused, result, id);
                 return NotFound();
             case ResultsFromCancellation.AccessDenied:
+                // Someone else organises it now: the Access denied page.
                 _logger.LogWarning(refused, result, id);
                 return StatusCode(StatusCodes.Status403Forbidden);
             case ResultsFromCancellation.AlreadyStarted:
+                /* The booking started while the dialog was open. The Overview comes back without Cancel booking,
+                   with a banner that says why (409, so the answer is not mistaken for a success). */
                 _logger.LogWarning(refused, result, id);
-                return StatusCode(StatusCodes.Status409Conflict);
+                Response.StatusCode = StatusCodes.Status409Conflict;
+                return await DetailsPage(booking!, studentId, canManage: true, BookingPageTab.Overview, from,
+                    banner: new BannerModel(BannerType.Error, "This booking has started, so it can't be cancelled."));
             default:
                 throw new InvalidOperationException("Unexpected booking cancellation result.");
         }
     }
 
     // The page behind Details and Delete: the same booking and content, with or without the dialog.
-    // canManage is true for the organiser only, and adds the Edit and Delete links.
-    private ViewResult DetailsPage(Booking booking, bool canManage, bool deleteDialog)
+    // canManage is true for the organiser only, and adds Edit booking and Cancel booking while they apply.
+    private async Task<ViewResult> DetailsPage(Booking booking, int studentId, bool canManage, BookingPageTab tab,
+        string? from, bool cancelDialog = false, BannerModel? banner = null)
     {
+        var nowUtc = DateTime.UtcNow;
         // Stored times are UTC; every text on the page is campus time.
         var start = CampusTimeConversion.TryToConvertToCampusTime(booking.StartUtc);
         var end = CampusTimeConversion.TryToConvertToCampusTime(booking.EndUtc);
         var room = booking.Room;
         var location = $"{room.Campus} · {room.Building} · Floor {room.Floor}";
+        var dateTime = $"{BookingDisplay.DateText(start)} · {BookingDisplay.TimeRangeText(start, end)}";
 
-        // The rows in the frame's order. A booking without a description has no description row;
-        // a description keeps its line breaks, as on Check your booking.
-        var rows = new List<InfoRowModel>
-        {
-            new("student", $"Booked by {BookingDisplay.OrganiserName(booking)}"),
-            new("room", $"Room {room.Name}"),
-            new("campus-and-area", location),
-            new("date-and-time", $"{BookingDisplay.DateText(start)} · {BookingDisplay.TimeRangeText(start, end)}")
-        };
-        if (!string.IsNullOrWhiteSpace(booking.Description))
-        {
-            rows.Add(new("description", booking.Description) { KeepLineBreaks = true });
-        }
+        /* Under the title: the programme with the graduation cap, the course with an empty icon space so it lines up
+           with the programme, the date and time, and the room. Labels the booking doesn't have are left out. */
+        var rows = new List<InfoRowModel>();
+        if (booking.ActivityProgramme != null) rows.Add(new("programme", $"Programme: {booking.ActivityProgramme}"));
+        if (booking.CourseCode != null) rows.Add(new("", $"Course: {BookingDisplay.CourseText(booking.CourseCode)}"));
+        rows.Add(new("date-and-time", dateTime));
+        rows.Add(new("room", $"Room {room.Name}"));
 
-        // The dialog (Figma Panel / Message, Type=Dialog): the booking in two lines, what deleting does, then
-        // Delete booking as a POST form with the antiforgery token and Keep booking as a link back.
-        // Keep booking opens Booking details at the Delete booking button, where the student was.
-        var keepHref = Url.Action(nameof(Details), new { id = booking.BookingId }) + "#delete-booking";
-        var dialog = !deleteDialog ? null
-            : new MessagePanelModel(MessagePanelType.Dialog, "Delete booking?", "This deletes the booking and releases the room.")
+        // Where the page was opened from: the back link and the highlighted header item (Dashboard or My bookings).
+        var fromDashboard = from == "dashboard";
+        ViewData["ActiveNav"] = fromDashboard ? "Home" : "Bookings";
+        var back = fromDashboard ? new BackLinkModel("Dashboard", Url.Action("Index", "Home")!) : new BackLinkModel("My bookings", ListHrefFor(booking));
+        var fromValue = fromDashboard ? "dashboard" : null;
+
+        // Edit booking until the booking ends (text and visibility stay editable after the start); Cancel booking only before it starts.
+        var ended = ParticipationRules.EffectiveEndUtc(booking) <= nowUtc;
+        var started = booking.StartUtc <= nowUtc;
+
+        // The dialog (Figma Panel / Message, Type=Dialog): the booking in two lines, what cancelling does, then
+        // Cancel booking as a POST form with the antiforgery token and Keep booking as a link back.
+        // Keep booking opens the page at the Cancel booking button, where the student was.
+        var keepHref = Url.Action(nameof(Details), new { id = booking.BookingId, from = fromValue }) + "#cancel-booking";
+        var dialog = !cancelDialog ? null
+            : new MessagePanelModel(MessagePanelType.Dialog, "Cancel booking?",
+                "This removes the booking and its chat for everyone. Members and invited students lose their seats.")
             {
-                TitleId = "delete-dialog-title",
+                TitleId = "cancel-dialog-title",
                 FocusTitle = true,
-                Details = [$"{booking.Title} · {room.Name}", $"{BookingDisplay.DateText(start)} · {BookingDisplay.TimeRangeText(start, end)}"],
-                PrimaryAction = new MessageActionModel("Delete booking", Url.Action(nameof(Delete), new { id = booking.BookingId })!, IsPost: true),
+                Details = [$"{booking.Title} · {room.Name}", dateTime],
+                PrimaryAction = new MessageActionModel("Cancel booking", Url.Action(nameof(Delete), new { id = booking.BookingId, from = fromValue })!, IsPost: true),
                 SecondaryAction = new MessageActionModel("Keep booking", keepHref)
             };
 
+        var equipment = EquipmentOptions.All.Where(room.Equipment.Contains);
         return View("Details", new BookingDetailsModel(
             booking.BookingId,
-            new BackLinkModel("My bookings", ListHrefFor(booking)),
-            new InfoListModel(rows) { Title = booking.Title },
-            new FloorPlanModel(room.Name, location, FloorPlans.For(room)),
-            EditHref: canManage ? Url.Action(nameof(Edit), new { id = booking.BookingId }) : null,
-            DeleteHref: canManage ? Url.Action(nameof(Delete), new { id = booking.BookingId }) : null)
+            booking.Title,
+            back,
+            new InfoListModel(rows) { Compact = true, Dividers = false },
+            tab,
+            Url.Action(nameof(Details), new { id = booking.BookingId, from = fromValue })!,
+            Url.Action(nameof(Details), new { id = booking.BookingId, tab = "members", from = fromValue })!)
         {
-            DeleteDialog = dialog,
-            KeepHref = dialog == null ? null : keepHref
+            About = string.IsNullOrWhiteSpace(booking.Description) ? null : booking.Description,
+            RoomInformation = string.Join(" · ", equipment.Prepend($"{room.Capacity} {(room.Capacity == 1 ? "seat" : "seats")}")),
+            Directions = new FloorPlanModel(room.Name, location, FloorPlans.For(room)) { HeadingOutside = true },
+            EditHref = canManage && !ended ? Url.Action(nameof(Edit), new { id = booking.BookingId }) : null,
+            CancelHref = canManage && !started ? Url.Action(nameof(Delete), new { id = booking.BookingId, from = fromValue }) : null,
+            Members = tab == BookingPageTab.Members ? await MembersTab(booking, studentId, back, nowUtc) : null,
+            CancelDialog = dialog,
+            KeepHref = dialog == null ? null : keepHref,
+            Banner = banner
         });
+    }
+
+    /* The Members tab (Figma Join a room / members and organiser-members): the seats taken, the joined members
+       with the organiser first, then the invitations that still hold a seat, with their names (spec 05).
+       Checked-out members and expired invitations hold no seat and are not listed. A deleted account's row has
+       no student and is left out too. */
+    //TODO: S05T08 adds the organiser's Invite students block under the invitations.
+    private async Task<BookingMembersModel> MembersTab(Booking booking, int studentId, BackLinkModel back, DateTime nowUtc)
+    {
+        var rows = (await _participants.GetParticipantsForBooking(booking.BookingId)).Where(p => p.Student != null).ToList();
+        var seats = rows.Count(p => ParticipationRules.HoldsSeat(p, booking, nowUtc));
+
+        // The student's own row says so: "Organiser · You" for the organiser, just "You" for a member (as in Figma).
+        MemberRowModel Row(BookingParticipant p, string role, string status) =>
+            new(Initials(p.Student!.Name), p.Student.Name,
+                p.StudentId != studentId ? role : role == "Member" ? "You" : $"{role} · You", status);
+
+        var joined = rows.Where(p => p.Status == ParticipantStatus.Joined)
+            .OrderBy(p => p.StudentId != booking.OrganiserStudentId)
+            .Select(p => Row(p, p.StudentId == booking.OrganiserStudentId ? "Organiser" : "Member", "Joined"))
+            .ToList();
+        var invited = rows.Where(p => p.Status == ParticipantStatus.Invited && !ParticipationRules.IsExpiredInvitation(p, booking, nowUtc))
+            .Select(p => Row(p, "Seat reserved", "Pending"))
+            .ToList();
+        return new BookingMembersModel($"{seats} of {booking.Room.Capacity} seats reserved", joined, invited,
+            $"Back to {back.Label}", back.Href);
+    }
+
+    // The avatar letters: the first letters of the first and last name ("Miya Cruz" gives "MC").
+    private static string Initials(string name)
+    {
+        var parts = name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return parts.Length == 0 ? "" : string.Concat(parts[0][0], parts.Length > 1 ? parts[^1][0].ToString() : "").ToUpperInvariant();
     }
 
     // Edit booking (screen 06): the form filled in with the saved booking. Nothing changes until Save changes.
@@ -383,7 +514,7 @@ public class BookingsController : Controller
         {
             snapshot = _drafts.Read(draft);
             if (snapshot == null || !snapshot.IsFor(id) || snapshot.Purpose != "change-room"
-                || draftReturn is not ("restore" or "selection")) return DraftUnavailable(id);
+                || draftReturn is not ("restore" or "selection")) return await DraftUnavailable(id);
             input = snapshot.ToInput();
         }
 
@@ -395,6 +526,14 @@ public class BookingsController : Controller
         if (Sent("start")) input.Start = start;
         if (Sent("end")) input.End = end;
         var timeSent = Sent("date") || Sent("start") || Sent("end");
+
+        // Once the room and time are locked, the form shows the saved ones whatever the address or the draft says.
+        if (await IsRoomTimeLocked(booking, DateTime.UtcNow))
+        {
+            var saved = ToInput(booking);
+            (input.RoomId, input.Date, input.Start, input.End) = (saved.RoomId, saved.Date, saved.Start, saved.End);
+            timeSent = false;
+        }
 
         // An unknown room (also an unreadable id, which is 0 here) is a 404, as on Add booking details.
         var room = input.RoomId == booking.RoomId ? booking.Room : await _rooms.GetById(input.RoomId);
@@ -423,7 +562,7 @@ public class BookingsController : Controller
             ShowValue("Title", snapshot.Title);
             ShowValue("Description", snapshot.Description);
         }
-        return Form(input, room, banner, editing: booking);
+        return await Form(input, room, banner, editing: booking);
     }
 
     // Save changes (the edit recovery states and screen 07). There is no review step: the values are checked,
@@ -436,6 +575,15 @@ public class BookingsController : Controller
         var (found, refusal) = await FindOrganisedBooking(id, studentId);
         if (refusal != null) return refusal;
         var existing = found!;
+
+        /* A locked form has no room or time fields, so the saved ones are used. A request that sends others anyway
+           is answered the same way: the service refuses a room or time change after the start or a check-in. */
+        if (await IsRoomTimeLocked(existing, DateTime.UtcNow))
+        {
+            var saved = ToInput(existing);
+            (input.RoomId, input.Date, input.Start, input.End) = (saved.RoomId, saved.Date, saved.Start, saved.End);
+            foreach (var field in new[] { "RoomId", "Date", "Start", "End" }) ModelState.Remove("Input." + field);
+        }
         var room = await _rooms.GetById(input.RoomId);
         if (room == null) return RoomNotFound(input.RoomId);
 
@@ -444,16 +592,15 @@ public class BookingsController : Controller
         {
             _logger.LogWarning("[BookingsController] Booking update failed validation with {ErrorCount} errors for the BookingId {BookingId} and RoomId {RoomId}",
                 ModelState.ErrorCount, id, input.RoomId);
-            return Form(input, room, banner, editing: existing);
+            return await Form(input, room, banner, editing: existing);
         }
 
-        // Only what the form edits is sent. The repository keeps the organiser and the booking type.
-        // The form has no visibility or activity fields yet (S04T07), so the stored values are sent back unchanged.
+        // Only what the form edits is sent. The repository keeps the organiser, the booking type and the members.
         var result = await _bookingService.TryUpdateBooking(new Booking
         {
             BookingId = id, RoomId = input.RoomId, Title = input.Title.Trim(), Description = input.Description,
             StartUtc = startUtc, EndUtc = endUtc,
-            Visibility = existing.Visibility, ActivityProgramme = existing.ActivityProgramme, CourseCode = existing.CourseCode
+            Visibility = input.Visibility, ActivityProgramme = input.ActivityProgramme, CourseCode = input.CourseCode
         }, DateTime.UtcNow);
         // A refused save writes one line with the result's name; a saved booking writes nothing.
         const string refused = "[BookingsController] Booking update failed with the result {Result} for the BookingId {BookingId} and RoomId {RoomId}";
@@ -465,7 +612,7 @@ public class BookingsController : Controller
                 return RedirectToAction(nameof(Details), new { id });
             case ResultsFromBooking.Clash:
                 _logger.LogWarning(refused, result, id, input.RoomId);
-                return Form(input, room, BookingTimeValidator.EditConflict, editing: existing);
+                return await Form(input, room, BookingTimeValidator.EditConflict, editing: existing);
             case ResultsFromBooking.BookingNotFound:
             case ResultsFromBooking.NotFoundRoom:
                 _logger.LogWarning(refused, result, id, input.RoomId);
@@ -474,30 +621,109 @@ public class BookingsController : Controller
                 // As on Create: the form rules should stop this first.
                 _logger.LogWarning(refused, result, id, input.RoomId);
                 ModelState.AddModelError("Input.End", $"Choose an end time after {BookingTimeOptions.Value(input.Start!.Value)}.");
-                return Form(input, room, "The end time must be later than the start time.", editing: existing);
+                return await Form(input, room, "The end time must be later than the start time.", editing: existing);
+            case ResultsFromBooking.RoomOrTimeChangeRefused:
+                /* The room or time could not move: the booking started or someone checked in meanwhile, the room is
+                   too small for everyone holding a seat, or a member is busy then. Nobody was removed and the
+                   entries stay on the form (Figma Manage / edit-refused). */
+                _logger.LogWarning(refused, result, id, input.RoomId);
+                return await Form(input, room,
+                    "We couldn't change the room or time. Check that the room is free and fits everyone, then try again.", editing: existing);
+            case ResultsFromBooking.InvalidActivity:
+                // Also stopped by the form rules first. The labels are shown again with the course marked.
+                _logger.LogWarning(refused, result, id, input.RoomId);
+                ModelState.AddModelError("Input.CourseCode", CourseMismatch);
+                return await Form(input, room, CheckFields, editing: existing);
             default:
                 throw new InvalidOperationException("Unexpected booking update result.");
         }
     }
 
-    // A missing/expired/altered draft is visible, rather than silently dropping an unfinished booking.
-    // With bookingId the lost draft belonged to an edit: the page then leads back to that booking, whose saved
-    // values are untouched, instead of to Book a room.
-    // A status page, so guests reach it too: RoomsController sends any visitor here when a draft is lost.
+    /* A missing/expired/altered draft is visible, rather than silently dropping an unfinished booking.
+       With bookingId the lost draft belonged to an edit: the page then leads back to that booking, whose saved
+       values are untouched, instead of to Book a room.
+       For a new booking it is Book a room with "Your selected date or time is no longer valid" (Figma
+       booking-stale), with the room already chosen when roomId names one.
+       A status page, so guests reach it too: RoomsController sends any visitor here when a draft is lost. */
     [HttpGet, AllowAnonymous]
-    public IActionResult DraftUnavailable(int? bookingId = null)
+    public async Task<IActionResult> DraftUnavailable(int? bookingId = null, int? roomId = null)
     {
         // Every lost-draft path ends here, also the redirects from RoomsController, so this is the one place it is logged.
         if (bookingId is int editedId)
         {
             _logger.LogWarning("[BookingsController] Booking draft unavailable for the BookingId {BookingId}", editedId);
+            return View("DraftUnavailable", bookingId);
         }
-        else
+        _logger.LogWarning("[BookingsController] Booking draft unavailable for a new booking");
+        return await SelectionUnavailable("Choose a new date and time.",
+            "Your selected date or time is no longer valid. Choose a new slot. Nothing was reserved.",
+            new SelectionInput { RoomId = roomId }, draft: null);
+    }
+
+    /* Find available rooms on the page above: Book a room with the chosen room, date and time range. The fields
+       only fill in the search, which checks them like any other address. A draft from Add booking details goes
+       along, so Continue to booking brings the typed details back. */
+    [HttpGet, AllowAnonymous]
+    public IActionResult FindRooms([Bind(Prefix = "Input")] SelectionInput input, string? draft)
+    {
+        // An unreadable range leaves the times out, so Book a room uses its usual default time.
+        var range = TimeRange(input.Time);
+        return RedirectToAction("Index", "Rooms", new
         {
-            _logger.LogWarning("[BookingsController] Booking draft unavailable for a new booking");
-            ViewData["ActiveNav"] = "Rooms";
-        }
-        return View("DraftUnavailable", bookingId);
+            roomId = input.RoomId,
+            date = input.Date,
+            start = range is { } r ? BookingTimeOptions.Value(r.Item1) : null,
+            end = range is { } q ? BookingTimeOptions.Value(q.Item2) : null,
+            draft,
+            draftReturn = draft == null ? null : "selection"
+        });
+    }
+
+    // Book a room with the banner and the three fields (booking-unavailable and booking-stale).
+    private async Task<ViewResult> SelectionUnavailable(string lead, string banner, SelectionInput input, string? draft)
+    {
+        var now = CampusTimeConversion.TryToConvertToCampusTime(DateTime.UtcNow);
+        var rooms = (await _rooms.GetAllRooms()).OrderBy(r => r.Name).ToList();
+        if (rooms.All(r => r.RoomId != input.RoomId)) input.RoomId = null;
+
+        var roomOptions = rooms.Select(r => new SelectListItem(r.Name, r.RoomId.ToString(CultureInfo.InvariantCulture), r.RoomId == input.RoomId)).ToList();
+        var chosenDate = DateOnly.TryParseExact(input.Date, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsed) ? parsed : (DateOnly?)null;
+        if (chosenDate == null) input.Date = null;
+        var dateOptions = RoomSearchBuilder.DateOptions(chosenDate ?? DateOnly.FromDateTime(now), now);
+        dateOptions.ForEach(o => o.Selected = o.Value == input.Date);
+
+        /* The time ranges keep the length of the lost selection, two hours when it is not known, in half-hour steps
+           from opening to closing. The selection itself is chosen when it is one of them. */
+        var length = TimeRange(input.Time) is { } kept ? kept.Item2 - kept.Item1 : TimeSpan.FromHours(2);
+        var timeOptions = BookingTimeOptions.StartTimes
+            .Where(start => start.Add(length) <= BookingTimeOptions.Closing && start.Add(length) > start)
+            .Select(start => (Start: start, End: start.Add(length)))
+            .Select(r => new SelectListItem($"{BookingTimeOptions.Value(r.Start)}–{BookingTimeOptions.Value(r.End)}",
+                $"{BookingTimeOptions.Value(r.Start)}-{BookingTimeOptions.Value(r.End)}"))
+            .ToList();
+        timeOptions.ForEach(o => o.Selected = o.Value == input.Time);
+
+        ModelState.Clear();
+        return View("SelectionUnavailable", new SelectionUnavailableViewModel
+        {
+            Lead = lead,
+            Banner = new BannerModel(BannerType.Error, banner),
+            Input = input,
+            RoomOptions = roomOptions.Prepend(new SelectListItem("Select room", "", input.RoomId == null)).ToList(),
+            DateOptions = dateOptions.Prepend(new SelectListItem("Select date", "", input.Date == null)).ToList(),
+            TimeOptions = timeOptions.Prepend(new SelectListItem("Select time", "", !timeOptions.Any(o => o.Selected))).ToList(),
+            Draft = draft
+        });
+    }
+
+    // "14:00-16:00" as a start and an end, or null when it is not a range.
+    private static (TimeOnly, TimeOnly)? TimeRange(string? time)
+    {
+        var parts = time?.Split('-');
+        return parts is { Length: 2 }
+            && TimeOnly.TryParseExact(parts[0], "HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out var start)
+            && TimeOnly.TryParseExact(parts[1], "HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out var end)
+            && end > start ? (start, end) : null;
     }
 
     // Log, then answer, as the course's ItemController does. NotFound() has no text, because a text would
@@ -545,6 +771,11 @@ public class BookingsController : Controller
         return RedirectToAction("Unavailable", "Account");
     }
 
+    // The room and time can't change once the booking has started or anyone has checked in (spec 04, D08).
+    // The service checks this again inside its save transaction.
+    private async Task<bool> IsRoomTimeLocked(Booking booking, DateTime nowUtc) =>
+        booking.StartUtc <= nowUtc || (await _attendanceRecords.GetAttendanceForBooking(booking.BookingId)).Any();
+
     // A saved booking as form input, with its UTC times as a campus date, start and end.
     private static BookingFormInput ToInput(Booking booking)
     {
@@ -553,8 +784,80 @@ public class BookingsController : Controller
         return new BookingFormInput
         {
             RoomId = booking.RoomId, Title = booking.Title, Description = booking.Description,
-            Date = DateOnly.FromDateTime(start), Start = TimeOnly.FromDateTime(start), End = TimeOnly.FromDateTime(end)
+            Date = DateOnly.FromDateTime(start), Start = TimeOnly.FromDateTime(start), End = TimeOnly.FromDateTime(end),
+            Visibility = booking.Visibility, ActivityProgramme = booking.ActivityProgramme, CourseCode = booking.CourseCode
         };
+    }
+
+    // Form messages for the activity labels and Invite students. The invite wording is the design's (Book / invite-error).
+    private const string CheckFields = "Check the highlighted fields.";
+    private const string CourseMismatch = "Choose a course from the selected programme.";
+
+    private static string InviteeMessage(InviteeProblem problem) => problem switch
+    {
+        InviteeProblem.Repeated => "You've already added this student.",
+        InviteeProblem.Organiser => "You're already in this booking.",
+        _ => "No student uses this email."
+    };
+
+    // The organiser takes one seat, so the room's capacity is the whole group.
+    private static string SeatsMessage(int capacity) => $"Only {capacity} people fit in this room.";
+
+    /* Who can join and the labels. The radio buttons and dropdowns only offer valid values, so these messages
+       follow a changed request, or a course left over from another programme when JavaScript is off. */
+    private void ValidateActivity(BookingFormInput input)
+    {
+        if (ModelState["Input.Visibility"]?.Errors.Count > 0 || !Enum.IsDefined(input.Visibility))
+        {
+            ModelState.Remove("Input.Visibility");
+            ModelState.AddModelError("Input.Visibility", "Choose who can join.");
+        }
+        if (input.ActivityProgramme != null && !ActivityOptions.Programmes.Contains(input.ActivityProgramme))
+            ModelState.AddModelError("Input.ActivityProgramme", "Choose a programme from the list.");
+        else if (!ActivityOptions.IsValid(input.ActivityProgramme, input.CourseCode))
+            ModelState.AddModelError("Input.CourseCode", CourseMismatch);
+    }
+
+    /* The invited students for Review and for a refused Confirm. An email still typed in the search field counts
+       as added, so pressing Review booking never drops it. Each problem goes beside its student, or under the field
+       for the typed email. A typed email with no problem joins the list and the field is emptied. */
+    private async Task CheckInviteesOnForm(BookingFormInput input, int organiserStudentId, Room room)
+    {
+        var typed = input.InviteeEmail?.Trim();
+        var emails = input.Invitees.ToList();
+        var typedIndex = string.IsNullOrEmpty(typed) ? -1 : emails.Count;
+        if (typedIndex >= 0) emails.Add(typed!);
+        if (emails.Count == 0) return;
+
+        var problems = await _bookingService.CheckInvitees(organiserStudentId, emails);
+        foreach (var (index, problem) in problems)
+        {
+            ModelState.AddModelError(index == typedIndex ? "Input.InviteeEmail" : $"Input.Invitees[{index}]", InviteeMessage(problem));
+        }
+        if (problems.Count == 0 && 1 + emails.Count > room.Capacity)
+        {
+            ModelState.AddModelError("Input.InviteeEmail", SeatsMessage(room.Capacity));
+        }
+        else if (typedIndex >= 0 && !problems.ContainsKey(typedIndex))
+        {
+            input.Invitees = emails;
+            input.InviteeEmail = null;
+            ShowValue("InviteeEmail", "");
+        }
+    }
+
+    // The student's name for the screen-reader status after Add or Remove, or the email when no student uses it.
+    private async Task<string> StudentLabel(string email) => (await _students.FindStudentByEmail(email))?.Name ?? email;
+
+    // Each email with the name on its student profile, or no name when no student uses it any more.
+    private async Task<List<(string Email, string? Name)>> InviteeNames(IEnumerable<string> emails)
+    {
+        var names = new List<(string, string?)>();
+        foreach (var email in emails)
+        {
+            names.Add((email, (await _students.FindStudentByEmail(email))?.Name));
+        }
+        return names;
     }
 
     // Annotations retain title/description errors; only time binder errors are replaced with approved copy.
@@ -580,26 +883,42 @@ public class BookingsController : Controller
             if (!CampusTimeConversion.TryConvertToUtc(input.Date!.Value.ToDateTime(input.End!.Value), out endUtc))
                 ModelState.AddModelError("Input.End", "This time doesn't exist on that date. Choose another time.");
         }
+        ValidateActivity(input);
+
+        // The combined title banners only apply when the title is the one problem outside the times.
         var missingTitle = string.IsNullOrWhiteSpace(input.Title);
-        var textErrors = new[] { "Input.Title", "Input.Description" }.Any(key => ModelState[key]?.Errors.Count > 0);
-        if (missingTitle && errors.Count == 0 && ModelState["Input.Description"]?.Errors.Count is not > 0)
+        var otherErrors = new[] { "Input.Description", "Input.Visibility", "Input.ActivityProgramme", "Input.CourseCode" }
+            .Any(key => ModelState[key]?.Errors.Count > 0);
+        var textErrors = otherErrors || ModelState["Input.Title"]?.Errors.Count > 0;
+        if (missingTitle && errors.Count == 0 && !otherErrors)
             return "Enter a booking title.";
-        if (missingTitle && errors.Count > 0 && errors.All(e => e.Rule == BookingTimeRule.Missing)
-            && ModelState["Input.Description"]?.Errors.Count is not > 0)
+        if (missingTitle && errors.Count > 0 && errors.All(e => e.Rule == BookingTimeRule.Missing) && !otherErrors)
             return "Enter a title and select a date, start time and end time.";
         // Edit booking only (spec 03, Copy and validation): a missing title together with an end that is not after the start.
         if (editing != null && missingTitle && errors.Count > 0 && errors.All(e => e.Rule == BookingTimeRule.EndNotAfterStart)
-            && ModelState["Input.Description"]?.Errors.Count is not > 0)
+            && !otherErrors)
             return "Enter a booking title and choose an end time after the start time.";
-        if (textErrors) return "Check the highlighted fields.";
-        return BookingTimeValidator.Banner(errors) ?? (ModelState.IsValid ? null : "Check the highlighted fields.");
+        if (textErrors) return CheckFields;
+        return BookingTimeValidator.Banner(errors) ?? (ModelState.IsValid ? null : CheckFields);
     }
 
     // Reuse the existing dropdown helpers. Invalid selections never get silently replaced by a bookable default.
     // Add booking details and Edit booking are built here from the same model; editing is the saved booking
     // on Edit, which picks the Edit view and keeps My bookings as the active nav item.
-    private ViewResult Form(BookingFormInput input, Room room, string? banner = null, bool clash = false, Booking? editing = null)
+    private async Task<ViewResult> Form(BookingFormInput input, Room room, string? banner = null, Booking? editing = null)
     {
+        // Add booking details lists the invited students by name, with any message from the last check beside them.
+        var invitees = new List<InviteeRowModel>();
+        if (editing == null)
+        {
+            var names = await InviteeNames(input.Invitees);
+            for (var i = 0; i < names.Count; i++)
+            {
+                invitees.Add(new InviteeRowModel(i, names[i].Email, names[i].Name,
+                    ModelState[$"Input.Invitees[{i}]"]?.Errors.FirstOrDefault()?.ErrorMessage));
+            }
+        }
+
         input.Date = BookingTimeOptions.Readable(input.Date);
         var now = CampusTimeConversion.TryToConvertToCampusTime(DateTime.UtcNow);
         var validStart = input.Start is TimeOnly s && BookingTimeOptions.StartTimes.Contains(s);
@@ -612,17 +931,37 @@ public class BookingsController : Controller
         {
             Input = input,
             IsEdit = editing != null,
+            RoomTimeLocked = editing != null && await IsRoomTimeLocked(editing, DateTime.UtcNow),
             BookingId = editing?.BookingId,
             Room = new RoomSummaryModel(room.Name, room.Capacity, EquipmentOptions.All.Where(room.Equipment.Contains).ToList(), room.Campus, room.Building, room.Floor),
-            Banner = banner == null ? null : new BannerModel(BannerType.Error, banner), Clash = clash,
+            Banner = banner == null ? null : new BannerModel(BannerType.Error, banner),
             EditTime = input.Date == null || !validStart || !validEnd || new[] { "Date", "Start", "End" }.Any(f => ModelState["Input." + f]?.Errors.Count > 0),
             DateText = input.Date is DateOnly d ? BookingDisplay.DateText(d.ToDateTime(TimeOnly.MinValue)) : "",
             TimeText = input.Start is TimeOnly a && input.End is TimeOnly b ? BookingTimeOptions.Value(a) + "–" + BookingTimeOptions.Value(b) : "",
             DateOptions = input.Date is DateOnly chosen ? RoomSearchBuilder.DateOptions(chosen, now)
                 : RoomSearchBuilder.WithBlank(RoomSearchBuilder.DateOptions(DateOnly.FromDateTime(now), now)),
             StartOptions = RoomSearchBuilder.TimeOptions(BookingTimeOptions.StartTimes, input.Start),
-            EndOptions = RoomSearchBuilder.TimeOptions(BookingTimeOptions.EndTimes, input.End)
+            EndOptions = RoomSearchBuilder.TimeOptions(BookingTimeOptions.EndTimes, input.End),
+            ProgrammeOptions = ProgrammeOptions,
+            CourseOptions = CourseOptions(),
+            Invitees = invitees
         });
+    }
+
+    // The programme names as stored, after an empty first choice. The dropdown helper selects the current value.
+    private static readonly IReadOnlyList<SelectListItem> ProgrammeOptions =
+        ActivityOptions.Programmes.Select(p => new SelectListItem(p, p)).Prepend(new SelectListItem("Select programme", "")).ToList();
+
+    /* Every course, grouped under its programme, after an empty first choice. The group label is the programme name,
+       which booking-form.js matches against the Programme field. A new list each time, because the dropdown helper
+       marks the selected item on the list it is given. */
+    private static List<SelectListItem> CourseOptions()
+    {
+        var groups = ActivityOptions.Programmes.ToDictionary(p => p, p => new SelectListGroup { Name = p });
+        return ActivityOptions.Courses
+            .Select(c => new SelectListItem(BookingDisplay.CourseText(c.Code), c.Code) { Group = groups[c.Programme] })
+            .Prepend(new SelectListItem("Select course", ""))
+            .ToList();
     }
 
     // Capture attempted text before model-binding normalisation; protected snapshots are only navigation data.
@@ -632,13 +971,16 @@ public class BookingsController : Controller
         ModelState["Input.Date"]?.AttemptedValue ?? (input.Date is DateOnly d ? BookingTimeOptions.Value(d) : ""),
         ModelState["Input.Start"]?.AttemptedValue ?? (input.Start is TimeOnly s ? BookingTimeOptions.Value(s) : ""),
         ModelState["Input.End"]?.AttemptedValue ?? (input.End is TimeOnly e ? BookingTimeOptions.Value(e) : ""),
-        bookingId?.ToString(CultureInfo.InvariantCulture));
+        bookingId?.ToString(CultureInfo.InvariantCulture),
+        ModelState["Input.Visibility"]?.AttemptedValue ?? input.Visibility.ToString(),
+        input.ActivityProgramme ?? "", input.CourseCode ?? "", input.Invitees.ToList(),
+        ModelState["Input.InviteeEmail"]?.AttemptedValue ?? input.InviteeEmail ?? "");
     private void ShowValue(string field, string value) => ModelState.SetModelValue("Input." + field, value, value);
 
     // My bookings on the tab that lists this booking: Past once it has ended, otherwise Upcoming (plain /Bookings).
     // The split is the repository's own: a booking in progress still counts as upcoming.
     private string ListHrefFor(Booking booking) => ListHref(new BookingListState(
-        booking.EndUtc <= DateTime.UtcNow ? BookingTab.Past : BookingTab.Upcoming, Search: null, ThisWeek: false, FiltersOpen: false));
+        ParticipationRules.EffectiveEndUtc(booking) <= DateTime.UtcNow ? BookingTab.Past : BookingTab.Upcoming, Search: null));
 
     // A My bookings address for a list state; defaults are left out of the address.
     private string ListHref(BookingListState state) => Url.Action(nameof(Index), "Bookings",

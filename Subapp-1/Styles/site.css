@@ -81,6 +81,7 @@
   --color-disabled-border: var(--color-neutral-200);
   --color-field-border-hover: var(--color-neutral-600);
   --color-backdrop: rgb(0 0 0 / 40%);
+  --color-avatar: var(--color-neutral-100); /* color/avatar: the initials circle on the Members tab */
 
   /* Space scale (space/0 … space/44). */
   --spacing-0: 0; /* 0 */
@@ -110,8 +111,11 @@
   --spacing-page-title-gap: var(--spacing-24); /* 24px */
   --spacing-info-row-padding: var(--spacing-8); /* 8px Comfortable; Compact rows use 0 */
 
-  /* Layout variables (layout/…). Card padding and tabs inset change on desktop, see below. */
-  --spacing-card-padding: var(--spacing-12); /* 12px */
+  /* Layout variables (layout/…). Card padding, page bottom and tabs inset change on desktop, see below. */
+  --spacing-card-padding: var(--spacing-16); /* 16px */
+  --spacing-card-actions-gap: var(--spacing-16); /* 16px, layout/card-actions-gap: a card and the actions under it */
+  --spacing-page-bottom: var(--spacing-24); /* 24px, layout/page-bottom */
+  --spacing-icon-line-offset: 0.125rem; /* 2px, layout/icon-line-offset: centres a 20px icon on a 24px first line */
   --spacing-tabs-inset: var(--spacing-24); /* 24px */
   --spacing-timeline-hour: 4rem; /* 64px per hour */
 
@@ -144,6 +148,7 @@
   --radius-control: 0.625rem; /* 10px */
   --radius-card: 0.625rem; /* 10px */
   --radius-small: 0.1875rem; /* 3px, radius/small: the focus ring of a link inside a sentence */
+  --radius-full: 62.4375rem; /* 999px, radius/full: round ends at any height */
 
   /* Type scale: size, then line height (Mobile mode of the Responsive variables). */
   --text-heading-1: 1.75rem; /* 28px */
@@ -175,6 +180,7 @@
       --text-card-detail: 1rem; /* 16px */
       --text-card-detail--line-height: 1.5rem; /* 24px */
       --spacing-card-padding: var(--spacing-24); /* 24px */
+      --spacing-page-bottom: var(--spacing-32); /* 32px */
       --spacing-tabs-inset: var(--spacing-0); /* 0 */
     }
   }
@@ -579,6 +585,12 @@
       border-color: var(--color-ink);
     }
 
+    /* Hint text in an empty field (Input field, State=Placeholder), muted like the search fields. */
+    &::placeholder {
+      color: var(--color-muted);
+      opacity: 1;
+    }
+
     /* Error: a 2px border. The second pixel is an inset shadow, so the text does not move. */
     &.input-validation-error {
       border-color: var(--color-error);
@@ -609,7 +621,7 @@
       appearance: none;
     }
 
-    .icon {
+    > .icon {
       position: absolute;
       top: 50%;
       right: var(--spacing-12);
@@ -620,6 +632,24 @@
     &:has(.field-control:disabled) .icon {
       color: var(--color-disabled-text);
     }
+  }
+
+  /* A field with an icon inside on the left (Input field, "Icon and value"): the calendar on the Date fields and the
+     search icon on the student email. The text starts 8 after the icon. */
+  .field-has-icon {
+    position: relative;
+
+    .field-control {
+      padding-left: calc(var(--spacing-10) + var(--spacing-icon) + var(--spacing-8));
+    }
+  }
+  .field-icon {
+    position: absolute;
+    top: 50%;
+    left: var(--spacing-10);
+    display: flex;
+    translate: 0 -50%;
+    pointer-events: none;
   }
 
   .field:has(.field-control:disabled) .field-label {
@@ -827,11 +857,23 @@
     border-top: 1px solid var(--color-border);
   }
 
+  /* The icon lines up with the first line of text, so a row that wraps keeps its icon at the top.
+     The offset centres the 20px icon on a 24px Body line. */
   .info-row {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: var(--spacing-8);
     padding-block: var(--spacing-info-row-padding);
+
+    .icon {
+      margin-top: var(--spacing-icon-line-offset);
+    }
+  }
+
+  /* A row without an icon (the course under the programme) keeps the icon's width, so the texts line up. */
+  .info-row-no-icon {
+    width: var(--spacing-icon);
+    flex-shrink: 0;
   }
 
   .info-row-text {
@@ -960,10 +1002,6 @@
     line-height: var(--text-card-detail--line-height);
   }
 
-  .booking-card-time {
-    font-weight: var(--font-weight-bold);
-  }
-
   .booking-card-actions {
     display: flex;
     justify-content: flex-end;
@@ -982,7 +1020,7 @@
       width: 100%;
       max-width: calc(var(--container-desktop-column-wide) + 2 * var(--spacing-screen-padding));
       margin-inline: auto;
-      padding: var(--spacing-40) var(--spacing-screen-padding) var(--spacing-32);
+      padding: var(--spacing-40) var(--spacing-screen-padding) var(--spacing-page-bottom);
     }
   }
 
@@ -1033,6 +1071,12 @@
     gap: var(--spacing-8);
     color: var(--color-ink);
     white-space: nowrap;
+
+    /* The back caret is the small icon size (Navigation / Back link). */
+    .icon {
+      width: var(--spacing-icon-small);
+      height: var(--spacing-icon-small);
+    }
   }
 
   /* Page heading: the h1 with one muted line of Body text under it. */
@@ -1043,6 +1087,16 @@
   }
 
   .page-lead {
+    color: var(--color-muted);
+  }
+
+  /* Typography/Caption caps: the step counter above a booking step's title ("Step 2 of 3"). */
+  .caption-caps {
+    font-size: var(--text-caption);
+    line-height: var(--text-caption--line-height);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
     color: var(--color-muted);
   }
 
@@ -2025,27 +2079,22 @@
     }
   }
 
-  /* The search form: the field and filter button, the count line, then the filter panel while it is open.
-     On desktop it is as wide as the field, the gap and the button, and the panel hangs from it. */
+  /* The search form: the field, then the count line. On desktop it is as wide as the field.
+     Without Clear search the count line only holds the screen-reader count, so it drops out of the layout
+     and adds no gap under the field (Join a room / my-bookings). */
   .booking-controls {
-    position: relative;
     display: flex;
     flex-direction: column;
     gap: var(--spacing-item-gap);
 
+    .search-summary-row:not(:has(.search-summary-links)) {
+      display: contents;
+    }
+
     @variant desktop {
       flex-shrink: 0;
       gap: var(--spacing-8);
-      width: calc(var(--spacing-booking-search-width) + var(--spacing-12) + var(--spacing-44));
-    }
-  }
-
-  .booking-controls-row {
-    display: flex;
-    gap: var(--spacing-8);
-
-    @variant desktop {
-      gap: var(--spacing-12);
+      width: var(--spacing-booking-search-width);
     }
   }
 
@@ -2053,7 +2102,6 @@
      The box shows the hover, focus and focus ring states, so the input itself has no outline. */
   .booking-search {
     display: flex;
-    flex: 1 1 0;
     align-items: center;
     gap: var(--spacing-10);
     min-width: 0;
@@ -2098,38 +2146,6 @@
       }
     }
 
-    @variant desktop {
-      flex: none;
-      width: var(--spacing-booking-search-width);
-    }
-  }
-
-  /* Filter panel (Figma Booking / Filter panel): as wide as the Book a room sidebar. Mobile and tablet: in the
-     page flow. Desktop: over the page, 8 below the search row and right-aligned with the filter button. */
-  .booking-filters {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-item-gap);
-    width: 100%;
-    max-width: var(--spacing-book-sidebar);
-    padding: var(--spacing-panel-padding);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-card);
-    background-color: var(--color-white);
-
-    @variant desktop {
-      position: absolute;
-      top: calc(var(--spacing-44) + var(--spacing-8));
-      right: 0;
-      z-index: 1;
-      width: var(--spacing-book-sidebar);
-    }
-  }
-
-  /* An h2 that looks like Heading 3. */
-  .booking-filters-title {
-    font-size: var(--text-heading-3);
-    line-height: var(--text-heading-3--line-height);
   }
 
   /* The booking cards: an item gap apart on mobile and tablet, 24 on desktop. */
@@ -2277,12 +2293,154 @@
     min-width: 0;
   }
 
-  /* Edit booking (Figma MVC screens / edit): Date, Start and End are plain fields at every width, with no
-     Date & time card around them, and Start and End keep the field row's own 12 gap on mobile and tablet. */
-  .booking-time-plain .field-row {
+  /* Who can join, the activity labels and Invite students (Figma Book / create-form): each a column 12 apart,
+     titled in Heading 3. Who can join is a fieldset, so its legend is reset to sit in the column like a heading. */
+  .booking-form-section {
+    display: flex;
+    flex-direction: column;
     gap: var(--spacing-12);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
   }
-  /* The two notes above Save changes: Body small, muted. */
+  .booking-form-section-title {
+    padding: 0;
+    font-size: var(--text-heading-3);
+    line-height: var(--text-heading-3--line-height);
+    font-weight: var(--font-weight-bold);
+  }
+  /* A legend is not a flex item of its fieldset, so the column gap does not reach it. Its margin gives the same 12. */
+  legend.booking-form-section-title {
+    margin-bottom: var(--spacing-12);
+  }
+  .booking-form-hint {
+    font-size: var(--text-body-small);
+    line-height: var(--text-body-small--line-height);
+    color: var(--color-muted);
+  }
+
+  /* Choice / Visibility: a radio button on the first line of its label, with a Caption hint under the label. */
+  .choice {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--spacing-10);
+    cursor: pointer;
+  }
+  .choice-control {
+    display: flex;
+    align-items: center;
+    height: var(--text-body--line-height);
+  }
+  .choice-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .choice-hint {
+    font-size: var(--text-caption);
+    line-height: var(--text-caption--line-height);
+    color: var(--color-muted);
+  }
+
+  /* Radio: the native input restyled as the library circle. A white inset ring over the ink fill draws the 10px dot. */
+  .radio {
+    width: var(--spacing-20);
+    height: var(--spacing-20);
+    flex-shrink: 0;
+    margin: 0;
+    border: 1px solid var(--color-outline);
+    border-radius: var(--radius-full);
+    background-color: var(--color-white);
+    appearance: none;
+    cursor: inherit;
+
+    &:hover {
+      border-color: var(--color-field-border-hover);
+    }
+
+    &:checked {
+      border-color: var(--color-ink);
+      background-color: var(--color-ink);
+      box-shadow: inset 0 0 0 var(--spacing-4) var(--color-white);
+    }
+
+    &:focus-visible {
+      border-radius: var(--radius-full);
+    }
+  }
+
+  /* Invite students: the email search field and Add on one row, 8 apart. Add keeps its own width. */
+  .invite-add {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--spacing-8);
+
+    .field {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+  }
+
+  /* The invited students: a line above the first and under each, name over email, Remove on the right. */
+  .invitee-list {
+    border-top: 1px solid var(--color-border);
+  }
+  .invitee {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-16);
+    padding-block: var(--spacing-16);
+    border-bottom: 1px solid var(--color-border);
+  }
+  .invitee-person {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .invitee-email {
+    font-size: var(--text-body-small);
+    line-height: var(--text-body-small--line-height);
+    color: var(--color-muted);
+  }
+  .invitee-remove {
+    color: var(--color-ink);
+    cursor: pointer;
+
+    &:focus-visible {
+      border-radius: var(--radius-small);
+    }
+  }
+
+  /* Edit booking without JavaScript: Edit in the Date & time card can't open the fields in place, so the fields
+     are shown open from the start (Manage / edit-date). With JavaScript the card works as on Add booking details. */
+  html:not(.js) .booking-time-edit {
+    @variant max-desktop {
+      .booking-time-read {
+        display: none;
+      }
+      .booking-time-fields {
+        display: flex;
+      }
+    }
+  }
+  /* The read-only Date & time card once the room and time are locked: the heading, then the date and time rows. */
+  .booking-time-locked {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-16);
+  }
+  /* The right column on Edit booking: the selected room, then the locked Date & time card, 16 apart. */
+  .booking-side {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-16);
+    min-width: 0;
+  }
+  /* The note above Save changes: Body small, muted. */
   .booking-note {
     font-size: var(--text-body-small);
     line-height: var(--text-body-small--line-height);
@@ -2344,16 +2502,163 @@
     gap: var(--spacing-16);
   }
 
-  /* Booking details (Figma MVC screens / details): the list and the two buttons, 20 apart, straight on the page.
-     A long word in the title or description breaks instead of widening the page. */
-  .booking-details, .booking-details-actions {
+  /*
+    The booking page (Figma Manage / organiser-overview and Join a room / members). Three rows: the heading,
+    the tabs and the open tab. The heading is the title with the booking information 16 under it; the tab's
+    sections are 24 apart. A long word in the title or description breaks instead of widening the page.
+  */
+  .booking-heading,
+  .booking-tab-content {
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-20);
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .booking-heading {
+    gap: var(--spacing-16);
+  }
+  .booking-tab-content {
+    gap: var(--spacing-24);
+  }
+
+  /* A section on the booking page: a Heading 3 and its content, 12 apart (About this booking, Room information,
+     Directions, Members). */
+  .booking-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-12);
     min-width: 0;
   }
-  .booking-details {
-    overflow-wrap: anywhere;
+  .booking-section-title {
+    font-size: var(--text-heading-3);
+    line-height: var(--text-heading-3--line-height);
+  }
+
+  /* Directions and the organiser's actions under it. Mobile and tablet: the buttons stack at full width. */
+  .booking-card-and-actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-card-actions-gap);
+  }
+  .booking-details-actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-16);
+  }
+
+  /*
+    Booking tabs (Figma Join a room / Compact booking tabs and Desktop booking tabs): Overview and Members share
+    the width equally between outline-coloured lines. Mobile and tablet: the lines run edge to edge and the tabs sit
+    in the content column, 18 in from each side, with the underline across the whole tab. Desktop: the lines
+    span the page column and the underline hugs the label, 16 on each side.
+  */
+  .booking-tabs {
+    border-block: 1px solid var(--color-outline);
+  }
+  .booking-tabs-row {
+    display: flex;
+    max-width: calc(var(--container-tablet-content-max) + 2 * var(--spacing-screen-padding));
+    margin-inline: auto;
+    padding-inline: calc(var(--spacing-screen-padding) + var(--spacing-18));
+
+    @variant desktop {
+      max-width: none;
+      padding-inline: var(--spacing-18);
+    }
+  }
+  .booking-tab {
+    position: relative;
+    display: flex;
+    flex: 1 1 0;
+    justify-content: center;
+    min-width: 0;
+    color: var(--color-ink);
+
+    > span {
+      position: relative;
+      padding-block: var(--spacing-15);
+
+      @variant desktop {
+        padding-inline: var(--spacing-16);
+      }
+    }
+
+    /* The 3px underline sits over the bottom of the tab, so the label does not move. */
+    &::after,
+    > span::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      height: 3px;
+    }
+
+    &:hover::after {
+      background-color: var(--color-border);
+    }
+
+    &:focus-visible {
+      border-radius: var(--radius-control);
+    }
+
+    &[aria-current="page"] {
+      font-weight: var(--font-weight-bold);
+
+      &::after {
+        background-color: var(--color-ink);
+      }
+    }
+
+    @variant desktop {
+      &::after {
+        display: none;
+      }
+
+      &:hover > span::after {
+        background-color: var(--color-border);
+      }
+
+      &[aria-current="page"] > span::after {
+        background-color: var(--color-ink);
+      }
+    }
+  }
+
+  /* Members tab: the heading with the seat count 8 under it in Body emphasis, then the people. */
+  .booking-seats-section {
+    gap: var(--spacing-8);
+  }
+  .booking-seats {
+    font-weight: var(--font-weight-bold);
+  }
+  .member {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-16);
+    padding-block: var(--spacing-16);
+    border-bottom: 1px solid var(--color-border);
+  }
+  .member-avatar {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: var(--spacing-44);
+    height: var(--spacing-44);
+    border-radius: var(--radius-full);
+    background-color: var(--color-avatar);
+  }
+  .member-person {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .member-role,
+  .member-status {
+    font-size: var(--text-body-small);
+    line-height: var(--text-body-small--line-height);
+  }
+  .member-role {
+    color: var(--color-muted);
   }
 
   /* Ticket uses the approved spacing tokens for geometry; its 6/4 perforation is SVG stroke geometry. */
@@ -2446,10 +2751,11 @@
       row-gap: var(--spacing-16);
       align-items: start;
     }
+    /* The white card holds the fields only. The actions sit under it, outside the card (Book / create-form). */
     .booking-form-surface {
       display: block;
       grid-column: 1;
-      grid-row: 1 / 4;
+      grid-row: 1 / 3;
       align-self: stretch;
       background: var(--color-white);
       border: 1px solid var(--color-border);
@@ -2471,7 +2777,7 @@
       z-index: 1;
       border: 0;
       border-radius: 0;
-      padding: 0 calc(var(--spacing-24) + 1px);
+      padding: 0 calc(var(--spacing-24) + 1px) calc(var(--spacing-24) + 1px);
       background: transparent;
     }
     .booking-time-read {
@@ -2494,27 +2800,30 @@
     .booking-form-actions {
       grid-column: 1;
       grid-row: 3;
-      z-index: 1;
       flex-direction: row;
       align-items: center;
-      justify-content: space-between;
-      padding: 0 calc(var(--spacing-24) + 1px) calc(var(--spacing-24) + 1px);
+      justify-content: flex-start;
     }
     .booking-form-actions .btn {
       width: var(--spacing-selection-action-width);
     }
-    /* Edit booking: the notes stack above the buttons, which sit at the right end of their row:
-       Discard changes, then Save changes (Desktop / 06 · Edit booking). */
+    /* Edit booking: the note above the buttons, then Save changes and Discard changes on the left
+       (Manage / edit-form / desktop). */
     .booking-form-actions-edit {
       flex-direction: column;
       align-items: stretch;
     }
     .booking-edit-buttons {
       flex-direction: row;
-      justify-content: flex-end;
     }
+    /* The selected room and, once the room and time are locked, the Date & time card share the right column. */
+    .booking-side {
+      grid-column: 2;
+      grid-row: 1 / 4;
+    }
+    /* Confirm booking is left-aligned under the summary (Book / review). */
     .booking-review-actions .btn {
-      align-self: flex-end;
+      align-self: flex-start;
       width: var(--spacing-selection-action-width);
     }
     .booking-confirmation-actions {
@@ -2523,14 +2832,7 @@
     .booking-confirmation-actions .btn {
       flex: 1;
     }
-    /* Desktop / 04 · View booking: the list and the buttons share a white card; the buttons split one row. */
-    .booking-details {
-      gap: var(--spacing-24);
-      padding: var(--spacing-24);
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius-card);
-      background: var(--color-white);
-    }
+    /* Edit booking and Cancel booking split one row (Manage / organiser-overview / desktop). */
     .booking-details-actions {
       flex-direction: row;
       gap: var(--spacing-16);

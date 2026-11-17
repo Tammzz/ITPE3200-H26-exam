@@ -1,23 +1,17 @@
 @using RoomBooking.DAL
-@using RoomBooking.Helpers
 @model BookingListViewModel
 @{
     ViewData["Title"] = "My bookings";
-
-    // The summary links show next to a count of one or more; with nothing listed, the empty panel has the buttons.
-    var hasItems = Model.Items.Count > 0;
-    var weekApplied = Model.Range == BookingListBuilder.WeekRange;
 }
 
 <partial name="_BackLink" model='new BackLinkModel("Dashboard", Url.Action("Index", "Home")!)' />
 
-@* My bookings (Figma MVC screens / list and Desktop / 05 · My bookings; screens 05 to 05g, 09, 10 and 12).
-   One page for every width: the title, the search with its filter button and count line, the Upcoming and
-   Past tabs, then the booking cards or an empty state. On desktop the search sits to the right of the title.
-   The page has three rows, as in Figma: the content above the tabs, the tabs (outside the content column,
-   so their divider can run edge to edge on mobile), and the list. *@
+@* My bookings (Figma Join a room / my-bookings, my-bookings-past and Manage / cancelled). One page for every
+   width: the title and the search, the Upcoming and Past tabs, then the booking cards or an empty state.
+   On desktop the search sits to the right of the title. The page has three rows, as in Figma: the content above
+   the tabs, the tabs (outside the content column, so their divider can run edge to edge on mobile), and the list. *@
 <div class="page-content bookings-top">
-    @* Success toast ("Booking deleted"). TempData is read once, so a reload shows the page without it. *@
+    @* "Booking cancelled". TempData is read once, so a reload shows the page without it. *@
     @if (TempData["Toast"] is string toast)
     {
         <partial name="_Toast" model="new ToastModel(toast)" />
@@ -26,57 +20,31 @@
     <div class="bookings-heading">
         <h1>My bookings</h1>
 
-        @* One GET form holds the list state, so it lives in the address. Enter in the search field and
-           Apply filters both send it. The tab and an applied range travel as hidden fields. *@
+        @* One GET form holds the list state, so it lives in the address. Enter in the search field sends it.
+           The tab travels as a hidden field. *@
         <form method="get" asp-controller="Bookings" asp-action="Index" class="booking-controls" role="search">
             @if (Model.Tab == BookingTab.Past)
             {
                 <input type="hidden" name="tab" value="past" />
             }
 
-            <div class="booking-controls-row">
-                @* Search field (Figma Input / Booking search). The label wraps the field, so a click on the icon focuses it. *@
-                <label class="booking-search">
-                    <partial name="_Icon" model='"search"' />
-                    <span class="sr-only">Search bookings</span>
-                    <input id="booking-search" type="search" name="search" value="@Model.Search" placeholder="Search bookings" autocomplete="off" />
-                </label>
+            @* Search field (Figma Input / Booking search). The label wraps the field, so a click on the icon focuses it. *@
+            <label class="booking-search">
+                <partial name="_Icon" model='"search"' />
+                <span class="sr-only">Search bookings</span>
+                <input id="booking-search" type="search" name="search" value="@Model.Search" placeholder="Search bookings" autocomplete="off" />
+            </label>
 
-                @* The filter button is a link, not a submit button: as the form's first submit button it
-                   would answer Enter in the search field by opening the filters instead of searching. *@
-                <a id="booking-filter-toggle" class="btn btn-secondary btn-icon" href="@Model.FiltersHref" aria-label="Filters"
-                   aria-expanded="@(Model.FiltersOpen ? "true" : "false")">
-                    <partial name="_Icon" model='"filters"' />
-                </a>
-            </div>
-
-            @* The result count is for screen readers only (the design shows no count line). The Clear links stay visible. *@
+            @* The result count is for screen readers only (the design shows no count line). Clear search stays visible. *@
             <div class="search-summary search-summary-row">
                 <p class="sr-only">@Model.CountText</p>
-                @if (hasItems && (Model.Search != null || weekApplied))
+                @if (Model.Items.Count > 0 && Model.Search != null)
                 {
                     <span class="search-summary-links">
-                        @if (Model.Search != null)
-                        {
-                            <a id="booking-clear-search" data-focus-fallback="booking-search" class="btn-text" href="@Model.ClearSearchHref">Clear search</a>
-                        }
-                        @if (weekApplied)
-                        {
-                            <a id="booking-clear-filters" data-focus-fallback="booking-filter-toggle" class="btn-text" href="@Model.ClearFiltersHref">Clear filters</a>
-                        }
+                        <a id="booking-clear-search" data-focus-fallback="booking-search" class="btn-text" href="@Model.ClearSearchHref">Clear search</a>
                     </span>
                 }
             </div>
-
-            @* The panel carries the range while it is open; otherwise an applied range is a hidden field. *@
-            @if (Model.FiltersOpen)
-            {
-                <partial name="_BookingFilters" model="Model" />
-            }
-            else if (weekApplied)
-            {
-                <input type="hidden" name="range" value="@BookingListBuilder.WeekRange" />
-            }
         </form>
     </div>
 </div>
