@@ -2262,6 +2262,8 @@
 
   .booking-time-cancel {
     align-self: flex-start;
+    height: auto;
+    padding: 0;
   }
 
   .booking-form-actions {

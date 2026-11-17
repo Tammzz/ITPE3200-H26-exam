@@ -222,6 +222,15 @@ Added with the owner's approval during [S03T08](03-accounts-profiles.md#s03t08).
 
 A wrong email and password pair still gets only the generic `signin-error` banner. Each device page has two new frames in section 01, Sign in · Invalid email and Sign in · Missing fields, with the same Sign in and Create an account links as Sign in · Invalid credentials. The device pages now have 204, 204 and 194 frames with 644, 623 and 818 links, no broken links and no overlaps in section 01. Explorations keeps a compact adoption note (`1980:5369`).
 
+### Organiser already in another booking
+
+Added with the owner's approval for [D20](../../docs/reviews/booking-overlap-review.md#d20) during [S04T07](04-booking-management.md#s04t07). `Book / organiser-busy` is Add booking details after Review booking or Confirm booking finds that the organiser is already in another booking at that time:
+
+- Mobile (`1994:5360`) and tablet (`1994:5437`) are copies of `Book / date-edit`, so the Date & time card is open, with Cancel. Desktop (`1994:5514`) is a copy of `Book / create-form`.
+- A `Feedback / Banner` in its Error type tops the form, as on `Manage / edit-refused`: “You're already in another booking at this time. Choose another time.” Every entry stays filled in.
+
+Each device page has a new `organiser-busy` frame in section 05, with no incoming link, like the other error states. Review booking leads to `review`, Add to `invite-error` and the email field to `invite-search`. On mobile and tablet, Cancel leads back to `create-form`. Explorations keeps a compact adoption note (`1994:5350`).
+
 ## Work
 
 - [X] <a id="s01t01"></a> 🟢 **S01T01** — Inventory the reusable components and design tokens

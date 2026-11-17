@@ -140,7 +140,7 @@ Use the approved search/member/attendance designs, typed models, server validati
 
 Operations take a booking, signed-in Student and server time, plus target email for Invite or filter selections for search. Check missing records, active membership/permissions, expiry and ending on every write. An old page cannot bypass ending or checkout. Repeated requests must not duplicate attendance records, invitations or handovers.
 
-The booking pages ([S04T07](04-booking-management.md#booking-pages-s04t07)) leave these to [S05T08](#s05t08), because they open the invitation preview or need its operations:
+The booking pages ([S04T07](04-booking-management.md#s04t07)) leave these to [S05T08](#s05t08), because they open the invitation preview or need its operations:
 
 - The Invitations tab on My bookings and the Dashboard's Invitations section, loaded with `GetActiveInvitations`
 - The organiser's Invite students block on the Members tab (`TryInviteStudent`)

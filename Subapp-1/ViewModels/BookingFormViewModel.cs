@@ -18,6 +18,11 @@ public class BookingFormViewModel
     public bool RoomTimeLocked { get; init; }
 
     public bool EditTime { get; init; }
+
+    /* The times were valid but refused, because the organiser is already in another booking then (Figma
+       Book / organiser-busy). The open card then also offers Cancel, as after Edit. Other server errors keep
+       the fields open without it, because the entered times need correcting. */
+    public bool TimeRefused { get; init; }
     public required string DateText { get; init; }
     public required string TimeText { get; init; }
     public required IReadOnlyList<SelectListItem> DateOptions { get; init; }

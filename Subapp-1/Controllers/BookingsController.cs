@@ -213,7 +213,7 @@ public class BookingsController : Controller
         if (room == null) return RoomNotFound(input.RoomId);
         // "Booked by" on the receipt is the signed-in student, who becomes the organiser on Confirm booking.
         if (await _currentStudent.GetStudent(User) is not Student student) return await MissingStudent();
-        var banner = Validate(input, out _, out _);
+        var banner = Validate(input, out var startUtc, out var endUtc);
         await CheckInviteesOnForm(input, student.StudentId, room);
         if (!ModelState.IsValid)
         {
@@ -221,6 +221,13 @@ public class BookingsController : Controller
             _logger.LogWarning("[BookingsController] Booking review failed validation with {ErrorCount} errors for the RoomId {RoomId}",
                 ModelState.ErrorCount, input.RoomId);
             return await Form(input, room, banner);
+        }
+        /* Only once everything else is right, because the form shows one banner. The service asks the same
+           question again when Confirm booking saves, so this check is for showing the problem early. */
+        if (await _bookingService.IsOrganiserBusy(student.StudentId, startUtc, endUtc, DateTime.UtcNow))
+        {
+            _logger.LogWarning("[BookingsController] Booking review refused because the organiser is busy then, for the RoomId {RoomId}", input.RoomId);
+            return await Form(input, room, OrganiserBusyMessage, timeRefused: true);
         }
         var payload = _drafts.Protect(Capture(input, "return"));
         var back = Url.Action(nameof(Create), new { draft = payload, draftReturn = "restore" })!;
@@ -302,6 +309,12 @@ public class BookingsController : Controller
                 await CheckInviteesOnForm(input, studentId, room);
                 if (ModelState.IsValid) ModelState.AddModelError("Input.InviteeEmail", SeatsMessage(room.Capacity));
                 return await Form(input, room);
+            case ResultsFromBooking.OrganiserBusy:
+                /* The organiser joined another booking at this time after Check your booking. The room is still
+                   free, so this is not Selection no longer valid: Add booking details comes back with everything
+                   kept and the date and time open. Nothing was saved. */
+                _logger.LogWarning(refused, result, input.RoomId);
+                return await Form(input, room, OrganiserBusyMessage, timeRefused: true);
             default:
                 throw new InvalidOperationException("Unexpected booking creation result.");
         }
@@ -792,6 +805,7 @@ public class BookingsController : Controller
     // Form messages for the activity labels and Invite students. The invite wording is the design's (Book / invite-error).
     private const string CheckFields = "Check the highlighted fields.";
     private const string CourseMismatch = "Choose a course from the selected programme.";
+    private const string OrganiserBusyMessage = "You're already in another booking at this time. Choose another time.";
 
     private static string InviteeMessage(InviteeProblem problem) => problem switch
     {
@@ -905,7 +919,9 @@ public class BookingsController : Controller
     // Reuse the existing dropdown helpers. Invalid selections never get silently replaced by a bookable default.
     // Add booking details and Edit booking are built here from the same model; editing is the saved booking
     // on Edit, which picks the Edit view and keeps My bookings as the active nav item.
-    private async Task<ViewResult> Form(BookingFormInput input, Room room, string? banner = null, Booking? editing = null)
+    // timeRefused opens the date and time for valid times that were refused (the organiser is busy then).
+    private async Task<ViewResult> Form(BookingFormInput input, Room room, string? banner = null, Booking? editing = null,
+        bool timeRefused = false)
     {
         // Add booking details lists the invited students by name, with any message from the last check beside them.
         var invitees = new List<InviteeRowModel>();
@@ -935,7 +951,8 @@ public class BookingsController : Controller
             BookingId = editing?.BookingId,
             Room = new RoomSummaryModel(room.Name, room.Capacity, EquipmentOptions.All.Where(room.Equipment.Contains).ToList(), room.Campus, room.Building, room.Floor),
             Banner = banner == null ? null : new BannerModel(BannerType.Error, banner),
-            EditTime = input.Date == null || !validStart || !validEnd || new[] { "Date", "Start", "End" }.Any(f => ModelState["Input." + f]?.Errors.Count > 0),
+            TimeRefused = timeRefused,
+            EditTime = timeRefused || input.Date == null || !validStart || !validEnd || new[] { "Date", "Start", "End" }.Any(f => ModelState["Input." + f]?.Errors.Count > 0),
             DateText = input.Date is DateOnly d ? BookingDisplay.DateText(d.ToDateTime(TimeOnly.MinValue)) : "",
             TimeText = input.Start is TimeOnly a && input.End is TimeOnly b ? BookingTimeOptions.Value(a) + "–" + BookingTimeOptions.Value(b) : "",
             DateOptions = input.Date is DateOnly chosen ? RoomSearchBuilder.DateOptions(chosen, now)

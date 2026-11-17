@@ -24,6 +24,13 @@
         edit.setAttribute("aria-expanded", "true");
         fields[0].focus();
     });
+    /* The server opened the card because the organiser is busy at the chosen time. The times are valid, so the
+       page acts as if Edit had been pressed: Cancel closes the card again with the times as they came back. */
+    if (section.dataset.timeRefused === "true") {
+        original = fields.map(field => field.value);
+        cancel.hidden = false;
+        edit.setAttribute("aria-expanded", "true");
+    }
     cancel.addEventListener("click", function () {
         fields.forEach((field, index) => { field.value = original[index]; });
         updateSummary();

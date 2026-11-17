@@ -2283,8 +2283,12 @@
   .booking-time.is-editing .booking-time-fields {
     display: flex;
   }
+  /* Cancel is a text link lined up with the fields' left edge, as in Figma (Book / date-edit,
+     Book / organiser-busy). Its 24px line height still meets the 24px minimum target size. */
   .booking-time-cancel {
     align-self: flex-start;
+    height: auto;
+    padding: 0;
   }
   .booking-form-actions {
     display: flex;
