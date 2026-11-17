@@ -58,6 +58,12 @@ public class BookingService : IBookingService
         if (booking.StartUtc <= nowUtc && nowUtc < booking.EndUtc && await _attendanceDb.IsRoomOccupied(booking.RoomId, nowUtc))
             return ResultsFromBooking.Clash;
 
+        //D20: the organiser may not already be an active member of another booking at this time, as when joining (D03).
+        //Inside the transaction, so two creations by the same organiser at the same moment cannot both pass.
+        if (booking.OrganiserStudentId is int organiserToCheck
+            && await IsOrganiserBusy(organiserToCheck, booking.StartUtc, booking.EndUtc, nowUtc))
+            return ResultsFromBooking.OrganiserBusy;
+
         //Initial invitations (spec 04): every email must be usable and everyone must fit, or nothing is saved.
         var invitees = new List<Student>();
         if (inviteeEmails is { Count: > 0 })
@@ -97,6 +103,13 @@ public class BookingService : IBookingService
     //For the form's review step: which invitee emails are not usable, by their position in the list.
     public async Task<IReadOnlyDictionary<int, InviteeProblem>> CheckInvitees(int organiserStudentId, IReadOnlyList<string> inviteeEmails) =>
         (await FindInvitees(organiserStudentId, inviteeEmails)).Problems;
+
+    /* D20: is the organiser already a joined member of another booking at this time? Used by TryCreateBooking, and by
+       the booking form before Confirm. Same overlap rule as joining (D03): joined memberships only, each booking's actual
+       end, and bookings that have ended are ignored. The query skips the booking whose ID it is given, for edits. A new
+       booking has no ID yet, so 0 skips nothing. It only reads. */
+    public Task<bool> IsOrganiserBusy(int organiserStudentId, DateTime startUtc, DateTime endUtc, DateTime nowUtc) =>
+        _participantDb.HasJoinedOverlappingBooking(organiserStudentId, 0, startUtc, endUtc, nowUtc);
 
     //Looks up each email with Identity's normaliser (StudentRepository.FindStudentByEmail). The same student twice counts as repeated.
     private async Task<(List<Student> Found, Dictionary<int, InviteeProblem> Problems)> FindInvitees(int organiserStudentId, IReadOnlyList<string> emails)

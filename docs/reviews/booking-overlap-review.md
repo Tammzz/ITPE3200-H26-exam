@@ -1,18 +1,20 @@
 # Overlapping bookings for the organiser
 
-Status: Open
+Status: Approved
 
 Specs: [04: Booking management](../../specs/phase-02/04-booking-management.md), [01: Shared design](../../specs/phase-02/01-shared-design.md)
 
 Decision: [P02-D20](README.md#p02-d20)
 
-Proposed by @Tammzz after testing the booking pages. Needs a response from @Bhavan, who owns the booking service.
+Proposed by @Tammzz after testing the booking pages. Approved by @Bhavan, who owns the booking service.
 
 <a id="d20"></a>
 
 ## D20 · Organiser busy at the new booking's time
 
 Concerns: @Bhavan, @Tammzz
+
+Task: [S04T09](../../specs/phase-02/04-booking-management.md#s04t09) (booking service), owned by @Bhavan. The booking pages part is in [S04T07](../../specs/phase-02/04-booking-management.md#s04t07), owned by @Tammzz
 
 ### Current behaviour
 
@@ -36,12 +38,12 @@ So the rule is the same everywhere except at creation, which is the gap.
 
 ### Backend work
 
-Proposed for a new spec 04 task owned by @Bhavan, because the booking service is his (S04T04). The task ID is assigned on approval.
+[S04T09](../../specs/phase-02/04-booking-management.md#s04t09), owned by @Bhavan, because the booking service is his (S04T04).
 
 - No new fields or migrations.
 - `TryCreateBooking` checks the organiser with the existing participant overlap query inside its transaction, after the room clash check and before saving. The transaction already holds the SQLite write lock, so two creations by the same organiser at the same moment cannot both pass ([D18](backend-contracts-review.md#d18)).
-- Add one result to `ResultsFromBooking` for this refusal, for example `OrganiserBusy`. `Clash` stays for the room.
-- Add a read-only check the booking form can call before Confirm, like `CheckInvitees`, so the problem shows on Add booking details and Check your booking instead of only after Confirm. It takes the organiser's StudentId and the UTC times and saves nothing.
+- Add one result to `ResultsFromBooking` for this refusal: `OrganiserBusy`. `Clash` stays for the room.
+- Add a read-only check the booking form can call before Confirm, like `CheckInvitees`, so the problem shows on Add booking details and Check your booking instead of only after Confirm. It takes the organiser's StudentId and the UTC times and saves nothing. This is `IBookingService.IsOrganiserBusy`. It also takes the current time, so bookings that have ended are ignored.
 - A booking without an organiser (a campus block) skips the check.
 
 ### Booking pages
@@ -55,7 +57,9 @@ Proposed for a new spec 04 task owned by @Bhavan, because the booking service is
 
 A new state on Add booking details, `Book / organiser-busy`, at 390, 768 and 1440px. It reuses the `Book / create-form` layout with the error banner and the Date & time card open on mobile and tablet. This is new Figma work for @Tammzz under [spec 01](../../specs/phase-02/01-shared-design.md), to be approved before the code follows it.
 
-### Questions for the reviewer
+### Decisions
 
-1. Should the Edit form's text-only saves stay unchecked, as D08 says? This proposal keeps them unchecked.
-2. Is the proposed wording clear enough, or should the banner name the other booking? Naming it would need the service to return which booking overlaps.
+@Bhavan approved the proposal and answered the two questions:
+
+1. **Text-only edits**: they stay unchecked. They cannot change the time, and D08 already checks the organiser on a room or time change.
+2. **Wording**: keep the generic banner. Naming the other booking is not needed for the MVP.

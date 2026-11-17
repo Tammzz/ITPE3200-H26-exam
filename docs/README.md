@@ -150,6 +150,7 @@ git branch -r
 | `feature/booking-cancellation`         | Booking cancellation (spec 04), taken over from @Tara, owned by @Tammzz.                                                                                          | Merged to `main` through PR #32 at `bd63c1e`.                                                                                             |
 | `feature/sample-members-seed`          | Sample members, invitations and messages on new databases (spec 02), owned by @Bhavan.                                                                            | Merged to `main` through PR #34 at `9448765`.                                                                                             |
 | `feature/booking-pages`                | Booking steps, booking page with Overview and Members, Edit booking, Cancel booking, My bookings and the selection-unavailable pages (spec 04), owned by @Tammzz. | Merged to `main` through PR #36.                                                                                                          |
+| `feature/organiser-busy-check`         | Organiser-busy check when creating a booking (spec 04, D20), owned by @Bhavan.                                                                                    | Service check built and checked on throwaway databases. Pull request pending until the booking pages show the result (S04T07).            |
 
 #### Fixes (`fix/`)
 
