@@ -33,3 +33,36 @@
         edit.focus();
     });
 })();
+
+// Course follows Programme (Who can join and the labels, on Add booking details and Edit booking).
+// The server lists every course grouped under its programme; this keeps only the chosen programme's group,
+// clears a course from another programme, and disables Course until a programme is chosen.
+(function () {
+    const activity = document.querySelector("[data-activity]");
+    if (!activity) return;
+    const [programme, course] = activity.querySelectorAll("select");
+    const groups = Array.from(course.querySelectorAll("optgroup"));
+
+    function showCourses() {
+        const current = groups.find(group => group.label === programme.value);
+        groups.forEach(group => { if (group !== current) group.remove(); });
+        if (current && !current.isConnected) course.append(current);
+        if (!current) course.value = "";
+        course.disabled = !current;
+    }
+    programme.addEventListener("change", showCourses);
+    showCourses();
+})();
+
+// Invite students: Enter in the email field adds the student, like the Add button next to it.
+// Without this script Enter reviews the booking, and Review booking adds the typed email itself.
+(function () {
+    const email = document.querySelector("[data-invite-email]");
+    const add = document.querySelector("[data-invite-add]");
+    if (!email || !add) return;
+    email.addEventListener("keydown", function (event) {
+        if (event.key !== "Enter" || event.isComposing) return;
+        event.preventDefault();
+        add.click();
+    });
+})();

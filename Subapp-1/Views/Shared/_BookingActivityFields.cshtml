@@ -1,0 +1,32 @@
+@using RoomBooking.Models
+@model BookingFormViewModel
+@{
+    var visibilityError = ViewData.ModelState["Input.Visibility"]?.Errors.Count > 0;
+}
+@* Who can join, Programme and Course (Figma Book / create-form and Manage / edit-form). Shared by Add booking details
+   and Edit booking. The radio buttons are a fieldset, so screen readers hear "Who can join" with each choice.
+   booking-form.js shows only the chosen programme's courses; without it every course is listed under its
+   programme, and the controller refuses a course from another programme. *@
+<fieldset class="booking-form-section" aria-describedby="@(visibilityError ? "Input_Visibility-error" : null)">
+    <legend class="booking-form-section-title">Who can join</legend>
+    <label class="choice">
+        <span class="choice-control">@Html.RadioButtonFor(m => m.Input.Visibility, BookingVisibility.Private, new { @class = "radio", id = "visibility-private", aria_describedby = "visibility-private-hint" })</span>
+        <span class="choice-text">
+            <span>Private</span>
+            <span class="choice-hint" id="visibility-private-hint">Only students you invite can join.</span>
+        </span>
+    </label>
+    <label class="choice">
+        <span class="choice-control">@Html.RadioButtonFor(m => m.Input.Visibility, BookingVisibility.Public, new { @class = "radio", id = "visibility-public", aria_describedby = "visibility-public-hint" })</span>
+        <span class="choice-text">
+            <span>Public</span>
+            <span class="choice-hint" id="visibility-public-hint">Students can find this booking and join.</span>
+        </span>
+    </label>
+    @Html.ValidationMessageFor(m => m.Input.Visibility, null, new { @class = "field-error", id = "Input_Visibility-error" })
+</fieldset>
+
+<div class="booking-form-section" data-activity>
+    @Html.EditorFor(m => m.Input.ActivityProgramme, "Field", new { FieldKind = "select", FieldOptions = Model.ProgrammeOptions })
+    @Html.EditorFor(m => m.Input.CourseCode, "Field", new { FieldKind = "select", FieldOptions = Model.CourseOptions })
+</div>

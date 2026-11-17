@@ -8,9 +8,9 @@ Owners:
 
 Status: In progress
 
-Branches: `backend-booking-service-layer` supplied the service. `feature/booking-cancellation` supplied cancellation (S04T05). `feature/participant-data-access` supplied organiser-membership creation. `feature/student-booking-lists` supplied the My bookings and Dashboard data. `feature/booking-saves` supplied the full-app creation and editing. All five are merged. Remaining branches are not assigned
+Branches: `backend-booking-service-layer` supplied the service. `feature/booking-cancellation` supplied cancellation (S04T05). `feature/participant-data-access` supplied organiser-membership creation. `feature/student-booking-lists` supplied the My bookings and Dashboard data. `feature/booking-saves` supplied the full-app creation and editing. `feature/booking-pages` supplied the booking pages (S04T07). All six are merged. S04T08 has no branch yet
 
-Integration: Booking service merged through PR #8 (`bc212e1`); organiser-membership creation through PR #11 (`4bfbb77`); My bookings and Dashboard data through PR #14 (`4ff8f40`); full-app creation and editing through PR #25 (`250fb3e`); cancellation through PR #32 (`bd63c1e`). MVC remains unfinished
+Integration: Booking service merged through PR #8 (`bc212e1`); organiser-membership creation through PR #11 (`4bfbb77`); My bookings and Dashboard data through PR #14 (`4ff8f40`); full-app creation and editing through PR #25 (`250fb3e`); cancellation through PR #32 (`bd63c1e`); the booking pages through PR #36
 
 Outstanding: [S04T07 and S04T08](#work)
 
@@ -42,11 +42,13 @@ Complete booking creation/editing, cancellation, My bookings and Dashboard for [
 
 The save methods return `Success`, `Clash`, `NotFoundRoom`, `BookingNotFound`, `InvalidTimeRange`, `InvalidActivity`, `RoomOrTimeChangeRefused`, `InvalidInvitees` or `TooManyInvitees`. `TryCancelBooking` returns `Cancelled`, `BookingNotFound`, `AccessDenied` or `AlreadyStarted`. The controller shows the existing messages and redirects. Unexpected database errors go to the app's central error handler. A transaction saves all changes together or rolls them back if the operation fails.
 
-Notes for the booking pages ([S04T07](#s04t07)):
+How the booking pages ([S04T07](#s04t07)) show each result:
 
-- The controller has no messages yet for `InvalidActivity`, `RoomOrTimeChangeRefused`, `InvalidInvitees` or `TooManyInvitees`. They reach its `default` case and show the Something went wrong page
-- The edit post sends back the stored visibility and labels (`existing.`), because the form has no fields for them yet. Send the form's values (`input.`) once it does
-- Call `CheckInvitees` before confirming, to show field errors. `TryCreateBooking` checks the emails again when it saves, and checks seats only then, through `TooManyInvitees`
+- `InvalidInvitees` and `TooManyInvitees` reopen Add booking details. The message sits beside the student it is about, or under the email field. `InvalidActivity` marks the Course field
+- `Clash` on Confirm booking opens [Selection no longer valid](#booking-pages-s04t07). `NotFoundRoom` is 404
+- `RoomOrTimeChangeRefused` reopens Edit booking with the refused-change banner and the entries kept
+- The edit post sends the form's own visibility and labels
+- Add and Check your booking call `CheckInvitees`, so a problem shows before Confirm. `TryCreateBooking` checks the emails again when it saves, and checks seats only then, through `TooManyInvitees`
 
 Service inputs use UTC. End must be after start. Both times must be on :00 or :30, with seconds and milliseconds zero. Two bookings clash when `a.StartUtc < b.EndUtc && a.EndUtc > b.StartUtc`. Booking creation must also respect someone already occupying the room after an early check-in ([S04T04](#s04t04), [D18](../../docs/reviews/backend-contracts-review.md#attendance-records-the-deadline-and-automatic-check-out)). One booking may start exactly when another ends.
 
@@ -83,13 +85,75 @@ Only the organiser can use **Cancel booking**, and only before scheduled start, 
 
 A booking that ended before its start can still be cancelled. This happens when a check-out after an early check-in leaves fewer than two attendees ([spec 05](05-participation-attendance.md#organiser-handover-and-ending)). Cancelling it deletes its attendance records too, because a booking that never started should not stay in anyone's history.
 
-The current Delete post calls `TryCancelBooking` with the current student. A successful cancellation keeps the existing toast and redirect. `BookingNotFound` returns 404. `AccessDenied` (403) and `AlreadyStarted` (409) show the Something went wrong page with the general message until [S04T07](#s04t07) adds the cancel page's own messages.
+The Cancel booking post (`POST /Bookings/Delete/{id}`) calls `TryCancelBooking` with the current student:
+
+- `Cancelled` opens My bookings with the "Booking cancelled" toast
+- `BookingNotFound` returns 404
+- `AccessDenied` shows the Access denied page (403)
+- `AlreadyStarted` happens when the booking started while the dialog was open. The Overview opens again with 409, without Cancel booking, under the error banner "This booking has started, so it can't be cancelled." Figma has no design for this state.
 
 Show whether a save or cancellation succeeded, failed validation, clashed with another booking, targeted a missing booking, was denied or failed to save. Keep non-sensitive form entries when the student can correct or retry them. Show success only after saving is confirmed.
 
 An unexpected failure shows the Something went wrong page in every feature. There are no inline save-failure states. After a failed form post the page says “We couldn't confirm whether your change was saved. Check before you try again.”, because the failure may have come after the save, for example while redirecting to the next page. Other failures, including refused posts, say “We couldn't finish your request. Try again in a moment.” and make no claim about saving ([D11](../../docs/reviews/README.md#p02-d11)). Retrying is safe: a repeated booking clashes with itself and repeated joins, acceptances and check-ins add nothing.
 
 Use typed view/input models, antiforgery protection and the responsive designs. The cancellation dialog must explain that the booking and chat are removed for everyone. Hide Cancel booking once the booking starts and enforce the same time limit on the server.
+
+### Booking pages (S04T07)
+
+The pages follow the Figma masters listed in the [MVC handoff](mvc-handoff.md#screens-and-routes). Where the old code and Figma differed, the code now follows Figma.
+
+**Booking steps**
+
+- **Step counter:** signed-in students see "Step N of 3" on Book a room, the room page, Add booking details and Check your booking. Guests and a room change for an existing booking have none.
+- **Sign-in banner:** Sign in and Create your account name the kept room and time when the return address is Add booking details: "Sign in to continue with A-204, Thu, 1 Oct 2026 14:00–16:00. Nothing is reserved yet."
+- **Who can join, Programme and Course:** Course lists only the chosen programme's courses and is disabled until a programme is chosen. Without JavaScript it lists every course under its programme, and the server refuses a course from another programme.
+- **Invite students:** Add and Remove post the whole form to `POST /Bookings/Invitees`, which shows the form again with the list changed. The added emails travel as hidden fields. With JavaScript, Enter in the email field presses Add. An email left in the field when Review booking is pressed is added, so it is never dropped. The suggestion menu is not built, because it needs a student search by part of an email ([spec 05](05-participation-attendance.md)).
+- **Kept entries:** the protected draft keeps who can join, the labels and the invited students through Change room and the Back link from Check your booking.
+- **Check your booking:** adds the rows Who can join, Activity (only with labels) and Invited (only with invited students).
+
+**Selection no longer valid** (Figma `booking-unavailable` and `booking-stale`)
+
+- These are a Book a room page with an error banner and Room, Date and Time fields. Find available rooms (`GET /Bookings/FindRooms`) opens Book a room with the chosen values.
+- A clash on Confirm booking shows "A-204 is no longer available at 14:00–16:00. Nothing was reserved." The typed details travel as a protected draft, so Continue to booking brings them back.
+- A lost or expired draft for a new booking shows "Your selected date or time is no longer valid. Choose a new slot. Nothing was reserved.", with the room chosen when it is known. A lost draft from Edit booking keeps its own page, which leads back to the booking.
+
+**Booking page**
+
+- **Layout:** the title, then the programme, course, date and time, and room rows. The Overview and Members tabs follow (`?tab=members`).
+- **Overview:** About this booking (only with a description), Room information and Directions, with the heading above the card. Under them come Edit booking (until the booking ends) and Cancel booking (until it starts).
+- **Members tab:** the seats taken, the joined members with the organiser first, and the invitations that still hold a seat, then a back button. A student's own row says "Organiser · You" or "You". Checked-out members, expired invitations and deleted accounts are not listed.
+- **Where it was opened from:** a link from the Dashboard adds `from=dashboard`. The back link and the highlighted header item then follow the Dashboard; otherwise they follow My bookings.
+
+**Edit booking**
+
+- Same field set as Add booking details, without Invite students.
+- The Date & time card opens in place on mobile and tablet. Without JavaScript it is shown open.
+- Save changes, then Discard changes, under the note "Your current booking stays reserved until changes are saved."
+- **After the start or any check-in:** an information banner says "The booking has started, so the room and time can't change. To finish early, use End booking." Change room and the date fields are replaced by a read-only Date & time card. The saved room and times are used whatever the request sends.
+
+**My bookings and Dashboard**
+
+- My bookings has the search and the Upcoming and Past tabs. The filter button, This week and the `range` parameter are gone.
+- Card times are regular weight.
+- The Dashboard's Next booking opens the booking page with `from=dashboard`.
+
+**Left for other tasks**
+
+- The Invitations tab on My bookings and the Dashboard's Invitations section move to [S05T08](05-participation-attendance.md#s05t08). Their cards open the invitation preview, which S05T08 builds.
+- The organiser's Invite students block on the Members tab is also S05T08.
+- Booking / Attendance status on the Overview is [S05T09](05-participation-attendance.md#s05t09), and the Chat tab is [S06T03](06-booking-chat.md#s06t03).
+
+**Copy and data not in Figma**
+
+- Wording for states with no design:
+  - "Public · students can find and join" (the Who can join row on Check your booking)
+  - "Choose who can join."
+  - "Choose a programme from the list."
+  - "Choose a course from the selected programme."
+  - "Select programme", "Select course", "Select room", "Select date" and "Select time" as empty choices
+  - The screen-reader messages "Sara Adams added." and "Sara Adams removed."
+- Figma shows "Room A-204 · Group room". Rooms have no type in the data, so the page shows "Room A-204".
+- Figma's booking cards show no course code, so the cards leave it out. Search still matches it ([D10](../../docs/reviews/booking-search-review.md#d10)).
 
 ## Work
 
@@ -104,14 +168,14 @@ Use typed view/input models, antiforgery protection and the responsive designs. 
 
 ## Checks
 
-- [ ] Creating/editing saves valid entries for the selected room/time. Invalid entries, clashes and missing records show the correct error without losing usable form entries. Result so far: on throwaway databases, an edit saved visibility, programme and course with the title and left the organiser, participants and attendance records unchanged. An invalid label pair returned InvalidActivity and saved nothing. A booking created with two invitees saved the organiser's Joined row and two Invited rows. An unknown, repeated or own email returned InvalidInvitees, more people than seats returned TooManyInvitees, and neither saved anything. A new booking covering the current time was refused as a clash while someone had checked in early for the next booking. Still to check: field errors and kept entries, once the booking pages show them
-- [ ] Room, date and time edits follow D08. They are refused after the start or any check-in, or when the room, seats or joined members' times don't fit. A refusal removes nobody, keeps the entries and shows the general message. Text and visibility edits save until the booking ends. Result so far: on a throwaway database, room and time changes were refused after the start, after an early check-in, for a start that had passed, for a room too small for everyone holding a seat, and when the organiser or a joined member was busy. Each refusal removed nobody and saved nothing. Text-only edits saved after the start and after a check-in, and a move with everyone free and enough seats saved. Still to check: the general message and kept entries, once the edit form shows them
+- [X] Creating/editing saves valid entries for the selected room/time. Invalid entries, clashes and missing records show the correct error without losing usable form entries. Result: on throwaway databases, an edit saved visibility, programme and course with the title and left the organiser, participants and attendance records unchanged. An invalid label pair returned InvalidActivity and saved nothing. A booking created with two invitees saved the organiser's Joined row and two Invited rows. An unknown, repeated or own email returned InvalidInvitees, more people than seats returned TooManyInvitees, and neither saved anything. A new booking covering the current time was refused as a clash while someone had checked in early for the next booking. Through the running app (S04T07, 96 HTTP checks on a throwaway database), each invite problem, the seat limit, an unknown programme or visibility and a course from another programme showed its message on the form with the typed entries kept. A clash on Confirm booking opened Selection no longer valid with the room and time chosen, and Continue to booking brought the typed title and invited students back. An unknown room returned 404
+- [X] Room, date and time edits follow D08. They are refused after the start or any check-in, or when the room, seats or joined members' times don't fit. A refusal removes nobody, keeps the entries and shows the general message. Text and visibility edits save until the booking ends. Result: on a throwaway database, room and time changes were refused after the start, after an early check-in, for a start that had passed, for a room too small for everyone holding a seat, and when the organiser or a joined member was busy. Each refusal removed nobody and saved nothing. Text-only edits saved after the start and after a check-in, and a move with everyone free and enough seats saved. Through the running app, moving a booking with five seat holders into B-101 (4 seats) showed the refused-change banner with the typed title kept, and saved and removed nothing. After a check-in the edit form showed the locked banner without Change room or date fields, and a post with another room and time saved only the new title
 - [X] Use the signed-in Student for access checks. Changing form IDs must not grant extra permissions. Result: through the running app on a throwaway database, Edit, Delete, `Navigate` and Book a room in edit mode refused another student's BookingId with 403 (a member) or 404 (hidden), and changed nothing. Create saved the signed-in student as organiser. See [S03T10 checks](03-accounts-profiles.md#s03t10-checks)
-- [X] Cancellation before start removes only that booking, its messages, participants and attendance records. Keep Room, Student and unrelated bookings. Reject at/after start or for another student, including from an old confirmation page. Result: the build passed with 0 warnings and 0 errors (CSS regeneration skipped). On a throwaway database built by the migrations, the organiser's cancellation before the start deleted the booking, its 3 participants (including a pending invitation), its attendance record and its 2 messages. Rooms, students and an unrelated booking with its rows stayed. A second cancel returned BookingNotFound. Cancelling exactly at the start or after it returned AlreadyStarted and deleted nothing, and one tick before the start succeeded. A joined member, an invited student, a former organiser whose name was still on the booking, and a booking with no organiser all got AccessDenied. A missing BookingId and a campus block returned BookingNotFound. Cancellation after two early check-ins succeeded and deleted the open attendance records. A booking that a check-out had ended before its start was cancelled with its attendance history. PRAGMA foreign_key_check found nothing left behind. Through the running app on a separate throwaway database, the Delete post returned 302 to My bookings for a future booking and 404 on a second press, and the booking's details page then returned 404. Two started bookings returned 409 and the page "We couldn't finish your request. Try again in a moment.", and their details still loaded. A post without the antiforgery token returned 400
+- [X] Cancellation before start removes only that booking, its messages, participants and attendance records. Keep Room, Student and unrelated bookings. Reject at/after start or for another student, including from an old confirmation page. Result: the build passed with 0 warnings and 0 errors (CSS regeneration skipped). On a throwaway database built by the migrations, the organiser's cancellation before the start deleted the booking, its 3 participants (including a pending invitation), its attendance record and its 2 messages. Rooms, students and an unrelated booking with its rows stayed. A second cancel returned BookingNotFound. Cancelling exactly at the start or after it returned AlreadyStarted and deleted nothing, and one tick before the start succeeded. A joined member, an invited student, a former organiser whose name was still on the booking, and a booking with no organiser all got AccessDenied. A missing BookingId and a campus block returned BookingNotFound. Cancellation after two early check-ins succeeded and deleted the open attendance records. A booking that a check-out had ended before its start was cancelled with its attendance history. PRAGMA foreign_key_check found nothing left behind. Through the running app on a separate throwaway database, the Delete post returned 302 to My bookings for a future booking and 404 on a second press, and the booking's details page then returned 404. Two started bookings returned 409 and the page "We couldn't finish your request. Try again in a moment.", and their details still loaded. A post without the antiforgery token returned 400. With the S04T07 pages, the "Cancel booking?" dialog showed the agreed text, and cancelling opened My bookings with "Booking cancelled". A booking that started while the dialog was open returned 409 with the "This booking has started" banner and no Cancel booking. A joined member's cancel post returned 403. Cancel booking was hidden after the start, and both actions after the end
 - [ ] Simultaneous saves/cancellations cannot double-book a room or save only part of a change. D11 errors do not claim success when the outcome is unknown. Result so far: in five races on a throwaway database between moving a booking into a smaller room and inviting one more student, exactly one won each time, in both orders, and the room never held more seats than it has. In five races between two cancellations of the same booking, exactly one returned Cancelled and the other BookingNotFound. In five races between a cancellation and an early check-in, the cancellation always succeeded, the check-in returned Success or BookingNotFound, and no rows were left. A simulated database failure during the delete reached the caller as an exception and left every row in place. Still to check: two saves of the same slot and the D11 error page after a failed form post
 - [ ] Dashboard, My bookings and timelines show current/past membership, organiser handover and actual ending. Empty results and loading failures look different
 - [X] Per-student lists load the right data. Result: on throwaway databases, all five demo students got exactly their own bookings. Pending invitations were left out and checked-out rows stayed. Dashboard, My bookings and Create worked through the real pages as a visitor. A simulated signed-in student got their own list. A real sign-in still needs the account pages. An older booking with no owner leaves My bookings but keeps its slot
-- [ ] Pages show validation and success states at mobile/tablet/desktop widths, with keyboard access, visible focus, screen-reader announcements and 200% zoom
+- [ ] Pages show validation and success states at mobile/tablet/desktop widths, with keyboard access, visible focus, screen-reader announcements and 200% zoom. Result so far (S04T07): headless Chrome screenshots of the running app compared side by side with the Figma masters for 18 states at 390, 768 and 1440px (booking steps, sign-in banners, booking page, Members, Edit with its date, refused and locked states, cancel dialog, cancelled, My bookings, Selection no longer valid). The differences found were fixed; the rest are the planned gaps listed under [Booking pages](#booking-pages-s04t07). In headless Chrome, Enter in the student email field added the student, focus came back to the field and the status line read "Sara Adams added."; Course followed Programme. Still to check by hand: keyboard order, screen reader and 200% zoom
 - [ ] Each contributor independently reviews, tests and debugs their work
 
 <details>
@@ -132,4 +196,8 @@ Remaining checks, using a separate test database:
 - [ ] @Bhavan's independent review, testing and debugging
 
 </details>
+
+## Open decisions
+
+- [D20: Organiser busy at the new booking's time](../../docs/reviews/booking-overlap-review.md#d20). Creating a booking does not check whether the organiser is already in an overlapping booking, while joining (D03) and edits (D08) do. Needs a response from @Bhavan (booking service). Blocks the creation check and its message on the booking pages ([S04T07](#s04t07)).
 

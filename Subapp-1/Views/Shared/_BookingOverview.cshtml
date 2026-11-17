@@ -1,5 +1,7 @@
 @model BookingReceiptModel
-@* A semantic description list keeps labels and values together as text wraps. *@
+@* A semantic description list keeps labels and values together as text wraps.
+   Who can join, Activity and Invited are set on Check your booking only; Activity and Invited are left out
+   when the booking has no labels or no invited students. *@
 <dl class="booking-panel booking-overview">
     <div><dt>Title</dt><dd>@Model.Title</dd></div>
     @if (!string.IsNullOrWhiteSpace(Model.Description))
@@ -8,4 +10,16 @@
     }
     <div><dt>Room</dt><dd>@Model.RoomName</dd></div>
     <div><dt>Date &amp; time</dt><dd>@Model.DateText</dd><dd>@Model.TimeText</dd></div>
+    @if (Model.Visibility != null)
+    {
+        <div><dt>Who can join</dt><dd>@Model.Visibility</dd></div>
+    }
+    @if (Model.Activity != null)
+    {
+        <div><dt>Activity</dt><dd>@Model.Activity</dd></div>
+    }
+    @if (Model.Invited != null)
+    {
+        <div><dt>Invited</dt><dd>@Model.Invited</dd></div>
+    }
 </dl>

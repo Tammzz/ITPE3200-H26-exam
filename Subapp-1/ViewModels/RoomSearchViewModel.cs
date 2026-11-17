@@ -61,6 +61,10 @@ public class RoomSearchViewModel
     // Book a room with the same date and times but no filters.
     public required string ClearFiltersHref { get; init; }
 
+    // "Step 1 of 3" above the title for a signed-in student starting a booking. Guests and a room change
+    // for an existing booking have no step counter.
+    public string? StepText { get; init; }
+
     // Back to the booking form the student came from to change the room, with what was typed there:
     // Add booking details, or the edit form of the booking being changed. Null on an ordinary visit.
     public string? CancelHref { get; init; }

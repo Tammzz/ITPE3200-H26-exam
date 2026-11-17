@@ -1,0 +1,28 @@
+@model SelectionUnavailableViewModel
+@{
+    ViewData["Title"] = "Book a room";
+    ViewData["PageWidth"] = "narrow";
+    ViewData["ActiveNav"] = "Rooms";
+}
+@* The chosen room and time can't be booked any more (Figma Account / booking-unavailable: taken by someone else;
+   booking-stale: the selection is no longer valid). Nothing was reserved. The page uses the account layout:
+   the form on the white page on mobile and tablet, in a white card on desktop.
+   Find available rooms is a GET form, so it needs no antiforgery token and saves nothing. *@
+<div class="page-content account-page">
+    <div class="page-heading">
+        <h1>Book a room</h1>
+        <p class="page-lead">@Model.Lead</p>
+    </div>
+
+    <form class="account-content" method="get" asp-controller="Bookings" asp-action="FindRooms">
+        <partial name="_Banner" model="Model.Banner" />
+        @if (Model.Draft != null)
+        {
+            <input type="hidden" name="draft" value="@Model.Draft" />
+        }
+        @Html.EditorFor(m => m.Input.RoomId, "Field", "roomId", new { FieldKind = "select", FieldOptions = Model.RoomOptions })
+        @Html.EditorFor(m => m.Input.Date, "Field", "date", new { FieldKind = "select", FieldOptions = Model.DateOptions, FieldIcon = "calendar" })
+        @Html.EditorFor(m => m.Input.Time, "Field", "time", new { FieldKind = "select", FieldOptions = Model.TimeOptions })
+        <button type="submit" class="btn btn-primary w-full">Find available rooms</button>
+    </form>
+</div>

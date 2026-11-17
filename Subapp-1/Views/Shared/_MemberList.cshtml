@@ -1,0 +1,19 @@
+@model (string Title, string HeadingId, IReadOnlyList<MemberRowModel> Rows)
+@* One group on the Members tab (Figma Join a room / members): a Heading 3, then one row per person between
+   dividers: the initials avatar, the name over the role line, and the status on the right. *@
+<section class="booking-section" aria-labelledby="@Model.HeadingId">
+    <h2 id="@Model.HeadingId" class="booking-section-title">@Model.Title</h2>
+    <ul class="member-list" role="list">
+        @foreach (var member in Model.Rows)
+        {
+            <li class="member">
+                <span class="member-avatar" aria-hidden="true">@member.Initials</span>
+                <span class="member-person">
+                    <span>@member.Name</span>
+                    <span class="member-role">@member.Role</span>
+                </span>
+                <span class="member-status">@member.Status</span>
+            </li>
+        }
+    </ul>
+</section>

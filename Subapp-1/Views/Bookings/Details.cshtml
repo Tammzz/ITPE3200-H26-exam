@@ -1,62 +1,101 @@
 @model BookingDetailsModel
 @{
-    ViewData["Title"] = Model.ShowDeleteDialog ? "Delete booking?" : "Booking details";
+    ViewData["Title"] = Model.ShowCancelDialog ? "Cancel booking?" : Model.Title;
     ViewData["PageWidth"] = "narrow";
     // With the dialog open the layout makes the header and this page inert (see _Layout).
-    ViewData["ModalOpen"] = Model.ShowDeleteDialog;
+    ViewData["ModalOpen"] = Model.ShowCancelDialog;
 }
 
 <partial name="_BackLink" model="Model.Back" />
 
-@* Booking details (Figma MVC screens / details and Desktop / 04 · View booking; screens 04 and 07):
-   the booking as an icon + text list, Edit booking and Delete booking, then the directions.
-   Mobile and tablet show the list and the buttons straight on the page; desktop puts them in a card. *@
-<div class="page-content booking-page">
-    @* Success toast ("Changes saved"). TempData is read once, so a reload shows the page without it.
+@* The booking page (Figma Manage / organiser-overview, edit-saved and Join a room / members).
+   Three rows, as in Figma: the title with the booking information, the tabs (outside the content column, so their
+   lines run edge to edge on mobile and tablet), then the open tab. *@
+<div class="page-content booking-heading">
+    @* "Changes saved" after Edit booking. TempData is read once, so a reload shows the page without it.
        Under the dialog it is left unread, so it is not used up where nobody can see or hear it. *@
-    @if (!Model.ShowDeleteDialog && TempData["Toast"] is string toast)
+    @if (!Model.ShowCancelDialog && TempData["Toast"] is string toast)
     {
         <partial name="_Toast" model="new ToastModel(toast)" />
     }
-
-    @* Members who don't organise the booking get neither the actions nor the lead that names them.
-       The member view of the booking page (tabs, attendance) comes with the later booking and attendance pages. *@
-    <div class="page-heading">
-        <h1>Booking details</h1>
-        @if (Model.CanManage)
-        {
-            <p class="page-lead">Review your reservation, make changes or delete the booking.</p>
-        }
-    </div>
-
-    @* The booking title is the list's heading. Both actions are links: Edit opens the form, and Delete
-       opens this page again with the confirmation dialog, so nothing is deleted from here. *@
-    <div class="booking-details">
-        <partial name="_InfoList" model="Model.Info" />
-        @if (Model.CanManage)
-        {
-            <div class="booking-details-actions">
-                <a class="btn btn-primary" href="@Model.EditHref">Edit booking</a>
-                @* Keep booking and Escape in the dialog come back to #delete-booking; site.js then puts focus here. *@
-                <a class="btn btn-secondary" id="delete-booking" href="@Model.DeleteHref" data-return-focus>Delete booking</a>
-            </div>
-        }
-    </div>
-
-    <partial name="_FloorPlan" model="Model.Directions" />
+    <h1>@Model.Title</h1>
+    <partial name="_InfoList" model="Model.Information" />
 </div>
 
-@* Delete confirmation (Figma Panel / Modal overlay with Panel / Message, Type=Dialog; screen 08).
+@* Overview and Members are links with their own addresses, so they work without JavaScript. *@
+<nav class="booking-tabs" aria-label="Booking">
+    <div class="booking-tabs-row">
+        <a class="booking-tab" href="@Model.OverviewHref" aria-current="@(Model.Tab == BookingPageTab.Overview ? "page" : null)"><span>Overview</span></a>
+        <a class="booking-tab" href="@Model.MembersHref" aria-current="@(Model.Tab == BookingPageTab.Members ? "page" : null)"><span>Members</span></a>
+        @* TODO: S06T03 adds the Chat tab here. *@
+    </div>
+</nav>
+
+<div class="page-content booking-tab-content">
+    @if (Model.Tab == BookingPageTab.Overview)
+    {
+        @if (Model.Banner != null)
+        {
+            <partial name="_Banner" model="Model.Banner" />
+        }
+        @* TODO: S05T09 adds Booking / Attendance status here, above About this booking. *@
+        @if (Model.About != null)
+        {
+            <section class="booking-section" aria-labelledby="about-heading">
+                <h2 id="about-heading" class="booking-section-title">About this booking</h2>
+                <p class="booking-description">@Model.About</p>
+            </section>
+        }
+        <section class="booking-section" aria-labelledby="room-information-heading">
+            <h2 id="room-information-heading" class="booking-section-title">Room information</h2>
+            <p>@Model.RoomInformation</p>
+        </section>
+
+        @* Directions with the organiser's actions under it, a card-actions gap apart. *@
+        <div class="booking-card-and-actions">
+            <partial name="_FloorPlan" model="Model.Directions" />
+            @if (Model.HasActions)
+            {
+                <div class="booking-details-actions">
+                    @if (Model.EditHref != null)
+                    {
+                        <a class="btn btn-primary" href="@Model.EditHref">Edit booking</a>
+                    }
+                    @if (Model.CancelHref != null)
+                    {
+                        @* Keep booking and Escape in the dialog come back to #cancel-booking; site.js then puts focus here. *@
+                        <a class="btn btn-secondary" id="cancel-booking" href="@Model.CancelHref" data-return-focus>Cancel booking</a>
+                    }
+                </div>
+            }
+        </div>
+    }
+    else if (Model.Members is { } members)
+    {
+        <section class="booking-section booking-seats-section" aria-labelledby="members-heading">
+            <h2 id="members-heading" class="booking-section-title">Members</h2>
+            <p class="booking-seats">@members.SeatsText</p>
+        </section>
+        <partial name="_MemberList" model='("Joined", "joined-heading", members.Joined)' />
+        @if (members.Invited.Count > 0)
+        {
+            <partial name="_MemberList" model='("Invitations", "invitations-heading", members.Invited)' />
+        }
+        <a class="btn btn-secondary w-full" href="@members.BackHref">@members.BackLabel</a>
+    }
+</div>
+
+@* Cancel confirmation (Figma Manage / cancel-confirm, Panel / Modal overlay with Panel / Message, Type=Dialog).
    Rendered by GET /Bookings/Delete/{id}, so it needs no JavaScript:
    - the page behind is inert and does not scroll (layout), and the dialog's title takes focus on load;
-   - Delete booking is a POST form with the antiforgery token (_MessagePanel); Keep booking is a link;
+   - Cancel booking is a POST form with the antiforgery token (_MessagePanel); Keep booking is a link;
    - site.js adds Escape, which goes where Keep booking goes. A click on the backdrop does nothing. *@
 @section Overlay {
-    @if (Model.DeleteDialog != null)
+    @if (Model.CancelDialog != null)
     {
         <div class="modal-overlay" data-modal data-modal-close-href="@Model.KeepHref">
-            <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="@Model.DeleteDialog.TitleId">
-                <partial name="_MessagePanel" model="Model.DeleteDialog" />
+            <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="@Model.CancelDialog.TitleId">
+                <partial name="_MessagePanel" model="Model.CancelDialog" />
             </div>
         </div>
     }

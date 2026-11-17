@@ -1,0 +1,9 @@
+@model FloorPlanModel
+@* The floor plan picture for _FloorPlan. A room without a known map shows the location line only. *@
+@if (Model.FloorPlan != null)
+{
+    <div class="booking-floor-plan">
+        <img src="~/maps/@(Model.FloorPlan).svg" asp-append-version="true"
+             alt="Illustrative floor plan, not to scale. Room @Model.RoomName highlighted. @Model.Location. Floor access via stairs or lift." />
+    </div>
+}

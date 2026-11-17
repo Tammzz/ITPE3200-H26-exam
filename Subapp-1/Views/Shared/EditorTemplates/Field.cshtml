@@ -7,12 +7,14 @@
          @Html.EditorFor(m => m.Input.Password, "Field", new { FieldKind = "password", FieldAutocomplete = "current-password" })
          Add FieldDisabled = true for a disabled field, FieldInputType (for example "email") for another text
          input type and FieldAutocomplete for the browser's autofill hint. A password field never shows a posted value.
+         FieldIcon puts a sprite icon inside the control on the left, as the Date fields have ("calendar").
     It is an editor template, not a partial, because only a template receives the property's own metadata:
     the label text comes from [Display(Name)] and the client validation attributes from the Data Annotations.
 *@
 @{
     var kind = ViewData["FieldKind"] as string ?? "text";
     var options = ViewData["FieldOptions"] as IEnumerable<SelectListItem> ?? [];
+    var icon = ViewData["FieldIcon"] as string;
 
     // MVC adds input-validation-error to the control and field-validation-error to the message when the
     // field is invalid, which is what the error styles in site.css hook on to.
@@ -46,7 +48,11 @@
     else if (kind == "select")
     {
         @* Native select with the library's dropdown caret drawn over its right edge. *@
-        <div class="field-select">
+        <div class="field-select @(icon != null ? "field-has-icon" : null)">
+            @if (icon != null)
+            {
+                <span class="field-icon"><partial name="_Icon" model="icon" /></span>
+            }
             @Html.DropDownList("", options, attributes)
             <partial name="_Icon" model='"dropdown"' />
         </div>

@@ -1,6 +1,10 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.AspNetCore.WebUtilities;
+using RoomBooking.DAL;
 using RoomBooking.Helpers;
+using RoomBooking.Models;
 using RoomBooking.Service;
 using RoomBooking.ViewModels;
 
@@ -17,19 +21,22 @@ public class AccountController : Controller
     public const string SignInNoticeKey = "SignInNotice";
 
     private readonly IAccountService _accounts;
+    private readonly IRoomRepository _rooms; // The room name for the kept booking selection.
 
-    public AccountController(IAccountService accounts)
+    public AccountController(IAccountService accounts, IRoomRepository rooms)
     {
         _accounts = accounts;
+        _rooms = rooms;
     }
 
     [HttpGet]
-    public IActionResult Login(string? returnUrl)
+    public async Task<IActionResult> Login(string? returnUrl)
     {
         // A signed-in student has nothing to do here.
         if (User.Identity?.IsAuthenticated == true) return ReturnOrDashboard(returnUrl);
 
-        var notice = TempData[SignInNoticeKey] as string;
+        // A notice after a password change or deletion comes first; otherwise the room and time being kept, if any.
+        var notice = TempData[SignInNoticeKey] as string ?? await SelectionNotice(returnUrl, "Sign in");
         return View(new LoginViewModel
         {
             ReturnUrl = SafeReturnUrl(returnUrl),
@@ -85,10 +92,15 @@ public class AccountController : Controller
     }
 
     [HttpGet]
-    public IActionResult Register(string? returnUrl)
+    public async Task<IActionResult> Register(string? returnUrl)
     {
         if (User.Identity?.IsAuthenticated == true) return ReturnOrDashboard(returnUrl);
-        return View(new RegisterViewModel { ReturnUrl = SafeReturnUrl(returnUrl) });
+        var notice = await SelectionNotice(returnUrl, "Create your account");
+        return View(new RegisterViewModel
+        {
+            ReturnUrl = SafeReturnUrl(returnUrl),
+            Banner = notice == null ? null : new BannerModel(BannerType.Information, notice)
+        });
     }
 
     [HttpPost, ValidateAntiForgeryToken, EnableRateLimiting(AccountRateLimits.Register)]
@@ -154,6 +166,31 @@ public class AccountController : Controller
     public IActionResult Unavailable() => View();
 
     private string? SafeReturnUrl(string? returnUrl) => Url.IsLocalUrl(returnUrl) ? returnUrl : null;
+
+    /* "Sign in to continue with A-204, Thu, 1 Oct 2026 14:00–16:00. Nothing is reserved yet." (Figma Account /
+       booking-signin and booking-register). Shown when the return URL is Add booking details with a room, date and
+       times, which is where Sign in to book room sends a guest. Any other return URL, or one whose values are not
+       a known room and readable times, shows no banner. The booking form checks the values again either way. */
+    private async Task<string?> SelectionNotice(string? returnUrl, string action)
+    {
+        if (SafeReturnUrl(returnUrl) is not string target) return null;
+        var queryStart = target.IndexOf('?');
+        var path = queryStart < 0 ? target : target[..queryStart];
+        if (queryStart < 0 || !path.Equals("/Bookings/Create", StringComparison.OrdinalIgnoreCase)) return null;
+
+        var query = QueryHelpers.ParseQuery(target[queryStart..]);
+        string Value(string name) => query.TryGetValue(name, out var values) ? values.ToString() : "";
+        if (!int.TryParse(Value("roomId"), NumberStyles.None, CultureInfo.InvariantCulture, out var roomId)
+            || !DateOnly.TryParseExact(Value("date"), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)
+            || !TimeOnly.TryParseExact(Value("start"), "HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out var start)
+            || !TimeOnly.TryParseExact(Value("end"), "HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out var end))
+            return null;
+        if (await _rooms.GetById(roomId) is not Room room) return null;
+
+        var day = date.ToDateTime(TimeOnly.MinValue);
+        return $"{action} to continue with {room.Name}, {BookingDisplay.DateText(day)} "
+            + $"{BookingDisplay.TimeRangeText(date.ToDateTime(start), date.ToDateTime(end))}. Nothing is reserved yet.";
+    }
 
     private IActionResult ReturnOrDashboard(string? returnUrl) =>
         SafeReturnUrl(returnUrl) is string target ? LocalRedirect(target) : RedirectToAction("Index", "Home");

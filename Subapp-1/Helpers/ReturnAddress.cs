@@ -9,8 +9,9 @@ public static class ReturnAddress
     private static readonly string[] ErrorPages = ["/Home/Error", "/Home/StatusPage"];
 
     //Pages that only answer a form post, so a link (a GET) cannot open them: Check your booking is the answer
-    //to POST /Bookings/Review, and Navigate only redirects. Add a new POST-only action here.
-    private static readonly string[] PostOnlyPages = ["/Bookings/Review", "/Bookings/Navigate"];
+    //to POST /Bookings/Review, Invitees is the answer to Add and Remove under Invite students, and Navigate only
+    //redirects. Add a new POST-only action here.
+    private static readonly string[] PostOnlyPages = ["/Bookings/Review", "/Bookings/Invitees", "/Bookings/Navigate"];
 
     //referrer: the Referer header as sent. scheme and host: the current request's (Request.Scheme and
     //Request.Host.Value, the host with its port). Returns the referrer's path and query, or the fallback.

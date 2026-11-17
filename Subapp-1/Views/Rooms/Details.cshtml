@@ -18,6 +18,10 @@
 
         @* Room identity (Figma Room / Identity): the name, then campus, building and floor, and seats. *@
         <div class="room-identity">
+            @if (Model.StepText != null)
+            {
+                <p class="caption-caps">@Model.StepText</p>
+            }
             <h1>@Model.Title</h1>
             <partial name="_InfoList" model="Model.Location" />
         </div>
@@ -50,7 +54,7 @@
             <section class="room-availability" id="availability" aria-labelledby="availability-title">
                 <h2 class="room-availability-title" id="availability-title">Availability</h2>
 
-                @Html.EditorFor(m => m.Input.Date, "Field", "date", new { FieldKind = "select", FieldOptions = Model.DateOptions })
+                @Html.EditorFor(m => m.Input.Date, "Field", "date", new { FieldKind = "select", FieldOptions = Model.DateOptions, FieldIcon = "calendar" })
                 <div class="field-row">
                     @Html.EditorFor(m => m.Input.Start, "Field", "start", new { FieldKind = "select", FieldOptions = Model.StartOptions })
                     @Html.EditorFor(m => m.Input.End, "Field", "end", new { FieldKind = "select", FieldOptions = Model.EndOptions })
