@@ -1,4 +1,6 @@
 using System.Globalization;
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using RoomBooking.DAL;
@@ -9,8 +11,10 @@ using RoomBooking.ViewModels;
 
 namespace RoomBooking.Controllers;
 
-// My bookings, the create journey and Booking details. The controller owns address clean-up, input validation,
-// mapping and the check that a booking is the demo student's own; services own existence and overlap checks.
+/* My bookings, the create journey and Booking details. The controller owns address clean-up, input validation,
+   mapping and the access check for the signed-in student; services own existence and overlap checks.
+   Every page needs sign-in, so a guest is sent to Sign in and comes back to the same address afterwards. */
+[Authorize]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public class BookingsController : Controller
 {
@@ -18,18 +22,23 @@ public class BookingsController : Controller
     private readonly IBookingRepository _bookings;
     private readonly IBookingService _bookingService;
     private readonly ICurrentStudentService _currentStudent;
+    private readonly IBookingAccessService _access;
+    private readonly IAccountService _accounts;
     private readonly IAttendanceService _attendance;
     private readonly BookingDraftProtection _drafts;
     private readonly ILogger<BookingsController> _logger; // Warning lines for refused requests: ids, result names and counts only.
 
     public BookingsController(IRoomRepository rooms, IBookingRepository bookings,
         BookingDraftProtection drafts, ILogger<BookingsController> logger, IBookingService bookingService,
-        ICurrentStudentService currentStudent, IAttendanceService attendance)
+        ICurrentStudentService currentStudent, IBookingAccessService access, IAccountService accounts,
+        IAttendanceService attendance)
     {
         _rooms = rooms;
         _bookings = bookings;
         _bookingService = bookingService;
         _currentStudent = currentStudent;
+        _access = access;
+        _accounts = accounts;
         _attendance = attendance;
         _drafts = drafts;
         _logger = logger;
@@ -49,18 +58,16 @@ public class BookingsController : Controller
         var week = state.ThisWeek ? BookingListBuilder.Week(today) : null;
 
         // The repository ignores a range unless both bounds are set, so they are sent together or not at all.
-        var studentId = await _currentStudent.GetStudentId(User);
-        List<Booking> bookings = studentId is int id
-            ? (await _bookings.GetBookings(new BookingListQuery
-            {
-                StudentId = id,
-                Tab = state.Tab,
-                Search = state.Search,
-                FromUtc = week?.FromUtc,
-                ToUtc = week?.ToUtc,
-                NowUtc = nowUtc
-            })).ToList()
-            : [];
+        if (await _currentStudent.GetStudentId(User) is not int studentId) return await MissingStudent();
+        var bookings = (await _bookings.GetBookings(new BookingListQuery
+        {
+            StudentId = studentId,
+            Tab = state.Tab,
+            Search = state.Search,
+            FromUtc = week?.FromUtc,
+            ToUtc = week?.ToUtc,
+            NowUtc = nowUtc
+        })).ToList();
 
         // Every link closes the panel except the filter button, which toggles it.
         var closed = state with { FiltersOpen = false };
@@ -142,7 +149,12 @@ public class BookingsController : Controller
                 navigation.Command, navigation.BookingId);
             return BadRequest();
         }
-        if (navigation.BookingId is int editedId && await FindOwnBooking(editedId) == null) return BookingNotFound(editedId);
+        if (navigation.BookingId is int editedId)
+        {
+            if (await _currentStudent.GetStudentId(User) is not int studentId) return await MissingStudent();
+            var (_, refusal) = await FindOrganisedBooking(editedId, studentId);
+            if (refusal != null) return refusal;
+        }
         var room = await _rooms.GetById(navigation.Input.RoomId);
         if (room == null) return RoomNotFound(navigation.Input.RoomId);
         var payload = _drafts.Protect(Capture(navigation.Input, navigation.Command, navigation.BookingId));
@@ -167,10 +179,12 @@ public class BookingsController : Controller
                 ModelState.ErrorCount, input.RoomId);
             return Form(input, room, banner);
         }
+        // "Booked by" on the receipt is the signed-in student, who becomes the organiser on Confirm booking.
+        if (await _currentStudent.GetStudent(User) is not Student student) return await MissingStudent();
         var payload = _drafts.Protect(Capture(input, "return"));
         var back = Url.Action(nameof(Create), new { draft = payload, draftReturn = "restore" })!;
         ViewData["ActiveNav"] = "Rooms";
-        return View(new BookingReviewViewModel(input, Receipt(input, room), back));
+        return View(new BookingReviewViewModel(input, Receipt(input, room, student.Name), back));
     }
 
     // Hidden fields are untrusted input. A fresh clock reading rejects a start that passed during Review.
@@ -187,12 +201,13 @@ public class BookingsController : Controller
             return Form(input, room, banner);
         }
 
-        var studentId = await _currentStudent.GetStudentId(User);
+        if (await _currentStudent.GetStudentId(User) is not int studentId) return await MissingStudent();
+        /* Name stays empty: "Booked by" comes from the organiser's profile, so a deleted account leaves no old name behind.
+           The title is saved without spaces around it; the Required rule has already rejected an empty one. */
         var booking = new Booking
         {
-            // The title is saved without spaces around it; the Required rule has already rejected an empty one.
             RoomId = input.RoomId, Title = input.Title.Trim(), Description = input.Description,
-            StartUtc = startUtc, EndUtc = endUtc, Name = DemoStudent.Name, Type = BookingType.StudentBooking,
+            StartUtc = startUtc, EndUtc = endUtc, Type = BookingType.StudentBooking,
             OrganiserStudentId = studentId //From the current student, never the form. TryCreateBooking also saves their Joined row.
         };
         var result = await _bookingService.TryCreateBooking(booking, DateTime.UtcNow);
@@ -219,47 +234,60 @@ public class BookingsController : Controller
     }
 
     // Confirmation reads the persisted record; it never fabricates a successful booking from posted values.
-    // Like the other booking pages it only shows the demo student's own bookings.
+    // It is the organiser's receipt, so other students get the same answers as on Edit booking.
     [HttpGet]
     public async Task<IActionResult> Confirmation(int id)
     {
-        var booking = await FindOwnBooking(id);
-        if (booking == null) return BookingNotFound(id);
+        if (await _currentStudent.GetStudentId(User) is not int studentId) return await MissingStudent();
+        var (booking, refusal) = await FindOrganisedBooking(id, studentId);
+        if (refusal != null) return refusal;
         ViewData["ActiveNav"] = "Rooms";
-        return View(Receipt(ToInput(booking), booking.Room) with { BookingId = booking.BookingId, BookedBy = booking.Name });
+        return View(Receipt(ToInput(booking!), booking!.Room, BookingDisplay.OrganiserName(booking)) with { BookingId = booking.BookingId });
     }
 
-    // Booking details (screens 04 and 07): one of the demo student's bookings with its directions, and the way
-    // to edit or delete it. The view shows the "Changes saved" toast when TempData holds one.
+    /* Booking details (screens 04 and 07): the booking with its directions. The organiser also gets Edit booking
+       and Delete booking. Joined and checked-out members read the same page without them.
+       The view shows the "Changes saved" toast when TempData holds one. */
     [HttpGet]
-    public Task<IActionResult> Details(int id) => DetailsPage(id, deleteDialog: false);
+    public async Task<IActionResult> Details(int id)
+    {
+        if (await _currentStudent.GetStudentId(User) is not int studentId) return await MissingStudent();
+        var result = await _access.GetAccess(id, studentId, DateTime.UtcNow);
+        return result.Access switch
+        {
+            BookingAccess.Organiser => DetailsPage(result.Booking!, canManage: true, deleteDialog: false),
+            BookingAccess.Member => DetailsPage(result.Booking!, canManage: false, deleteDialog: false),
+            BookingAccess.Denied => BookingDenied(id, result.Access),
+            _ => BookingNotFound(id)
+        };
+    }
 
     // Delete confirmation (screen 08): Booking details with the "Delete booking?" dialog over it.
     // It has its own address, so it works without JavaScript and the browser's Back closes it. Nothing is deleted here.
     [HttpGet]
-    public Task<IActionResult> Delete(int id) => DetailsPage(id, deleteDialog: true);
+    public async Task<IActionResult> Delete(int id)
+    {
+        if (await _currentStudent.GetStudentId(User) is not int studentId) return await MissingStudent();
+        var (booking, refusal) = await FindOrganisedBooking(id, studentId);
+        return refusal ?? DetailsPage(booking!, canManage: true, deleteDialog: true);
+    }
 
-    // Delete booking in the dialog (screens 09 and 12). The booking must still be the demo student's own;
+    // Delete booking in the dialog (screens 09 and 12). The booking must still be the student's own;
     // a second press, or a booking that is already gone, answers 404. A delete redirects to My bookings,
     // which reads the toast once (Post/Redirect/Get), on the tab the booking was listed on.
     [HttpPost, ActionName(nameof(Delete)), ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
-        var booking = await FindOwnBooking(id);
-        if (booking == null) return BookingNotFound(id);
-        var listHref = ListHrefFor(booking);
+        if (await _currentStudent.GetStudentId(User) is not int studentId) return await MissingStudent();
+        var (booking, refusal) = await FindOrganisedBooking(id, studentId);
+        if (refusal != null) return refusal;
+        var listHref = ListHrefFor(booking!);
 
         /* The service checks the organiser and the start again inside its transaction, so a booking that started
            or changed organiser after this page loaded is refused. Refusals show the Something went wrong page
            with its general message. */
         //TODO: S04T07 replaces the 403 and 409 with the cancel page's own messages.
-        var studentId = await _currentStudent.GetStudentId(User);
-        if (studentId is not int organiserId)
-        {
-            _logger.LogWarning("[BookingsController] Booking cancellation without a student for the BookingId {BookingId}", id);
-            return StatusCode(StatusCodes.Status403Forbidden);
-        }
-        var result = await _bookingService.TryCancelBooking(id, organiserId, DateTime.UtcNow);
+        var result = await _bookingService.TryCancelBooking(id, studentId, DateTime.UtcNow);
         const string refused = "[BookingsController] Booking cancellation failed with the result {Result} for the BookingId {BookingId}";
         switch (result)
         {
@@ -282,11 +310,9 @@ public class BookingsController : Controller
     }
 
     // The page behind Details and Delete: the same booking and content, with or without the dialog.
-    private async Task<IActionResult> DetailsPage(int id, bool deleteDialog)
+    // canManage is true for the organiser only, and adds the Edit and Delete links.
+    private ViewResult DetailsPage(Booking booking, bool canManage, bool deleteDialog)
     {
-        var booking = await FindOwnBooking(id);
-        if (booking == null) return BookingNotFound(id);
-
         // Stored times are UTC; every text on the page is campus time.
         var start = CampusTimeConversion.TryToConvertToCampusTime(booking.StartUtc);
         var end = CampusTimeConversion.TryToConvertToCampusTime(booking.EndUtc);
@@ -297,7 +323,7 @@ public class BookingsController : Controller
         // a description keeps its line breaks, as on Check your booking.
         var rows = new List<InfoRowModel>
         {
-            new("student", $"Booked by {booking.Name}"),
+            new("student", $"Booked by {BookingDisplay.OrganiserName(booking)}"),
             new("room", $"Room {room.Name}"),
             new("campus-and-area", location),
             new("date-and-time", $"{BookingDisplay.DateText(start)} · {BookingDisplay.TimeRangeText(start, end)}")
@@ -326,8 +352,8 @@ public class BookingsController : Controller
             new BackLinkModel("My bookings", ListHrefFor(booking)),
             new InfoListModel(rows) { Title = booking.Title },
             new FloorPlanModel(room.Name, location, FloorPlans.For(room)),
-            EditHref: Url.Action(nameof(Edit), new { id = booking.BookingId })!,
-            DeleteHref: Url.Action(nameof(Delete), new { id = booking.BookingId })!)
+            EditHref: canManage ? Url.Action(nameof(Edit), new { id = booking.BookingId }) : null,
+            DeleteHref: canManage ? Url.Action(nameof(Delete), new { id = booking.BookingId }) : null)
         {
             DeleteDialog = dialog,
             KeepHref = dialog == null ? null : keepHref
@@ -345,8 +371,10 @@ public class BookingsController : Controller
     public async Task<IActionResult> Edit(int id, int? roomId, DateOnly? date, TimeOnly? start, TimeOnly? end,
         string? draft, string? draftReturn)
     {
-        var booking = await FindOwnBooking(id);
-        if (booking == null) return BookingNotFound(id);
+        if (await _currentStudent.GetStudentId(User) is not int studentId) return await MissingStudent();
+        var (found, refusal) = await FindOrganisedBooking(id, studentId);
+        if (refusal != null) return refusal;
+        var booking = found!;
 
         // The draft must have been taken on this booking's edit form.
         var input = ToInput(booking);
@@ -404,8 +432,10 @@ public class BookingsController : Controller
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(int id, [Bind(Prefix = "Input")] BookingFormInput input)
     {
-        var existing = await FindOwnBooking(id);
-        if (existing == null) return BookingNotFound(id);
+        if (await _currentStudent.GetStudentId(User) is not int studentId) return await MissingStudent();
+        var (found, refusal) = await FindOrganisedBooking(id, studentId);
+        if (refusal != null) return refusal;
+        var existing = found!;
         var room = await _rooms.GetById(input.RoomId);
         if (room == null) return RoomNotFound(input.RoomId);
 
@@ -417,7 +447,7 @@ public class BookingsController : Controller
             return Form(input, room, banner, editing: existing);
         }
 
-        // Only what the form edits is sent. The repository keeps the organiser's name and the booking type.
+        // Only what the form edits is sent. The repository keeps the organiser and the booking type.
         // The form has no visibility or activity fields yet (S04T07), so the stored values are sent back unchanged.
         var result = await _bookingService.TryUpdateBooking(new Booking
         {
@@ -453,7 +483,8 @@ public class BookingsController : Controller
     // A missing/expired/altered draft is visible, rather than silently dropping an unfinished booking.
     // With bookingId the lost draft belonged to an edit: the page then leads back to that booking, whose saved
     // values are untouched, instead of to Book a room.
-    [HttpGet]
+    // A status page, so guests reach it too: RoomsController sends any visitor here when a draft is lost.
+    [HttpGet, AllowAnonymous]
     public IActionResult DraftUnavailable(int? bookingId = null)
     {
         // Every lost-draft path ends here, also the redirects from RoomsController, so this is the one place it is logged.
@@ -483,12 +514,35 @@ public class BookingsController : Controller
         return NotFound();
     }
 
-    // The booking with this id when it is the demo student's own; otherwise null, which every caller answers
-    // with 404. Another student's booking and a campus block are treated like an id that does not exist.
-    private async Task<Booking?> FindOwnBooking(int id)
+    /* The booking for the organiser-only pages (Edit, Delete, Confirmation and Change room), or the answer for
+       everyone else: 404 when the booking is hidden from this student, 403 when they can see it but do not
+       organise it. A campus block or an unknown id is hidden. */
+    private async Task<(Booking? Booking, IActionResult? Refusal)> FindOrganisedBooking(int id, int studentId)
     {
-        var booking = await _bookings.FindBookingById(id);
-        return booking != null && DemoStudent.Owns(booking) ? booking : null;
+        var result = await _access.GetAccess(id, studentId, DateTime.UtcNow);
+        return result.Access switch
+        {
+            BookingAccess.Organiser => (result.Booking, null),
+            BookingAccess.Hidden => (null, BookingNotFound(id)),
+            _ => (null, BookingDenied(id, result.Access))
+        };
+    }
+
+    // 403 shows the Access denied page through the status pages. The log names the access level, not the student.
+    private StatusCodeResult BookingDenied(int bookingId, BookingAccess access)
+    {
+        _logger.LogWarning("[BookingsController] Access denied as {Access} for the BookingId {BookingId}", access, bookingId);
+        return StatusCode(StatusCodes.Status403Forbidden);
+    }
+
+    /* A signed-in account without a Student profile. The session check normally signs these out before a page
+       runs, so reaching this means the profile went missing during the request. Same handling as the Dashboard. */
+    private async Task<IActionResult> MissingStudent()
+    {
+        _logger.LogError("[BookingsController] Account {UserId} has no Student profile. The request was signed out.",
+            User.FindFirstValue(ClaimTypes.NameIdentifier));
+        await _accounts.SignOut(User);
+        return RedirectToAction("Unavailable", "Account");
     }
 
     // A saved booking as form input, with its UTC times as a campus date, start and end.
@@ -591,7 +645,8 @@ public class BookingsController : Controller
         new RouteValueDictionary(BookingListBuilder.Fields(state).Select(f => new KeyValuePair<string, object?>(f.Key, f.Value))))!;
 
     // Formatted receipt content is shared by Review and Confirmation. Only known room maps are exposed.
-    private static BookingReceiptModel Receipt(BookingFormInput input, Room room)
+    // bookedBy is the signed-in student on Review and the saved organiser on Confirmation.
+    private static BookingReceiptModel Receipt(BookingFormInput input, Room room, string bookedBy)
     {
         var start = input.Date!.Value.ToDateTime(input.Start!.Value);
         var end = input.Date.Value.ToDateTime(input.End!.Value);
@@ -601,6 +656,6 @@ public class BookingsController : Controller
         var time = BookingDisplay.TimeRangeText(start, end) + $" ({duration})";
         return new(input.Title, input.Description, room.Name, $"{room.Campus} · {room.Building} · Floor {room.Floor}",
             BookingDisplay.DateText(start), time, start.ToString("ddd, d MMM", CultureInfo.InvariantCulture) + " · " + time,
-            DemoStudent.Name, FloorPlans.For(room));
+            bookedBy, FloorPlans.For(room));
     }
 }

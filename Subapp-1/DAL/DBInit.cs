@@ -8,16 +8,19 @@ namespace RoomBooking.DAL;
 public static class DBInit
 {
     private const string Campus = "Willow Campus";
+    /* Booking.Name values from before bookings had organisers. The owner mapping below uses them to recognise untouched samples
+       in an older database. ClearOrganiserNames then empties them, because "Booked by" now comes from the organiser's profile. */
+    private const string DemoStudentName = "Miya Cruz";
     private const string SampleStudent = "Sample student"; //Other students' bookings, only there to fill the Book a room timeline.
     private const string CampusServices = "Campus services"; //Organiser shown for teaching, exam and maintenance blocks.
 
     //The sample-booking table in the student profile review. OldTitle is the title in a database file created before the samples were renamed.
     private static readonly (int BookingId, string Room, string OldTitle, string Title, string OldName, string OwnerEmail)[] SampleOwners =
     [
-        (1, "A-204", "Database revision", "Database revision", DemoStudent.Name, "student-01@alderwick.edu"),
-        (2, "B-103", "Project planning", "Project planning", DemoStudent.Name, "student-01@alderwick.edu"),
-        (3, "A-206", "Exam preparation", "Exam preparation", DemoStudent.Name, "student-01@alderwick.edu"),
-        (4, "A-206", "Group study", "Web development practice", DemoStudent.Name, "student-01@alderwick.edu"),
+        (1, "A-204", "Database revision", "Database revision", DemoStudentName, "student-01@alderwick.edu"),
+        (2, "B-103", "Project planning", "Project planning", DemoStudentName, "student-01@alderwick.edu"),
+        (3, "A-206", "Exam preparation", "Exam preparation", DemoStudentName, "student-01@alderwick.edu"),
+        (4, "A-206", "Group study", "Web development practice", DemoStudentName, "student-01@alderwick.edu"),
         (5, "A-204", "Group study", "Exam revision", SampleStudent, "student-03@alderwick.edu"),
         (6, "A-206", "Group study", "Group project", SampleStudent, "student-02@alderwick.edu"),
         (7, "B-101", "Group study", "Algorithms revision", SampleStudent, "student-04@alderwick.edu"),
@@ -83,8 +86,22 @@ public static class DBInit
         var students = serviceScope.ServiceProvider.GetRequiredService<IStudentRepository>();
         //Links the sample bookings to those accounts. Runs on every startup; a second run changes nothing.
         await MapSampleBookingOwners(db, students, logger);
+        //Runs after the owner mapping, which still needs the old names. A second run changes nothing.
+        await ClearOrganiserNames(db);
         //Members, invitations and messages on the samples (D19). Only on a new database, because these rows skip the joining rules.
         if (newDatabase) await SeedSampleMembers(db, students, logger, DateTime.UtcNow);
+    }
+
+    /* Empties the names copied into Booking.Name on student bookings. The booking pages show the organiser's profile name instead,
+       so a deleted account's old name is not kept on its bookings. Campus blocks keep "Campus services".
+       An unowned sample keeps its name, so the owner mapping can still recognise it once its demo account exists. */
+    private static async Task ClearOrganiserNames(RoomBookingDbContext db)
+    {
+        var sampleIds = SampleOwners.Select(s => s.BookingId).ToList();
+        await db.Bookings
+            .Where(b => b.Type == BookingType.StudentBooking && b.Name != ""
+                && (b.OrganiserStudentId != null || !sampleIds.Contains(b.BookingId)))
+            .ExecuteUpdateAsync(setters => setters.SetProperty(b => b.Name, ""));
     }
 
     //Returns true when it created the rooms and bookings, which only happens on a new database.
@@ -126,11 +143,11 @@ public static class DBInit
         }
 
         //The demo student's bookings (My bookings).
-        AddBooking(a204, "Database revision", DemoStudent.Name, "Review exercises from week 2.", 0, "14:00", "16:00",
+        AddBooking(a204, "Database revision", DemoStudentName, "Review exercises from week 2.", 0, "14:00", "16:00",
             programme: StudentProfileOptions.BachelorInIT, course: "IT2100");
-        AddBooking(b103, "Project planning", DemoStudent.Name, null, 1, "10:00", "11:30");
-        AddBooking(a206, "Exam preparation", DemoStudent.Name, null, 4, "12:00", "15:00");
-        AddBooking(a206, "Web development practice", DemoStudent.Name, null, -2, "10:00", "11:00", //Past booking, so the Past tab has content.
+        AddBooking(b103, "Project planning", DemoStudentName, null, 1, "10:00", "11:30");
+        AddBooking(a206, "Exam preparation", DemoStudentName, null, 4, "12:00", "15:00");
+        AddBooking(a206, "Web development practice", DemoStudentName, null, -2, "10:00", "11:00", //Past booking, so the Past tab has content.
             programme: StudentProfileOptions.BachelorInIT, course: "IT2200");
 
         //Other students' bookings today, shown as Booked on the timeline. Titles from D05 (the sample-booking table in the student profile review).

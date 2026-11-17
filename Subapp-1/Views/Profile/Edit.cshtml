@@ -30,10 +30,12 @@
         @Html.EditorFor(m => m.Input.Programme, "Field", new { FieldKind = "select", FieldOptions = Model.ProgrammeOptions })
         @Html.EditorFor(m => m.Input.GraduationYear, "Field", new { FieldKind = "select", FieldOptions = Model.YearOptions })
 
-        @* Clear year shows the form again with the year set to Not provided. It saves nothing on its own. *@
+        @* Clear year shows the form again with the year set to Not provided. It saves nothing on its own.
+           The button is gone after clearing, so site.js returns focus to the year field it changed instead of the heading. *@
         @if (Model.Input.GraduationYear != null)
         {
-            <button type="submit" class="btn-text self-start" name="command" value="clear-year" formnovalidate>Clear year</button>
+            <button type="submit" class="btn-text self-start" name="command" value="clear-year" formnovalidate
+                    data-focus-fallback="Input_GraduationYear">Clear year</button>
         }
         <button type="submit" class="btn btn-primary w-full">Save changes</button>
         <a class="btn btn-secondary w-full" asp-action="Index">Cancel</a>

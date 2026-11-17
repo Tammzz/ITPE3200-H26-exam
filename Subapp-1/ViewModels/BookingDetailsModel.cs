@@ -9,9 +9,12 @@ public record BookingDetailsModel(
     BackLinkModel Back,
     InfoListModel Info,
     FloorPlanModel Directions,
-    string EditHref,
-    string DeleteHref)
+    string? EditHref,
+    string? DeleteHref)
 {
+    // Only the organiser gets the Edit and Delete links. Members read the same page without them.
+    public bool CanManage => EditHref != null && DeleteHref != null;
+
     // Set on GET /Bookings/Delete/{id}: the "Delete booking?" dialog shown over the page.
     // Its first action posts the delete; its second, Keep booking, goes to KeepHref.
     public MessagePanelModel? DeleteDialog { get; init; }

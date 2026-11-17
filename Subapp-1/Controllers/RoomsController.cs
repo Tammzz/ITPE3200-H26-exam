@@ -10,16 +10,19 @@ namespace RoomBooking.Controllers;
 public class RoomsController : Controller
 {
     private readonly IRoomRepository _roomRepository;
-    private readonly IBookingRepository _bookingRepository; // Only to check the booking whose room is being changed (bookingId).
+    // Only to check the booking whose room is being changed (bookingId). Book a room itself stays open to guests.
+    private readonly ICurrentStudentService _currentStudent;
+    private readonly IBookingAccessService _access;
     private readonly IAttendanceService _attendance;
     private readonly BookingDraftProtection _drafts;
     private readonly ILogger<RoomsController> _logger; // Warning lines for refused requests: ids, result names and counts only.
 
-    public RoomsController(IRoomRepository roomRepository, IBookingRepository bookingRepository,
+    public RoomsController(IRoomRepository roomRepository, ICurrentStudentService currentStudent, IBookingAccessService access,
         ILogger<RoomsController> logger, BookingDraftProtection drafts, IAttendanceService attendance)
     {
         _roomRepository = roomRepository;
-        _bookingRepository = bookingRepository;
+        _currentStudent = currentStudent;
+        _access = access;
         _attendance = attendance;
         _drafts = drafts;
         _logger = logger;
@@ -32,7 +35,7 @@ public class RoomsController : Controller
     // left out of the free check and the timeline, and Continue to booking goes back to its edit form.
     public async Task<IActionResult> Index(RoomSearchInput q)
     {
-        if (q.BookingId is int editedId && !await IsOwnBooking(editedId)) return BookingNotFound(editedId);
+        if (await EditedBookingRefusal(q.BookingId) is IActionResult refusal) return refusal;
         if (!CheckDraft(q.Draft, q.DraftReturn, q.BookingId)) return RedirectToAction("DraftUnavailable", "Bookings", new { bookingId = q.BookingId });
         // "Now" in campus time decides today's date and the default start time.
         var nowUtc = DateTime.UtcNow;
@@ -176,7 +179,7 @@ public class RoomsController : Controller
     // goes back there (GET /Rooms), so the chosen filters end up in the address like the date and times.
     public async Task<IActionResult> Filters(RoomSearchInput q)
     {
-        if (q.BookingId is int editedId && !await IsOwnBooking(editedId)) return BookingNotFound(editedId);
+        if (await EditedBookingRefusal(q.BookingId) is IActionResult refusal) return refusal;
         if (!CheckDraft(q.Draft, q.DraftReturn, q.BookingId)) return RedirectToAction("DraftUnavailable", "Bookings", new { bookingId = q.BookingId });
         var campusNow = CampusTimeConversion.TryToConvertToCampusTime(DateTime.UtcNow);
         RoomSearchBuilder.ApplyDefaults(q, campusNow);
@@ -204,7 +207,7 @@ public class RoomsController : Controller
     //   own time can be chosen again, and Continue to booking goes back to its edit form.
     public async Task<IActionResult> Details(int id, RoomPageInput q)
     {
-        if (q.BookingId is int editedId && !await IsOwnBooking(editedId)) return BookingNotFound(editedId);
+        if (await EditedBookingRefusal(q.BookingId) is IActionResult refusal) return refusal;
         if (!CheckDraft(q.Draft, q.DraftReturn, q.BookingId)) return RedirectToAction("DraftUnavailable", "Bookings", new { bookingId = q.BookingId });
         // Edit time stays with the original room even if a carried link is altered.
         if (_drafts.Read(q.Draft) is { Purpose: "edit-time" } snapshot && snapshot.ToInput().RoomId != id)
@@ -436,13 +439,19 @@ public class RoomsController : Controller
         return Url.Action(bookingId == null ? "Create" : "Edit", "Bookings", values);
     }
 
-    // Edit mode is only for the demo student's own bookings: another student's booking, a campus block or an
-    // unknown id answers 404, like the booking pages. Without a booking id there is nothing to check.
-    private async Task<bool> IsOwnBooking(int? bookingId)
+    /* Edit mode is only for the organiser of the edited booking, with the same answers as Edit booking:
+       404 for a booking hidden from the student, a campus block or an unknown id, and 403 for a booking they can see
+       but do not organise. Guests only reach edit mode through a changed address, so they get 404.
+       Without a booking id there is nothing to check, and null lets the page open. */
+    private async Task<IActionResult?> EditedBookingRefusal(int? bookingId)
     {
-        if (bookingId is not int id) return true;
-        var booking = await _bookingRepository.FindBookingById(id);
-        return booking != null && DemoStudent.Owns(booking);
+        if (bookingId is not int id) return null;
+        if (await _currentStudent.GetStudentId(User) is not int studentId) return BookingNotFound(id);
+        var access = (await _access.GetAccess(id, studentId, DateTime.UtcNow)).Access;
+        if (access == BookingAccess.Organiser) return null;
+        if (access == BookingAccess.Hidden) return BookingNotFound(id);
+        _logger.LogWarning("[RoomsController] Access denied as {Access} for the BookingId {BookingId}", access, id);
+        return StatusCode(StatusCodes.Status403Forbidden);
     }
 
     // Log, then answer, as the course's ItemController does. NotFound() has no text, because a text would

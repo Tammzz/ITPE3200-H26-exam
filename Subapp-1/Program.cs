@@ -98,6 +98,7 @@ builder.Services.AddScoped<IActivityDiscoveryService, ActivityDiscoveryService>(
 builder.Services.AddScoped<IMessageService, MessageService>();
 builder.Services.AddScoped<IAttendanceService, AttendanceService>();
 builder.Services.AddScoped<ICurrentStudentService, CurrentStudentService>();
+builder.Services.AddScoped<IBookingAccessService, BookingAccessService>();
 builder.Services.AddHostedService<BookingReleaseBackgroundService>();
 
 

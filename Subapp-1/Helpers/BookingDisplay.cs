@@ -17,6 +17,12 @@ public static class BookingDisplay
     public static string TimeRangeText(DateTime campusStart, DateTime campusEnd) =>
         campusStart.ToString("HH:mm", CultureInfo.InvariantCulture) + "–" + campusEnd.ToString("HH:mm", CultureInfo.InvariantCulture);
 
+    //Who a student booking is "Booked by": the organiser's profile name, never the stored Booking.Name.
+    //The booking must be loaded with its OrganiserStudent. A cleared link means the organiser deleted their account.
+    public static string OrganiserName(Booking booking) => booking.OrganiserStudent?.Name ?? DeletedUser;
+
+    public const string DeletedUser = "Deleted user";
+
     //Booking -> the _BookingCard model. The booking must be loaded with its Room (the repository queries include it).
     //Times are stored in UTC and converted to campus time here; the date shown is the start date.
     //headingLevel is the card title's level under the page's own headings.
