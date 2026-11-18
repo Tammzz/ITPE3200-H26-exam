@@ -102,9 +102,9 @@ Alex joining Sara's Nursing reading club, with three Joined and two pending invi
 
 Design-to-code differences for the MVC tasks:
 
-- Add `send`, `edit`, `delete` and `dropdown-up` symbols to `Subapp-1/wwwroot/icons/sprite.svg`, exported from the Figma icons.
-- Send is an icon-only button with the accessible name “Send”. The composer field needs a visually hidden “Message” label and a 44px minimum height.
-- Your own message is a button (`aria-haspopup="menu"`, `aria-expanded`) that opens a two-item menu. Escape and an outside click close it and return focus to the message.
+- Add `send`, `edit`, `delete` and `dropdown-up` symbols to `Subapp-1/wwwroot/icons/sprite.svg`, exported from the Figma icons. `send`, `edit` and `delete` were added with the [chat pages](06-booking-chat.md#chat-pages-s06t03) ([S06T03](06-booking-chat.md#s06t03)). `dropdown-up` is still missing.
+- Send is an icon-only button with the accessible name “Send”. The composer field needs a visually hidden “Message” label and a 44px minimum height. Done in S06T03.
+- Your own message is a button (`aria-haspopup="menu"`, `aria-expanded`) that opens a two-item menu. Escape and an outside click close it and return focus to the message. Done in S06T03, where the message is a link to its menu without JavaScript.
 - Date fields on mobile/tablet open a calendar popover. Arrow keys move between days, Enter selects and Escape closes it, returning focus to the field. The caret follows `aria-expanded`.
 - Page bottom spacing is 24px on mobile/tablet and 32px on desktop. Card padding is 16px on mobile/tablet and 24px on desktop. Booking card times are regular weight.
 - Add CSS custom properties for the new radius tokens where the styles need them.
@@ -147,7 +147,7 @@ Design-to-code differences for section 05:
 - Step counter: `<p>` with “Step 1 of 3” above the page title, styled as Caption caps.
 - Student field: visually hidden “Student email” label, search icon and placeholder. The suggestion menu needs a student search that returns names and emails (participation backend, spec 05). Use a combobox with a listbox and `aria-activedescendant`.
 - Attendance card and actions follow the copy above. Hide Cancel booking once the booking starts.
-- Composer: `maxlength="500"`, the D14 messages under the row, and `max-height` with `overflow-y: auto` on the textarea.
+- Composer: `maxlength="500"`, the D14 messages under the row, and `max-height` with `overflow-y: auto` on the textarea. Done in S06T03.
 - Profile: Delete account section and confirmation. The blocked banner puts an `<a>` to My bookings inside the alert text.
 
 ### Sitemap, prototype flows and Full app journey

@@ -1,0 +1,111 @@
+@using RoomBooking.Helpers
+@model BookingChatModel
+@* The Chat tab on the booking page (Figma Join a room / chat* and Chat / *), inside the tab content, whose
+   sections are 24 apart: the read-only banner, the messages, the composer and the back button.
+   Messages are encoded by Razor, so HTML in a message shows as text. Line breaks are kept by the CSS. *@
+@if (Model.LoadFailed)
+{
+    @* Figma chat-load-error. Try again opens the tab again. *@
+    <partial name="_MessagePanel" model='new MessagePanelModel(MessagePanelType.Status, "We couldn’t load messages", "Please try again.") { PrimaryAction = new MessageActionModel("Try again", Model.ChatHref) }' />
+}
+else
+{
+    @if (Model.Banner != null)
+    {
+        <partial name="_Banner" model="Model.Banner" />
+    }
+
+    @if (Model.IsEmpty)
+    {
+        <partial name="_MessagePanel" model="new MessagePanelModel(MessagePanelType.EmptyState, ChatBuilder.EmptyTitle, Model.EmptyDescription)" />
+    }
+    else
+    {
+        @* One heading per campus day, then that day's messages. The list heading is for screen readers only. *@
+        <section class="chat" aria-labelledby="chat-heading">
+            <h2 id="chat-heading" class="sr-only">Messages</h2>
+            @foreach (var day in Model.Days!)
+            {
+                <h3 class="chat-day">@day.Day</h3>
+                <ol class="chat-list" role="list">
+                    @foreach (var message in day.Messages)
+                    {
+                        @if (Model.Editing is { } editing && editing.MessageId == message.MessageId)
+                        {
+                            @* Figma chat-editing and Chat / edit-blank: the message's place holds the edit form. *@
+                            <li class="chat-message">
+                                <form class="chat-edit" method="post" action="@editing.SaveHref" novalidate>
+                                    @Html.AntiForgeryToken()
+                                    <div class="field">
+                                        <label class="field-label" for="edit-message">Edit message</label>
+                                        <textarea id="edit-message" name="@ChatMessageInput.FieldName" rows="1" maxlength="@MessageValidator.MaxLength" autofocus data-autogrow
+                                                  class="field-control chat-input @(editing.Error != null ? "input-validation-error" : null)"
+                                                  aria-invalid="@(editing.Error != null ? "true" : null)"
+                                                  aria-describedby="@(editing.Error != null ? "edit-message-error" : null)">@editing.Text</textarea>
+                                        @if (editing.Error != null)
+                                        {
+                                            <p id="edit-message-error" class="field-error">@editing.Error</p>
+                                        }
+                                    </div>
+                                    <div class="chat-edit-actions">
+                                        <button type="submit" class="btn btn-primary">Save</button>
+                                        <a class="btn btn-secondary" href="@editing.CancelHref">Cancel</a>
+                                    </div>
+                                </form>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="chat-message @(message.Own ? "chat-message-own" : null)">
+                                <p class="chat-sender">@message.Sender</p>
+                                @if (message.HasMenu)
+                                {
+                                    @* Your own message opens Edit and Delete. Without JavaScript it is a link that opens the menu
+                                       through :target; site.js makes it a menu button (aria-haspopup, aria-expanded) and handles
+                                       the keys. After an edit or Keep message, the page opens at #message-{id}, which takes focus. *@
+                                    <a class="chat-bubble" id="message-@message.MessageId" href="#message-menu-@message.MessageId"
+                                       aria-haspopup="menu" aria-controls="message-menu-@message.MessageId"
+                                       data-message-menu-toggle data-return-focus>@message.Content</a>
+                                    <div class="menu chat-menu" id="message-menu-@message.MessageId" role="menu" aria-label="Message">
+                                        <a class="menu-item" role="menuitem" href="@message.EditHref"><partial name="_Icon" model='"edit"' />Edit</a>
+                                        <a class="menu-item" role="menuitem" href="@message.DeleteHref"><partial name="_Icon" model='"delete"' />Delete</a>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <p class="chat-bubble" id="message-@message.MessageId">@message.Content</p>
+                                }
+                            </li>
+                        }
+                    }
+                </ol>
+            }
+        </section>
+    }
+
+    @if (Model.Composer is { } composer)
+    {
+        @* Figma Chat / Message composer: a visually hidden label, a box that grows to about five lines and then
+           scrolls, and an icon-only Send. A refused message keeps its text, with the error under the row.
+           After a sent message the page opens at #chat-message, which takes focus. *@
+        <form class="chat-composer" method="post" action="@composer.SendHref" novalidate>
+            @Html.AntiForgeryToken()
+            <div class="chat-composer-row">
+                <label class="sr-only" for="chat-message">Message</label>
+                <textarea id="chat-message" name="@ChatMessageInput.FieldName" rows="1" maxlength="@MessageValidator.MaxLength"
+                          placeholder="Write a message…" data-autogrow data-return-focus
+                          class="field-control chat-input @(composer.Error != null ? "input-validation-error" : null)"
+                          autofocus="@(composer.Error != null ? "autofocus" : null)"
+                          aria-invalid="@(composer.Error != null ? "true" : null)"
+                          aria-describedby="@(composer.Error != null ? "chat-message-error" : null)">@composer.Text</textarea>
+                <button type="submit" class="btn btn-secondary btn-icon" aria-label="Send"><partial name="_Icon" model='"send"' /></button>
+            </div>
+            @if (composer.Error != null)
+            {
+                <p id="chat-message-error" class="field-error">@composer.Error</p>
+            }
+        </form>
+    }
+}
+
+<a class="btn btn-secondary w-full" href="@Model.BackHref">@Model.BackLabel</a>

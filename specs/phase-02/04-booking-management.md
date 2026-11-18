@@ -8,7 +8,7 @@ Owners:
 
 Status: In progress
 
-Branches: `backend-booking-service-layer` supplied the service. `feature/booking-cancellation` supplied cancellation (S04T05). `feature/participant-data-access` supplied organiser-membership creation. `feature/student-booking-lists` supplied the My bookings and Dashboard data. `feature/booking-saves` supplied the full-app creation and editing. `feature/booking-pages` supplied the booking pages (S04T07). `feature/organiser-busy-check` supplied the organiser-busy check (S04T09). All seven are merged. `fix/organiser-busy-message` shows the organiser-busy result on the booking steps (S04T07), with the pull request pending. S04T08 has no branch yet
+Branches: `backend-booking-service-layer` supplied the service. `feature/booking-cancellation` supplied cancellation (S04T05). `feature/participant-data-access` supplied organiser-membership creation. `feature/student-booking-lists` supplied the My bookings and Dashboard data. `feature/booking-saves` supplied the full-app creation and editing. `feature/booking-pages` supplied the booking pages (S04T07). `feature/organiser-busy-check` supplied the organiser-busy check (S04T09). All seven are merged. `fix/organiser-busy-message` shows the organiser-busy result on the booking steps (S04T07). That work continues on `feature/mvc-pages`, with the pull request pending. S04T08 has no branch yet
 
 Integration: Booking service merged through PR #8 (`bc212e1`); organiser-membership creation through PR #11 (`4bfbb77`); My bookings and Dashboard data through PR #14 (`4ff8f40`); full-app creation and editing through PR #25 (`250fb3e`); cancellation through PR #32 (`bd63c1e`); the booking pages through PR #36; the organiser-busy check through PR #37 (`fd1045e`)
 

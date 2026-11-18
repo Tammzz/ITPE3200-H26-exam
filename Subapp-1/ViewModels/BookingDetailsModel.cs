@@ -1,14 +1,16 @@
 namespace RoomBooking.ViewModels;
 
-// The tabs on the booking page. Chat is added with the chat pages.
+// The tabs on the booking page.
 public enum BookingPageTab
 {
     Overview,
-    Members
+    Members,
+    Chat
 }
 
-/* The booking page (Figma Manage / organiser-overview, Join a room / members), and the same page under the
-   Cancel booking dialog. The controller builds every text in campus time, so the view only prints.
+/* The booking page (Figma Manage / organiser-overview, Join a room / members and Join a room / chat), and the
+   same page under a confirmation dialog (Cancel booking, or Delete message on the Chat tab). The controller builds
+   every text in campus time, so the view only prints.
    Information is the rows under the title: programme, course, date and time, and room. */
 public record BookingDetailsModel(
     int BookingId,
@@ -17,7 +19,8 @@ public record BookingDetailsModel(
     InfoListModel Information,
     BookingPageTab Tab,
     string OverviewHref,
-    string MembersHref)
+    string MembersHref,
+    string ChatHref)
 {
     // Overview: the description (null without one), the room's seats and equipment, and the directions.
     public string? About { get; init; }
@@ -32,11 +35,16 @@ public record BookingDetailsModel(
     // Members tab.
     public BookingMembersModel? Members { get; init; }
 
-    // Set on GET /Bookings/Delete/{id}: the "Cancel booking?" dialog over the Overview.
-    // Its first action posts the cancellation; its second, Keep booking, goes to KeepHref.
-    public MessagePanelModel? CancelDialog { get; init; }
-    public string? KeepHref { get; init; }
-    public bool ShowCancelDialog => CancelDialog != null;
+    // Chat tab.
+    public BookingChatModel? Chat { get; init; }
+
+    /* A confirmation dialog over the page, with its own address so it works without JavaScript:
+       "Cancel booking?" over the Overview (GET /Bookings/Delete/{id}) or "Delete message?" over the Chat tab
+       (GET /Bookings/{id}/Messages/{messageId}/Delete). Its first action posts; its second, Keep booking or
+       Keep message, goes to CloseHref, where Escape goes too. */
+    public MessagePanelModel? Dialog { get; init; }
+    public string? CloseHref { get; init; }
+    public bool ShowDialog => Dialog != null;
 
     // An error banner above the Overview, after a refused cancellation.
     public BannerModel? Banner { get; init; }

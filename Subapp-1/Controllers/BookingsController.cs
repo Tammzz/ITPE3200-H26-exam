@@ -28,6 +28,7 @@ public class BookingsController : Controller
     private readonly IStudentRepository _students; // Names for the invited students on Add booking details and Check your booking.
     private readonly IParticipantRepository _participants; // The Members tab.
     private readonly IAttendanceRepository _attendanceRecords; // Whether anyone has checked in, which locks the room and time on Edit booking.
+    private readonly IMessageService _messages; // The Chat tab: reading, sending, editing and deleting messages.
     private readonly BookingDraftProtection _drafts;
     private readonly ILogger<BookingsController> _logger; // Warning lines for refused requests: ids, result names and counts only.
 
@@ -35,13 +36,14 @@ public class BookingsController : Controller
         BookingDraftProtection drafts, ILogger<BookingsController> logger, IBookingService bookingService,
         ICurrentStudentService currentStudent, IBookingAccessService access, IAccountService accounts,
         IAttendanceService attendance, IStudentRepository students, IParticipantRepository participants,
-        IAttendanceRepository attendanceRecords)
+        IAttendanceRepository attendanceRecords, IMessageService messages)
     {
         _rooms = rooms;
         _bookings = bookings;
         _students = students;
         _participants = participants;
         _attendanceRecords = attendanceRecords;
+        _messages = messages;
         _bookingService = bookingService;
         _currentStudent = currentStudent;
         _access = access;
@@ -332,16 +334,17 @@ public class BookingsController : Controller
         return View(Receipt(ToInput(booking!), booking!.Room, BookingDisplay.OrganiserName(booking)) with { BookingId = booking.BookingId });
     }
 
-    /* The booking page (Figma Manage / organiser-overview and Join a room / members): the title with the booking's
-       labels, date and room, then the Overview and Members tabs. The organiser also gets Edit booking and
-       Cancel booking on the Overview. Joined and checked-out members read the same page without them.
-       tab picks the tab ("members", or the Overview by default). from=dashboard means the page was opened from the
-       Dashboard: the back link and the highlighted header item then follow it. Anything else counts as My bookings.
-       The view shows the "Changes saved" toast when TempData holds one. */
+    /* The booking page (Figma Manage / organiser-overview, Join a room / members and Join a room / chat): the title
+       with the booking's labels, date and room, then the Overview, Members and Chat tabs. The organiser also gets
+       Edit booking and Cancel booking on the Overview. Joined and checked-out members read the same page without them.
+       tab picks the tab ("members", "chat", or the Overview by default). from=dashboard means the page was opened from
+       the Dashboard: the back link and the highlighted header item then follow it. Anything else counts as My bookings.
+       The view shows the "Changes saved" or "Message deleted" toast when TempData holds one. */
     [HttpGet]
     public async Task<IActionResult> Details(int id, string? tab, string? from)
     {
         if (await _currentStudent.GetStudentId(User) is not int studentId) return await MissingStudent();
+        if (tab == "chat") return await ChatPage(id, studentId, from, new ChatState());
         var result = await _access.GetAccess(id, studentId, DateTime.UtcNow);
         var pageTab = tab == "members" ? BookingPageTab.Members : BookingPageTab.Overview;
         return result.Access switch
@@ -403,10 +406,12 @@ public class BookingsController : Controller
         }
     }
 
-    // The page behind Details and Delete: the same booking and content, with or without the dialog.
-    // canManage is true for the organiser only, and adds Edit booking and Cancel booking while they apply.
+    /* The page behind Details, Delete and the chat pages: the same booking and content, with or without a dialog.
+       canManage is true for the organiser only, and adds Edit booking and Cancel booking while they apply.
+       chat is only passed for the Chat tab: the chat from the message service (null when it could not be loaded)
+       and what the chat pages add to it (kept text, an error, the message being edited or deleted). */
     private async Task<ViewResult> DetailsPage(Booking booking, int studentId, bool canManage, BookingPageTab tab,
-        string? from, bool cancelDialog = false, BannerModel? banner = null)
+        string? from, bool cancelDialog = false, BannerModel? banner = null, (BookingChat? Chat, ChatState State)? chat = null)
     {
         var nowUtc = DateTime.UtcNow;
         // Stored times are UTC; every text on the page is campus time.
@@ -448,6 +453,24 @@ public class BookingsController : Controller
                 PrimaryAction = new MessageActionModel("Cancel booking", Url.Action(nameof(Delete), new { id = booking.BookingId, from = fromValue })!, IsPost: true),
                 SecondaryAction = new MessageActionModel("Keep booking", keepHref)
             };
+        var closeHref = dialog == null ? null : keepHref;
+
+        // "Delete message?" over the Chat tab. Keep message goes back to the message, which then gets focus.
+        if (chat is { Chat: { } loaded, State.DeletingId: int deletingId }
+            && loaded.Messages.FirstOrDefault(m => m.MessageId == deletingId) is { } deleting)
+        {
+            closeHref = ChatHref(booking.BookingId, fromValue) + $"#message-{deletingId}";
+            dialog = new MessagePanelModel(MessagePanelType.Dialog, "Delete message?", "This removes the message for everyone in this booking.")
+            {
+                TitleId = "delete-message-title",
+                FocusTitle = true,
+                // The message in quotes, one detail line per line of the message.
+                Details = $"“{deleting.Content}”".Split('\n'),
+                PrimaryAction = new MessageActionModel("Delete message",
+                    Url.Action(nameof(DeleteMessage), new { id = booking.BookingId, messageId = deletingId, from = fromValue })!, IsPost: true),
+                SecondaryAction = new MessageActionModel("Keep message", closeHref)
+            };
+        }
 
         var equipment = EquipmentOptions.All.Where(room.Equipment.Contains);
         return View("Details", new BookingDetailsModel(
@@ -457,7 +480,8 @@ public class BookingsController : Controller
             new InfoListModel(rows) { Compact = true, Dividers = false },
             tab,
             Url.Action(nameof(Details), new { id = booking.BookingId, from = fromValue })!,
-            Url.Action(nameof(Details), new { id = booking.BookingId, tab = "members", from = fromValue })!)
+            Url.Action(nameof(Details), new { id = booking.BookingId, tab = "members", from = fromValue })!,
+            ChatHref(booking.BookingId, fromValue))
         {
             About = string.IsNullOrWhiteSpace(booking.Description) ? null : booking.Description,
             RoomInformation = string.Join(" · ", equipment.Prepend($"{room.Capacity} {(room.Capacity == 1 ? "seat" : "seats")}")),
@@ -465,8 +489,9 @@ public class BookingsController : Controller
             EditHref = canManage && !ended ? Url.Action(nameof(Edit), new { id = booking.BookingId }) : null,
             CancelHref = canManage && !started ? Url.Action(nameof(Delete), new { id = booking.BookingId, from = fromValue }) : null,
             Members = tab == BookingPageTab.Members ? await MembersTab(booking, studentId, back, nowUtc) : null,
-            CancelDialog = dialog,
-            KeepHref = dialog == null ? null : keepHref,
+            Chat = tab == BookingPageTab.Chat && chat is { } chatTab ? ChatTab(booking.BookingId, chatTab.Chat, chatTab.State, back, fromValue) : null,
+            Dialog = dialog,
+            CloseHref = closeHref,
             Banner = banner
         });
     }
@@ -503,6 +528,202 @@ public class BookingsController : Controller
         var parts = name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         return parts.Length == 0 ? "" : string.Concat(parts[0][0], parts.Length > 1 ? parts[^1][0].ToString() : "").ToUpperInvariant();
     }
+
+    /* What the chat pages add to the Chat tab: the composer text kept after a refused message and its error,
+       the own message being edited with its text and error, or the message under the "Delete message?" dialog. */
+    private sealed record ChatState(string? Text = null, string? Error = null,
+        int? EditingId = null, string? EditText = null, string? EditError = null, int? DeletingId = null);
+
+    // The Chat tab's own address. Send, Edit and Delete come back here.
+    private string ChatHref(int bookingId, string? from) =>
+        Url.Action(nameof(Details), new { id = bookingId, tab = "chat", from = from == "dashboard" ? from : null })!;
+
+    /* The booking page on its Chat tab (Figma Join a room / chat* and Chat / *). Two checks run first:
+       the booking page access (404 when the booking is hidden, 403 for a pending invitee or a non-member),
+       then the chat access from the message service, which also saves a release that is due.
+       If the messages can't be loaded, the tab shows "We couldn't load messages" with Try again (500).
+       The edit and delete pages also need the message: 404 when it is not in this booking, 403 when it is someone
+       else's, and the plain chat when the student can no longer write (its banner says why). */
+    private async Task<IActionResult> ChatPage(int id, int studentId, string? from, ChatState state)
+    {
+        var nowUtc = DateTime.UtcNow;
+        var access = await _access.GetAccess(id, studentId, nowUtc);
+        if (access.Access == BookingAccess.Hidden) return BookingNotFound(id);
+        if (access.Access == BookingAccess.Denied) return BookingDenied(id, access.Access);
+
+        BookingChat? chat = null;
+        try
+        {
+            chat = await _messages.GetChat(id, studentId, nowUtc);
+        }
+        catch (Exception e)
+        {
+            /* Only this read is caught, because the tab has a designed load error. GetChat's transaction is
+               rolled back, so nothing was saved. Writes are not caught: they go to Something went wrong. */
+            _logger.LogError(e, "[BookingsController] Chat failed to load for the BookingId {BookingId}", id);
+            Response.StatusCode = StatusCodes.Status500InternalServerError;
+        }
+
+        if (chat != null)
+        {
+            // The service and the access check agree, so this only happens when the access changed in between.
+            if (chat.Access == ChatAccess.Hidden) return BookingNotFound(id);
+            if (!chat.CanRead) return ChatDenied(id, chat.Access.ToString());
+
+            if ((state.EditingId ?? state.DeletingId) is int messageId)
+            {
+                var message = chat.Messages.FirstOrDefault(m => m.MessageId == messageId);
+                if (message == null)
+                {
+                    _logger.LogWarning("[BookingsController] Message {MessageId} not found in the BookingId {BookingId}", messageId, id);
+                    return NotFound();
+                }
+                if (!chat.CanWrite) return LocalRedirect(ChatHref(id, from));
+                if (!chat.CanChange(message)) return ChatDenied(id, "NotAuthor");
+            }
+        }
+
+        return await DetailsPage(access.Booking!, studentId, canManage: access.Access == BookingAccess.Organiser,
+            BookingPageTab.Chat, from, chat: (chat, state));
+    }
+
+    // 403 for the chat pages. The log names the reason, not the student.
+    private StatusCodeResult ChatDenied(int bookingId, string reason)
+    {
+        _logger.LogWarning("[BookingsController] Chat access denied as {Reason} for the BookingId {BookingId}", reason, bookingId);
+        return StatusCode(StatusCodes.Status403Forbidden);
+    }
+
+    /* The Chat tab's content. chat is null when the messages could not be loaded. The composer and the edit form
+       only appear while the student can write, and Edit and Delete only on their own messages. */
+    private BookingChatModel ChatTab(int bookingId, BookingChat? chat, ChatState state, BackLinkModel back, string? from)
+    {
+        var chatHref = ChatHref(bookingId, from);
+        var model = new BookingChatModel($"Back to {back.Label}", back.Href) { ChatHref = chatHref };
+        if (chat == null) return model;
+
+        var editing = chat.CanWrite && state.EditingId is int editingId
+            ? chat.Messages.FirstOrDefault(m => m.MessageId == editingId && chat.CanChange(m))
+            : null;
+        return model with
+        {
+            Days = ChatBuilder.Days(chat,
+                messageId => Url.Action(nameof(EditMessage), new { id = bookingId, messageId, from })!,
+                messageId => Url.Action(nameof(DeleteMessage), new { id = bookingId, messageId, from })!),
+            EmptyDescription = chat.CanWrite ? ChatBuilder.EmptyCanWrite : ChatBuilder.EmptyReadOnly,
+            Banner = ChatBuilder.ReadOnlyBanner(chat.Access),
+            Composer = chat.CanWrite
+                ? new ChatComposerModel(Url.Action(nameof(SendMessage), new { id = bookingId, from })!, state.Text, state.Error)
+                : null,
+            // A refused edit keeps what was typed, even when that was nothing; otherwise the form starts with the saved text.
+            Editing = editing == null ? null
+                : new ChatEditModel(editing.MessageId,
+                    Url.Action(nameof(EditMessage), new { id = bookingId, messageId = editing.MessageId, from })!,
+                    chatHref + $"#message-{editing.MessageId}",
+                    state.EditError != null ? state.EditText : editing.Content,
+                    state.EditError)
+        };
+    }
+
+    /* Send (Figma Chat / chat-typed and chat-sent). The text is checked by the input model, then again by the service,
+       which also checks the access and saves with the server time. A sent message opens the chat again with the
+       composer focused (Post/Redirect/Get). Blank or too long text comes back under the composer, kept as typed. */
+    [HttpPost("Bookings/{id:int}/Messages"), ValidateAntiForgeryToken]
+    public async Task<IActionResult> SendMessage(int id, [Bind(Prefix = ChatMessageInput.Prefix)] ChatMessageInput input, string? from)
+    {
+        if (await _currentStudent.GetStudentId(User) is not int studentId) return await MissingStudent();
+        if (!ModelState.IsValid)
+            return await ChatPage(id, studentId, from, new ChatState(Text: input.Content, Error: ContentError(input)));
+
+        var result = await _messages.TrySendMessage(id, studentId, input.Content, DateTime.UtcNow);
+        return result switch
+        {
+            ResultsFromMessage.Sent => LocalRedirect(ChatHref(id, from) + "#chat-message"),
+            ResultsFromMessage.Blank or ResultsFromMessage.TooLong =>
+                await ChatPage(id, studentId, from, new ChatState(Text: input.Content, Error: TextError(result))),
+            _ => await MessageRefused(id, studentId, from, result)
+        };
+    }
+
+    // Edit in a menu opens this address: the chat with the message's edit form in its place (Figma chat-editing).
+    [HttpGet("Bookings/{id:int}/Messages/{messageId:int}/Edit")]
+    public async Task<IActionResult> EditMessage(int id, int messageId, string? from)
+    {
+        if (await _currentStudent.GetStudentId(User) is not int studentId) return await MissingStudent();
+        return await ChatPage(id, studentId, from, new ChatState(EditingId: messageId));
+    }
+
+    /* Save on the edit form (Figma chat-edited). The same text rules as Send. A message can't be edited to blank
+       (Figma Chat / edit-blank); Delete removes it instead. A saved edit opens the chat at the message. */
+    [HttpPost("Bookings/{id:int}/Messages/{messageId:int}/Edit"), ValidateAntiForgeryToken]
+    public async Task<IActionResult> EditMessage(int id, int messageId, [Bind(Prefix = ChatMessageInput.Prefix)] ChatMessageInput input, string? from)
+    {
+        if (await _currentStudent.GetStudentId(User) is not int studentId) return await MissingStudent();
+        if (!ModelState.IsValid)
+            return await ChatPage(id, studentId, from, new ChatState(EditingId: messageId, EditText: input.Content, EditError: ContentError(input)));
+
+        var result = await _messages.TryEditMessage(id, messageId, studentId, input.Content, DateTime.UtcNow);
+        return result switch
+        {
+            ResultsFromMessage.Edited => LocalRedirect(ChatHref(id, from) + $"#message-{messageId}"),
+            ResultsFromMessage.Blank or ResultsFromMessage.TooLong =>
+                await ChatPage(id, studentId, from, new ChatState(EditingId: messageId, EditText: input.Content, EditError: TextError(result))),
+            _ => await MessageRefused(id, studentId, from, result)
+        };
+    }
+
+    // Delete in a menu opens this address: the chat with the "Delete message?" dialog over it (Figma chat-delete-confirm).
+    // Nothing is deleted here. It works without JavaScript, and the browser's Back closes it.
+    [HttpGet("Bookings/{id:int}/Messages/{messageId:int}/Delete")]
+    public async Task<IActionResult> DeleteMessage(int id, int messageId, string? from)
+    {
+        if (await _currentStudent.GetStudentId(User) is not int studentId) return await MissingStudent();
+        return await ChatPage(id, studentId, from, new ChatState(DeletingId: messageId));
+    }
+
+    // Delete message in the dialog (Figma chat-deleted): the chat again with the "Message deleted" toast.
+    // A second press finds no message and answers 404.
+    [HttpPost("Bookings/{id:int}/Messages/{messageId:int}/Delete"), ActionName(nameof(DeleteMessage)), ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteMessageConfirmed(int id, int messageId, string? from)
+    {
+        if (await _currentStudent.GetStudentId(User) is not int studentId) return await MissingStudent();
+        var result = await _messages.TryDeleteMessage(id, messageId, studentId, DateTime.UtcNow);
+        if (result != ResultsFromMessage.Deleted) return await MessageRefused(id, studentId, from, result);
+
+        TempData["Toast"] = ChatBuilder.DeletedToast;
+        return LocalRedirect(ChatHref(id, from));
+    }
+
+    /* A write the service refused for a reason other than the text. Nothing was saved.
+       A hidden booking or a missing message is 404, and someone else's booking or message 403. After a check-out or
+       the end, the chat opens again in its read-only state with the banner that says why (409, so an old page's
+       post is not mistaken for a success). */
+    private async Task<IActionResult> MessageRefused(int id, int studentId, string? from, ResultsFromMessage result)
+    {
+        _logger.LogWarning("[BookingsController] Chat message refused with the result {Result} for the BookingId {BookingId}", result, id);
+        switch (result)
+        {
+            case ResultsFromMessage.BookingNotFound:
+            case ResultsFromMessage.MessageNotFound:
+                return NotFound();
+            case ResultsFromMessage.AccessDenied:
+                return StatusCode(StatusCodes.Status403Forbidden);
+            case ResultsFromMessage.CheckedOut:
+            case ResultsFromMessage.BookingEnded:
+                Response.StatusCode = StatusCodes.Status409Conflict;
+                return await ChatPage(id, studentId, from, new ChatState());
+            default:
+                throw new InvalidOperationException("Unexpected chat message result.");
+        }
+    }
+
+    // The input model's message for the text ([Required] or MessageValidator), shown under the field.
+    private string? ContentError(ChatMessageInput input) =>
+        ModelState[ChatMessageInput.FieldName]?.Errors.FirstOrDefault()?.ErrorMessage ?? MessageValidator.Validate(input.Content);
+
+    // The service's text results, as the same messages the input model shows.
+    private static string TextError(ResultsFromMessage result) =>
+        result == ResultsFromMessage.Blank ? MessageValidator.BlankError : MessageValidator.TooLongError;
 
     // Edit booking (screen 06): the form filled in with the saved booking. Nothing changes until Save changes.
     // The other values belong to Change room, which leaves through Navigate and comes back here:

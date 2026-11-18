@@ -54,7 +54,7 @@ The sitemap shows every page a student can reach, grouped as before sign-in, mem
 
 ## Current implementation — basic-app screens
 
-Every agreed Phase 01 screen is built (spec 03). Migrations and the booking service are later backend changes. The full-app screens are designed, and the account and profile pages are built (S03T08). The [MVC handoff](../../specs/phase-02/mvc-handoff.md) lists what each view still needs. The theme holds Figma tokens in rem. DM Sans is self-hosted in `wwwroot/fonts` (variable, weights 100–1000, SIL Open Font License, no third-party requests) at optical size 14. Supported browsers: current Chrome, Edge, Firefox and Safari (Tailwind v4 baseline). Lines are 1px, and control outlines have at least 3:1 contrast on white.
+Every agreed Phase 01 screen is built (spec 03). Migrations and the booking service are later backend changes. The full-app screens are designed. The account and profile pages (S03T08), the booking pages (S04T07) and the booking Chat tab (S06T03) are built. The [MVC handoff](../../specs/phase-02/mvc-handoff.md) lists what each view still needs. The theme holds Figma tokens in rem. DM Sans is self-hosted in `wwwroot/fonts` (variable, weights 100–1000, SIL Open Font License, no third-party requests) at optical size 14. Supported browsers: current Chrome, Edge, Firefox and Safari (Tailwind v4 baseline). Lines are 1px, and control outlines have at least 3:1 contrast on white.
 
 Source: [site.css](../../Subapp-1/Styles/site.css) (the built file is `wwwroot/css/site.css`) and [shared layout](../../Subapp-1/Views/Shared/_Layout.cshtml).
 

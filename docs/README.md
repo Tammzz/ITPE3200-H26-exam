@@ -84,31 +84,33 @@ dotnet run --no-launch-profile -- --urls http://127.0.0.1:5266 --ConnectionStrin
 
 ## Branches
 
-Use `main` for integration and a focused branch for related work, merged through a pull request. Allocation and specs record ownership and checks.
+Use `main` for integration. Each person keeps one reusable branch per type for their area of work and merges it through a pull request. Allocation and specs record ownership and checks.
 
-### Naming new branches
+### Naming and reusing branches
 
-Use `<type>/<short-topic>`:
+Use `<type>/<area>`:
 
-| Type       | Use                                       | Example                      |
-| ---------- | ----------------------------------------- | ---------------------------- |
-| `feature/` | New app functionality                     | `feature/booking-chat`       |
-| `fix/`     | Bug fixes                                 | `fix/booking-overlap`        |
-| `docs/`    | Documentation changes                     | `docs/phase-scope`           |
-| `chore/`   | Tooling, setup and workspace housekeeping | `chore/project-organisation` |
+| Type       | Use                                       | Example                  |
+| ---------- | ----------------------------------------- | ------------------------ |
+| `feature/` | New app functionality                     | `feature/mvc-pages`      |
+| `fix/`     | Bug fixes                                 | `fix/mvc-pages`          |
+| `docs/`    | Documentation changes                     | `docs/phase-02-planning` |
+| `chore/`   | Tooling, setup and workspace housekeeping | `chore/workspace`        |
 
-- Use lowercase words separated by hyphens. Keep one slash between the type and topic.
-- Name the task, not the person/tool. Add `mvc`, `react` or `api` only to avoid ambiguity.
-- Use a new branch for unrelated work.
+- Use lowercase words separated by hyphens. Keep one slash between the type and area.
+- Name the area of work, not a single task or the person. Add `mvc`, `react` or `api` only to avoid ambiguity.
+- Reuse your branch for the next piece of work of the same type and area. Create a new branch only for a new area, and do not push to someone else's branch.
+- After a pull request merges, bring the branch up to date before reusing it: `git switch <branch>`, then `git pull origin main`. A merged branch is behind `main`, so this only moves it forward.
+- One pull request can carry several tasks from the same branch. Name each task in its commits and in the pull request description.
 - Figma-only work stays in Figma. Commit its spec/status updates on a `docs/` branch. Use `feature/` branches for app implementation.
-- Reserve the bare type names. A branch named `docs` blocks `docs/<topic>` in the same local or remote namespace.
-- Start from updated `main`. Check local/remote names before creating or renaming branches, without overwriting existing work.
-- Keep existing names while their work is active. Renaming or removing published branches needs coordination with their owner.
-- Retire finished branches after confirming their tips are included in `main` and no open pull request uses them. Keep their source branch names in the specs as historical evidence.
-- Update this inventory when a branch is created, renamed, merged or retired. Update the relevant spec's Branches field when its task branch changes.
+- Reserve the bare type names. A branch named `docs` blocks `docs/<area>` in the same local or remote namespace.
+- Start a new branch from updated `main`. Check local/remote names before creating or renaming branches, without overwriting existing work.
+- Renaming or removing published branches needs coordination with their owner.
+- Retire a branch when its owner stops using it, after confirming its tip is included in `main` and no open pull request uses it. Branches created before this convention are retired the same way. Keep their names in the specs as historical evidence.
+- Update this inventory when a branch is created, renamed, merged or retired. Update the relevant spec's Branches field when a task's branch changes.
 - Recheck the tables when creating or switching branches, at the end of each task on the branch and before committing. Include affected specs, phase documents and other documentation in the same commit as the work. Prepare these updates before pushing, with any planned push or merge clearly marked as pending.
 
-These prefixes are our team convention. GitHub's [branch workflow guidance](https://docs.github.com/en/get-started/using-github/github-flow) recommends short, descriptive task branches. Its [naming guide](https://docs.github.com/en/get-started/using-git/dealing-with-special-characters-in-branch-and-tag-names) explains slash-separated names.
+These prefixes are our team convention. GitHub's [branch workflow guidance](https://docs.github.com/en/get-started/using-github/github-flow) recommends short-lived branches. We reuse branches per owner and area instead, to keep this list short, and update them from `main` after each merge. Its [naming guide](https://docs.github.com/en/get-started/using-git/dealing-with-special-characters-in-branch-and-tag-names) explains slash-separated names.
 
 ### Existing branches
 
@@ -149,19 +151,20 @@ git branch -r
 | `feature/after-ending-updates`         | Invitation checks after stored endings (spec 05) and the due-release check in profile deletion (spec 03), owned by @Bhavan.                                       | Merged to `main` through PR #31 at `eb5522d`.                                                                                             |
 | `feature/booking-cancellation`         | Booking cancellation (spec 04), taken over from @Tara, owned by @Tammzz.                                                                                          | Merged to `main` through PR #32 at `bd63c1e`.                                                                                             |
 | `feature/sample-members-seed`          | Sample members, invitations and messages on new databases (spec 02), owned by @Bhavan.                                                                            | Merged to `main` through PR #34 at `9448765`.                                                                                             |
+| `feature/mvc-pages`                    | Reusable branch for the MVC pages (specs 04–06), owned by @Tammzz. Holds the S04T07 follow-up from `fix/organiser-busy-message` and the chat pages (S06T03).      | S04T07 follow-up committed. Chat pages built and checked on a throwaway database. Not pushed. Pull request pending.                       |
 | `feature/booking-pages`                | Booking steps, booking page with Overview and Members, Edit booking, Cancel booking, My bookings and the selection-unavailable pages (spec 04), owned by @Tammzz. | Merged to `main` through PR #36.                                                                                                          |
 | `feature/organiser-busy-check`         | Organiser-busy check when creating a booking (spec 04, D20), owned by @Bhavan.                                                                                    | Merged to `main` through PR #37 at `fd1045e`.                                                                                             |
 
 #### Fixes (`fix/`)
 
-| Branch                       | Purpose                                                                                                                                                                                                                                                            | State                                                                                                                        |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
-| `fix/error-page-wording`     | Error-page wording after a failed form post ([D11](reviews/README.md#p02-d11), spec 04), screen-reader-only result counts and the review page note (spec 01), owned by @Tammzz.                                                                                    | Merged to `main` through PR #17 at `a151cce` and PR #19 at `d64f893`. Deleted.                                               |
-| `fix/room-occupied-ending`   | Room occupancy ignores attendance records from bookings past their end time (spec 05), owned by @Bhavan.                                                                                                                                                           | Merged to `main` through PR #22 at `9b100b4`.                                                                                |
-| `fix/reserve-note`           | Removes "Nothing is reserved yet." from new bookings and keeps the note only while a booking is edited (spec 01), owned by @Tammzz.                                                                                                                                | Merged to `main` at `92f1346`. Deleted.                                                                                      |
-| `fix/attendance-ending`      | Ending fixes after PR #30: no EarlyEndedUtc for scheduled endings, check-out by attendance record, early check-in during other bookings, End booking only after the start, memberships kept on ending and sample bookings excluded (spec 05), owned by @Tammzz.    | Merged to `main` at `5a2dd4f`, without a pull request.                                                                       |
-| `fix/account-pages-figma`    | Account pages matched to Figma after the S03T08 visual check: 404 page, Dashboard banner and Next booking, 520px tablet dialogs, focus after Clear year, and the mobile and tablet header and back row lined up with the page content (spec 03), owned by @Tammzz. | Merged to `main` through PR #35. Branched from `feature/booking-access`, so the pull request also carried the S03T10 commit. |
-| `fix/organiser-busy-message` | Shows the organiser-busy result (D20) on the booking steps and lines Cancel up with the date and time fields, as in Figma (spec 04, S04T07), owned by @Tammzz.                                                                                                     | Built and checked on a throwaway database. Pull request pending.                                                             |
+| Branch                       | Purpose                                                                                                                                                                                                                                                            | State                                                                                                                                  |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `fix/error-page-wording`     | Error-page wording after a failed form post ([D11](reviews/README.md#p02-d11), spec 04), screen-reader-only result counts and the review page note (spec 01), owned by @Tammzz.                                                                                    | Merged to `main` through PR #17 at `a151cce` and PR #19 at `d64f893`. Deleted.                                                         |
+| `fix/room-occupied-ending`   | Room occupancy ignores attendance records from bookings past their end time (spec 05), owned by @Bhavan.                                                                                                                                                           | Merged to `main` through PR #22 at `9b100b4`.                                                                                          |
+| `fix/reserve-note`           | Removes "Nothing is reserved yet." from new bookings and keeps the note only while a booking is edited (spec 01), owned by @Tammzz.                                                                                                                                | Merged to `main` at `92f1346`. Deleted.                                                                                                |
+| `fix/attendance-ending`      | Ending fixes after PR #30: no EarlyEndedUtc for scheduled endings, check-out by attendance record, early check-in during other bookings, End booking only after the start, memberships kept on ending and sample bookings excluded (spec 05), owned by @Tammzz.    | Merged to `main` at `5a2dd4f`, without a pull request.                                                                                 |
+| `fix/account-pages-figma`    | Account pages matched to Figma after the S03T08 visual check: 404 page, Dashboard banner and Next booking, 520px tablet dialogs, focus after Clear year, and the mobile and tablet header and back row lined up with the page content (spec 03), owned by @Tammzz. | Merged to `main` through PR #35. Branched from `feature/booking-access`, so the pull request also carried the S03T10 commit.           |
+| `fix/organiser-busy-message` | Shows the organiser-busy result (D20) on the booking steps and lines Cancel up with the date and time fields, as in Figma (spec 04, S04T07), owned by @Tammzz.                                                                                                     | Built and checked on a throwaway database. Continues on `feature/mvc-pages`, which opens the pull request. Retire it after that merge. |
 
 #### Documentation (`docs/`)
 
