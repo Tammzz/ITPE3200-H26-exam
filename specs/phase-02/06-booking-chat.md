@@ -7,11 +7,11 @@ Owners:
 
 Status: In progress
 
-Branches: `feature/booking-chat` supplied message validation and data access, and `feature/chat-operations` supplied chat operations and permissions. Both are merged. `feature/mvc-pages` carries the chat pages (S06T03), with the pull request pending
+Branches: `feature/booking-chat` supplied message validation and data access, and `feature/chat-operations` supplied chat operations and permissions. `feature/mvc-pages` supplied the chat pages (S06T03). All three are merged
 
-Integration: Message validation and data access merged through PR #26 (`4371235`); chat operations and permissions through PR #27 (`0aa3b96`). The chat pages are built on `feature/mvc-pages` and not merged to `main`
+Integration: Message validation and data access merged through PR #26 (`4371235`); chat operations and permissions through PR #27 (`0aa3b96`). The chat pages merged through PR #38
 
-Outstanding: [S06T03 and S06T04](#work) and the [checks](#checks)
+Outstanding: [S06T04](#s06t04) and the [checks](#checks)
 
 ## Scope
 
@@ -96,8 +96,8 @@ The Chat tab is the third tab on the booking page, after Overview and Members. E
 
 - [X] <a id="s06t01"></a> 🟢 **S06T01** — Implement message data access and validation (depends on [S02T05](02-data-foundation.md#s02t05) · decisions [D14](../../docs/reviews/README.md#p02-d14), [D18](../../docs/reviews/README.md#p02-d18))
 - [X] <a id="s06t02"></a> 🟢 **S06T02** — Implement chat operations and permissions (depends on [S06T01](#s06t01), [S05T03](05-participation-attendance.md#s05t03), [S05T02](05-participation-attendance.md#s05t02) · decision [D18](../../docs/reviews/README.md#p02-d18))
-- [ ] <a id="s06t03"></a> 🟢 **S06T03** — Build chat views/controllers (depends on [S01T09](01-shared-design.md#s01t09), [S03T04](03-accounts-profiles.md#s03t04), [S03T05](03-accounts-profiles.md#s03t05))
-- [ ] <a id="s06t04"></a> 🟠 **S06T04** — Verify chat and historical access (depends on [S06T02](#s06t02), [S06T03](#s06t03))
+- [X] <a id="s06t03"></a> 🟢 **S06T03** — Build chat views/controllers (depends on [S01T09](01-shared-design.md#s01t09), [S03T04](03-accounts-profiles.md#s03t04), [S03T05](03-accounts-profiles.md#s03t05))
+- [ ] <a id="s06t04"></a> 🟢 **S06T04** — Verify chat and historical access (depends on [S06T02](#s06t02), [S06T03](#s06t03))
 
 ## Checks
 
