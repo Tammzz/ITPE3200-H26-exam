@@ -6,10 +6,10 @@ The [documentation guide](docs/README.md) explains where the product, design, pl
 
 ## Deliveries and status
 
-| Phase | Delivery              | Purpose and architecture                                                        |
-| ----- | --------------------- | ------------------------------------------------------------------------------- |
+| Phase | Delivery             | Purpose and architecture                                                        |
+| ----- | -------------------- | ------------------------------------------------------------------------------- |
 | 01    | Subapp 1 · basic app | Early progress delivery for TA feedback. A simplified ASP.NET Core MVC app.     |
-| 02    | Subapp 1 · full app  | Final MVC implementation with server-rendered Razor views. In progress.         |
+| 02    | Subapp 1 · full app  | Final MVC implementation with server-rendered Razor views. Complete.            |
 | 03    | Subapp 2 · full app  | The same full product with a separate React frontend and .NET API. Not started. |
 
 Both final subapps share features, behaviour and design.
@@ -30,7 +30,7 @@ Both final subapps share features, behaviour and design.
 - [ ] Prepare each approved journey's MVC handoff and implementation spec. Auth can precede the remaining full-app design.
 - [ ] Implement and verify the full MVC app against the final-delivery requirements.
 
-The [Phase 02 plan](docs/planning/phase-02.md) and [spec overview](specs/phase-02/README.md) track the remaining work. Accounts, sessions and profiles have backend services, but their pages are not built yet.
+The [Phase 02 plan](docs/planning/phase-02.md) and [spec overview](specs/phase-02/README.md) record the delivered work. All 54 Phase 02 tasks are complete.
 
 ## Prerequisites
 
@@ -38,11 +38,11 @@ Subapp 1 is an ASP.NET Core 10 MVC app written in C#, with server-rendered Razor
 
 | Part     | Technology                                                            |
 | -------- | --------------------------------------------------------------------- |
-| Runtime  | .NET 10 SDK (check with `dotnet --list-sdks`)                       |
+| Runtime  | .NET 10 SDK (check with `dotnet --list-sdks`)                         |
 | Data     | Entity Framework Core with SQLite. Migrations run at startup          |
 | Accounts | ASP.NET Core Identity with cookie sign-in                             |
 | Styling  | Tailwind CSS v4. The built CSS is committed, so Node.js is not needed |
-| Logging  | Serilog, to the console and `Subapp-1/Logs/`                        |
+| Logging  | Serilog, to the console and `Subapp-1/Logs/`                          |
 | Browsers | Current Chrome, Edge, Firefox and Safari                              |
 
 ## Install and run

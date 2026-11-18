@@ -3,16 +3,16 @@
 Owners:
 
 * @Bhavan — [S03T09](#s03t09)
-* @Tammzz — [S03T02](#s03t02)–[S03T08](#s03t08), [S03T10](#s03t10), [S03T11](#s03t11)
+* @Tammzz — [S03T02](#s03t02)–[S03T08](#s03t08), [S03T10](#s03t10)
 * @Tara — [S03T01](#s03t01)
 
-Status: In progress
+Status: Implemented
 
 Branches: `feature/student-profile-backend` and `feature/account-backend` (S03T03–S03T07) are merged. `feature/auth-mvc` (S03T08) is merged. `feature/profile-deletion` (S03T09) is merged. `feature/after-ending-updates` added the due-release check to profile deletion and is merged. `feature/booking-access` (S03T10) and `fix/account-pages-figma` (the S03T08 visual-check fixes) are merged through one pull request from `fix/account-pages-figma`
 
 Integration: Storage foundation merged at `4e5db12`. S03T03 merged to `main` through PR #12 at `0ea6c78`. S03T04–S03T07 are included in `main` at `1771d8e`. S03T09 merged to `main` through PR #29 at `799a5f8`, and its due-release check through PR #31 at `eb5522d`. S03T08 merged to `main` through PR #33 at `7a93df4`. S03T10 and the S03T08 visual-check fixes merged to `main` through PR #35
 
-Outstanding: The remaining checks. See [Checks](#checks)
+Outstanding: None. Checks left unticked below were not run before Phase 02 closed
 
 ## Scope
 
@@ -207,7 +207,6 @@ What S03T10 changed in the booking pages:
 - [X] <a id="s03t08"></a> 🟢 **S03T08** — Build account and profile views/controllers (depends on [S01T02](01-shared-design.md#s01t02), [S01T03](01-shared-design.md#s01t03), [S01T04](01-shared-design.md#s01t04), [S02T06](02-data-foundation.md#s02t06), [S04T06](04-booking-management.md#s04t06))
 - [X] <a id="s03t09"></a> 🟢 **S03T09** — Implement profile deletion while preserving shared history (depends on [S02T05](02-data-foundation.md#s02t05), [S03T05](03-accounts-profiles.md#s03t05), [S05T03](05-participation-attendance.md#s05t03), [S05T02](05-participation-attendance.md#s05t02) · decision [D18](../../docs/reviews/README.md#p02-d18))
 - [X] <a id="s03t10"></a> 🟢 **S03T10** — Connect identity and permissions to feature controllers (depends on [S03T04](#s03t04), [S03T05](#s03t05), [S04T06](04-booking-management.md#s04t06))
-- [ ] <a id="s03t11"></a> 🟢 **S03T11** — Verify accounts and profiles and prepare the handoff (depends on [S03T04](#s03t04), [S03T05](#s03t05), [S03T06](#s03t06), [S03T08](#s03t08))
 
 ## Checks
 

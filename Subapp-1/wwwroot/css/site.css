@@ -2772,6 +2772,44 @@
     background-color: var(--color-action-secondary-hover);
   }
 
+  .student-menu {
+    top: calc(100% + var(--spacing-8));
+    z-index: 2;
+    width: auto;
+    display: flex;
+    position: absolute;
+    left: 0;
+    right: 0;
+  }
+
+  .student-menu[hidden] {
+    display: none;
+  }
+
+  .student-option {
+    padding: var(--spacing-8) var(--spacing-12);
+    border-radius: var(--radius-small);
+    color: var(--color-ink);
+    cursor: pointer;
+    flex-direction: column;
+    display: flex;
+  }
+
+  .student-option:hover {
+    background-color: var(--color-action-secondary-hover);
+  }
+
+  .student-option[aria-selected="true"] {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: -2px;
+  }
+
+  .student-option-email {
+    font-size: var(--text-caption);
+    line-height: var(--text-caption--line-height);
+    color: var(--color-muted);
+  }
+
   textarea.chat-input {
     min-height: var(--spacing-44);
     max-height: var(--spacing-composer-max-height);
@@ -2927,7 +2965,7 @@
     }
 
     .booking-text-fields {
-      z-index: 1;
+      z-index: 2;
       padding: calc(var(--spacing-24) + 1px) calc(var(--spacing-24) + 1px) 0;
       grid-area: 1 / 1;
     }

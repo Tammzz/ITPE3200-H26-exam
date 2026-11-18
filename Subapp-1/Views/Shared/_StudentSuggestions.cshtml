@@ -1,0 +1,13 @@
+@model StudentSuggestionsModel
+@* The options inside the suggestion menu under Invite students (Figma Menu / Student option): the name, then the email
+   with the typed start in bold. site.js puts them in the field's listbox and fills in data-email when one is chosen.
+   No students gives an empty response, and the script then keeps the menu closed. *@
+@for (var i = 0; i < Model.Students.Count; i++)
+{
+    var student = Model.Students[i];
+    var matched = student.Email.StartsWith(Model.Typed, StringComparison.OrdinalIgnoreCase) ? Model.Typed.Length : 0;
+    <li class="student-option" role="option" id="student-option-@i" aria-selected="false" data-email="@student.Email">
+        <span>@student.Name</span>
+        <span class="student-option-email"><strong>@student.Email[..matched]</strong>@student.Email[matched..]</span>
+    </li>
+}
