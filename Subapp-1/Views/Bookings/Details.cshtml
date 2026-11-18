@@ -11,6 +11,9 @@
        as in Figma; the Overview above the title. */
     var toast = Model.ShowDialog ? null : TempData["Toast"] as string;
     var toastInTab = Model.Tab != BookingPageTab.Overview;
+
+    // "You checked in", "You checked out", "You rejoined" or "Booking ended": above the attendance card, as in Figma Attend / *.
+    var attendanceToast = Model.ShowDialog || Model.Tab != BookingPageTab.Overview ? null : TempData["AttendanceToast"] as string;
 }
 
 <partial name="_BackLink" model="Model.Back" />
@@ -41,14 +44,32 @@
     {
         <partial name="_Toast" model="new ToastModel(toast)" />
     }
-    @if (Model.Banner != null && Model.Tab != BookingPageTab.Chat)
+    @if (Model.Banner != null && Model.Tab == BookingPageTab.Members)
     {
         <partial name="_Banner" model="Model.Banner" />
     }
 
     @if (Model.Tab == BookingPageTab.Overview)
     {
-        @* TODO: S05T09 adds Booking / Attendance status here, above About this booking. *@
+        @* The toast, the banner and the attendance card sit closer together than the sections below
+           (Figma "Status and attendance"). *@
+        @if (attendanceToast != null || Model.Banner != null || Model.Attendance != null)
+        {
+            <div class="booking-status">
+                @if (attendanceToast != null)
+                {
+                    <partial name="_Toast" model="new ToastModel(attendanceToast)" />
+                }
+                @if (Model.Banner != null)
+                {
+                    <partial name="_Banner" model="Model.Banner" />
+                }
+                @if (Model.Attendance != null)
+                {
+                    <partial name="_AttendanceStatus" model="Model.Attendance" />
+                }
+            </div>
+        }
         @if (Model.About != null)
         {
             <section class="booking-section" aria-labelledby="about-heading">
@@ -69,12 +90,17 @@
                 <div class="booking-details-actions">
                     @if (Model.EditHref != null)
                     {
-                        <a class="btn btn-primary" href="@Model.EditHref">Edit booking</a>
+                        <a class="btn @(Model.EditIsPrimary ? "btn-primary" : "btn-secondary")" href="@Model.EditHref">Edit booking</a>
                     }
                     @if (Model.CancelHref != null)
                     {
                         @* Keep booking and Escape in the dialog come back to #cancel-booking; site.js then puts focus here. *@
                         <a class="btn btn-secondary" id="cancel-booking" href="@Model.CancelHref" data-return-focus>Cancel booking</a>
+                    }
+                    @if (Model.EndHref != null)
+                    {
+                        @* Once the booking has started, End booking takes Cancel booking's place. The dialog comes back to #end-booking. *@
+                        <a class="btn btn-secondary" id="end-booking" href="@Model.EndHref" data-return-focus>End booking</a>
                     }
                 </div>
             }

@@ -27,10 +27,19 @@ public record BookingDetailsModel(
     public string RoomInformation { get; init; } = "";
     public FloorPlanModel? Directions { get; init; }
 
-    // The organiser's actions. Edit booking until the booking ends; Cancel booking until it starts. Null hides them.
+    // Overview: the attendance card above About this booking. Null for a student with no membership to show.
+    public AttendanceCardModel? Attendance { get; init; }
+
+    /* The organiser's actions. Edit booking until the booking ends; Cancel booking until it starts; End booking
+       from the start until it ends. Null hides them. */
     public string? EditHref { get; init; }
     public string? CancelHref { get; init; }
-    public bool HasActions => EditHref != null || CancelHref != null;
+    public string? EndHref { get; init; }
+    public bool HasActions => EditHref != null || CancelHref != null || EndHref != null;
+
+    /* The attendance card's Check in, Check out or Rejoin is the page's only main action, so Edit booking is Secondary
+       beside it (Figma Attend / *). With nothing on the card, Edit booking is Primary (Manage / organiser-overview). */
+    public bool EditIsPrimary => Attendance?.Action == null;
 
     // Members tab.
     public BookingMembersModel? Members { get; init; }
@@ -38,10 +47,11 @@ public record BookingDetailsModel(
     // Chat tab.
     public BookingChatModel? Chat { get; init; }
 
-    /* A confirmation dialog over the page, with its own address so it works without JavaScript:
-       "Cancel booking?" over the Overview (GET /Bookings/Delete/{id}) or "Delete message?" over the Chat tab
-       (GET /Bookings/{id}/Messages/{messageId}/Delete). Its first action posts; its second, Keep booking or
-       Keep message, goes to CloseHref, where Escape goes too. */
+    /* A confirmation dialog over the page, with its own address so it works without JavaScript: "Cancel booking?",
+       "Check out?" or "End booking?" over the Overview (GET /Bookings/Delete/{id}, /Bookings/CheckOut/{id},
+       /Bookings/End/{id}) or "Delete message?" over the Chat tab (GET /Bookings/{id}/Messages/{messageId}/Delete).
+       Its first action posts; its second (Keep booking, Stay checked in or Keep message) goes to CloseHref,
+       where Escape goes too. */
     public MessagePanelModel? Dialog { get; init; }
     public string? CloseHref { get; init; }
     public bool ShowDialog => Dialog != null;
@@ -50,7 +60,8 @@ public record BookingDetailsModel(
        "You joined …" and "You accepted the invitation to …" after Join activity or Accept invitation. */
     public BannerModel? Banner { get; init; }
 
-    // The button at the end of a member's Overview ("Back to activities"). Null for the organiser, who has Edit and Cancel there.
+    /* The button at the end of a member's Overview ("Back to activities"). Null for the organiser, who has Edit
+       booking there, and while the attendance card has an action. */
     public BackLinkModel? BackButton { get; init; }
 }
 

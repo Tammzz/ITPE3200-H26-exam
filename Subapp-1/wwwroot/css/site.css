@@ -2534,10 +2534,33 @@
     display: flex;
   }
 
-  .booking-details-actions {
+  .booking-details-actions, .booking-status {
     gap: var(--spacing-16);
     flex-direction: column;
     display: flex;
+  }
+
+  .attendance-card {
+    gap: var(--spacing-16);
+    padding: var(--spacing-16);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    background-color: var(--color-panel);
+    flex-direction: column;
+    display: flex;
+  }
+
+  .attendance-text {
+    gap: var(--spacing-4);
+    font-size: var(--text-body-small);
+    line-height: var(--text-body-small--line-height);
+    flex-direction: column;
+    display: flex;
+  }
+
+  .attendance-title {
+    font-size: var(--text-heading-3);
+    line-height: var(--text-heading-3--line-height);
   }
 
   .booking-tabs {
@@ -2986,6 +3009,10 @@
 
     .booking-details-actions .btn {
       flex: 1;
+    }
+
+    .attendance-card {
+      background-color: var(--color-white);
     }
 
     .booking-ticket {

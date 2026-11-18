@@ -2564,6 +2564,36 @@
     gap: var(--spacing-16);
   }
 
+  /* The toast, the banner and the attendance card at the top of the Overview, 16 apart (Figma Status and attendance). */
+  .booking-status {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-16);
+  }
+
+  /* Attendance card (Figma Booking / Attendance status): a Heading 3 title with its sentence 4 under it, and the
+     action 16 below. Grey on the white mobile and tablet page; white on the grey desktop page (see the desktop rules). */
+  .attendance-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-16);
+    padding: var(--spacing-16);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    background-color: var(--color-panel);
+  }
+  .attendance-text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-4);
+    font-size: var(--text-body-small);
+    line-height: var(--text-body-small--line-height);
+  }
+  .attendance-title {
+    font-size: var(--text-heading-3);
+    line-height: var(--text-heading-3--line-height);
+  }
+
   /*
     Booking tabs (Figma Join a room / Compact booking tabs and Desktop booking tabs): Overview and Members share
     the width equally between outline-coloured lines. Mobile and tablet: the lines run edge to edge and the tabs sit
@@ -3003,6 +3033,9 @@
     }
     .booking-details-actions .btn {
       flex: 1;
+    }
+    .attendance-card {
+      background-color: var(--color-white);
     }
     .booking-ticket {
       background: var(--color-white);

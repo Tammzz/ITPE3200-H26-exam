@@ -1,0 +1,25 @@
+@model AttendanceCardModel
+@* Attendance card (Figma Booking / Attendance status): title, one sentence and at most one action, which is the
+   Overview's only Primary button when it is Check in or Rejoin. Those post straight away with the antiforgery token.
+   Check out is Secondary and opens its confirmation dialog; closing the dialog brings focus back to it. *@
+<section class="attendance-card" aria-labelledby="attendance-title">
+    <div class="attendance-text">
+        <h2 id="attendance-title" class="attendance-title">@Model.Title</h2>
+        <p>@Model.Description</p>
+    </div>
+    @if (Model.Action is { } action)
+    {
+        var style = action.Primary ? "btn-primary" : "btn-secondary";
+        if (action.IsPost)
+        {
+            <form method="post" action="@action.Href">
+                @Html.AntiForgeryToken()
+                <button type="submit" id="@action.Id" class="btn @style w-full" data-return-focus>@action.Label</button>
+            </form>
+        }
+        else
+        {
+            <a id="@action.Id" class="btn @style w-full" href="@action.Href" data-return-focus>@action.Label</a>
+        }
+    }
+</section>
