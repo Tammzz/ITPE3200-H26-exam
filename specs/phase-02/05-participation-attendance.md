@@ -179,7 +179,6 @@ Decisions taken for S05T08:
 - **Decline dialog:** each page shows it over itself through its own address (above), and the post always goes to `POST /Invitations/Decline/{bookingId}`. The handoff had proposed one `GET /Invitations/Decline/{bookingId}` page.
 - **Organiser on invitation cards:** `ParticipantRepository.GetInvitationsForStudent` also loads the booking's organiser, for "From Sara Adams".
 - **Student suggestions** are left out until a student search by part of an email exists. The field takes a full email.
-- **Ended or released:** the database does not store why a booking ended. A missed attendance deadline saves the start plus 15 minutes as the ending time, while a manual End or a last check-out saves the moment it happened. So `BookingDisplay.WasReleased` shows Released when `EarlyEndedUtc` equals the start plus 15 minutes, and Ended otherwise. S05T09 can use the same rule.
 
 **Copy and differences from Figma**
 
