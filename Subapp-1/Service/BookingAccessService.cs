@@ -6,7 +6,8 @@ namespace RoomBooking.Service;
 /* The booking pages' access rule. Who can see a booking matches the chat and the activity preview: Public bookings,
    and Private ones the student organises or has a row in. An expired invitation counts as no row.
    Seeing a booking is not the same as opening it: only members and the organiser open the booking page.
-   Invitees and other students on Public bookings get 403 until the invitation and activity previews exist. */
+   Invitees and other students on Public bookings (Denied) get the invitation or activity preview instead of the
+   Overview, and 403 on the Members and Chat tabs. */
 public class BookingAccessService : IBookingAccessService
 {
     private readonly IBookingRepository _bookings;

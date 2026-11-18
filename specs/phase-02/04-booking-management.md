@@ -10,7 +10,7 @@ Status: In progress
 
 Branches: `backend-booking-service-layer` supplied the service. `feature/booking-cancellation` supplied cancellation (S04T05). `feature/participant-data-access` supplied organiser-membership creation. `feature/student-booking-lists` supplied the My bookings and Dashboard data. `feature/booking-saves` supplied the full-app creation and editing. `feature/booking-pages` supplied the booking pages (S04T07). `feature/organiser-busy-check` supplied the organiser-busy check (S04T09). All seven are merged. `fix/organiser-busy-message` supplied the organiser-busy result on the booking steps (S04T07), merged through `feature/mvc-pages`. S04T08 has no branch yet
 
-Integration: Booking service merged through PR #8 (`bc212e1`); organiser-membership creation through PR #11 (`4bfbb77`); My bookings and Dashboard data through PR #14 (`4ff8f40`); full-app creation and editing through PR #25 (`250fb3e`); cancellation through PR #32 (`bd63c1e`); the booking pages through PR #36; the organiser-busy check through PR #37 (`fd1045e`); the organiser-busy result on the booking steps through PR #38
+Integration: Booking service merged through PR #8 (`bc212e1`); organiser-membership creation through PR #11 (`4bfbb77`); My bookings and Dashboard data through PR #14 (`4ff8f40`); full-app creation and editing through PR #25 (`250fb3e`); cancellation through PR #32 (`bd63c1e`); the booking pages through PR #36; the organiser-busy check through PR #37 (`fd1045e`); the organiser-busy result on the booking steps through PR #38 (`3829862`)
 
 Outstanding: [S04T08](#s04t08)
 
@@ -143,8 +143,8 @@ The pages follow the Figma masters listed in the [MVC handoff](mvc-handoff.md#sc
 
 **Left for other tasks**
 
-- The Invitations tab on My bookings and the Dashboard's Invitations section move to [S05T08](05-participation-attendance.md#s05t08). Their cards open the invitation preview, which S05T08 builds.
-- The organiser's Invite students block on the Members tab is also S05T08.
+- The Invitations tab on My bookings and the Dashboard's Invitations section moved to [S05T08](05-participation-attendance.md#s05t08), because their cards open the invitation preview. S05T08 built them.
+- The organiser's Invite students block on the Members tab was also S05T08, and is built.
 - Booking / Attendance status on the Overview is [S05T09](05-participation-attendance.md#s05t09), and the Chat tab is [S06T03](06-booking-chat.md#s06t03).
 
 **Copy and data not in Figma**

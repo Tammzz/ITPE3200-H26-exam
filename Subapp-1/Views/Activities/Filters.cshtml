@@ -1,0 +1,27 @@
+@model RoomFiltersModel
+@{
+    ViewData["Title"] = "Filter activities";
+}
+
+<partial name="_BackLink" model='new BackLinkModel("Join a room", Model.ResultsHref)' />
+
+@* Filter activities (Figma Join a room / filters and filters-selected, mobile and tablet). Apply filters sends the
+   filters to Join a room together with the date and times this page was opened with. *@
+<div class="page-content">
+    <div class="room-filters-page">
+        <div class="page-heading">
+            <h1>Filter activities</h1>
+            <p class="page-lead">Choose room features and the activity’s programme and course.</p>
+        </div>
+
+        <form method="get" asp-controller="Activities" asp-action="Index">
+            @* The rest of the search travels with the form, so Join a room opens on the same date and times. *@
+            @foreach (var field in Model.CarriedFields)
+            {
+                <input type="hidden" name="@field.Key" value="@field.Value" />
+            }
+
+            <partial name="_RoomFilters" model="Model" />
+        </form>
+    </div>
+</div>

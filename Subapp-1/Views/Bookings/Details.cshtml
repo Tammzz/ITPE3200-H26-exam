@@ -5,19 +5,24 @@
     // With the dialog open the layout makes the header and this page inert (see _Layout).
     ViewData["ModalOpen"] = Model.ShowDialog;
 
-    /* "Changes saved" after Edit booking, "Message deleted" after a deleted chat message. TempData is read once,
-       so a reload shows the page without it. Under a dialog it is left unread, so it is not used up where nobody
-       can see or hear it. The Chat tab shows it at the top of the chat, as in Figma; other tabs above the title. */
+    /* "Changes saved" after Edit booking, "Message deleted" after a deleted chat message, "Invitation sent" after
+       Invite students. TempData is read once, so a reload shows the page without it. Under a dialog it is left unread,
+       so it is not used up where nobody can see or hear it. The Members and Chat tabs show it at the top of the tab,
+       as in Figma; the Overview above the title. */
     var toast = Model.ShowDialog ? null : TempData["Toast"] as string;
+    var toastInTab = Model.Tab != BookingPageTab.Overview;
+
+    // "You checked in", "You checked out", "You rejoined" or "Booking ended": above the attendance card, as in Figma Attend / *.
+    var attendanceToast = Model.ShowDialog || Model.Tab != BookingPageTab.Overview ? null : TempData["AttendanceToast"] as string;
 }
 
 <partial name="_BackLink" model="Model.Back" />
 
-@* The booking page (Figma Manage / organiser-overview, edit-saved, Join a room / members and chat).
-   Three rows, as in Figma: the title with the booking information, the tabs (outside the content column, so their
-   lines run edge to edge on mobile and tablet), then the open tab. *@
+@* The booking page (Figma Manage / organiser-overview, edit-saved, Join a room / joined, invite-accepted, members,
+   organiser-members and chat). Three rows, as in Figma: the title with the booking information, the tabs (outside
+   the content column, so their lines run edge to edge on mobile and tablet), then the open tab. *@
 <div class="page-content booking-heading">
-    @if (toast != null && Model.Tab != BookingPageTab.Chat)
+    @if (toast != null && !toastInTab)
     {
         <partial name="_Toast" model="new ToastModel(toast)" />
     }
@@ -35,13 +40,36 @@
 </nav>
 
 <div class="page-content booking-tab-content">
+    @if (toast != null && toastInTab)
+    {
+        <partial name="_Toast" model="new ToastModel(toast)" />
+    }
+    @if (Model.Banner != null && Model.Tab == BookingPageTab.Members)
+    {
+        <partial name="_Banner" model="Model.Banner" />
+    }
+
     @if (Model.Tab == BookingPageTab.Overview)
     {
-        @if (Model.Banner != null)
+        @* The toast, the banner and the attendance card sit closer together than the sections below
+           (Figma "Status and attendance"). *@
+        @if (attendanceToast != null || Model.Banner != null || Model.Attendance != null)
         {
-            <partial name="_Banner" model="Model.Banner" />
+            <div class="booking-status">
+                @if (attendanceToast != null)
+                {
+                    <partial name="_Toast" model="new ToastModel(attendanceToast)" />
+                }
+                @if (Model.Banner != null)
+                {
+                    <partial name="_Banner" model="Model.Banner" />
+                }
+                @if (Model.Attendance != null)
+                {
+                    <partial name="_AttendanceStatus" model="Model.Attendance" />
+                }
+            </div>
         }
-        @* TODO: S05T09 adds Booking / Attendance status here, above About this booking. *@
         @if (Model.About != null)
         {
             <section class="booking-section" aria-labelledby="about-heading">
@@ -54,7 +82,7 @@
             <p>@Model.RoomInformation</p>
         </section>
 
-        @* Directions with the organiser's actions under it, a card-actions gap apart. *@
+        @* Directions with the organiser's actions under it, a card-actions gap apart. A member gets the back button there instead. *@
         <div class="booking-card-and-actions">
             <partial name="_FloorPlan" model="Model.Directions" />
             @if (Model.HasActions)
@@ -62,14 +90,23 @@
                 <div class="booking-details-actions">
                     @if (Model.EditHref != null)
                     {
-                        <a class="btn btn-primary" href="@Model.EditHref">Edit booking</a>
+                        <a class="btn @(Model.EditIsPrimary ? "btn-primary" : "btn-secondary")" href="@Model.EditHref">Edit booking</a>
                     }
                     @if (Model.CancelHref != null)
                     {
                         @* Keep booking and Escape in the dialog come back to #cancel-booking; site.js then puts focus here. *@
                         <a class="btn btn-secondary" id="cancel-booking" href="@Model.CancelHref" data-return-focus>Cancel booking</a>
                     }
+                    @if (Model.EndHref != null)
+                    {
+                        @* Once the booking has started, End booking takes Cancel booking's place. The dialog comes back to #end-booking. *@
+                        <a class="btn btn-secondary" id="end-booking" href="@Model.EndHref" data-return-focus>End booking</a>
+                    }
                 </div>
+            }
+            else if (Model.BackButton != null)
+            {
+                <a class="btn btn-secondary w-full" href="@Model.BackButton.Href">@Model.BackButton.Label</a>
             }
         </div>
     }
@@ -84,14 +121,14 @@
         {
             <partial name="_MemberList" model='("Invitations", "invitations-heading", members.Invited)' />
         }
+        @if (members.Invite != null)
+        {
+            <partial name="_InviteStudents" model="members.Invite" />
+        }
         <a class="btn btn-secondary w-full" href="@members.BackHref">@members.BackLabel</a>
     }
     else if (Model.Chat is { } chat)
     {
-        @if (toast != null)
-        {
-            <partial name="_Toast" model="new ToastModel(toast)" />
-        }
         <partial name="_ChatTab" model="chat" />
     }
 </div>

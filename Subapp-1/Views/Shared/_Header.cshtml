@@ -1,5 +1,5 @@
 @{
-    // Active section: taken from the controller (Home, Rooms, Bookings, Profile). A view can override it with
+    // Active section: taken from the controller (Home, Rooms, Activities, Bookings, Profile). A view can override it with
     // ViewData["ActiveNav"]; the error and account pages set "None" so nothing is highlighted.
     var active = ViewData["ActiveNav"] as string ?? ViewContext.RouteData.Values["controller"]?.ToString();
 
@@ -9,11 +9,11 @@
     var signedIn = User.Identity?.IsAuthenticated == true;
 
     // The sections in nav order, shared by the desktop nav and the menu.
-    //TODO: S05T08 adds Join a room between Book a room and My bookings, as in the Figma headers and menu.
     var items = new[]
     {
         (Section: "Home", Label: "Dashboard", Icon: "dashboard", Href: Url.Content("~/")),
         (Section: "Rooms", Label: "Book a room", Icon: "calendar", Href: Url.Action("Index", "Rooms")!),
+        (Section: "Activities", Label: "Join a room", Icon: "student", Href: Url.Action("Index", "Activities")!),
         (Section: "Bookings", Label: "My bookings", Icon: "calendar-check", Href: Url.Action("Index", "Bookings")!),
         (Section: "Profile", Label: "My profile", Icon: "student", Href: Url.Action("Index", "Profile")!),
     };

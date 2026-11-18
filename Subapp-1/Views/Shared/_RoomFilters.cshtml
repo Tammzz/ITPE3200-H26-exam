@@ -1,6 +1,7 @@
 @using RoomBooking.Helpers
 @model RoomFiltersModel
 @* Room filters (Figma Room / Mobile filters): Campus, Building, Floor, Minimum seats, Equipment, then the actions.
+   Join a room adds Activity programme and Activity course after Minimum seats (Figma Join a room / filters).
    The page that renders it provides the GET form around it. Building and Floor depend on their parent:
    the server renders them disabled until the parent is chosen, and site.js fills them in when the parent
    changes (the two addresses below). Without JavaScript, Apply filters reloads the page with them enabled. *@
@@ -10,6 +11,16 @@
     @Html.EditorFor(m => m.Input.Building, "Field", "building", new { FieldKind = "select", FieldOptions = Model.BuildingOptions, FieldDisabled = Model.BuildingDisabled })
     @Html.EditorFor(m => m.Input.Floor, "Field", "floor", new { FieldKind = "select", FieldOptions = Model.FloorOptions, FieldDisabled = Model.FloorDisabled })
     @Html.EditorFor(m => m.Input.MinSeats, "Field", "minSeats", new { FieldKind = "select", FieldOptions = Model.MinSeatsOptions })
+
+    @* Activity labels (Join a room only). Course lists every course under its programme; site.js keeps only the
+       chosen programme's courses. Without JavaScript the server drops a course from another programme. *@
+    @if (Model.Activity != null)
+    {
+        <div class="room-filters-labels" data-activity-filter>
+            @Html.EditorFor(m => m.Activity!.Programme, "Field", "programme", new { FieldKind = "select", FieldOptions = Model.ProgrammeOptions })
+            @Html.EditorFor(m => m.Activity!.Course, "Field", "course", new { FieldKind = "select", FieldOptions = Model.CourseOptions })
+        </div>
+    }
 
     @* Equipment (Figma Filter / Checkbox row): one checkbox per item in the fixed EquipmentOptions order.
        The room must have every ticked item. The equipment icons are decorative. *@
@@ -31,8 +42,15 @@
         </div>
     </div>
 
-    <div class="filter-actions">
-        <button id="room-apply-filters" type="submit" class="btn btn-primary w-full">Apply filters</button>
-        <a id="room-clear-filters" class="btn-text" href="@Model.ClearFiltersHref">Clear filters</a>
+    <div class="filter-actions @(Model.ClearFirst ? "filter-actions-clear-first" : null)">
+        @if (Model.ClearFirst)
+        {
+            <a id="@Model.ClearId" class="btn-text" href="@Model.ClearFiltersHref">Clear filters</a>
+        }
+        <button id="@Model.ApplyId" type="submit" class="btn btn-primary w-full">@Model.ApplyLabel</button>
+        @if (!Model.ClearFirst)
+        {
+            <a id="@Model.ClearId" class="btn-text" href="@Model.ClearFiltersHref">Clear filters</a>
+        }
     </div>
 </div>

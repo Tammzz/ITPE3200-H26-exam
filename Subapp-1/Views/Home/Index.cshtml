@@ -1,12 +1,21 @@
 @model DashboardViewModel
 @{
-    ViewData["Title"] = "Dashboard";
+    ViewData["Title"] = Model.Dialog?.Title ?? "Dashboard";
+    // With the "Decline invitation?" dialog open the layout makes the header and this page inert (see _Layout).
+    ViewData["ModalOpen"] = Model.Dialog != null;
 }
 
-@* Dashboard (Figma Account / dashboard and registered): greeting, the two main actions, then the next
-   upcoming booking. Next booking only appears when there is one, as in the registered master. *@
+@* Dashboard (Figma Account / dashboard and registered, Join a room / dashboard-*): greeting, the two main actions,
+   the next upcoming booking, then the soonest invitation. Next booking and Invitations only appear when there is
+   something to show, as in the registered and dashboard-no-invitations masters. *@
 <div class="page-content">
     <div class="dashboard">
+        @* "Invitation declined" after a decline from the Dashboard (Figma Join a room / invite-declined). *@
+        @if (Model.Toast != null)
+        {
+            <partial name="_Toast" model="new ToastModel(Model.Toast)" />
+        }
+
         <div class="dashboard-intro">
             <div class="page-heading">
                 <h1>Hi, @Model.StudentName</h1>
@@ -28,9 +37,9 @@
                         <partial name="_Icon" model='"calendar"' />
                         Book a room
                     </a>
-                    <a class="btn btn-secondary btn-top" asp-controller="Bookings" asp-action="Index">
-                        <partial name="_Icon" model='"calendar-check"' />
-                        My bookings
+                    <a class="btn btn-secondary btn-top" asp-controller="Activities" asp-action="Index">
+                        <partial name="_Icon" model='"student"' />
+                        Join a room
                     </a>
                 </div>
             </div>
@@ -50,5 +59,33 @@
                 <partial name="_BookingCard" model="Model.NextBooking" />
             </section>
         }
+
+        @* Invitations (n): the soonest invitation as a card, with View all for the My bookings Invitations tab.
+           Declining the last invitation hides the section. *@
+        @if (Model.NextInvitation != null)
+        {
+            <section class="dashboard-next" aria-labelledby="invitations-title">
+                <div class="section-header">
+                    <h2 id="invitations-title">Invitations (@Model.InvitationCount)</h2>
+                    <a class="btn-text" asp-controller="Bookings" asp-action="Index" asp-route-tab="invitations">
+                        View all<span class="sr-only"> invitations</span>
+                    </a>
+                </div>
+                <partial name="_InvitationCard" model="Model.NextInvitation" />
+            </section>
+        }
     </div>
 </div>
+
+@* "Decline invitation?" (Figma Join a room / dashboard-decline-confirm), rendered by its own address like Cancel
+   booking: the page behind is inert, the title takes focus, Escape goes where Keep invitation goes. *@
+@section Overlay {
+    @if (Model.Dialog != null)
+    {
+        <div class="modal-overlay" data-modal data-modal-close-href="@Model.CloseHref">
+            <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="@Model.Dialog.TitleId">
+                <partial name="_MessagePanel" model="Model.Dialog" />
+            </div>
+        </div>
+    }
+}

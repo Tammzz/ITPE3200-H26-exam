@@ -23,6 +23,11 @@ public static class BookingDisplay
 
     public const string DeletedUser = "Deleted user";
 
+    /* Whether an ended booking was released because fewer than two members checked in by the deadline.
+       The release saves the deadline itself (the start plus 15 minutes) as the ending time, even when it runs later.
+       A manual End or a check-out that ends the booking saves the moment it happened, so it is not mistaken for a release. */
+    public static bool WasReleased(Booking booking) => booking.EarlyEndedUtc == booking.StartUtc.AddMinutes(15);
+
     //A course as the Course dropdown shows it: "IT2100 · Database Systems". An unknown code is shown as it is.
     public static string CourseText(string courseCode) =>
         ActivityOptions.Courses.FirstOrDefault(c => c.Code == courseCode) is { } course ? $"{course.Code} · {course.Name}" : courseCode;

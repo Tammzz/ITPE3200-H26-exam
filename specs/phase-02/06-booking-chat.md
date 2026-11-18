@@ -9,7 +9,7 @@ Status: In progress
 
 Branches: `feature/booking-chat` supplied message validation and data access, and `feature/chat-operations` supplied chat operations and permissions. `feature/mvc-pages` supplied the chat pages (S06T03). All three are merged
 
-Integration: Message validation and data access merged through PR #26 (`4371235`); chat operations and permissions through PR #27 (`0aa3b96`). The chat pages merged through PR #38
+Integration: Message validation and data access merged through PR #26 (`4371235`); chat operations and permissions through PR #27 (`0aa3b96`). The chat pages merged through PR #38 (`3829862`)
 
 Outstanding: [S06T04](#s06t04) and the [checks](#checks)
 
@@ -68,7 +68,7 @@ MVC follows S01T09 at all three widths, using typed models and antiforgery prote
 
 ## Chat pages (S06T03)
 
-The Chat tab is the third tab on the booking page, after Overview and Members. Every address keeps `from=dashboard` when the page was opened from the Dashboard, so the back link and the button at the end of the tab ("Back to Dashboard" or "Back to My bookings") follow it.
+The Chat tab is the third tab on the booking page, after Overview and Members. Every address keeps `from=dashboard` (or `from=activities`, from S05T08) when the page was opened from the Dashboard or Join a room, so the back link and the button at the end of the tab ("Back to dashboard", "Back to activities" or "Back to My bookings") follow it. S05T08 changed "Back to Dashboard" to Figma's "Back to dashboard".
 
 | Address                                           | What it does                                                                                                                            |
 | ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |

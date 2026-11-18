@@ -111,7 +111,9 @@ Design-to-code differences for the MVC tasks:
 - My bookings drops the filter button, the This week filter and the `range` parameter. Search and the tabs stay.
 - Result counts are shown to screen readers only, and Check your booking drops the availability note. Done in the MVC views through PR #19.
 - "Nothing is reserved yet." is removed from new bookings: Book a room, the room page, the selection bar and Add booking details. Only an edited booking keeps its note, "Your current booking stays reserved until changes are saved." Done in the MVC views at `92f1346`.
-- Account pages (S03T08): the member header and menu leave out Join a room until S05T08 builds it. For the same reason the Dashboard keeps its Book a room and My bookings buttons, where the `registered` and `dashboard` masters show Book a room and Join a room.
+- Account pages (S03T08): the member header and menu left out Join a room until S05T08 built it, and the Dashboard kept its Book a room and My bookings buttons. S05T08 added Join a room to the header and menu, and the Dashboard now shows Book a room and Join a room, as in the `registered` and `dashboard` masters.
+- Join a room (S05T08): the pages follow the masters, with the differences listed in [spec 05](05-participation-attendance.md#discovery-joining-and-invitation-pages-s05t08). Three shared fixes came with it: the desktop header's five links are 160px wide and 8 apart (they narrow between 1024 and about 1180px, which Figma does not draw), the tabs row starts 8 in on mobile and tablet (`layout/tabs-inset`), and Book a room and Join a room have 32px side margins on desktop.
+- Attendance and ending (S05T09): the pages follow the Attend masters, with the decisions listed in [spec 05](05-participation-attendance.md#attendance-and-ending-pages-s05t09). Edit booking is Primary when the attendance card has no action and Secondary beside Check in, Check out or Rejoin. A member's back button only appears while the card has no action.
 - The guest header's brand links to Book a room, because the Dashboard needs sign-in. Figma does not show where it leads.
 - S03T08 visual check: the `Account / menu` masters now show the header's close icon while the menu is open, as the app does. `Header / mobile / guest` and `member` now wrap their content in a "Header content" frame capped at `size/tablet-content-max` and centred, and the menu frame right-aligns its icon, so the brand and icon line up with the page content at 390 and 768px. `Navigation / Back row` got the same capped "Back row content" frame. The app's header and back row follow the same rule. The app follows the masters for the 404 page, the Dashboard banner width and hidden empty Next booking section, and the 520px dialog width on tablet. Results are in [spec 03's S03T08 checks](03-accounts-profiles.md#s03t08-checks).
 - Sign in and Create your account with a booking selection (`booking-signin`, `booking-register`) keep the selection in the return address. The "Sign in to continue with A-204, … Nothing is reserved yet." banner was built with the booking steps in S04T07.
@@ -146,7 +148,7 @@ Design-to-code differences for section 05:
 
 - Step counter: `<p>` with “Step 1 of 3” above the page title, styled as Caption caps.
 - Student field: visually hidden “Student email” label, search icon and placeholder. The suggestion menu needs a student search that returns names and emails (participation backend, spec 05). Use a combobox with a listbox and `aria-activedescendant`.
-- Attendance card and actions follow the copy above. Hide Cancel booking once the booking starts.
+- Attendance card and actions follow the copy above. Hide Cancel booking once the booking starts. Done in S05T09.
 - Composer: `maxlength="500"`, the D14 messages under the row, and `max-height` with `overflow-y: auto` on the textarea. Done in S06T03.
 - Profile: Delete account section and confirmation. The blocked banner puts an `<a>` to My bookings inside the alert text.
 

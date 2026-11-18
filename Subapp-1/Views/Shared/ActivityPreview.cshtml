@@ -1,0 +1,71 @@
+@model ActivityPreviewPageModel
+@{
+    ViewData["Title"] = Model.Dialog?.Title ?? Model.Heading;
+    ViewData["PageWidth"] = "narrow";
+    ViewData["ModalOpen"] = Model.Dialog != null;
+}
+@* The activity preview and the invitation preview (Figma Join a room / preview, full, conflict, joining, invited,
+   invitation-preview, invite-overlap, invite-expired). One page for every width: the heading, then an optional
+   banner, the activity card (room, location, date and time, labels, free seats), the note and the actions at full
+   width. No members, chat or description are shown before joining. *@
+<partial name="_BackLink" model="Model.Back" />
+
+<div class="page-content activity-preview">
+    <div class="page-heading">
+        <h1>@Model.Heading</h1>
+        <p class="page-lead">@Model.Lead</p>
+    </div>
+
+    <div class="activity-preview-body">
+        @if (Model.Banner != null)
+        {
+            <partial name="_Banner" model="Model.Banner" />
+        }
+
+        <section class="activity-preview-card">
+            <partial name="_InfoList" model="Model.Card" />
+        </section>
+
+        @if (Model.ShowNote)
+        {
+            <p class="activity-preview-note">Participant details and chat are available after you join.</p>
+        }
+
+        <div class="activity-preview-actions">
+            @* Join activity or Accept invitation: a POST form with the antiforgery token. site.js disables the button and
+               shows "Joining…" while it is sent, so a second press does not send it again. *@
+            @if (Model.PostHref != null)
+            {
+                <form method="post" action="@Model.PostHref" data-pending-form>
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-primary w-full" data-pending-label="@Model.PendingLabel">@Model.PostLabel</button>
+                </form>
+            }
+            else if (Model.DisabledLabel != null)
+            {
+                <button type="button" class="btn btn-primary w-full" disabled>@Model.DisabledLabel</button>
+            }
+
+            @* Decline invitation opens the confirmation dialog; Keep invitation and Escape come back here and site.js puts focus on it. *@
+            @if (Model.DeclineHref != null)
+            {
+                <a id="decline-invitation" class="btn btn-secondary w-full" href="@Model.DeclineHref" data-return-focus>Decline invitation</a>
+            }
+
+            <a class="btn btn-secondary w-full" href="@Model.BackButtonHref">@Model.BackButtonLabel</a>
+        </div>
+    </div>
+</div>
+
+@* "Decline invitation?" (Panel / Modal overlay with Panel / Message, Type=Dialog), rendered by its own address like
+   Cancel booking: the page behind is inert, the title takes focus, Escape goes where Keep invitation goes. *@
+@section Overlay {
+    @if (Model.Dialog != null)
+    {
+        <div class="modal-overlay" data-modal data-modal-close-href="@Model.CloseHref">
+            <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="@Model.Dialog.TitleId">
+                <partial name="_MessagePanel" model="Model.Dialog" />
+            </div>
+        </div>
+    }
+}

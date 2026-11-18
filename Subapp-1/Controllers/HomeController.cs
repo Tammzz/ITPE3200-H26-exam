@@ -19,12 +19,15 @@ public class HomeController : Controller
     private readonly ICurrentStudentService _currentStudent;
     private readonly IStudentProfileService _profiles;
     private readonly IAccountService _accounts;
+    private readonly IParticipationService _participation; // The Invitations section.
     private readonly UserManager<IdentityUser> _users;
     private readonly ILogger<HomeController> _logger; // For the QA & Reliability owner's log calls (spec 03, Error hand-off).
 
     public HomeController(IBookingRepository bookingRepository, ICurrentStudentService currentStudent,
-        IStudentProfileService profiles, IAccountService accounts, UserManager<IdentityUser> users, ILogger<HomeController> logger)
+        IStudentProfileService profiles, IAccountService accounts, IParticipationService participation,
+        UserManager<IdentityUser> users, ILogger<HomeController> logger)
     {
+        _participation = participation;
         _bookingRepository = bookingRepository;
         _currentStudent = currentStudent;
         _profiles = profiles;
@@ -33,10 +36,12 @@ public class HomeController : Controller
         _logger = logger;
     }
 
-    // Dashboard (screens 00 and 00b): the signed-in student's greeting, next booking and number of upcoming ones.
-    // Guests are sent to Sign in, which comes back here.
+    /* Dashboard (Figma Account / dashboard and registered, Join a room / dashboard-*): the signed-in student's greeting,
+       Book a room and Join a room, the next booking, then the soonest invitation with Invitations (n).
+       decline={bookingId} shows the "Decline invitation?" dialog over the page for one of the student's invitations
+       (Figma Join a room / dashboard-decline-confirm). Guests are sent to Sign in, which comes back here. */
     [Authorize]
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(int? decline)
     {
         // The greeting uses the profile name. An account without a profile is signed out, as on My profile.
         var userId = _users.GetUserId(User)!;
@@ -61,10 +66,33 @@ public class HomeController : Controller
             ? null
             : BookingDisplay.ToCard(next, Url.Action("Details", "Bookings", new { id = next.BookingId, from = "dashboard" })!, headingLevel: 3);
 
+        // Invitations the student can still answer, soonest first. Expired ones are already left out.
+        var invitations = studentId is int sid
+            ? (await _participation.GetActiveInvitations(sid, DateTime.UtcNow)).ToList()
+            : [];
+        string DeclineHref(int bookingId) => Url.Action(nameof(Index), new { decline = bookingId })!;
+        var nextInvitation = invitations.FirstOrDefault();
+
+        // The dialog only opens for one of the student's invitations; any other id shows the Dashboard without it.
+        var declining = decline is int declineId ? invitations.FirstOrDefault(i => i.BookingId == declineId) : null;
+        var keepHref = declining == null ? null : Url.Action(nameof(Index)) + $"#decline-{declining.BookingId}";
+        if (declining != null) ViewData["ModalOpen"] = true;
+
         var registered = TempData[RegisteredKey] is true;
         return View(new DashboardViewModel(profile.Name, nextCard, upcoming.Count)
         {
-            Banner = registered ? new BannerModel(BannerType.Information, AccountMessages.Registered) : null
+            Banner = registered ? new BannerModel(BannerType.Information, AccountMessages.Registered) : null,
+            NextInvitation = nextInvitation == null ? null
+                : InvitationDisplay.ToCard(nextInvitation,
+                    Url.Action("Preview", "Invitations", new { bookingId = nextInvitation.BookingId, from = "dashboard" })!,
+                    DeclineHref(nextInvitation.BookingId), headingLevel: 3),
+            InvitationCount = invitations.Count,
+            // Under the dialog the toast is left unread, so it is not used up where nobody can see or hear it.
+            Toast = declining == null ? TempData["Toast"] as string : null,
+            Dialog = declining == null ? null
+                : InvitationDisplay.DeclineDialog(declining.Booking,
+                    Url.Action("Decline", "Invitations", new { bookingId = declining.BookingId, from = "dashboard" })!, keepHref!),
+            CloseHref = keepHref
         });
     }
 

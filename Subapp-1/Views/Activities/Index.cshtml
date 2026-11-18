@@ -1,0 +1,95 @@
+@model ActivitySearchViewModel
+@{
+    ViewData["Title"] = "Join a room";
+    ViewData["PageWidth"] = "full"; // Desktop: the sidebar and the two columns of cards use the whole window width, like Book a room.
+}
+
+<partial name="_BackLink" model='new BackLinkModel("Dashboard", Url.Action("Index", "Home")!)' />
+
+@* Join a room (Figma Join a room / search, search-member, filtered, no-results, load-error). One page for every width:
+   - Mobile and tablet: Date, Start and End, Filters and Find activities, then the activity cards in one column.
+   - Desktop: a sidebar with the month calendar, Start and End, the filters, Clear filters and Find activities,
+     beside two equal columns of cards.
+   One GET form holds the whole search, so it lives in the address. Controls that a layout hides still travel with
+   the form, which keeps the filters on mobile and the date on desktop. desktop:hidden shows a piece on mobile and
+   tablet only, max-desktop:hidden on desktop only. *@
+<div class="page-content">
+    <div class="activity-search">
+        <div class="page-heading">
+            <h1>Join a room</h1>
+            <p class="page-lead">Find a public activity with an available seat.</p>
+        </div>
+
+        <form method="get" asp-controller="Activities" asp-action="Index" class="activity-layout">
+            @foreach (var field in Model.CarriedFields)
+            {
+                <input type="hidden" name="@field.Key" value="@field.Value" />
+            }
+
+            <div class="activity-sidebar">
+                <div class="max-desktop:hidden">
+                    <partial name="_MonthCalendar" model="Model.Calendar" />
+                </div>
+                <div class="desktop:hidden">
+                    @Html.EditorFor(m => m.Input.Date, "Field", "date", new { FieldKind = "select", FieldOptions = Model.DateOptions, FieldIcon = "calendar" })
+                </div>
+                <div class="field-row">
+                    @Html.EditorFor(m => m.Input.Start, "Field", "start", new { FieldKind = "select", FieldOptions = Model.StartOptions })
+                    @Html.EditorFor(m => m.Input.End, "Field", "end", new { FieldKind = "select", FieldOptions = Model.EndOptions })
+                </div>
+
+                @* Desktop: the filters with Clear filters and Find activities. On mobile and tablet they have their own page. *@
+                <div class="max-desktop:hidden">
+                    <partial name="_RoomFilters" model="Model.Filters" />
+                </div>
+
+                @* Filters opens Filter activities. It is a submit button with its own address, so a date or time changed
+                   just before goes along. The number is the count of chosen filters. *@
+                <button id="activity-filters-button" type="submit" class="btn btn-secondary w-full desktop:hidden" formaction="@Url.Action("Filters", "Activities")">
+                    <partial name="_Icon" model='"filters"' />
+                    @(Model.ActiveFilterCount > 0 ? $"Filters ({Model.ActiveFilterCount})" : "Filters")
+                </button>
+                <button id="activity-find-compact" type="submit" class="btn btn-primary w-full desktop:hidden">Find activities</button>
+            </div>
+
+            @* Results. With an end time that is not after the start, the form shows the message and nothing is listed. *@
+            <div class="activity-results">
+                @if (Model.LoadFailed)
+                {
+                    @* Figma Join a room / load-error: the filters stay as they are, and Try again sends the same search. *@
+                    <partial name="_Banner" model='new BannerModel(BannerType.Error, "We could not load activities. Try again. Your filters are kept.")' />
+                    <a class="btn btn-secondary w-full activity-try-again" href="@Model.TryAgainHref">Try again</a>
+                }
+                else if (Model.HasValidTime && Model.Cards.Count == 0)
+                {
+                    @* Figma Join a room / no-results. Change filters only on mobile and tablet; desktop has the filters beside it. *@
+                    <div class="activity-empty">
+                        <h2 class="activity-empty-title">No activities match your filters</h2>
+                        <p>Try another date, time or filter.</p>
+                        <div class="activity-empty-actions">
+                            <button type="submit" class="btn btn-secondary w-full desktop:hidden" formaction="@Url.Action("Filters", "Activities")">
+                                <partial name="_Icon" model='"filters"' />
+                                Change filters
+                            </button>
+                            @if (Model.ActiveFilterCount > 0)
+                            {
+                                <a class="btn btn-secondary w-full" href="@Model.ClearFiltersHref" data-focus-fallback="activity-find-compact">Clear filters</a>
+                            }
+                        </div>
+                    </div>
+                }
+                else if (Model.Cards.Count > 0)
+                {
+                    @* The result count is for screen readers only (the design shows no count line). *@
+                    <p class="sr-only">@Model.CountText</p>
+                    <ul class="activity-list" role="list" aria-label="Activities">
+                        @foreach (var card in Model.Cards)
+                        {
+                            <li><partial name="_ActivityCard" model="card" /></li>
+                        }
+                    </ul>
+                }
+            </div>
+        </form>
+    </div>
+</div>

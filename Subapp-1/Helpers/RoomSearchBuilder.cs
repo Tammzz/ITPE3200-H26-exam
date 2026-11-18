@@ -35,13 +35,7 @@ public static class RoomSearchBuilder
         // 30-minute lists come from the default).
         (input.Date, input.Start, input.End) = BookingTimeOptions.Resolve(input.Date, input.Start, input.End, campusNow);
 
-        // Filters: blank text means "not chosen". Minimum seats must be one of the dropdown's choices and equipment
-        // one of the known names (kept in their fixed order), so the filter controls can always show what is applied.
-        // Campus, building and floor are checked against the rooms by the controller, which has the repository.
-        input.Campus = string.IsNullOrWhiteSpace(input.Campus) ? null : input.Campus.Trim();
-        input.Building = string.IsNullOrWhiteSpace(input.Building) ? null : input.Building.Trim();
-        input.MinSeats = input.MinSeats is int seats && MinSeatsChoices.Contains(seats) ? seats : null;
-        input.Equipment = EquipmentOptions.All.Where(input.Equipment.Contains).ToList();
+        CleanFilters(input);
         input.Page = Math.Max(input.Page, 1);
 
         // The calendar's month is only kept in the address while it differs from the chosen date's month.
@@ -49,12 +43,27 @@ public static class RoomSearchBuilder
         input.Month = SameMonth(shown, input.Date.Value) ? null : MonthValue(shown);
     }
 
+    // Filters: blank text means "not chosen". Minimum seats must be one of the dropdown's choices and equipment
+    // one of the known names (kept in their fixed order), so the filter controls can always show what is applied.
+    // Campus, building and floor are checked against the rooms by the controller, which has the repository.
+    // Join a room cleans its room filters the same way.
+    public static void CleanFilters(RoomFilterInput input)
+    {
+        input.Campus = string.IsNullOrWhiteSpace(input.Campus) ? null : input.Campus.Trim();
+        input.Building = string.IsNullOrWhiteSpace(input.Building) ? null : input.Building.Trim();
+        input.MinSeats = input.MinSeats is int seats && MinSeatsChoices.Contains(seats) ? seats : null;
+        input.Equipment = EquipmentOptions.All.Where(input.Equipment.Contains).ToList();
+    }
+
     // The month the desktop calendar shows: the one in the address ("yyyy-MM") when it can be read and is not
     // in the past, otherwise the chosen date's month. Returned as the first day of that month.
-    public static DateOnly ShownMonth(RoomSearchInput input, DateOnly today)
+    public static DateOnly ShownMonth(RoomSearchInput input, DateOnly today) => ShownMonth(input.Month, input.Date, today);
+
+    // The same rule for any search with a date and a calendar month (Join a room too).
+    public static DateOnly ShownMonth(string? monthValue, DateOnly? date, DateOnly today)
     {
-        var chosen = input.Date ?? today;
-        var hasMonth = DateOnly.TryParseExact(input.Month, "yyyy-MM", CultureInfo.InvariantCulture, DateTimeStyles.None, out var month);
+        var chosen = date ?? today;
+        var hasMonth = DateOnly.TryParseExact(monthValue, "yyyy-MM", CultureInfo.InvariantCulture, DateTimeStyles.None, out var month);
         var current = new DateOnly(today.Year, today.Month, 1);
         // A month too far ahead to have a next month counts as unreadable, like the chosen date itself.
         return hasMonth && month >= current && month <= BookingTimeOptions.LatestDate ? month : new DateOnly(chosen.Year, chosen.Month, 1);
@@ -268,14 +277,20 @@ public static class RoomSearchBuilder
     // chosen campus and building, so a child list is empty until its parent is chosen.
     public static RoomFiltersModel ToFiltersModel(
         RoomSearchInput input, IEnumerable<string> campuses, IEnumerable<string> buildings, IEnumerable<int> floors,
-        string clearFiltersHref, string resultsHref) => new()
+        string clearFiltersHref, string resultsHref) =>
+        ToFiltersModel(input, campuses, buildings, floors, clearFiltersHref, resultsHref, Without(Without(Fields(input), FilterNames), "page"));
+
+    // The same for any search with room filters. carriedFields are the parts of the search the filters page keeps as hidden fields.
+    public static RoomFiltersModel ToFiltersModel(
+        RoomFilterInput input, IEnumerable<string> campuses, IEnumerable<string> buildings, IEnumerable<int> floors,
+        string clearFiltersHref, string resultsHref, IReadOnlyList<KeyValuePair<string, string?>> carriedFields) => new()
         {
             Input = input,
             CampusOptions = WithPlaceholder("Choose a campus", campuses.Select(campus => new SelectListItem(campus, campus))),
             BuildingOptions = WithPlaceholder("Choose a building", buildings.Select(building => new SelectListItem(building, building))),
             FloorOptions = WithPlaceholder("Choose a floor", floors.Select(floor => new SelectListItem($"Floor {floor}", floor.ToString()))),
             MinSeatsOptions = WithPlaceholder("Choose minimum seats", MinSeatsChoices.Select(seats => new SelectListItem($"{seats} or more", seats.ToString()))),
-            CarriedFields = Without(Without(Fields(input), FilterNames), "page"),
+            CarriedFields = carriedFields,
             ClearFiltersHref = clearFiltersHref,
             ResultsHref = resultsHref
         };

@@ -1,0 +1,18 @@
+@model ActivityStatusModel
+@{
+    ViewData["Title"] = Model.Heading;
+    ViewData["PageWidth"] = "narrow";
+}
+@* Join a room status pages (Figma Join a room / ended, released, not-found, sign-in-required): the heading, one
+   sentence and one primary button, on the page with no card. Used by ActivitiesController and InvitationsController. *@
+@if (Model.Back != null)
+{
+    <partial name="_BackLink" model="Model.Back" />
+}
+<div class="page-content activity-status">
+    <div class="page-heading">
+        <h1>@Model.Heading</h1>
+        <p class="page-lead">@Model.Lead</p>
+    </div>
+    <a class="btn btn-primary w-full" href="@Model.ButtonHref">@Model.ButtonLabel</a>
+</div>
