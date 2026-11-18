@@ -8,6 +8,10 @@ The creation method returns a status so the service can distinguish a duplicate 
 public interface IStudentRepository
 {
     Task<Student?> FindStudentByEmail(string email);
+    /* Student suggestions (D21): at most limit students whose account email starts with emailStart, sorted by email,
+    leaving out the given students and emails. Only names and emails are read. */
+    Task<IReadOnlyList<StudentSuggestion>> FindStudentsByEmailStart(string emailStart, IReadOnlyCollection<int> excludedStudentIds,
+        IReadOnlyCollection<string> excludedEmails, int limit);
     Task<Student?> FindStudentByUserId(string userId);
     /* False means the account already has a profile, including a concurrent duplicate.
     Other database failures reach the registration transaction and trigger a rollback. */
