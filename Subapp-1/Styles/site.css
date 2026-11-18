@@ -119,7 +119,7 @@
   --spacing-card-actions-gap: var(--spacing-16); /* 16px, layout/card-actions-gap: a card and the actions under it */
   --spacing-page-bottom: var(--spacing-24); /* 24px, layout/page-bottom */
   --spacing-icon-line-offset: 0.125rem; /* 2px, layout/icon-line-offset: centres a 20px icon on a 24px first line */
-  --spacing-tabs-inset: var(--spacing-24); /* 24px */
+  --spacing-tabs-inset: var(--spacing-8); /* 8px, layout/tabs-inset: the tabs row starts 8 in, so the first icon lines up with the content */
   --spacing-timeline-hour: 4rem; /* 64px per hour */
 
   /* Sizes from the px to rem guide (DS · Foundations). */
@@ -309,14 +309,18 @@
     }
   }
 
-  /* Desktop top nav. Hidden below the desktop breakpoint, where the menu takes over. */
+  /* Desktop top nav: five links 8 apart (Figma Header / Desktop). Hidden below the desktop breakpoint, where the
+     menu takes over. Between 1024 and about 1180px the five 160px links do not fit beside the brand, so they narrow
+     together, never below their own icon and label. Figma only draws the 1440 width. */
   .site-nav {
     display: none;
 
     @variant desktop {
       display: flex;
+      flex: 0 1 auto;
       align-items: center;
-      gap: var(--spacing-24);
+      gap: var(--spacing-8);
+      min-width: 0;
     }
   }
 
@@ -327,7 +331,7 @@
     align-items: center;
     justify-content: center;
     gap: var(--spacing-8);
-    width: var(--spacing-nav-link-width);
+    width: var(--spacing-nav-link-width); /* A flex item, so it can narrow to its icon and label when the nav must shrink. */
     height: var(--spacing-44);
     color: var(--color-muted);
     white-space: nowrap;
@@ -1037,10 +1041,12 @@
     }
   }
 
-  /* Book a room uses the whole window width on desktop, inside the screen padding. */
+  /* Book a room and Join a room use the whole window width on desktop, 32 in from each side (as in their Figma
+     masters; the header keeps the 24 screen padding). */
   .page-full {
     @variant desktop {
       max-width: none;
+      padding-inline: var(--spacing-32);
     }
   }
 
@@ -2169,22 +2175,23 @@
   /*
     Tabs (Figma Tabs / Icon): 44 high with a 1px divider along the bottom, drawn as an inset shadow so the
     tabs fill the bar and the active underline lies over the divider. The bar is a row of the page shell.
-    Mobile: the divider runs edge to edge and the first tab starts at the content edge, which is the screen
-    padding (layout/tabs-inset) or, on a window wider than the content column, the column's own edge.
-    Tablet: the bar is exactly the content width. Desktop: it fills the page column.
+    Mobile: the divider runs edge to edge and the first tab starts 8 in (layout/tabs-inset), so its icon lines up
+    with the content edge, as in Figma Join a room / My bookings tabs. On a window wider than the content column the
+    icon lines up with the column's own edge. This also leaves room for the three tabs at 390.
+    Tablet: the bar is exactly the content width, with the same 8 inset. Desktop: it fills the page column, with no inset.
   */
   .tabs {
     display: flex;
     align-items: flex-end;
     height: var(--spacing-44);
-    padding-left: max(var(--spacing-tabs-inset), calc((100% - var(--container-tablet-content-max)) / 2));
+    padding-left: max(var(--spacing-tabs-inset), calc((100% - var(--container-tablet-content-max)) / 2 - var(--spacing-16)));
     box-shadow: inset 0 -1px 0 var(--color-border);
 
     @variant tablet {
       width: 100%;
       max-width: var(--container-tablet-content-max);
       margin-inline: auto;
-      padding-left: 0;
+      padding-left: var(--spacing-tabs-inset);
     }
 
     @variant desktop {
@@ -3005,5 +3012,207 @@
       background: var(--color-panel);
       border: 1px solid var(--color-border);
     }
+  }
+}
+
+@layer components {
+  /*
+    Join a room (Figma Join a room / search, search-member, no-results, load-error). The page heading, then one form.
+    Mobile and tablet: Date, Start, End, Filters and Find activities, then the cards, an item gap apart.
+    Desktop: the sidebar (calendar, Start and End, the filters) beside the results.
+  */
+  .activity-search {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-page-title-gap);
+  }
+
+  .activity-layout,
+  .activity-sidebar,
+  .activity-results,
+  .activity-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-item-gap);
+  }
+
+  .activity-layout {
+    @variant desktop {
+      flex-direction: row;
+      align-items: flex-start;
+      gap: var(--spacing-24);
+    }
+  }
+
+  /* The sidebar has the Book a room sidebar's width on desktop. */
+  .activity-sidebar {
+    @variant desktop {
+      flex-shrink: 0;
+      width: var(--spacing-book-sidebar);
+    }
+  }
+
+  .activity-results {
+    min-width: 0;
+
+    @variant desktop {
+      flex: 1 1 0;
+    }
+  }
+
+  /* Desktop: two equal columns, 16 apart. A single card keeps one column's width, and the cards in a row are
+     as tall as each other, with the action at the bottom. */
+  .activity-list {
+    @variant desktop {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--spacing-16);
+
+      > li {
+        display: flex;
+      }
+    }
+  }
+
+  /* Activity card (Figma Join a room / Activity card): grey with no outline on the white mobile and tablet page,
+     white with an outline on the grey desktop page. The labels and every detail use Body small. */
+  .activity-card {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: var(--spacing-item-gap);
+    min-width: 0;
+    padding: var(--spacing-card-padding);
+    border: 1px solid transparent;
+    border-radius: var(--radius-card);
+    background-color: var(--color-panel);
+    font-size: var(--text-body-small);
+    line-height: var(--text-body-small--line-height);
+    overflow-wrap: anywhere;
+
+    @variant desktop {
+      border-color: var(--color-border);
+      background-color: var(--color-white);
+    }
+  }
+
+  .activity-card-summary {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: var(--spacing-16);
+  }
+
+  .activity-card-heading {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-8);
+  }
+
+  .activity-card-title {
+    font-size: var(--text-heading-2);
+    line-height: var(--text-heading-2--line-height);
+  }
+
+  /* Room and campus take the free width on the left; time and date keep their width on the right. */
+  .activity-card-details {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--spacing-12);
+  }
+
+  .activity-card-place,
+  .activity-card-schedule {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-8);
+  }
+
+  .activity-card-place {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .activity-card-schedule {
+    flex-shrink: 0;
+  }
+
+  /* No results (Figma Join a room / no-results): the title, one sentence and the buttons, straight on the page at every width. */
+  .activity-empty {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-16);
+  }
+
+  .activity-empty-title {
+    font-size: var(--text-heading-2);
+    line-height: var(--text-heading-2--line-height);
+  }
+
+  .activity-empty-actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-16);
+  }
+
+  /* Desktop sidebar: Clear filters sits above Find activities. */
+  .filter-actions-clear-first {
+    gap: var(--spacing-16);
+  }
+
+  /*
+    Activity and invitation previews (Figma Join a room / preview, invitation-preview). The heading, then the
+    banner, the activity card, the note and the actions an item gap apart.
+  */
+  .activity-preview,
+  .activity-status {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-page-title-gap);
+    overflow-wrap: anywhere;
+  }
+
+  .activity-preview-body,
+  .activity-preview-actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-item-gap);
+  }
+
+  /* The card keeps 24 of padding at every width, as in the preview masters. */
+  .activity-preview-card {
+    padding: var(--spacing-24);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    background-color: var(--color-white);
+  }
+
+  .activity-preview-note {
+    font-size: var(--text-body-small);
+    line-height: var(--text-body-small--line-height);
+    color: var(--color-muted);
+  }
+
+  /* Invitation card (Figma Booking / Invitation card): "From" and the organiser under the title, Body small and muted. */
+  .invitation-card-heading {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-8);
+  }
+
+  .invitation-card-from {
+    font-size: var(--text-body-small);
+    line-height: var(--text-body-small--line-height);
+    color: var(--color-muted);
+  }
+
+  /* Review invitation and Decline, right-aligned and 8 apart. */
+  .invitation-card-actions {
+    gap: var(--spacing-8);
+  }
+
+  /* The Activity programme and Activity course dropdowns in the filters, spaced like the other dropdowns. */
+  .room-filters-labels {
+    display: contents;
   }
 }

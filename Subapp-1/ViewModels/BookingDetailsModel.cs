@@ -46,14 +46,25 @@ public record BookingDetailsModel(
     public string? CloseHref { get; init; }
     public bool ShowDialog => Dialog != null;
 
-    // An error banner above the Overview, after a refused cancellation.
+    /* A banner at the top of the open tab: an error after a refused cancellation or invitation, or the information
+       "You joined …" and "You accepted the invitation to …" after Join activity or Accept invitation. */
     public BannerModel? Banner { get; init; }
+
+    // The button at the end of a member's Overview ("Back to activities"). Null for the organiser, who has Edit and Cancel there.
+    public BackLinkModel? BackButton { get; init; }
 }
 
 /* The Members tab: how many seats are taken, the members, and the invitations that still hold a seat.
-   BackHref is "Back to My bookings" (or the page the booking was opened from) at the end of the tab. */
+   BackLabel is "Back to My bookings" (or the page the booking was opened from) at the end of the tab. */
 public record BookingMembersModel(string SeatsText, IReadOnlyList<MemberRowModel> Joined,
-    IReadOnlyList<MemberRowModel> Invited, string BackLabel, string BackHref);
+    IReadOnlyList<MemberRowModel> Invited, string BackLabel, string BackHref)
+{
+    // Invite students, for the organiser while the booking has not ended. Null hides it.
+    public InviteBlockModel? Invite { get; init; }
+}
+
+// The Invite students block: where Add posts, the email kept after a refusal and the message under the field.
+public record InviteBlockModel(string ActionHref, string? Email, string? Error);
 
 // One person on the Members tab: initials in the avatar, name, role line ("Organiser · You") and status ("Joined").
 public record MemberRowModel(string Initials, string Name, string Role, string Status);

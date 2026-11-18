@@ -1,0 +1,31 @@
+@model InviteBlockModel
+@{
+    // The field reuses the Invite students markup from Add booking details: a search icon, the placeholder and a
+    // visually hidden label. The message under the field is tied to it, so screen readers read it with the field.
+    var hasError = Model.Error != null;
+}
+@* Invite students on the Members tab (Figma Join a room / organiser-members, -invite-error and -invite-sent), for the
+   organiser while the booking has not ended. Add posts the email; the page comes back with "Invitation sent" and the
+   new Pending row, or with the message under the field and the email kept. A refused email takes focus again.
+   Student suggestions while typing are not built: they need a student search by part of an email. *@
+<section class="booking-section" aria-labelledby="invite-students-heading">
+    <h2 id="invite-students-heading" class="booking-section-title">Invite students</h2>
+    <p class="booking-form-hint" id="invite-students-hint">Invited students hold a seat until they answer.</p>
+    <form method="post" action="@Model.ActionHref" class="invite-add" novalidate>
+        @Html.AntiForgeryToken()
+        <div class="field">
+            <label class="sr-only" for="invite-email">Student email</label>
+            <div class="field-has-icon">
+                <span class="field-icon"><partial name="_Icon" model='"search"' /></span>
+                <input id="invite-email" name="Invite.Email" type="email" autocomplete="off" value="@Model.Email"
+                       placeholder="Find student by email"
+                       class="field-control @(hasError ? "input-validation-error" : null)"
+                       aria-describedby="invite-students-hint invite-email-error"
+                       aria-invalid="@(hasError ? "true" : null)"
+                       autofocus="@(hasError ? "autofocus" : null)" />
+            </div>
+            <span id="invite-email-error" class="field-error @(hasError ? "field-validation-error" : "field-validation-valid")">@Model.Error</span>
+        </div>
+        <button type="submit" class="btn btn-secondary">Add</button>
+    </form>
+</section>

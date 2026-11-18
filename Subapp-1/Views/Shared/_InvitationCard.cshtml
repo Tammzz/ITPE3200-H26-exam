@@ -1,0 +1,44 @@
+@model InvitationCardModel
+@{
+    var titleId = $"invitation-{Model.BookingId}-title";
+}
+@* Invitation card (Figma Booking / Invitation card), on the Dashboard and the My bookings Invitations tab: the booking
+   card with "From" and the organiser's name under the title, then Review invitation and Decline on the right.
+   Decline opens the "Decline invitation?" dialog over the same page; Keep invitation comes back to this button. *@
+<article class="booking-card">
+    <div class="booking-card-summary">
+        <div class="invitation-card-heading">
+            <partial name="_Heading" model='new HeadingModel(Model.HeadingLevel, Model.Title, "booking-card-title", titleId)' />
+            <p class="invitation-card-from">From @Model.OrganiserName</p>
+        </div>
+        <div class="booking-card-details">
+            <div class="booking-card-place">
+                <p class="booking-card-detail">
+                    <partial name="_Icon" model='"room"' />
+                    <span><span class="sr-only">Room: </span>@Model.RoomName</span>
+                </p>
+                <p class="booking-card-detail">
+                    <partial name="_Icon" model='"campus-and-area"' />
+                    <span><span class="sr-only">Campus: </span>@Model.Campus</span>
+                </p>
+            </div>
+            <div class="booking-card-schedule">
+                <p class="booking-card-detail">
+                    <partial name="_Icon" model='"clock"' />
+                    <span><span class="sr-only">Time: </span>@Model.TimeText</span>
+                </p>
+                <p class="booking-card-detail">
+                    <partial name="_Icon" model='"calendar"' />
+                    <span><span class="sr-only">Date: </span>@Model.DateText</span>
+                </p>
+            </div>
+        </div>
+    </div>
+    <div class="booking-card-actions invitation-card-actions">
+        <a class="btn btn-secondary" href="@Model.ReviewHref" aria-describedby="@titleId">
+            Review invitation
+            <partial name="_Icon" model='"forward"' />
+        </a>
+        <a class="btn btn-secondary" id="decline-@Model.BookingId" href="@Model.DeclineHref" aria-describedby="@titleId" data-return-focus>Decline</a>
+    </div>
+</article>

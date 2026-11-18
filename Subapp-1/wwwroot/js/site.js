@@ -421,3 +421,40 @@ document.querySelectorAll("textarea[data-autogrow]").forEach(function (box) {
     box.addEventListener("input", fit);
     fit();
 });
+
+// Join a room filters: Activity course follows Activity programme. The server lists every course grouped under its
+// programme. With Any programme every course stays listed; a chosen programme keeps only its own group and clears a
+// course from another programme. Without JavaScript the server drops a course that does not fit the programme.
+(function () {
+    document.querySelectorAll("[data-activity-filter]").forEach(function (filter) {
+        const [programme, course] = filter.querySelectorAll("select");
+        if (!programme || !course) return;
+        const groups = Array.from(course.querySelectorAll("optgroup"));
+
+        // The groups go back in their original order, so Any programme lists the courses as the server did.
+        function showCourses() {
+            const chosen = groups.find(group => group.label === programme.value);
+            const selected = course.value;
+            groups.forEach(group => group.remove());
+            (chosen ? [chosen] : groups).forEach(group => course.append(group));
+            course.value = Array.from(course.options).some(option => option.value === selected) ? selected : "";
+        }
+        programme.addEventListener("change", showCourses);
+        showCourses();
+    });
+})();
+
+// Join activity and Accept invitation: while the form is sent the button is disabled and shows its pending label
+// ("Joining…"), as in Figma Join a room / joining, so a second press does not send it again. The server also
+// refuses a repeated join, so nothing breaks without this script.
+document.querySelectorAll("form[data-pending-form]").forEach(function (form) {
+    form.addEventListener("submit", function (event) {
+        const button = form.querySelector("button[data-pending-label]");
+        if (event.defaultPrevented || !button) return;
+        // Disabled in the next task, so the browser has already taken the form's values.
+        window.setTimeout(function () {
+            button.disabled = true;
+            button.textContent = button.dataset.pendingLabel;
+        }, 0);
+    });
+});

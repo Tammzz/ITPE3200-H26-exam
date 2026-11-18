@@ -1,0 +1,52 @@
+@model ActivityCardModel
+@{
+    // Ties the action to this card's title, so screen readers can tell the cards' links apart.
+    var titleId = $"activity-{Model.BookingId}-title";
+}
+@* Activity card (Figma Join a room / Activity card): the title, the programme and course, room and campus on the
+   left, time and date on the right, the seats reserved, then View activity (or View booking for the student's own
+   booking). Grey on the white mobile and tablet page, white with an outline on the grey desktop page.
+   The icons are decorative, so each detail carries a label that only screen readers get. *@
+<article class="activity-card">
+    <div class="activity-card-summary">
+        <div class="activity-card-heading">
+            <partial name="_Heading" model='new HeadingModel(Model.HeadingLevel, Model.Title, "activity-card-title", titleId)' />
+            @if (Model.LabelsText != null)
+            {
+                <p><span class="sr-only">Programme and course: </span>@Model.LabelsText</p>
+            }
+        </div>
+        <div class="activity-card-details">
+            <div class="activity-card-place">
+                <p class="icon-text">
+                    <partial name="_Icon" model='"room"' />
+                    <span><span class="sr-only">Room: </span>@Model.RoomName</span>
+                </p>
+                <p class="icon-text">
+                    <partial name="_Icon" model='"campus-and-area"' />
+                    <span><span class="sr-only">Campus: </span>@Model.Campus</span>
+                </p>
+            </div>
+            <div class="activity-card-schedule">
+                <p class="icon-text">
+                    <partial name="_Icon" model='"clock"' />
+                    <span><span class="sr-only">Time: </span>@Model.TimeText</span>
+                </p>
+                <p class="icon-text">
+                    <partial name="_Icon" model='"calendar"' />
+                    <span><span class="sr-only">Date: </span>@Model.DateText</span>
+                </p>
+            </div>
+        </div>
+        <p class="icon-text">
+            <partial name="_Icon" model='"student"' />
+            <span>@Model.SeatsText</span>
+        </p>
+    </div>
+    <div class="booking-card-actions">
+        <a class="btn btn-secondary" href="@Model.Href" aria-describedby="@titleId">
+            @Model.ActionLabel
+            <partial name="_Icon" model='"forward"' />
+        </a>
+    </div>
+</article>

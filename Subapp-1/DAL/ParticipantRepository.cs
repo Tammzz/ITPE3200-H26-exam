@@ -66,6 +66,7 @@ public class ParticipantRepository : IParticipantRepository
             var matching = BookingListFilter.Apply(_db.Bookings, search, fromUtc, toUtc);
             return await _db.BookingParticipants.AsNoTracking()
                 .Include(p => p.Booking).ThenInclude(b => b.Room)
+                .Include(p => p.Booking).ThenInclude(b => b.OrganiserStudent) //"From Sara Adams" on the invitation cards.
                 .Where(p => p.StudentId == studentId && p.Status == ParticipantStatus.Invited && matching.Any(b => b.BookingId == p.BookingId))
                 .OrderBy(p => p.Booking.StartUtc)
                 .ToListAsync();

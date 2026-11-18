@@ -1,18 +1,25 @@
-@using RoomBooking.DAL
+@using RoomBooking.Helpers
 @model BookingListViewModel
 @{
-    ViewData["Title"] = "My bookings";
+    ViewData["Title"] = Model.Dialog?.Title ?? "My bookings";
+    // With the "Decline invitation?" dialog open the layout makes the header and this page inert (see _Layout).
+    ViewData["ModalOpen"] = Model.Dialog != null;
+    var invitationsTab = Model.Tab == BookingListTab.Invitations;
+    var hasResults = invitationsTab ? Model.Invitations.Count > 0 : Model.Items.Count > 0;
+    // Under the dialog the toast is left unread, so it is not used up where nobody can see or hear it.
+    var toast = Model.Dialog != null ? null : TempData["Toast"] as string;
 }
 
 <partial name="_BackLink" model='new BackLinkModel("Dashboard", Url.Action("Index", "Home")!)' />
 
-@* My bookings (Figma Join a room / my-bookings, my-bookings-past and Manage / cancelled). One page for every
-   width: the title and the search, the Upcoming and Past tabs, then the booking cards or an empty state.
-   On desktop the search sits to the right of the title. The page has three rows, as in Figma: the content above
-   the tabs, the tabs (outside the content column, so their divider can run edge to edge on mobile), and the list. *@
+@* My bookings (Figma Join a room / my-bookings, my-bookings-past, my-bookings-invitations, invitations-empty and
+   Manage / cancelled). One page for every width: the title and the search, the Upcoming, Past and Invitations tabs,
+   then the cards or an empty state. On desktop the search sits to the right of the title. The page has three rows,
+   as in Figma: the content above the tabs, the tabs (outside the content column, so their divider can run edge to
+   edge on mobile), and the list. *@
 <div class="page-content bookings-top">
-    @* "Booking cancelled". TempData is read once, so a reload shows the page without it. *@
-    @if (TempData["Toast"] is string toast)
+    @* "Booking cancelled" or "Invitation declined". TempData is read once, so a reload shows the page without it. *@
+    @if (toast != null)
     {
         <partial name="_Toast" model="new ToastModel(toast)" />
     }
@@ -23,9 +30,9 @@
         @* One GET form holds the list state, so it lives in the address. Enter in the search field sends it.
            The tab travels as a hidden field. *@
         <form method="get" asp-controller="Bookings" asp-action="Index" class="booking-controls" role="search">
-            @if (Model.Tab == BookingTab.Past)
+            @if (Model.Tab != BookingListTab.Upcoming)
             {
-                <input type="hidden" name="tab" value="past" />
+                <input type="hidden" name="tab" value="@(invitationsTab ? "invitations" : "past")" />
             }
 
             @* Search field (Figma Input / Booking search). The label wraps the field, so a click on the icon focuses it. *@
@@ -38,7 +45,7 @@
             @* The result count is for screen readers only (the design shows no count line). Clear search stays visible. *@
             <div class="search-summary search-summary-row">
                 <p class="sr-only">@Model.CountText</p>
-                @if (Model.Items.Count > 0 && Model.Search != null)
+                @if (hasResults && Model.Search != null)
                 {
                     <span class="search-summary-links">
                         <a id="booking-clear-search" data-focus-fallback="booking-search" class="btn-text" href="@Model.ClearSearchHref">Clear search</a>
@@ -51,15 +58,24 @@
 
 <partial name="_BookingTabs" model="Model.Tabs" />
 
-@* The tab's bookings, or the panel that says why there are none. *@
+@* The tab's bookings or invitations, or the panel that says why there are none. *@
 <div class="page-content bookings-results">
     @if (Model.Empty != null)
     {
         <partial name="_MessagePanel" model="Model.Empty" />
     }
+    else if (invitationsTab)
+    {
+        <ul class="booking-list" role="list" aria-label="Invitations">
+            @foreach (var invitation in Model.Invitations)
+            {
+                <li><partial name="_InvitationCard" model="invitation" /></li>
+            }
+        </ul>
+    }
     else
     {
-        <ul class="booking-list" role="list" aria-label="@(Model.Tab == BookingTab.Past ? "Past bookings" : "Upcoming bookings")">
+        <ul class="booking-list" role="list" aria-label="@(Model.Tab == BookingListTab.Past ? "Past bookings" : "Upcoming bookings")">
             @foreach (var booking in Model.Items)
             {
                 <li><partial name="_BookingCard" model="booking" /></li>
@@ -67,3 +83,16 @@
         </ul>
     }
 </div>
+
+@* "Decline invitation?" (Figma Join a room / invitations-decline-confirm), rendered by its own address like Cancel
+   booking: the page behind is inert, the title takes focus, Escape goes where Keep invitation goes. *@
+@section Overlay {
+    @if (Model.Dialog != null)
+    {
+        <div class="modal-overlay" data-modal data-modal-close-href="@Model.CloseHref">
+            <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="@Model.Dialog.TitleId">
+                <partial name="_MessagePanel" model="Model.Dialog" />
+            </div>
+        </div>
+    }
+}

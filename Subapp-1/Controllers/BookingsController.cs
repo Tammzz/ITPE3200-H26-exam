@@ -29,6 +29,7 @@ public class BookingsController : Controller
     private readonly IParticipantRepository _participants; // The Members tab.
     private readonly IAttendanceRepository _attendanceRecords; // Whether anyone has checked in, which locks the room and time on Edit booking.
     private readonly IMessageService _messages; // The Chat tab: reading, sending, editing and deleting messages.
+    private readonly IParticipationService _participation; // The Invitations tab and Invite students on the Members tab.
     private readonly BookingDraftProtection _drafts;
     private readonly ILogger<BookingsController> _logger; // Warning lines for refused requests: ids, result names and counts only.
 
@@ -36,8 +37,9 @@ public class BookingsController : Controller
         BookingDraftProtection drafts, ILogger<BookingsController> logger, IBookingService bookingService,
         ICurrentStudentService currentStudent, IBookingAccessService access, IAccountService accounts,
         IAttendanceService attendance, IStudentRepository students, IParticipantRepository participants,
-        IAttendanceRepository attendanceRecords, IMessageService messages)
+        IAttendanceRepository attendanceRecords, IMessageService messages, IParticipationService participation)
     {
+        _participation = participation;
         _rooms = rooms;
         _bookings = bookings;
         _students = students;
@@ -53,40 +55,76 @@ public class BookingsController : Controller
         _logger = logger;
     }
 
-    /* My bookings (Figma Join a room / my-bookings and my-bookings-past). The list state lives in the address:
-       tab (Upcoming by default, or past) and search. The cards open the booking page. */
+    /* My bookings (Figma Join a room / my-bookings, my-bookings-past and my-bookings-invitations). The list state lives
+       in the address: tab (Upcoming by default, past or invitations) and search. Booking cards open the booking page;
+       invitation cards open the invitation preview, and their Decline opens the "Decline invitation?" dialog over
+       this tab (decline={bookingId}, Figma invitations-decline-confirm). */
     [HttpGet]
-    public async Task<IActionResult> Index(string? tab, string? search)
+    public async Task<IActionResult> Index(string? tab, string? search, int? decline)
     {
         var state = BookingListBuilder.Read(tab, search);
 
-        // One clock reading splits Upcoming from Past.
+        // One clock reading splits Upcoming from Past and leaves out expired invitations.
         var nowUtc = DateTime.UtcNow;
         await _attendance.ProcessDueRelease(nowUtc);
 
         if (await _currentStudent.GetStudentId(User) is not int studentId) return await MissingStudent();
-        var bookings = (await _bookings.GetBookings(new BookingListQuery
+        var bookings = new List<Booking>();
+        var invitations = new List<BookingParticipant>();
+        if (state.Tab == BookingListTab.Invitations)
         {
-            StudentId = studentId,
-            Tab = state.Tab,
-            Search = state.Search,
-            NowUtc = nowUtc
-        })).ToList();
+            invitations = (await _participation.GetActiveInvitations(studentId, nowUtc, state.Search)).ToList();
+        }
+        else
+        {
+            bookings = (await _bookings.GetBookings(new BookingListQuery
+            {
+                StudentId = studentId,
+                Tab = state.BookingTab,
+                Search = state.Search,
+                NowUtc = nowUtc
+            })).ToList();
+        }
 
+        var listHref = ListHref(state);
         var clearSearchHref = ListHref(state with { Search = null });
+        var count = state.Tab == BookingListTab.Invitations ? invitations.Count : bookings.Count;
+
+        // The dialog only opens for one of the listed invitations; any other id shows the list without it.
+        var declining = decline is int declineId ? invitations.FirstOrDefault(i => i.BookingId == declineId) : null;
+        var keepHref = declining == null ? null : listHref + $"#decline-{declining.BookingId}";
+        if (declining != null) ViewData["ModalOpen"] = true;
+
         return View(new BookingListViewModel
         {
             Tab = state.Tab,
             Search = state.Search,
             Items = bookings.Select(b => BookingDisplay.ToCard(b, Url.Action(nameof(Details), new { id = b.BookingId })!)).ToList(),
-            CountText = BookingListBuilder.CountText(bookings.Count, state.Search),
+            Invitations = invitations.Select(i => InvitationDisplay.ToCard(i,
+                Url.Action("Preview", "Invitations", new { bookingId = i.BookingId })!,
+                DeclineDialogHref(state, i.BookingId))).ToList(),
+            CountText = state.Tab == BookingListTab.Invitations
+                ? BookingListBuilder.CountText(count, state.Search, "invitation", "invitations")
+                : BookingListBuilder.CountText(count, state.Search),
             Tabs = new BookingTabsModel(state.Tab,
-                ListHref(state with { Tab = BookingTab.Upcoming }),
-                ListHref(state with { Tab = BookingTab.Past })),
+                ListHref(state with { Tab = BookingListTab.Upcoming }),
+                ListHref(state with { Tab = BookingListTab.Past }),
+                ListHref(state with { Tab = BookingListTab.Invitations })),
             ClearSearchHref = clearSearchHref,
-            Empty = bookings.Count > 0 ? null
-                : BookingListBuilder.EmptyPanel(state, Url.Action("Index", "Rooms")!, clearSearchHref)
+            Empty = count > 0 ? null
+                : BookingListBuilder.EmptyPanel(state, Url.Action("Index", "Rooms")!, clearSearchHref),
+            Dialog = declining == null ? null
+                : InvitationDisplay.DeclineDialog(declining.Booking, Url.Action("Decline", "Invitations", new { bookingId = declining.BookingId })!, keepHref!),
+            CloseHref = keepHref
         });
+    }
+
+    // The Invitations tab with the "Decline invitation?" dialog for one invitation, keeping the search.
+    private string DeclineDialogHref(BookingListState state, int bookingId)
+    {
+        var fields = BookingListBuilder.Fields(state).Select(f => new KeyValuePair<string, string?>(f.Key, f.Value)).ToList();
+        fields.Add(new("decline", bookingId.ToString(CultureInfo.InvariantCulture)));
+        return Url.Action(nameof(Index), "Bookings")! + QueryString.Create(fields);
     }
 
     // Initial selection, unchanged draft return, or an explicit selection accepted from the room journey.
@@ -337,9 +375,13 @@ public class BookingsController : Controller
     /* The booking page (Figma Manage / organiser-overview, Join a room / members and Join a room / chat): the title
        with the booking's labels, date and room, then the Overview, Members and Chat tabs. The organiser also gets
        Edit booking and Cancel booking on the Overview. Joined and checked-out members read the same page without them.
-       tab picks the tab ("members", "chat", or the Overview by default). from=dashboard means the page was opened from
-       the Dashboard: the back link and the highlighted header item then follow it. Anything else counts as My bookings.
-       The view shows the "Changes saved" or "Message deleted" toast when TempData holds one. */
+       tab picks the tab ("members", "chat", or the Overview by default). from=dashboard or from=activities means the
+       page was opened from the Dashboard or Join a room: the back link, the last button and the highlighted header item
+       then follow it. Anything else counts as My bookings.
+       The view shows the "Changes saved" or "Message deleted" toast when TempData holds one, and on the Overview the
+       "You joined …" or "You accepted the invitation to …" banner after Join activity or Accept invitation.
+       A student who may see the booking but is not a member (a pending invitee, or anyone on a Public booking) gets
+       the invitation or activity preview instead of the Overview, and 403 on the Members and Chat tabs. */
     [HttpGet]
     public async Task<IActionResult> Details(int id, string? tab, string? from)
     {
@@ -347,13 +389,25 @@ public class BookingsController : Controller
         if (tab == "chat") return await ChatPage(id, studentId, from, new ChatState());
         var result = await _access.GetAccess(id, studentId, DateTime.UtcNow);
         var pageTab = tab == "members" ? BookingPageTab.Members : BookingPageTab.Overview;
+        var notice = TempData[ActivitiesController.NoticeKey] is string text ? new BannerModel(BannerType.Information, text) : null;
         return result.Access switch
         {
-            BookingAccess.Organiser => await DetailsPage(result.Booking!, studentId, canManage: true, pageTab, from),
-            BookingAccess.Member => await DetailsPage(result.Booking!, studentId, canManage: false, pageTab, from),
+            BookingAccess.Organiser => await DetailsPage(result.Booking!, studentId, canManage: true, pageTab, from, banner: notice),
+            BookingAccess.Member => await DetailsPage(result.Booking!, studentId, canManage: false, pageTab, from, banner: notice),
+            BookingAccess.Denied when pageTab == BookingPageTab.Overview => await PreviewInstead(id, studentId, from),
             BookingAccess.Denied => BookingDenied(id, result.Access),
             _ => BookingNotFound(id)
         };
+    }
+
+    // The preview a non-member gets instead of the Overview: the invitation preview for a pending invitee,
+    // the activity preview for anyone else on a Public booking.
+    private async Task<IActionResult> PreviewInstead(int id, int studentId, string? from)
+    {
+        var own = await _participants.FindParticipation(id, studentId);
+        return own?.Status == ParticipantStatus.Invited
+            ? RedirectToAction("Preview", "Invitations", new { bookingId = id, from = from is "dashboard" or "activities" ? from : null })
+            : RedirectToAction("Preview", "Activities", new { id });
     }
 
     // Cancel confirmation (Figma Manage / cancel-confirm): the Overview with the "Cancel booking?" dialog over it.
@@ -411,7 +465,8 @@ public class BookingsController : Controller
        chat is only passed for the Chat tab: the chat from the message service (null when it could not be loaded)
        and what the chat pages add to it (kept text, an error, the message being edited or deleted). */
     private async Task<ViewResult> DetailsPage(Booking booking, int studentId, bool canManage, BookingPageTab tab,
-        string? from, bool cancelDialog = false, BannerModel? banner = null, (BookingChat? Chat, ChatState State)? chat = null)
+        string? from, bool cancelDialog = false, BannerModel? banner = null, (BookingChat? Chat, ChatState State)? chat = null,
+        InviteState? invite = null)
     {
         var nowUtc = DateTime.UtcNow;
         // Stored times are UTC; every text on the page is campus time.
@@ -429,11 +484,16 @@ public class BookingsController : Controller
         rows.Add(new("date-and-time", dateTime));
         rows.Add(new("room", $"Room {room.Name}"));
 
-        // Where the page was opened from: the back link and the highlighted header item (Dashboard or My bookings).
-        var fromDashboard = from == "dashboard";
-        ViewData["ActiveNav"] = fromDashboard ? "Home" : "Bookings";
-        var back = fromDashboard ? new BackLinkModel("Dashboard", Url.Action("Index", "Home")!) : new BackLinkModel("My bookings", ListHrefFor(booking));
-        var fromValue = fromDashboard ? "dashboard" : null;
+        // Where the page was opened from: the back link, the last button and the highlighted header item
+        // (Dashboard, Join a room or My bookings).
+        var (back, backButton, activeNav) = from switch
+        {
+            "dashboard" => (new BackLinkModel("Dashboard", Url.Action("Index", "Home")!), "Back to dashboard", "Home"),
+            "activities" => (new BackLinkModel("Join a room", Url.Action("Index", "Activities")!), "Back to activities", "Activities"),
+            _ => (new BackLinkModel("My bookings", ListHrefFor(booking)), "Back to My bookings", "Bookings")
+        };
+        ViewData["ActiveNav"] = activeNav;
+        var fromValue = from is "dashboard" or "activities" ? from : null;
 
         // Edit booking until the booking ends (text and visibility stay editable after the start); Cancel booking only before it starts.
         var ended = ParticipationRules.EffectiveEndUtc(booking) <= nowUtc;
@@ -488,8 +548,10 @@ public class BookingsController : Controller
             Directions = new FloorPlanModel(room.Name, location, FloorPlans.For(room)) { HeadingOutside = true },
             EditHref = canManage && !ended ? Url.Action(nameof(Edit), new { id = booking.BookingId }) : null,
             CancelHref = canManage && !started ? Url.Action(nameof(Delete), new { id = booking.BookingId, from = fromValue }) : null,
-            Members = tab == BookingPageTab.Members ? await MembersTab(booking, studentId, back, nowUtc) : null,
-            Chat = tab == BookingPageTab.Chat && chat is { } chatTab ? ChatTab(booking.BookingId, chatTab.Chat, chatTab.State, back, fromValue) : null,
+            Members = tab == BookingPageTab.Members ? await MembersTab(booking, studentId, backButton, back.Href, nowUtc, canManage && !ended ? invite ?? new InviteState() : null, fromValue) : null,
+            Chat = tab == BookingPageTab.Chat && chat is { } chatTab ? ChatTab(booking.BookingId, chatTab.Chat, chatTab.State, backButton, back.Href, fromValue) : null,
+            // Members end the Overview with the back button, as in Figma Join a room / joined. The organiser has Edit and Cancel there instead.
+            BackButton = canManage ? null : new BackLinkModel(backButton, back.Href),
             Dialog = dialog,
             CloseHref = closeHref,
             Banner = banner
@@ -499,9 +561,10 @@ public class BookingsController : Controller
     /* The Members tab (Figma Join a room / members and organiser-members): the seats taken, the joined members
        with the organiser first, then the invitations that still hold a seat, with their names (spec 05).
        Checked-out members and expired invitations hold no seat and are not listed. A deleted account's row has
-       no student and is left out too. */
-    //TODO: S05T08 adds the organiser's Invite students block under the invitations.
-    private async Task<BookingMembersModel> MembersTab(Booking booking, int studentId, BackLinkModel back, DateTime nowUtc)
+       no student and is left out too. invite is null except for the organiser of a booking that has not ended, who gets
+       the Invite students block under the invitations (Figma organiser-members), with what was typed and its error. */
+    private async Task<BookingMembersModel> MembersTab(Booking booking, int studentId, string backLabel, string backHref,
+        DateTime nowUtc, InviteState? invite, string? from)
     {
         var rows = (await _participants.GetParticipantsForBooking(booking.BookingId)).Where(p => p.Student != null).ToList();
         var seats = rows.Count(p => ParticipationRules.HoldsSeat(p, booking, nowUtc));
@@ -518,8 +581,67 @@ public class BookingsController : Controller
         var invited = rows.Where(p => p.Status == ParticipantStatus.Invited && !ParticipationRules.IsExpiredInvitation(p, booking, nowUtc))
             .Select(p => Row(p, "Seat reserved", "Pending"))
             .ToList();
-        return new BookingMembersModel($"{seats} of {booking.Room.Capacity} seats reserved", joined, invited,
-            $"Back to {back.Label}", back.Href);
+        return new BookingMembersModel($"{seats} of {booking.Room.Capacity} seats reserved", joined, invited, backLabel, backHref)
+        {
+            Invite = invite == null ? null
+                : new InviteBlockModel(Url.Action(nameof(InviteStudent), new { id = booking.BookingId, from })!, invite.Email, invite.Error)
+        };
+    }
+
+    // What the Members tab adds to the Invite students block after a refused invitation: the typed email and the message.
+    private sealed record InviteState(string? Email = null, string? Error = null);
+
+    /* Invite students on the Members tab (Figma Join a room / organiser-members-invite-error and -invite-sent).
+       Only the organiser, while the booking has not ended. The email is checked here first, then the service checks
+       the organiser, the ending, the student, an existing row and the seats in one transaction. An invitation opens
+       the Members tab again with "Invitation sent" and the new Pending row (Post/Redirect/Get). A refused one shows
+       the tab with the message under the field and the email kept. */
+    [HttpPost("Bookings/{id:int}/Invitations"), ValidateAntiForgeryToken]
+    public async Task<IActionResult> InviteStudent(int id, [Bind(Prefix = "Invite")] InviteInput input, string? from)
+    {
+        if (await _currentStudent.GetStudentId(User) is not int studentId) return await MissingStudent();
+        var (booking, refusal) = await FindOrganisedBooking(id, studentId);
+        if (refusal != null) return refusal;
+
+        var email = input.Email?.Trim() ?? "";
+        async Task<IActionResult> Refused(string message) =>
+            await DetailsPage(booking!, studentId, canManage: true, BookingPageTab.Members, from, invite: new InviteState(input.Email, message));
+
+        if (email.Length == 0) return await Refused("Enter the student’s email address.");
+        if (AccountFields.EmailFormatError(email) is string formatError) return await Refused(formatError);
+
+        var result = await _participation.TryInviteStudent(id, studentId, email, DateTime.UtcNow);
+        const string refused = "[BookingsController] Invitation refused with the result {Result} for the BookingId {BookingId}";
+        switch (result)
+        {
+            case ResultsFromParticipation.Invited:
+                TempData["Toast"] = "Invitation sent";
+                return LocalRedirect(Url.Action(nameof(Details), new { id, tab = "members", from = from is "dashboard" or "activities" ? from : null })!);
+            case ResultsFromParticipation.AlreadyMember:
+            case ResultsFromParticipation.AlreadyInvited:
+                _logger.LogWarning(refused, result, id);
+                return await Refused("This student is already in this booking.");
+            case ResultsFromParticipation.StudentNotFound:
+                _logger.LogWarning(refused, result, id);
+                return await Refused("No student uses this email.");
+            case ResultsFromParticipation.Full:
+                _logger.LogWarning(refused, result, id);
+                return await Refused("The room is full.");
+            case ResultsFromParticipation.BookingClosed:
+                // The booking ended while the tab was open. The tab comes back without the block, with a banner (409).
+                _logger.LogWarning(refused, result, id);
+                Response.StatusCode = StatusCodes.Status409Conflict;
+                var ended = await _access.GetAccess(id, studentId, DateTime.UtcNow);
+                return ended.Booking == null ? BookingNotFound(id)
+                    : await DetailsPage(ended.Booking, studentId, canManage: true, BookingPageTab.Members, from,
+                        banner: new BannerModel(BannerType.Error, "This booking has ended, so you can’t invite anyone."));
+            case ResultsFromParticipation.AccessDenied:
+                return BookingDenied(id, BookingAccess.Denied);
+            case ResultsFromParticipation.BookingNotFound:
+                return BookingNotFound(id);
+            default:
+                throw new InvalidOperationException("Unexpected invitation result.");
+        }
     }
 
     // The avatar letters: the first letters of the first and last name ("Miya Cruz" gives "MC").
@@ -536,7 +658,7 @@ public class BookingsController : Controller
 
     // The Chat tab's own address. Send, Edit and Delete come back here.
     private string ChatHref(int bookingId, string? from) =>
-        Url.Action(nameof(Details), new { id = bookingId, tab = "chat", from = from == "dashboard" ? from : null })!;
+        Url.Action(nameof(Details), new { id = bookingId, tab = "chat", from = from is "dashboard" or "activities" ? from : null })!;
 
     /* The booking page on its Chat tab (Figma Join a room / chat* and Chat / *). Two checks run first:
        the booking page access (404 when the booking is hidden, 403 for a pending invitee or a non-member),
@@ -596,10 +718,10 @@ public class BookingsController : Controller
 
     /* The Chat tab's content. chat is null when the messages could not be loaded. The composer and the edit form
        only appear while the student can write, and Edit and Delete only on their own messages. */
-    private BookingChatModel ChatTab(int bookingId, BookingChat? chat, ChatState state, BackLinkModel back, string? from)
+    private BookingChatModel ChatTab(int bookingId, BookingChat? chat, ChatState state, string backLabel, string backHref, string? from)
     {
         var chatHref = ChatHref(bookingId, from);
-        var model = new BookingChatModel($"Back to {back.Label}", back.Href) { ChatHref = chatHref };
+        var model = new BookingChatModel(backLabel, backHref) { ChatHref = chatHref };
         if (chat == null) return model;
 
         var editing = chat.CanWrite && state.EditingId is int editingId
@@ -1218,7 +1340,7 @@ public class BookingsController : Controller
     // My bookings on the tab that lists this booking: Past once it has ended, otherwise Upcoming (plain /Bookings).
     // The split is the repository's own: a booking in progress still counts as upcoming.
     private string ListHrefFor(Booking booking) => ListHref(new BookingListState(
-        ParticipationRules.EffectiveEndUtc(booking) <= DateTime.UtcNow ? BookingTab.Past : BookingTab.Upcoming, Search: null));
+        ParticipationRules.EffectiveEndUtc(booking) <= DateTime.UtcNow ? BookingListTab.Past : BookingListTab.Upcoming, Search: null));
 
     // A My bookings address for a list state; defaults are left out of the address.
     private string ListHref(BookingListState state) => Url.Action(nameof(Index), "Bookings",

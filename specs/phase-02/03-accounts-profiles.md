@@ -112,7 +112,7 @@ After sign-in, check that the selected room and times are still valid. Check ava
 
 S03T08 needed [S02T06](02-data-foundation.md#s02t06)'s sample booking owners and [S04T06](04-booking-management.md#s04t06)'s booking queries for the signed-in student. Both are merged, so Dashboard and My bookings can show each signed-in student's own bookings.
 
-The member header and menu leave out Join a room until [S05T08](05-participation-attendance.md#s05t08) builds that page. [Spec 01](01-shared-design.md) records this as a design-to-code difference.
+The member header and menu left out Join a room until [S05T08](05-participation-attendance.md#s05t08) built that page. S05T08 added it between Book a room and My bookings, as in Figma.
 
 What the pages do:
 
@@ -122,8 +122,8 @@ What the pages do:
 - **Too many attempts:** the rate limiter refuses a post before MVC runs. `HomeController.StatusPage` then shows the Sign in or Create your account form again with status 429, the banner "Too many attempts. Wait a minute, then try again." and the entries that were sent.
 - **Return addresses:** a return URL is followed only when `Url.IsLocalUrl` accepts it. Otherwise sign-in and registration open the Dashboard, and Sign out opens Book a room. On the room page and the desktop selection bar a guest sees "Sign in to book room". After the same time checks, it opens Sign in with the booking form address (room, date and times) as the return URL. Nothing is reserved.
 - **Dashboard:** requires sign-in. The greeting uses the profile name ("Hi, Miya Cruz"). After registration it shows "Account created. You are signed in." once. On desktop the banner is as wide as the two action buttons. Next booking appears only when the student has an upcoming booking, as in the `registered` master.
-- **Page not found:** every 404 shows the `Account / not-found` layout: "Page not found", "This page is unavailable." and a Book a room button, which also works for guests. The activity pages' own version with a back link (`Join a room / not-found`) comes with [S05T08](05-participation-attendance.md#s05t08).
-- **Header:** guests see only the brand, which links to Book a room because the Dashboard needs sign-in. Members get Dashboard, Book a room, My bookings and My profile. The menu ends with Sign out (a form post) and Close menu.
+- **Page not found:** every 404 shows the `Account / not-found` layout: "Page not found", "This page is unavailable." and a Book a room button, which also works for guests. The activity pages have their own version with a back link (`Join a room / not-found`), added in [S05T08](05-participation-attendance.md#s05t08).
+- **Header:** guests see only the brand, which links to Book a room because the Dashboard needs sign-in. Members get Dashboard, Book a room, Join a room (from S05T08), My bookings and My profile. The menu ends with Sign out (a form post) and Close menu.
 - **Access denied:** one page, "You do not have permission to do this.", for the cookie's access-denied path and for every 403 shown through the status pages.
 - **Missing profile:** an account without a Student profile is signed out, logged and sent to "Unable to open your account". The session check usually catches this before a page runs.
 - **Clear year:** posts the form back with the year set to Not provided and saves nothing. Save changes saves it.
@@ -187,11 +187,11 @@ What S03T10 changed in the booking pages:
 | ----------- | ---------------------------------------------------------------------------------------- | ------------------------------ | --------------- |
 | `Organiser` | `OrganiserStudentId` is the current student                                              | Full page with Edit and Delete | Allowed         |
 | `Member`    | A Joined or CheckedOut row, not the organiser                                            | Read only, no actions or lead  | 403             |
-| `Denied`    | A pending (unexpired) invitation, or no row on a Public booking                          | 403                            | 403             |
+| `Denied`    | A pending (unexpired) invitation, or no row on a Public booking                          | Preview, 403 on Members, Chat  | 403             |
 | `Hidden`    | No row on a Private booking, an expired invitation only, a campus block or an unknown ID | 404                            | 404             |
 
 - **Organiser pages:** Edit booking (GET and POST), the delete dialog and its POST, Room reserved, Change room (`Navigate`) and Book a room or the room page with a `bookingId`. A BookingId sent in a form or address never grants access. A guest who adds a `bookingId` to Book a room gets 404. `TryCancelBooking` still checks the organiser again inside its transaction.
-- **Until the later booking pages exist:** members get the booking page with its Overview and Members tabs, without Edit booking or Cancel booking ([S04T07](04-booking-management.md#s04t07)). Invitees and other students on Public bookings get the Access denied page instead of the invitation and activity previews ([S05T08](05-participation-attendance.md#s05t08)). The attendance card follows in [S05T09](05-participation-attendance.md#s05t09).
+- **Later booking pages:** members get the booking page with its Overview, Members and Chat tabs, without Edit booking or Cancel booking ([S04T07](04-booking-management.md#s04t07), [S06T03](06-booking-chat.md#s06t03)). Until [S05T08](05-participation-attendance.md#s05t08), invitees and other students on Public bookings got the Access denied page. Since S05T08 their Overview opens the invitation or activity preview instead, and the Members and Chat tabs stay 403. The attendance card follows in [S05T09](05-participation-attendance.md#s05t09).
 - **Organiser name:** new bookings save an empty `Booking.Name`. "Booked by" shows the organiser's profile name, or "Deleted user" when the account is gone. At startup, after the sample-owner mapping, `DBInit` empties the copied names on student bookings ([spec 02](02-data-foundation.md#implementation-contract)). Campus blocks keep "Campus services".
 - **Missing profile:** the session check signs out an account without a Student profile on its next request, logs it and sends it to Sign in. If the profile goes during a request, the booking pages sign the account out, log it and open "Unable to open your account", as the Dashboard does.
 

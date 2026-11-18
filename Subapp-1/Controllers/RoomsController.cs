@@ -361,32 +361,9 @@ public class RoomsController : Controller
         return Json(await _roomRepository.GetFloors(campus, building));
     }
 
-    // Checks campus, building and floor against the rooms, in that order, and returns the options for the three
-    // dropdowns. A building belongs to its campus and a floor to its building, so a value that does not fit is
-    // dropped, together with everything below it. That happens with a typed address, and without JavaScript
-    // when the campus is changed while a building is still chosen.
-    private async Task<(List<string> Campuses, List<string> Buildings, List<int> Floors)> CheckLocationFilters(RoomSearchInput q)
-    {
-        var campuses = (await _roomRepository.GetCampuses()).ToList();
-        if (q.Campus == null || !campuses.Contains(q.Campus))
-        {
-            q.Campus = null;
-        }
-
-        var buildings = q.Campus == null ? new List<string>() : (await _roomRepository.GetBuildings(q.Campus)).ToList();
-        if (q.Building == null || !buildings.Contains(q.Building))
-        {
-            q.Building = null;
-        }
-
-        var floors = q.Building == null ? new List<int>() : (await _roomRepository.GetFloors(q.Campus!, q.Building)).ToList();
-        if (q.Floor is not int floor || !floors.Contains(floor))
-        {
-            q.Floor = null;
-        }
-
-        return (campuses, buildings, floors);
-    }
+    // Campus, building and floor checked against the rooms, with the options for the three dropdowns (shared with Join a room).
+    private Task<(List<string> Campuses, List<string> Buildings, List<int> Floors)> CheckLocationFilters(RoomSearchInput q) =>
+        RoomLocationFilters.Check(_roomRepository, q);
 
     // Puts a value in ModelState as text, which is what the Field template's dropdown compares with its options.
     private void ShowInForm(string field, string value) => ModelState.SetModelValue(field, value, value);

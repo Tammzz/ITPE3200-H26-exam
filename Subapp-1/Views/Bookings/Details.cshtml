@@ -5,19 +5,21 @@
     // With the dialog open the layout makes the header and this page inert (see _Layout).
     ViewData["ModalOpen"] = Model.ShowDialog;
 
-    /* "Changes saved" after Edit booking, "Message deleted" after a deleted chat message. TempData is read once,
-       so a reload shows the page without it. Under a dialog it is left unread, so it is not used up where nobody
-       can see or hear it. The Chat tab shows it at the top of the chat, as in Figma; other tabs above the title. */
+    /* "Changes saved" after Edit booking, "Message deleted" after a deleted chat message, "Invitation sent" after
+       Invite students. TempData is read once, so a reload shows the page without it. Under a dialog it is left unread,
+       so it is not used up where nobody can see or hear it. The Members and Chat tabs show it at the top of the tab,
+       as in Figma; the Overview above the title. */
     var toast = Model.ShowDialog ? null : TempData["Toast"] as string;
+    var toastInTab = Model.Tab != BookingPageTab.Overview;
 }
 
 <partial name="_BackLink" model="Model.Back" />
 
-@* The booking page (Figma Manage / organiser-overview, edit-saved, Join a room / members and chat).
-   Three rows, as in Figma: the title with the booking information, the tabs (outside the content column, so their
-   lines run edge to edge on mobile and tablet), then the open tab. *@
+@* The booking page (Figma Manage / organiser-overview, edit-saved, Join a room / joined, invite-accepted, members,
+   organiser-members and chat). Three rows, as in Figma: the title with the booking information, the tabs (outside
+   the content column, so their lines run edge to edge on mobile and tablet), then the open tab. *@
 <div class="page-content booking-heading">
-    @if (toast != null && Model.Tab != BookingPageTab.Chat)
+    @if (toast != null && !toastInTab)
     {
         <partial name="_Toast" model="new ToastModel(toast)" />
     }
@@ -35,12 +37,17 @@
 </nav>
 
 <div class="page-content booking-tab-content">
+    @if (toast != null && toastInTab)
+    {
+        <partial name="_Toast" model="new ToastModel(toast)" />
+    }
+    @if (Model.Banner != null && Model.Tab != BookingPageTab.Chat)
+    {
+        <partial name="_Banner" model="Model.Banner" />
+    }
+
     @if (Model.Tab == BookingPageTab.Overview)
     {
-        @if (Model.Banner != null)
-        {
-            <partial name="_Banner" model="Model.Banner" />
-        }
         @* TODO: S05T09 adds Booking / Attendance status here, above About this booking. *@
         @if (Model.About != null)
         {
@@ -54,7 +61,7 @@
             <p>@Model.RoomInformation</p>
         </section>
 
-        @* Directions with the organiser's actions under it, a card-actions gap apart. *@
+        @* Directions with the organiser's actions under it, a card-actions gap apart. A member gets the back button there instead. *@
         <div class="booking-card-and-actions">
             <partial name="_FloorPlan" model="Model.Directions" />
             @if (Model.HasActions)
@@ -71,6 +78,10 @@
                     }
                 </div>
             }
+            else if (Model.BackButton != null)
+            {
+                <a class="btn btn-secondary w-full" href="@Model.BackButton.Href">@Model.BackButton.Label</a>
+            }
         </div>
     }
     else if (Model.Members is { } members)
@@ -84,14 +95,14 @@
         {
             <partial name="_MemberList" model='("Invitations", "invitations-heading", members.Invited)' />
         }
+        @if (members.Invite != null)
+        {
+            <partial name="_InviteStudents" model="members.Invite" />
+        }
         <a class="btn btn-secondary w-full" href="@members.BackHref">@members.BackLabel</a>
     }
     else if (Model.Chat is { } chat)
     {
-        @if (toast != null)
-        {
-            <partial name="_Toast" model="new ToastModel(toast)" />
-        }
         <partial name="_ChatTab" model="chat" />
     }
 </div>
