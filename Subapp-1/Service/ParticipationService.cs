@@ -82,7 +82,7 @@ public class ParticipationService : IParticipationService
         return ResultsFromParticipation.Invited;
     }
 
-    /* Student suggestions under Invite students (D21): students whose email starts with the typed text, at most 5, sorted by email.
+    /* Students whose email starts with the typed text, at most 5, sorted by email.
     Leaves out the signed-in student and the emails already on the form's list. With a booking (the Members tab), only its organiser
     gets suggestions while it is open, and the students an invitation would refuse are left out too: joined and checked-out members,
     and invitations that have not expired. It only reads, so it saves no due release. Invite still refuses a booking that should
