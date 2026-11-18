@@ -82,6 +82,34 @@ public class ParticipationService : IParticipationService
         return ResultsFromParticipation.Invited;
     }
 
+    /* Student suggestions under Invite students (D21): students whose email starts with the typed text, at most 5, sorted by email.
+    Leaves out the signed-in student and the emails already on the form's list. With a booking (the Members tab), only its organiser
+    gets suggestions while it is open, and the students an invitation would refuse are left out too: joined and checked-out members,
+    and invitations that have not expired. It only reads, so it saves no due release. Invite still refuses a booking that should
+    have been released. */
+    public async Task<IReadOnlyList<StudentSuggestion>> SuggestInvitees(int studentId, int? bookingId, string? text,
+        IReadOnlyCollection<string> addedEmails, DateTime nowUtc)
+    {
+        var emailStart = text?.Trim() ?? "";
+        if (emailStart.Length < ParticipationRules.SuggestionMinLength) return [];
+
+        var excludedIds = new List<int> { studentId };
+        if (bookingId is int id)
+        {
+            var booking = await _bookingDb.FindBookingById(id);
+            //A missing booking, someone else's, a campus block (no organiser) or an ended one gets no suggestions, not an error.
+            if (booking == null || booking.OrganiserStudentId != studentId || !ParticipationRules.IsOpen(booking, nowUtc))
+                return [];
+
+            var participants = await _participantDb.GetParticipantsForBooking(id);
+            excludedIds.AddRange(participants
+                .Where(p => !ParticipationRules.IsExpiredInvitation(p, booking, nowUtc))
+                .Select(p => p.StudentId).OfType<int>()); //Rows of deleted accounts have no student, so they drop out here.
+        }
+
+        return await _studentDb.FindStudentsByEmailStart(emailStart, excludedIds, addedEmails, ParticipationRules.SuggestionLimit);
+    }
+
     //The invitee accepts (spec 05, D02). The row becomes a membership and keeps the seat it already holds, so seats are not counted again.
     //The row is looked up by the signed-in student, so nobody can accept someone else's invitation.
     public async Task<ResultsFromParticipation> TryAcceptInvitation(int bookingId, int studentId, DateTime nowUtc)

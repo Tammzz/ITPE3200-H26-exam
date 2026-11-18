@@ -28,4 +28,8 @@ public static class ParticipationRules
         participant.StudentId != null &&
         (participant.Status == ParticipantStatus.Joined ||
          (participant.Status == ParticipantStatus.Invited && nowUtc < InvitationExpiresUtc(participant, booking)));
+
+    //Student suggestions under Invite students (D21): the search starts at 3 characters and shows at most 5 students.
+    public const int SuggestionMinLength = 3;
+    public const int SuggestionLimit = 5;
 }

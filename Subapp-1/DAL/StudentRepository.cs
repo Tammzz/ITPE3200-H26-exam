@@ -36,6 +36,34 @@ public class StudentRepository : IStudentRepository
         }
     }
 
+    /* Student suggestions under Invite students (D21). Compares Identity's normalised emails, as FindStudentByEmail does,
+    so letter case does not matter. StartsWith treats % and _ in the typed text as ordinary characters.
+    Only the name and email are selected, so the rest of the account, such as the password hash, is never loaded. */
+    public async Task<IReadOnlyList<StudentSuggestion>> FindStudentsByEmailStart(string emailStart,
+        IReadOnlyCollection<int> excludedStudentIds, IReadOnlyCollection<string> excludedEmails, int limit)
+    {
+        try
+        {
+            var normalizedStart = _normalizer.NormalizeEmail(emailStart.Trim()) ?? "";
+            if (normalizedStart.Length == 0) return []; //An empty start would match every student.
+            var normalizedExcluded = excludedEmails.Select(e => _normalizer.NormalizeEmail(e.Trim())).OfType<string>().ToList();
+
+            return await _db.Students.AsNoTracking()
+                .Where(s => s.User.NormalizedEmail != null && s.User.NormalizedEmail.StartsWith(normalizedStart))
+                .Where(s => !excludedStudentIds.Contains(s.StudentId) && !normalizedExcluded.Contains(s.User.NormalizedEmail!))
+                .OrderBy(s => s.User.NormalizedEmail)
+                .Take(limit)
+                .Select(s => new StudentSuggestion(s.Name, s.User.Email!))
+                .ToListAsync();
+        }
+        catch (Exception e)
+        {
+            //The typed text stays out of the log.
+            _logger.LogError("[StudentRepository] ToListAsync() failed in FindStudentsByEmailStart(), error message: {ErrorMessage}", e.Message);
+            throw;
+        }
+    }
+
     /* The UserId link identifies the profile owned by the signed-in Identity account.
     AsNoTracking keeps this read separate from the new entity that registration may save. */
     public async Task<Student?> FindStudentByUserId(string userId)

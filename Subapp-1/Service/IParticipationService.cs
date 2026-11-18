@@ -1,4 +1,5 @@
 using RoomBooking.Models;
+using RoomBooking.DAL;
 
 namespace RoomBooking.Service;
 
@@ -8,6 +9,7 @@ public interface IParticipationService
 {
     Task<IEnumerable<BookingParticipant>> GetActiveInvitations(int studentId, DateTime nowUtc, string? search = null, DateTime? fromUtc = null, DateTime? toUtc = null);
     Task<ResultsFromParticipation> TryInviteStudent(int bookingId, int organiserStudentId, string email, DateTime nowUtc);
+    Task<IReadOnlyList<StudentSuggestion>> SuggestInvitees(int studentId, int? bookingId, string? text, IReadOnlyCollection<string> addedEmails, DateTime nowUtc);
     Task<ResultsFromParticipation> TryAcceptInvitation(int bookingId, int studentId, DateTime nowUtc);
     Task<ResultsFromParticipation> TryDeclineInvitation(int bookingId, int studentId, DateTime nowUtc);
     Task<ResultsFromParticipation> TryJoinBooking(int bookingId, int studentId, DateTime nowUtc);
