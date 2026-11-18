@@ -14,7 +14,7 @@ The checkboxes record when a task is completed.
 
 Update dots when dependencies, decisions or task dispositions change.
 
-**Task progress:** 51/58 completed
+**Task progress:** 52/58 completed
 
 **Available tasks:** 6
 
