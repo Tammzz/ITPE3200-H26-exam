@@ -6,8 +6,10 @@
     var modeClass = "booking-panel" + (Model.EditTime ? " is-editing" : "") + (Model.IsEdit ? " booking-time-edit" : "");
 }
 @* Collapsed controls remain enabled and submit their values. Server errors always expose the same controls.
-   On Add booking details, Edit without JavaScript goes to the room page through Navigate. *@
-<section class="booking-time @modeClass" data-booking-time aria-labelledby="booking-time-heading">
+   On Add booking details, Edit without JavaScript goes to the room page through Navigate.
+   data-time-refused="true" tells booking-form.js to offer Cancel on the open card (Book / organiser-busy).
+   Razor writes data- attributes even for a null value, so it always carries true or false. *@
+<section class="booking-time @modeClass" data-booking-time data-time-refused="@(Model.TimeRefused ? "true" : "false")" aria-labelledby="booking-time-heading">
     <h2 id="booking-time-heading" class="desktop:hidden">Date &amp; time</h2>
     <div class="booking-time-read">
         <div class="booking-time-summary">

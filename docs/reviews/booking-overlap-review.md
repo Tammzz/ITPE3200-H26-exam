@@ -57,6 +57,8 @@ So the rule is the same everywhere except at creation, which is the gap.
 
 A new state on Add booking details, `Book / organiser-busy`, at 390, 768 and 1440px. It reuses the `Book / create-form` layout with the error banner and the Date & time card open on mobile and tablet. This is new Figma work for @Tammzz under [spec 01](../../specs/phase-02/01-shared-design.md), to be approved before the code follows it.
 
+Approved by @Tammzz and added to the masters and section 05 ([spec 01](../../specs/phase-02/01-shared-design.md#organiser-already-in-another-booking)), then built in S04T07 with the proposed wording.
+
 ### Decisions
 
 @Bhavan approved the proposal and answered the two questions:

@@ -216,12 +216,13 @@ const pageReloadFocus = (function () {
     });
 })();
 
-// Modal dialog (the delete confirmation on Booking details). The server renders it open, with the page
-// behind it inert and the dialog's title marked autofocus, so it works without this script.
-// The script adds two things:
-// - Escape closes the dialog by going where Keep booking goes (the address is on the overlay).
+// Modal dialog (Cancel booking and Delete message on the booking page, Delete account on My profile). The server
+// renders it open, with the page behind it inert and the dialog's title marked autofocus, so it works without
+// this script. The script adds two things:
+// - Escape closes the dialog by going where Keep booking (or Keep message) goes (the address is on the overlay).
 // - Focus: the title is focused again in case the browser skipped autofocus, and after the dialog is closed
-//   the page opens at the button that opened it (#delete-booking), which then gets focus.
+//   the page opens at the control that opened it (#cancel-booking, or the message), which then gets focus.
+//   A sent chat message opens the page at the composer (#chat-message) the same way.
 (function () {
     const modal = document.querySelector("[data-modal]");
     if (modal) {
@@ -337,3 +338,86 @@ const pageReloadFocus = (function () {
         }
     });
 })();
+
+// Chat: your own message opens a menu with Edit and Delete. _ChatTab renders the message as a link to its menu
+// (#message-menu-{id}), which the CSS opens with :target when scripts don't run. Here the link becomes a menu
+// button: a click, Enter or Space opens the menu with focus on Edit, and the arrow keys, Home and End move between
+// the items. Escape or a click outside closes it and returns focus to the message; Tab out of it just closes it.
+(function () {
+    let open = null; // The open menu and its message: { toggle, menu }.
+
+    function items(menu) {
+        return Array.from(menu.querySelectorAll("[role=menuitem]"));
+    }
+
+    function close(returnFocus) {
+        if (!open) return;
+        open.menu.classList.remove("is-open");
+        open.toggle.setAttribute("aria-expanded", "false");
+        if (returnFocus) open.toggle.focus();
+        open = null;
+    }
+
+    document.querySelectorAll("[data-message-menu-toggle]").forEach(function (toggle) {
+        const menu = document.getElementById(toggle.getAttribute("aria-controls"));
+        if (!menu) return;
+        toggle.setAttribute("role", "button");
+        toggle.setAttribute("aria-expanded", "false");
+
+        toggle.addEventListener("click", function (event) {
+            event.preventDefault();
+            const wasOpen = open && open.toggle === toggle;
+            close(false);
+            if (wasOpen) return;
+            open = { toggle: toggle, menu: menu };
+            menu.classList.add("is-open");
+            toggle.setAttribute("aria-expanded", "true");
+            items(menu)[0].focus();
+        });
+
+        // A link only reacts to Enter; as a button it must react to Space as well.
+        toggle.addEventListener("keydown", function (event) {
+            if (event.key === " ") {
+                event.preventDefault();
+                toggle.click();
+            }
+        });
+
+        menu.addEventListener("keydown", function (event) {
+            const list = items(menu);
+            const index = list.indexOf(document.activeElement);
+            let next = null;
+            if (event.key === "ArrowDown") next = list[(index + 1) % list.length];
+            else if (event.key === "ArrowUp") next = list[(index - 1 + list.length) % list.length];
+            else if (event.key === "Home") next = list[0];
+            else if (event.key === "End") next = list[list.length - 1];
+            else if (event.key === " ") {
+                // The items are links, which only react to Enter; as menu items they react to Space too.
+                event.preventDefault();
+                document.activeElement.click();
+            } else if (event.key === "Tab") close(false);
+            if (next) {
+                event.preventDefault();
+                next.focus();
+            }
+        });
+    });
+
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && open) close(true);
+    });
+    document.addEventListener("click", function (event) {
+        if (open && !open.menu.contains(event.target) && !open.toggle.contains(event.target)) close(true);
+    });
+})();
+
+// Chat message boxes (the composer and the edit form) grow with their text. The CSS caps the height at about
+// five lines, after which the box scrolls. Without JavaScript the box stays one line high and scrolls.
+document.querySelectorAll("textarea[data-autogrow]").forEach(function (box) {
+    function fit() {
+        box.style.height = "auto";
+        box.style.height = box.scrollHeight + box.offsetHeight - box.clientHeight + "px";
+    }
+    box.addEventListener("input", fit);
+    fit();
+});

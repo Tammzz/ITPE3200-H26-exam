@@ -61,6 +61,9 @@
     --color-field-border-hover: var(--color-neutral-600);
     --color-backdrop: #0006;
     --color-avatar: var(--color-neutral-100);
+    --color-bubble: var(--color-neutral-50);
+    --color-own: var(--color-neutral-100);
+    --color-message-other: var(--color-bubble);
     --spacing-0: 0;
     --spacing-3: .1875rem;
     --spacing-4: .25rem;
@@ -105,6 +108,9 @@
     --spacing-booking-time-width: 9.5rem;
     --spacing-success-badge: 3.5rem;
     --spacing-booking-search-width: 20rem;
+    --spacing-menu-width: 10rem;
+    --spacing-composer-max-height: 9rem;
+    --spacing-message-width: 19.125rem;
     --container-floor-plan-max: 33.125rem;
     --container-dialog-width: 32.5rem;
     --container-tablet-content-max: 37.5rem;
@@ -145,6 +151,7 @@
       --spacing-card-padding: var(--spacing-24);
       --spacing-page-bottom: var(--spacing-32);
       --spacing-tabs-inset: var(--spacing-0);
+      --color-message-other: var(--color-white);
     }
   }
 }
@@ -2262,6 +2269,8 @@
 
   .booking-time-cancel {
     align-self: flex-start;
+    height: auto;
+    padding: 0;
   }
 
   .booking-form-actions {
@@ -2642,6 +2651,144 @@
 
   .member-role {
     color: var(--color-muted);
+  }
+
+  .chat, .chat-list {
+    gap: var(--spacing-16);
+    flex-direction: column;
+    display: flex;
+  }
+
+  .chat-day {
+    font-size: var(--text-caption);
+    line-height: var(--text-caption--line-height);
+    font-weight: var(--font-weight-regular);
+    text-align: center;
+    color: var(--color-muted);
+  }
+
+  .chat-message {
+    gap: var(--spacing-6);
+    flex-direction: column;
+    display: flex;
+    position: relative;
+  }
+
+  .chat-message-own {
+    align-items: flex-end;
+  }
+
+  .chat-sender, .chat-bubble {
+    width: min(100%, var(--spacing-message-width));
+  }
+
+  .chat-sender {
+    font-size: var(--text-caption);
+    line-height: var(--text-caption--line-height);
+    color: var(--color-muted);
+  }
+
+  .chat-message-own .chat-sender {
+    text-align: right;
+  }
+
+  .chat-bubble {
+    padding: var(--spacing-12) var(--spacing-14);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    background-color: var(--color-message-other);
+    color: var(--color-ink);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    display: block;
+  }
+
+  .chat-bubble:focus-visible {
+    border-radius: var(--radius-card);
+  }
+
+  .chat-message-own .chat-bubble {
+    background-color: var(--color-own);
+  }
+
+  .chat-menu {
+    top: calc(100% + var(--spacing-8));
+    z-index: 1;
+    display: none;
+    position: absolute;
+    right: 0;
+  }
+
+  .chat-menu.is-open, html:not(.js) .chat-menu:target {
+    display: flex;
+  }
+
+  .menu {
+    width: var(--spacing-menu-width);
+    padding: var(--spacing-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    background-color: var(--color-white);
+    flex-direction: column;
+  }
+
+  .menu-item {
+    align-items: center;
+    gap: var(--spacing-12);
+    padding: var(--spacing-control-vertical-padding) var(--spacing-12);
+    border-radius: var(--radius-small);
+    color: var(--color-ink);
+    display: flex;
+  }
+
+  .menu-item:hover {
+    background-color: var(--color-action-secondary-hover);
+  }
+
+  textarea.chat-input {
+    min-height: var(--spacing-44);
+    max-height: var(--spacing-composer-max-height);
+    padding: calc(var(--spacing-control-vertical-padding) - 1px) var(--spacing-12);
+    resize: none;
+    overflow-y: auto;
+  }
+
+  .chat-composer {
+    gap: var(--spacing-6);
+    flex-direction: column;
+    display: flex;
+  }
+
+  .chat-composer-row {
+    align-items: flex-end;
+    gap: var(--spacing-8);
+    display: flex;
+  }
+
+  .chat-composer-row .chat-input {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .chat-edit {
+    gap: var(--spacing-8);
+    flex-direction: column;
+    display: flex;
+  }
+
+  .chat-edit textarea.chat-input {
+    padding-left: var(--spacing-10);
+    border-radius: var(--radius-control);
+  }
+
+  .chat-edit-actions {
+    gap: var(--spacing-8);
+    display: flex;
+  }
+
+  .chat-edit-actions > .btn {
+    flex: 1 1 0;
+    min-width: 0;
   }
 
   .booking-ticket {

@@ -82,6 +82,9 @@
   --color-field-border-hover: var(--color-neutral-600);
   --color-backdrop: rgb(0 0 0 / 40%);
   --color-avatar: var(--color-neutral-100); /* color/avatar: the initials circle on the Members tab */
+  --color-bubble: var(--color-neutral-50); /* color/bubble: other people's chat messages on mobile and tablet */
+  --color-own: var(--color-neutral-100); /* color/own: your own chat messages */
+  --color-message-other: var(--color-bubble); /* color/message-other: other people's messages; white on desktop, see below */
 
   /* Space scale (space/0 … space/44). */
   --spacing-0: 0; /* 0 */
@@ -134,6 +137,9 @@
   --spacing-booking-time-width: 9.5rem; /* 152px: Start and End on the desktop booking forms (Desktop / 02 and 06); Date takes the rest */
   --spacing-success-badge: 3.5rem; /* 56px, size/success-badge */
   --spacing-booking-search-width: 20rem; /* 320px, size/booking-search-width */
+  --spacing-menu-width: 10rem; /* 160px, size/menu-width: the chat message menu */
+  --spacing-composer-max-height: 9rem; /* 144px, size/composer-max-height: the message box scrolls after about 5 lines */
+  --spacing-message-width: 19.125rem; /* 306px: the Chat / Message width. Figma fixes it on the component, with no variable */
   --container-floor-plan-max: 33.125rem; /* 530px, size/floor-plan-max */
   --container-dialog-width: 32.5rem; /* 520px, size/dialog-width: the desktop dialog in Panel / Modal overlay */
   --container-tablet-content-max: 37.5rem; /* 600px */
@@ -182,6 +188,7 @@
       --spacing-card-padding: var(--spacing-24); /* 24px */
       --spacing-page-bottom: var(--spacing-32); /* 32px */
       --spacing-tabs-inset: var(--spacing-0); /* 0 */
+      --color-message-other: var(--color-white); /* white bubbles on the grey desktop page */
     }
   }
 }
@@ -2283,8 +2290,12 @@
   .booking-time.is-editing .booking-time-fields {
     display: flex;
   }
+  /* Cancel is a text link lined up with the fields' left edge, as in Figma (Book / date-edit,
+     Book / organiser-busy). Its 24px line height still meets the 24px minimum target size. */
   .booking-time-cancel {
     align-self: flex-start;
+    height: auto;
+    padding: 0;
   }
   .booking-form-actions {
     display: flex;
@@ -2659,6 +2670,152 @@
   }
   .member-role {
     color: var(--color-muted);
+  }
+
+  /*
+    Chat tab (Figma Join a room / chat and Chat / Message). The day headings and messages are 16 apart. Each message
+    is its sender line with the bubble 6 under it, 306 wide. Other people's messages sit on the left in
+    color/message-other (grey on mobile and tablet, white on the grey desktop page); your own sit on the right in
+    color/own. Line breaks in a message are kept, and a long word breaks instead of widening the bubble.
+  */
+  .chat,
+  .chat-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-16);
+  }
+  .chat-day {
+    font-size: var(--text-caption);
+    line-height: var(--text-caption--line-height);
+    font-weight: var(--font-weight-regular);
+    text-align: center;
+    color: var(--color-muted);
+  }
+  .chat-message {
+    position: relative; /* the message menu opens under the message */
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-6);
+  }
+  .chat-message-own {
+    align-items: flex-end;
+  }
+  .chat-sender,
+  .chat-bubble {
+    width: min(100%, var(--spacing-message-width));
+  }
+  .chat-sender {
+    font-size: var(--text-caption);
+    line-height: var(--text-caption--line-height);
+    color: var(--color-muted);
+  }
+  .chat-message-own .chat-sender {
+    text-align: right;
+  }
+  .chat-bubble {
+    display: block;
+    padding: var(--spacing-12) var(--spacing-14);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    background-color: var(--color-message-other);
+    color: var(--color-ink);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+
+    &:focus-visible {
+      border-radius: var(--radius-card);
+    }
+  }
+  .chat-message-own .chat-bubble {
+    background-color: var(--color-own);
+  }
+
+  /* Your message's menu: right-aligned 8 under the message, over the messages below it. Hidden until opened:
+     site.js adds .is-open, and without JavaScript the message link opens it through :target. */
+  .chat-menu {
+    position: absolute;
+    top: calc(100% + var(--spacing-8));
+    right: 0;
+    z-index: 1;
+    display: none;
+  }
+  .chat-menu.is-open,
+  html:not(.js) .chat-menu:target {
+    display: flex;
+  }
+
+  /* Menu (Figma Menu and Menu / Item): a white list of actions, each an icon and a label in a 44px row. */
+  .menu {
+    flex-direction: column;
+    width: var(--spacing-menu-width);
+    padding: var(--spacing-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    background-color: var(--color-white);
+  }
+  .menu-item {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-12);
+    padding: var(--spacing-control-vertical-padding) var(--spacing-12);
+    border-radius: var(--radius-small);
+    color: var(--color-ink);
+
+    &:hover {
+      background-color: var(--color-action-secondary-hover);
+    }
+  }
+
+  /*
+    The message box in the composer and the edit form (Chat / Message composer, Input field). One line is 44 high,
+    as in Figma, where the 1px border is drawn inside the 10px padding; here the border takes 1px of it. The box
+    grows with its text (site.js) up to size/composer-max-height and then scrolls.
+  */
+  textarea.chat-input {
+    min-height: var(--spacing-44);
+    max-height: var(--spacing-composer-max-height);
+    padding: calc(var(--spacing-control-vertical-padding) - 1px) var(--spacing-12);
+    overflow-y: auto;
+    resize: none;
+  }
+
+  /* Composer: the message box and Send side by side, 8 apart and lined up at the bottom, with the error 6 under them. */
+  .chat-composer {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-6);
+  }
+  .chat-composer-row {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--spacing-8);
+
+    .chat-input {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+  }
+
+  /* Edit form in place of your message: the labelled box (text 10 in from the left, like other fields), then Save and
+     Cancel sharing the width, 8 under it. */
+  .chat-edit {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-8);
+
+    textarea.chat-input {
+      padding-left: var(--spacing-10);
+      border-radius: var(--radius-control);
+    }
+  }
+  .chat-edit-actions {
+    display: flex;
+    gap: var(--spacing-8);
+
+    > .btn {
+      flex: 1 1 0;
+      min-width: 0;
+    }
   }
 
   /* Ticket uses the approved spacing tokens for geometry; its 6/4 perforation is SVG stroke geometry. */

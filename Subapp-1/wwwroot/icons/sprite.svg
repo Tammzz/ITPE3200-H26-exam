@@ -138,4 +138,13 @@
       <path d="M7.325 7.325H8.925L7.725 12.325H9.425M8.825 4.325V4.425" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
     </g>
   </symbol>
+  <symbol id="send" viewBox="0 0 20 20" fill="none">
+    <path d="M5.90405 10.2318C4.70405 8.23178 3.50405 6.23178 3.10405 4.83178C2.70405 3.63178 3.50405 2.63178 4.70405 3.13178C9.60405 4.53178 14.6041 6.83178 17.3041 9.23178C18.0041 9.63178 18.0041 10.8318 17.3041 11.2318C14.6041 13.6318 9.60405 15.9318 4.70405 17.3318C3.50405 17.8318 2.70405 16.8318 3.10405 15.6318C3.50405 14.2318 4.70405 12.2318 5.90405 10.2318ZM5.90405 10.2318H17.5041" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="edit" viewBox="0 0 20 20" fill="none">
+    <path d="M11.3 5.28369L14.8 8.75887M13 3.59574C13.8 2.80142 15.1 2.80142 15.9 3.59574L16.4 4.0922C17.2 4.88652 17.2 6.1773 16.4 6.97163L7.3 16.0071L3 17L4 12.7305L13 3.59574Z" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="delete" viewBox="0 0 20 20" fill="none">
+    <path d="M3 6H17M7.5 6V4.5C7.5 3.7 8.2 3 9 3H11C11.8 3 12.5 3.7 12.5 4.5V6M5 6L5.8 16C5.9 16.6 6.4 17 7 17H13C13.6 17 14.1 16.6 14.2 16L15 6M8.5 9.5V13.5M11.5 9.5V13.5" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
 </svg>
