@@ -75,7 +75,7 @@ public record BookingMembersModel(string SeatsText, IReadOnlyList<MemberRowModel
 }
 
 // The Invite students block: where Add posts, the email kept after a refusal and the message under the field.
-public record InviteBlockModel(string ActionHref, string? Email, string? Error);
+public record InviteBlockModel(string ActionHref, string? Email, string? Error, string SuggestHref);
 
 // One person on the Members tab: initials in the avatar, name, role line ("Organiser · You") and status ("Joined").
 public record MemberRowModel(string Initials, string Name, string Role, string Status);

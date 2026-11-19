@@ -9,7 +9,10 @@
         ["class"] = "field-control", ["type"] = "email", ["autocomplete"] = "off",
         ["placeholder"] = "Find student by email",
         ["aria-describedby"] = "invite-hint Input_InviteeEmail-error",
-        ["data-invite-email"] = ""
+        ["data-invite-email"] = "",
+        // Student suggestions while typing (site.js). The emails already on the list are sent along and left out.
+        ["data-suggest-url"] = Url.Action("InviteSuggestions")!,
+        ["data-suggest-list"] = "invite-suggestions"
     };
     if (ViewData.ModelState["Input.InviteeEmail"]?.Errors.Count > 0) inviteAttributes["aria-invalid"] = "true";
     // Set after Add or Remove, which open the page anew: focus goes back to the field for the next student.
@@ -64,6 +67,7 @@
                         <div class="field-has-icon">
                             <span class="field-icon"><partial name="_Icon" model='"search"' /></span>
                             @Html.TextBoxFor(m => m.Input.InviteeEmail, inviteAttributes)
+                            <ul id="invite-suggestions" class="menu student-menu" aria-label="Students" hidden></ul>
                         </div>
                         @Html.ValidationMessageFor(m => m.Input.InviteeEmail, null, new { @class = "field-error", id = "Input_InviteeEmail-error" })
                     </div>

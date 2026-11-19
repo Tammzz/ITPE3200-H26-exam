@@ -458,3 +458,113 @@ document.querySelectorAll("form[data-pending-form]").forEach(function (form) {
         }, 0);
     });
 });
+
+/* Student suggestions under Invite students: a combobox with a listbox, as in the MVC handoff. After about 300 ms
+   without typing, and from 3 characters, the field asks the server for up to 5 students whose email starts with the
+   text and shows them under it. The arrow keys move through the students, Enter chooses one and Escape closes the menu.
+   Choosing a student only fills in the email; Add or Invite still checks it. Without this script, or when a search
+   fails or hits the limit, no menu opens and the field takes a full email as before. */
+document.querySelectorAll("[data-suggest-url]").forEach(function (input) {
+    const list = document.getElementById(input.dataset.suggestList);
+    if (!list) return;
+    list.setAttribute("role", "listbox");
+    input.setAttribute("role", "combobox");
+    input.setAttribute("aria-autocomplete", "list");
+    input.setAttribute("aria-controls", list.id);
+    input.setAttribute("aria-expanded", "false");
+
+    let timer = 0;
+    let request = null;
+    let active = -1;
+    let foundNobody = null; // A text that found nobody: longer text starting with it is not searched again.
+
+    const options = () => Array.from(list.querySelectorAll("[role=option]"));
+
+    function close() {
+        list.hidden = true;
+        list.replaceChildren();
+        input.setAttribute("aria-expanded", "false");
+        input.removeAttribute("aria-activedescendant");
+        active = -1;
+    }
+
+    function highlight(index) {
+        const all = options();
+        all.forEach((option, i) => option.setAttribute("aria-selected", i === index ? "true" : "false"));
+        active = index;
+        input.setAttribute("aria-activedescendant", all[index].id);
+        all[index].scrollIntoView({ block: "nearest" });
+    }
+
+    function choose(option) {
+        input.value = option.dataset.email;
+        close();
+        input.focus();
+    }
+
+    async function search() {
+        const text = input.value.trim();
+        if (text.length < 3 || (foundNobody && text.toLowerCase().startsWith(foundNobody))) {
+            close();
+            return;
+        }
+        request?.abort();
+        request = new AbortController();
+        const url = new URL(input.dataset.suggestUrl, window.location.href);
+        url.searchParams.set("q", text);
+        // Add booking details: the students already on the list are left out.
+        input.form?.querySelectorAll("input[type=hidden][name^='Input.Invitees']")
+            .forEach(added => url.searchParams.append("added", added.value));
+        try {
+            const response = await fetch(url, { signal: request.signal, credentials: "same-origin" });
+            if (!response.ok) { close(); return; }
+            const html = (await response.text()).trim();
+            if (html === "") {
+                foundNobody = text.toLowerCase();
+                close();
+                return;
+            }
+            foundNobody = null;
+            list.innerHTML = html;
+            list.hidden = false;
+            input.setAttribute("aria-expanded", "true");
+            input.removeAttribute("aria-activedescendant");
+            active = -1;
+        } catch (error) {
+            if (error.name !== "AbortError") close();
+        }
+    }
+
+    input.addEventListener("input", function () {
+        window.clearTimeout(timer);
+        timer = window.setTimeout(search, 300);
+    });
+
+    // Runs before booking-form.js, so Enter on a highlighted student chooses it instead of pressing Add.
+    input.addEventListener("keydown", function (event) {
+        if (list.hidden || event.isComposing) return;
+        const count = options().length;
+        if (event.key === "ArrowDown") {
+            event.preventDefault();
+            highlight((active + 1) % count);
+        } else if (event.key === "ArrowUp") {
+            event.preventDefault();
+            highlight(active <= 0 ? count - 1 : active - 1);
+        } else if (event.key === "Enter" && active >= 0) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            choose(options()[active]);
+        } else if (event.key === "Escape") {
+            event.preventDefault();
+            close();
+        }
+    });
+
+    // Pressing an option keeps focus in the field, so the field does not lose focus and close the menu first.
+    list.addEventListener("mousedown", event => event.preventDefault());
+    list.addEventListener("click", function (event) {
+        const option = event.target.closest("[role=option]");
+        if (option) choose(option);
+    });
+    input.addEventListener("blur", close);
+});

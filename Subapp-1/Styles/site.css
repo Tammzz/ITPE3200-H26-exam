@@ -2803,6 +2803,45 @@
     }
   }
 
+  /* Student suggestions under Invite students (Figma Book / invite-search: Menu with Menu / Student option).
+     The menu opens 8 under the email field, as wide as the field, over the content below it. site.js shows it. */
+  .student-menu {
+    position: absolute;
+    top: calc(100% + var(--spacing-8));
+    right: 0;
+    left: 0;
+    z-index: 2;
+    display: flex;
+    width: auto;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+  /* One student: the name, then the email in caption type, in a 56px row. The highlighted student gets the focus ring,
+     because focus stays in the field while the arrow keys move through the list. */
+  .student-option {
+    display: flex;
+    flex-direction: column;
+    padding: var(--spacing-8) var(--spacing-12);
+    border-radius: var(--radius-small);
+    color: var(--color-ink);
+    cursor: pointer;
+
+    &:hover {
+      background-color: var(--color-action-secondary-hover);
+    }
+    &[aria-selected="true"] {
+      outline: 2px solid var(--color-focus-ring);
+      outline-offset: -2px;
+    }
+  }
+  .student-option-email {
+    font-size: var(--text-caption);
+    line-height: var(--text-caption--line-height);
+    color: var(--color-muted);
+  }
+
   /*
     The message box in the composer and the edit form (Chat / Message composer, Input field). One line is 44 high,
     as in Figma, where the 1px border is drawn inside the 10px padding; here the border takes 1px of it. The box
@@ -2958,7 +2997,7 @@
     .booking-text-fields {
       grid-column: 1;
       grid-row: 1;
-      z-index: 1;
+      z-index: 2; /* one above .booking-time, so the student suggestions under Invite students open over the date fields */
       padding: calc(var(--spacing-24) + 1px) calc(var(--spacing-24) + 1px) 0;
     }
     .booking-selected {

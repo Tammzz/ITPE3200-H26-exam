@@ -81,7 +81,11 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.Events.OnValidatePrincipal = AccountSession.ValidatePrincipal;
 });
 
-builder.Services.AddRateLimiter(AccountRateLimits.Configure);
+builder.Services.AddRateLimiter(options =>
+{
+    AccountRateLimits.Configure(options);
+    InviteSuggestionLimits.Configure(options);
+});
 
 builder.Services.AddScoped<IBookingRepository, BookingRepository>();
 builder.Services.AddScoped<IRoomRepository, RoomRepository>();
@@ -134,10 +138,12 @@ app.UseStatusCodePagesWithReExecute("/Home/StatusPage", "?code={0}");
 app.UseHttpsRedirection();
 app.UseRouting();
 
-// After routing, so the sign-in and registration actions' limits apply; before MVC, so invalid forms are counted too.
+app.UseAuthentication();
+
+/* After routing, so each action's limit applies, and after authentication, so the student suggestions can be counted
+   per signed-in account. Before authorisation and MVC, so refused and invalid requests are counted too. */
 app.UseRateLimiter();
 
-app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();

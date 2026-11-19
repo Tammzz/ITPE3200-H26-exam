@@ -14,7 +14,7 @@ Proposed by @Tammzz after testing the booking pages. Approved by @Bhavan, who ow
 
 Concerns: @Bhavan, @Tammzz
 
-Task: [S04T09](../../specs/phase-02/04-booking-management.md#s04t09) (booking service), owned by @Bhavan. The booking pages part is in [S04T07](../../specs/phase-02/04-booking-management.md#s04t07), owned by @Tammzz
+Task: [S04T08](../../specs/phase-02/04-booking-management.md#s04t08) (booking service), owned by @Bhavan. The booking pages part is in [S04T07](../../specs/phase-02/04-booking-management.md#s04t07), owned by @Tammzz
 
 ### Current behaviour
 
@@ -38,7 +38,7 @@ So the rule is the same everywhere except at creation, which is the gap.
 
 ### Backend work
 
-[S04T09](../../specs/phase-02/04-booking-management.md#s04t09), owned by @Bhavan, because the booking service is his (S04T04).
+[S04T08](../../specs/phase-02/04-booking-management.md#s04t08), owned by @Bhavan, because the booking service is his (S04T04).
 
 - No new fields or migrations.
 - `TryCreateBooking` checks the organiser with the existing participant overlap query inside its transaction, after the room clash check and before saving. The transaction already holds the SQLite write lock, so two creations by the same organiser at the same moment cannot both pass ([D18](backend-contracts-review.md#d18)).

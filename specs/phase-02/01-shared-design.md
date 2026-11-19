@@ -147,7 +147,7 @@ Every screen uses Booking / Attendance status for the attendance card and Chat /
 Design-to-code differences for section 05:
 
 - Step counter: `<p>` with “Step 1 of 3” above the page title, styled as Caption caps.
-- Student field: visually hidden “Student email” label, search icon and placeholder. The suggestion menu uses a student search by the start of the email, which returns names and emails ([S05T12](05-participation-attendance.md#s05t12), [S05T13](05-participation-attendance.md#s05t13)). Use a combobox with a listbox and `aria-activedescendant`.
+- Student field: visually hidden “Student email” label, search icon and placeholder. The suggestion menu uses a student search by the start of the email, which returns names and emails ([S05T10](05-participation-attendance.md#s05t10), [S05T11](05-participation-attendance.md#s05t11)). Use a combobox with a listbox and `aria-activedescendant`.
 - Attendance card and actions follow the copy above. Hide Cancel booking once the booking starts. Done in S05T09.
 - Composer: `maxlength="500"`, the D14 messages under the row, and `max-height` with `overflow-y: auto` on the textarea. Done in S06T03.
 - Profile: Delete account section and confirmation. The blocked banner puts an `<a>` to My bookings inside the alert text.

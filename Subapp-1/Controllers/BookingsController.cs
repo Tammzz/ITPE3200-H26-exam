@@ -3,6 +3,7 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.RateLimiting;
 using RoomBooking.DAL;
 using RoomBooking.Helpers;
 using RoomBooking.Models;
@@ -887,7 +888,8 @@ public class BookingsController : Controller
         return new BookingMembersModel($"{seats} of {booking.Room.Capacity} seats reserved", joined, invited, backLabel, backHref)
         {
             Invite = invite == null ? null
-                : new InviteBlockModel(Url.Action(nameof(InviteStudent), new { id = booking.BookingId, from })!, invite.Email, invite.Error)
+                : new InviteBlockModel(Url.Action(nameof(InviteStudent), new { id = booking.BookingId, from })!, invite.Email, invite.Error,
+                    Url.Action(nameof(InviteSuggestions), new { bookingId = booking.BookingId })!)
         };
     }
 
@@ -945,6 +947,28 @@ public class BookingsController : Controller
             default:
                 throw new InvalidOperationException("Unexpected invitation result.");
         }
+    }
+
+    /* Student suggestions under Invite students (Figma Book / invite-search). site.js asks for them after a pause in
+       typing and shows the returned list as the menu under the field. Add booking details sends the emails already on
+       its list. The Members tab sends its booking, which must be the student's own: 404 when it is hidden from them,
+       403 otherwise, as for Invite students. Choosing a student only fills in the email, so Add and Invite still
+       check the student when they save. The typed text is never logged, only the number of students found.
+       A signed-out request gets 401 instead of the Sign in page, because the script expects a list. */
+    [HttpGet("Bookings/InviteSuggestions"), AllowAnonymous, EnableRateLimiting(InviteSuggestionLimits.Policy)]
+    public async Task<IActionResult> InviteSuggestions(string? q, int? bookingId, [FromQuery(Name = "added")] string[]? added)
+    {
+        if (User.Identity?.IsAuthenticated != true || await _currentStudent.GetStudentId(User) is not int studentId)
+            return Unauthorized();
+        if (bookingId is int id)
+        {
+            var (_, refusal) = await FindOrganisedBooking(id, studentId);
+            if (refusal != null) return refusal;
+        }
+
+        var students = await _participation.SuggestInvitees(studentId, bookingId, q, added ?? [], DateTime.UtcNow);
+        _logger.LogInformation("[BookingsController] Invite suggestions found {Count} students", students.Count);
+        return PartialView("_StudentSuggestions", new StudentSuggestionsModel(q?.Trim() ?? "", students));
     }
 
     // The avatar letters: the first letters of the first and last name ("Miya Cruz" gives "MC").

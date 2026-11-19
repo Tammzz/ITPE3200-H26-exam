@@ -31,7 +31,7 @@ The Invite students field on Add booking details and on the Members tab takes a 
 
 ### Backend work
 
-[S05T12](../../specs/phase-02/05-participation-attendance.md#s05t12), owned by @Bhavan, who owns the student lookup ([S05T03](../../specs/phase-02/05-participation-attendance.md#s05t03)) and invitations ([S05T05](../../specs/phase-02/05-participation-attendance.md#s05t05)).
+[S05T10](../../specs/phase-02/05-participation-attendance.md#s05t10), owned by @Bhavan, who owns the student lookup ([S05T03](../../specs/phase-02/05-participation-attendance.md#s05t03)) and invitations ([S05T05](../../specs/phase-02/05-participation-attendance.md#s05t05)).
 
 - No new fields or migrations.
 - `IParticipationService.SuggestInvitees` takes the signed-in student's ID, the booking when there is one, the typed text, the emails already on the list and the current time. It applies the rules above and returns names and emails. For a booking the student does not organise, or one that has ended, it returns nothing.
@@ -40,7 +40,7 @@ The Invite students field on Add booking details and on the Members tab takes a 
 
 ### Booking and invitation pages
 
-[S05T13](../../specs/phase-02/05-participation-attendance.md#s05t13), owned by @Tammzz, who owns the booking pages ([S04T07](../../specs/phase-02/04-booking-management.md#s04t07)) and the invitation pages ([S05T08](../../specs/phase-02/05-participation-attendance.md#s05t08)):
+[S05T11](../../specs/phase-02/05-participation-attendance.md#s05t11), owned by @Tammzz, who owns the booking pages ([S04T07](../../specs/phase-02/04-booking-management.md#s04t07)) and the invitation pages ([S05T08](../../specs/phase-02/05-participation-attendance.md#s05t08)):
 
 - A GET action returns the menu as a partial view built from a ViewModel, so data still reaches the views through ViewModels. The typed text goes in the query string, which the request log leaves out. The action logs counts only, never the text.
 - A booking the student does not organise gets the same answers as Invite students: 404 when it is hidden from them, 403 otherwise. A signed-out request gets 401 instead of the Sign in page, because the script expects the menu.

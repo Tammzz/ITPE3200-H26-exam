@@ -7,7 +7,7 @@
 @* Invite students on the Members tab (Figma Join a room / organiser-members, -invite-error and -invite-sent), for the
    organiser while the booking has not ended. Add posts the email; the page comes back with "Invitation sent" and the
    new Pending row, or with the message under the field and the email kept. A refused email takes focus again.
-   Student suggestions while typing are not built: they need a student search by part of an email. *@
+   While typing, site.js suggests students under the field from the booking's own suggestion search. *@
 <section class="booking-section" aria-labelledby="invite-students-heading">
     <h2 id="invite-students-heading" class="booking-section-title">Invite students</h2>
     <p class="booking-form-hint" id="invite-students-hint">Invited students hold a seat until they answer.</p>
@@ -22,7 +22,9 @@
                        class="field-control @(hasError ? "input-validation-error" : null)"
                        aria-describedby="invite-students-hint invite-email-error"
                        aria-invalid="@(hasError ? "true" : null)"
-                       autofocus="@(hasError ? "autofocus" : null)" />
+                       autofocus="@(hasError ? "autofocus" : null)"
+                       data-suggest-url="@Model.SuggestHref" data-suggest-list="invite-suggestions" />
+                <ul id="invite-suggestions" class="menu student-menu" aria-label="Students" hidden></ul>
             </div>
             <span id="invite-email-error" class="field-error @(hasError ? "field-validation-error" : "field-validation-valid")">@Model.Error</span>
         </div>
