@@ -1,24 +1,162 @@
 # Phase 03 — Subapp 2 · full app
 
-Status: **Not started.** The delivery scope and architecture are agreed. Detailed tasks, team allocation and implementation approval remain open.
+Status: **Planning**
 
-## Delivery scope
+This plan combines the first Phase 03 outline with @Bhavan's draft "Subapp 2 plan: API + React SPA". @Bhavan and @Tammzz agreed the decisions below.
 
-Deliver the [Phase 02](phase-02.md) features, behaviour and responsive design through React and a separate ASP.NET Core API, replacing server-rendered Razor views.
+## What the course brief requires
 
-Use DTOs and a client API service layer. Agree backend reuse, repository structure, tooling and deployment in the implementation plan.
+Subapp 2 is an ASP.NET 10 Web API with a single-page app (SPA) front end, such as React. It is worth about 30% of the grade (Subapp 1 about 40%, the report about 30%). The brief also says:
+
+- The two subapps must **work independently**. Subapp 2 must run without Subapp 1.
+- They may have **similar or distinct** user experiences and features. Both are graded against the same criteria.
+- `dotnet build` and `npm run build` must finish without warnings.
+- The 12 backend unit tests (six positive, six negative) are required for Subapp 1 only. They are not written yet. @Tara writes them.
+- The report covers both subapps. @Tara writes it, separately from this plan.
+
+| Criterion                                         | Planned in Subapp 2                                                                                                                                                                       |                                                    |
+| ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| 3 domain entities with CRUD (Identity excluded)   | Booking, Message and Student (register, profile, profile edit, deletion)                                                                                                                  |                                                    |
+| A many-to-many relationship                       | Student and Booking through BookingParticipant                                                                                                                                            |                                                    |
+| A complex server-side domain rule                 | Room clash, capacity and overlapping-membership checks on booking and join                                                                                                                |                                                    |
+| 2 kinds of conditional rendering                  | `if` and ternary/`&&` in React components                                                                                                                                                 |                                                    |
+| Multi-parameter search and filtering              | Room search and Join a room filters                                                                                                                                                       |                                                    |
+| Repository pattern, DAL and async database access | Repositories in the API, copied from Subapp 1                                                                                                                                             |                                                    |
+| Client-side API service layer                     | One `fetch` wrapper and one service file per feature in the client                                                                                                                        |                                                    |
+| DTOs                                              | Request and response DTOs on every endpoint. Entities are never returned                                                                                                                  |                                                    |
+| Client and server validation, errors, `ILogger`   | Form validation in React, DTO and service checks in the API, Serilog                                                                                                                      |                                                    |
+| Authentication and authorisation on both sides    | Identity and JWT in the API, protected routes and member checks in React                                                                                                                  |                                                    |
+| Development setup                                 | A CORS policy in the API, as in the course demo, allowing only the Vite address and any header (for the token), without credentials. The client reads the API address from `VITE_API_URL` | No proxy setup, and the same pattern as the course |
+| Delivery                                          | The API and the client run separately, as in the course demo. The README gives both commands: `dotnet run` in `api`, then `npm install` and `npm run dev` in `client`                     | The layout the course uses                         |
+
+## Scope and build order
+
+The aim is the same product as Subapp 1: the same journeys, rules and Figma designs, through an API and React. Because the backend is copied (below), most of the work is the API layer and the React pages.
+
+Build in vertical slices: each feature area gets its endpoints and pages together. The order puts the slices that cover every course criterion first, so the app is complete against the brief even if time runs out before the last slices.
+
+1. **Thin slice.** A sign-in page gets a token and calls one protected endpoint. This proves JWT, the dev setup, ProblemDetails and UTC dates before anything else is built.
+2. **Book a room:** room search, timeline, room details and the booking form, with create, edit and cancel.
+3. **My bookings and the Dashboard.**
+4. **Join a room:** activity search and preview, and joining.
+5. **Booking page:** members and chat.
+6. **Account and profile pages,** including profile editing and account deletion.
+7. **Invitations:** inviting, the invitation preview, Accept and Decline, and student suggestions.
+8. **Attendance and ending:** check-in, check-out, handover and End booking.
+
+After slice 6 every criterion is met. Slices 7 and 8 complete parity with Subapp 1 and are planned, not optional: their backend already exists, so the work is mostly their React pages. Only if time runs short and slice 8 is left out, the attendance deadline must not apply in Subapp 2. Otherwise every booking is released 15 minutes after it starts, because nobody can check in. Seed and create bookings with `AttendanceRulesApply = false`, or leave the release job out.
+
+## What comes over from Subapp 1
+
+**Copied unchanged.** These rules and data access are already built and checked.
+
+| What                           | From Subapp 1                                                                                    | Note                                                                           |
+| ------------------------------ | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
+| Entities and enums             | `Models/`                                                                                        | Booking, Room, Student, BookingParticipant, BookingAttendance, Message         |
+| DbContext, migrations and seed | `DAL/` (RoomBookingDbContext, Migrations, DBInit, DemoAccounts)                                  | Same schema. The demo accounts and sample bookings are seeded the same way     |
+| Repositories and query helpers | `DAL/` repositories, RoomFilter, BookingListFilter, RoomSearch, ActivitySearch, BookingListQuery | Registered as scoped, as now                                                   |
+| Services and results           | `Service/`, including BookingAccessService, ParticipationRules and every result enum             | Booking, access, participation, attendance, chat, discovery, profile, creation |
+| Background release             | `Service/BookingReleaseBackgroundService`                                                        | Runs the same way in an API host                                               |
+| Rule helpers                   | `Helpers/` validators, option lists, password rules, rate limits and CampusTimeConversion        | Validation rules and option lists stay on the server                           |
+| Common-password list           | `Data/common-passwords.txt`                                                                      | Startup fails without it                                                       |
+| Settings                       | `appsettings.json`                                                                               | Serilog as before, with a new database file name                               |
+| Floor plans                    | `wwwroot/maps`                                                                                   | Into `client/public`                                                           |
+
+**Copied and adapted.** These change where they touch cookies or pages.
+
+| What            | Change                                                                                                                                                                                                                                                                           |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Program.cs`    | Keep the Identity options, password validator, rate limits, Serilog, service registrations and the seed. Use `AddControllers` with enums as strings, `AddProblemDetails`, `AddIdentityCore` and JWT as the default sign-in. Drop the cookie, status-code pages and static assets |
+| Account service | Sign-in returns a token. `CheckPasswordSignInAsync` keeps the lockout. Sign-out changes the security stamp. Registration and password change stay as they are                                                                                                                    |
+| Session check   | `AccountSession` becomes the token check, run when each token is read: the account exists, the security stamp matches and the Student exists                                                                                                                                     |
+| Controllers     | `ControllerBase` with `[ApiController]`. Keep each service call and its result `switch`, turn each case into a status code and return DTOs. Remove views, redirects, `TempData`, form prefixes and antiforgery                                                                   |
+| Time slots      | `BookingTimeOptions` is served by an options endpoint, or kept as a TypeScript copy in the client                                                                                                                                                                                |
+
+**Reference only.** Not copied, but it answers most DTO and component questions: the ViewModels and input models (fields of the DTOs and component props), the Razor views and partials (markup, classes and accessibility details), the page-shaping helpers (RoomSearchBuilder, BookingListBuilder, BookingDisplay, FloorPlans) and the steps of the booking form.
+
+**Left out on purpose.** BookingDraft and its data protection (React state carries the form), ReturnAddress (React Router returns the student after sign-in), Identity's default token providers (no email confirmation or reset) and the MVC plumbing: cookie options, antiforgery, status-code pages, the Tailwind CLI build and the rest of `wwwroot`.
+
+## Technical decisions (proposed)
+
+| Decision          | Proposal                                                                                                                                                                                                                                                                                   | Why                                                                                                                                                                                               |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Project structure | `Subapp-2/api` (ASP.NET 10 Web API) and `Subapp-2/client` (Vite, React, TypeScript), as in the course demos                                                                                                                                                                                | A clear split, in the layout the course uses                                                                                                                                                      |
+| Backend reuse     | Copy the backend once the last Phase 02 pull request (#42) is settled. Apply any later Subapp 1 backend fix to both copies. No shared library                                                                                                                                              | Each subapp stays self-contained, and Subapp 1 is not restructured late                                                                                                                           |
+| Database          | Its own SQLite file, with the same migrations and seed                                                                                                                                                                                                                                     | Same ERD, and the demo accounts work in both subapps                                                                                                                                              |
+| Authentication    | JWT valid for 8 hours, no refresh tokens, kept in `localStorage` as in the course demo. Each request checks the security stamp, the account and the Student. `AddIdentityCore`, or JWT set as the default scheme                                                                           | Matches Subapp 1's 8-hour session. Sign-out, password change and deletion end sessions on other devices. `AddIdentity` would make the cookie the default and `[Authorize]` would ignore the token |
+| Client tooling    | Vite with React and TypeScript, React Router and ESLint, as in the course demos. Tailwind with Subapp 1's design tokens instead of Bootstrap                                                                                                                                               | TypeScript catches wrong DTO fields at build time. The same tokens keep the Figma look                                                                                                            |
+| Times             | The API takes and returns UTC with a `Z`. React converts to and from campus time with `Intl.DateTimeFormat`                                                                                                                                                                                | One rule for every date. SQLite returns dates without the UTC label, so mark them as UTC                                                                                                          |
+| Errors            | ProblemDetails for refusals and failures. Field errors as ValidationProblemDetails with Subapp 1's message texts                                                                                                                                                                           | One error format for every page                                                                                                                                                                   |
+| JSON              | Enums sent as strings                                                                                                                                                                                                                                                                      | React receives `"Clash"` instead of `3`                                                                                                                                                           |
+| Options           | Endpoints for equipment, programmes and courses, and campuses, buildings and floors                                                                                                                                                                                                        | React keeps no copies of the lists                                                                                                                                                                |
+| API documentation | Scalar on the OpenAPI document in development, as in the course demo                                                                                                                                                                                                                       | For trying endpoints and as evidence in the report                                                                                                                                                |
+| API types         | Generated from the OpenAPI document into `schema.d.ts` with openapi-typescript, tried in the thin slice. One person maintains the setup. Whoever changes a DTO regenerates the file and commits it with the change. If it causes trouble in the thin slice, use hand-written types instead | A renamed DTO field breaks `npm run build` instead of a page                                                                                                                                      |
+
+Every service result maps to a status code in one shared place:
+
+| Service result                                         | Status                                          |
+| ------------------------------------------------------ | ----------------------------------------------- |
+| Saved, joined, sent, ended and other successes         | 200, 201 for a created record, 204 when no body |
+| Not found, hidden                                      | 404                                             |
+| Access denied                                          | 403                                             |
+| Clash, full, conflict, booking closed, already started | 409                                             |
+| Blank, too long, invalid fields, invalid activity      | 400 with field errors                           |
+
+## API contract (suggested)
+
+Almost every endpoint wraps a service or repository method that already exists. Every endpoint except register and sign-in needs a token, and the student always comes from the token, never from the request body. The agreed contract should also list each request and response DTO.
+
+| Area            | Endpoints                                                                                                                                            | Code behind it                       |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| Account         | `POST /api/account/register`, `/login`, `/logout`, `/change-password`                                                                                | AccountService                       |
+| Student profile | `GET`, `PUT`, `DELETE /api/me/profile`                                                                                                               | StudentProfileService                |
+| Rooms           | `GET /api/rooms`, `/api/rooms/timeline?date=`, `/api/rooms/{id}`, `/api/options/...`                                                                 | RoomRepository, option helpers       |
+| Bookings        | `POST /api/bookings`; `GET`, `PUT`, `DELETE /api/bookings/{id}`; `GET /api/bookings?tab=`; `GET /api/dashboard`; `POST /api/bookings/invitees/check` | BookingService, BookingAccessService |
+| Activities      | `GET /api/activities`, `/api/activities/{id}`                                                                                                        | ActivityDiscoveryService             |
+| Participation   | `POST /api/bookings/{id}/join`, `/invitations`, `/invitation/accept`, `/invitation/decline`; `GET /api/invitations`; `GET /api/students/suggestions` | ParticipationService                 |
+| Attendance      | `POST /api/bookings/{id}/check-in`, `/check-out`, `/end`                                                                                             | AttendanceService                    |
+| Chat            | `GET`, `POST /api/bookings/{id}/messages`; `PUT`, `DELETE /api/bookings/{id}/messages/{messageId}`                                                   | MessageService                       |
+
+On the client, one `fetch` wrapper adds the token, signs out on 401 while keeping the current page, and reads ProblemDetails into field errors.
+
+## Checks and evidence
+
+- `dotnet build` and `npm run build` with 0 warnings.
+- API checks on a throwaway database: 401 without a token, 403 and 404 for other students' records, and the right status for each service result.
+- Client checks for each journey at 390, 768 and 1440px, with keyboard, focus, screen reader and 200% zoom, as in Phase 02.
+- The readme explains how to run Subapp 2 on another machine and lists the demo logins.
+
+## Risks
+
+| Risk                                                         | What to do                                                                                    |
+| ------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
+| Dates arrive without a `Z`, so the browser shows wrong times | Mark dates as UTC when building DTOs. Check one booking time in the browser in the thin slice |
+| `AddIdentity` makes the cookie the default sign-in           | Use `AddIdentityCore`, or set JWT as the default                                              |
+| A script injected into the page could read a stored token    | Never render user text as HTML. No `dangerouslySetInnerHTML` for chat or names                |
+| The two backends drift apart after the copy                  | Apply each later Subapp 1 backend fix to Subapp 2 as well                                     |
+| DTO changes break pages late                                 | Agree the contract first. The generated TypeScript types catch it at build time               |
+| Time runs out before parity                                  | Follow the build order, so every criterion is met after slice 6                               |
+
+## Allocation
+
+| Area                                                | Owner   |
+| --------------------------------------------------- | ------- |
+| API: setup, copied backend, JWT, DTOs and endpoints | @Bhavan |
+| Client: setup, service layer, shared UI and pages   | @Tammzz |
+| Subapp 1 backend unit tests (12)                    | @Tara   |
+| Report for both subapps                             | @Tara   |
 
 ## Before implementation
 
-- [ ] Review the full MVC delivery and its recorded quality gate with the team.
+- [X] Review the full MVC delivery and its recorded quality gate with the team.
 - [ ] Confirm the Subapp 2 course criteria, owners, API contracts and task specs.
-- [ ] Agree project structure, tooling and any backend reuse.
+- [X] Agree project structure, tooling and backend reuse.
 - [ ] Define backend/API tests, frontend integration checks, accessibility checks and final-delivery evidence.
 - [ ] Approve the implementation plan before coding.
-
-The report covers both final apps. This outline does not authorise implementation.
 
 ## References
 
 - [Product](../product/PRODUCT.md), [Design](../design/DESIGN.md) and [documentation guide](../README.md).
 - [Phase 01 — Subapp 1 · basic app](phase-01.md) and [Phase 02 — Subapp 1 · full app](phase-02.md).
+- @Bhavan's draft "Subapp 2 plan: API + React SPA (proposal)": copy lists, technical decisions, API contract, build order and risks.
+- Course React demos: [6-React-Intro](https://github.com/Baifan-Zhou/ITPE3200-26H/tree/main/6-React-Intro), including `Demo-react-10-authentication-frontend`.
