@@ -8,7 +8,7 @@ Where each document is, what it holds and which part of the project it belongs t
 | ----- | -------------------- | --------------------------------------------------------------------------------------------------------- |
 | 01    | Subapp 1 · basic app | Early MVC progress delivery for TA feedback. Its implementation and checks are historical evidence.       |
 | 02    | Subapp 1 · full app  | Final MVC delivery, including design, backend development, views, integration and verification. Complete. |
-| 03    | Subapp 2 · full app  | The same full product through React and a separate .NET API. Implementation has not started.              |
+| 03    | Subapp 2 · full app  | The same full product through React and a separate .NET API. Planning. Implementation has not started.    |
 
 The final subapps share features, behaviour and design. Their architecture differs. In older notes, V1 means the basic app and V2 means the full MVC app. Design and preparation are tasks within Phase 02, not the name or limit of that phase.
 
@@ -49,7 +49,7 @@ A new file or meeting note does not override a current contract. Change a settle
 
 - Phase 01 records the early milestone. Clarify its labels when needed, but keep the original implementation scope, results and remaining checks intact.
 - Phase 02 delivers the full MVC app.
-- Phase 03 delivers the React/API app. Its scope is agreed. Detailed planning and implementation still need approval.
+- Phase 03 delivers the React/API app. Its plan is a proposal under team review, including a scope check against the course brief. Implementation needs the approved plan.
 - Whole-project documents grow with the project. They are updated in every phase.
 - The checklist connects the phases. Replace picked-up feature checkboxes with spec links; track their progress in the spec.
 - Personal notes stay on each member's machine and are not in Git.
@@ -169,13 +169,14 @@ git branch -r
 
 #### Documentation (`docs/`)
 
-| Branch                          | Purpose                                                                           | State                                                                                                                                 |
-| ------------------------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `docs/phase-02-planning`        | Phase 02 specs, backend proposals, decisions, task references and Figma evidence. | Merged to `main` at `ab26c7a` without a pull request, through PR #18 at `8c1fd25` and at `ee76d5f`. Updated from `main` at `bd63c1e`. |
-| `docs/booking-deletion`         | Booking-deletion and early-ending review from Bhavan.                             | Merged to `main` through PR #10 at `0a7c1f2`. Its rules are recorded in the current reviews and specs.                                |
-| `docs/spec-02-checks-db`        | Spec 02 startup, migration and relationship checks, owned by @Bhavan.             | Merged to `main` through PR #28 at `e24e558`.                                                                                         |
-| `docs/attendance-merge-records` | Records the attendance ending fixes and PR #31 as merged.                         | Merged to `main` at `7dfe05c` without a pull request.                                                                                 |
-| `docs/chat-verification`        | Chat and historical access verification (spec 06, S06T04), owned by @Bhavan.      | Pull request pending.                                                                                                                 |
+| Branch                          | Purpose                                                                            | State                                                                                                                                 |
+| ------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `docs/phase-02-planning`        | Phase 02 specs, backend proposals, decisions, task references and Figma evidence.  | Merged to `main` at `ab26c7a` without a pull request, through PR #18 at `8c1fd25` and at `ee76d5f`. Updated from `main` at `bd63c1e`. |
+| `docs/booking-deletion`         | Booking-deletion and early-ending review from Bhavan.                              | Merged to `main` through PR #10 at `0a7c1f2`. Its rules are recorded in the current reviews and specs.                                |
+| `docs/spec-02-checks-db`        | Spec 02 startup, migration and relationship checks, owned by @Bhavan.              | Merged to `main` through PR #28 at `e24e558`.                                                                                         |
+| `docs/attendance-merge-records` | Records the attendance ending fixes and PR #31 as merged.                          | Merged to `main` at `7dfe05c` without a pull request.                                                                                 |
+| `docs/chat-verification`        | Chat and historical access verification (spec 06, S06T04), owned by @Bhavan.       | Merged to `main` through PR #41 at `f0dcd0d`.                                                                                         |
+| `docs/phase-03-planning`        | Phase 03 planning: the Subapp 2 plan proposal and its decisions, owned by @Tammzz. | In progress. Not pushed.                                                                                                              |
 
 #### Housekeeping (`chore/`)
 

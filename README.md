@@ -6,11 +6,11 @@ The [documentation guide](docs/README.md) explains where the product, design, pl
 
 ## Deliveries and status
 
-| Phase | Delivery             | Purpose and architecture                                                        |
-| ----- | -------------------- | ------------------------------------------------------------------------------- |
-| 01    | Subapp 1 · basic app | Early progress delivery for TA feedback. A simplified ASP.NET Core MVC app.     |
-| 02    | Subapp 1 · full app  | Final MVC implementation with server-rendered Razor views. Complete.            |
-| 03    | Subapp 2 · full app  | The same full product with a separate React frontend and .NET API. Not started. |
+| Phase | Delivery             | Purpose and architecture                                                     |
+| ----- | -------------------- | ---------------------------------------------------------------------------- |
+| 01    | Subapp 1 · basic app | Early progress delivery for TA feedback. A simplified ASP.NET Core MVC app.  |
+| 02    | Subapp 1 · full app  | Final MVC implementation with server-rendered Razor views. Complete.         |
+| 03    | Subapp 2 · full app  | The same full product with a separate React frontend and .NET API. Planning. |
 
 Both final subapps share features, behaviour and design.
 
