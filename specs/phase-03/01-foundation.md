@@ -7,7 +7,7 @@ Owners:
 
 Status: In progress
 
-Branches: `feature/api` (@Bhavan) holds the API project ([S01T01](#s01t01)), in progress. `feature/client` (@Tammzz) is planned
+Branches: `feature/api` (@Bhavan) holds the API project ([S01T01](#s01t01)) and the API contract ([S01T02](#s01t02)), both in progress. `feature/client` (@Tammzz) is planned
 
 Integration: Not merged to `main`
 
