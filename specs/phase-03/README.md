@@ -1,0 +1,41 @@
+# Phase 03 spec overview
+
+Eight specs cover Subapp 2 and the Subapp 1 unit tests. Each spec owns its Work checkboxes, requirements and checks. The [phase allocation](../../docs/planning/phase-03.md#task-allocation) links each person's tasks, and the [Phase 03 plan](../../docs/planning/phase-03.md) holds the decisions, the build order and the API contract outline.
+
+Colour-coded dots show a task's readiness:
+
+🟢 Ready to start
+
+🟠 Waiting for an unfinished prerequisite or an unsettled decision/proposal
+
+🔴 Rejected or deferred
+
+The checkboxes record when a task is completed.
+
+**Task progress:** 0/19 completed
+
+**Available tasks:** 4
+
+Available tasks are unchecked tasks marked 🟢. Update both counts after completing a session or task, or after adding a spec or spec task.
+
+| Spec                                                             | Status  | Current boundary                                                        |
+| ---------------------------------------------------------------- | ------- | ----------------------------------------------------------------------- |
+| [01: Foundation and API contract](01-foundation.md)              | Planned | API and client projects, the copied backend and the API contract        |
+| [02: Accounts and authentication](02-accounts-authentication.md) | Planned | JWT, the thin slice and the account and profile pages                   |
+| [03: Rooms and bookings](03-rooms-bookings.md)                   | Planned | Book a room, the booking page's Overview, My bookings and the Dashboard |
+| [04: Activities and joining](04-activities-joining.md)           | Planned | Join a room, joining and the Members tab                                |
+| [05: Booking chat](05-chat.md)                                   | Planned | The Chat tab                                                            |
+| [06: Invitations](06-invitations.md)                             | Planned | Invitations, student suggestions and the invitation lists               |
+| [07: Attendance and ending](07-attendance-ending.md)             | Planned | Check-in, check-out, handover and End booking                           |
+| [08: Subapp 1 backend unit tests](08-subapp1-unit-tests.md)      | Planned | The 12 unit tests the brief requires for Subapp 1                       |
+
+## Connections between specs
+
+Work lists keep task-level prerequisites. The build order in the [Phase 03 plan](../../docs/planning/phase-03.md#scope-and-build-order) sets the sequence: after spec 05 and the account pages every course criterion is met, and specs 06 and 07 complete parity with Subapp 1.
+
+| Handover              | Connection                                                                                                                                                                                         |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| API and client        | Every API task builds on [S01T01](01-foundation.md#s01t01) and every page on [S01T03](01-foundation.md#s01t03). The contract ([S01T02](01-foundation.md#s01t02)) lets both halves work in parallel |
+| Thin slice            | [S02T02](02-accounts-authentication.md#s02t02) proves JWT, CORS, errors, dates and generated types before the feature pages                                                                        |
+| Booking page          | [S03T03](03-rooms-bookings.md#s03t03) builds the page and its Overview. Specs 04, 05 and 07 add the Members tab, the Chat tab and the attendance card                                              |
+| Subapp 1 and Subapp 2 | The backend is copied from `main`. A later Subapp 1 backend fix is applied to both copies                                                                                                          |

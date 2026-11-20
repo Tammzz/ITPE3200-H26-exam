@@ -1,0 +1,51 @@
+# Spec 03: Rooms and bookings
+
+Owners:
+
+* @Bhavan — [S03T01](#s03t01), [S03T02](#s03t02)
+* @Tammzz — [S03T03](#s03t03), [S03T04](#s03t04)
+
+Status: Planned
+
+Branches: Not created. Planned: `feature/api` (@Bhavan) and `feature/client` (@Tammzz)
+
+Integration: Not merged to `main`
+
+## Scope
+
+Book a room, the booking page's Overview, editing and cancelling a booking, My bookings and the Dashboard in Subapp 2. The rules are Subapp 1's, in [Phase 02 spec 04](../phase-02/04-booking-management.md). Invitations on the booking form follow in [spec 06](06-invitations.md).
+
+## Requirements and contracts
+
+### Room and option endpoints (S03T01)
+
+- `GET /api/rooms` (search with Subapp 1's filters), `/api/rooms/timeline?date=` and `/api/rooms/{id}`, from `RoomRepository`. Read-only. Guests can use them, without activity or student details.
+- `GET /api/options/...` for equipment, programmes and courses, and campuses, buildings and floors, so the client keeps no copies of the lists. Time slots come from an options endpoint or a TypeScript copy of `BookingTimeOptions`, as agreed in the contract.
+
+### Booking endpoints (S03T02)
+
+- `POST /api/bookings`, `GET`, `PUT`, `DELETE /api/bookings/{id}`, `GET /api/bookings?tab=` and `GET /api/dashboard`, through `BookingService`, `BookingAccessService` and `GetBookings`.
+- The organiser always comes from the token. Create and edit return the same results as in Subapp 1, including `OrganiserBusy` and `RoomOrTimeChangeRefused`, mapped to status codes. Cancel uses `TryCancelBooking` and is refused once the booking has started.
+
+### Booking pages (S03T03)
+
+Room search with its filters, the timeline, room details with the floor plan, the booking form steps and Review booking, the confirmation, the booking page's Overview tab, Edit booking with its refused and locked states, and Cancel booking with its dialog. Campus times are converted to UTC in the client before sending. React state carries the form between steps. A guest who picks a room signs in and comes back to the same room, date and time.
+
+### My bookings and Dashboard (S03T04)
+
+My bookings with its Upcoming and Past tabs and search, and the Dashboard with the next booking. The pages follow the approved designs and Subapp 1's empty states and wording.
+
+## Work
+
+- [ ] <a id="s03t01"></a> 🟠 **S03T01** — Add the room and option endpoints (depends on [S01T01](01-foundation.md#s01t01))
+- [ ] <a id="s03t02"></a> 🟠 **S03T02** — Add the booking endpoints: create, read, edit, cancel, lists and Dashboard (depends on [S01T01](01-foundation.md#s01t01), [S02T01](02-accounts-authentication.md#s02t01))
+- [ ] <a id="s03t03"></a> 🟠 **S03T03** — Build Book a room, the booking form, the booking page's Overview, Edit booking and Cancel booking (depends on [S02T02](02-accounts-authentication.md#s02t02), [S03T01](#s03t01), [S03T02](#s03t02))
+- [ ] <a id="s03t04"></a> 🟠 **S03T04** — Build My bookings and the Dashboard (depends on [S02T02](02-accounts-authentication.md#s02t02), [S03T02](#s03t02))
+
+## Checks
+
+- [ ] Each endpoint returns the status from the shared mapping for every result: clash, organiser busy, refused change, already started, not found and access denied
+- [ ] A booking saved in the client shows the same room and campus times on the booking page, in My bookings and in Subapp 1's rules
+- [ ] Room search, the timeline and room details match Subapp 1 for the same filters and date
+- [ ] The journeys work at 390, 768 and 1440px, with keyboard use, visible focus, screen-reader feedback and 200% zoom
+- [ ] Independent owner review, testing and debugging

@@ -1,0 +1,62 @@
+# Spec 01: Foundation and API contract
+
+Owners:
+
+* @Bhavan — [S01T01](#s01t01), [S01T02](#s01t02)
+* @Tammzz — [S01T03](#s01t03)
+
+Status: Planned
+
+Branches: Not created. Planned: `feature/api` (@Bhavan) and `feature/client` (@Tammzz)
+
+Integration: Not merged to `main`
+
+## Scope
+
+Set up the two halves of Subapp 2 and agree how they talk to each other, so every feature spec can build on them. Follows the [Phase 03 plan](../../docs/planning/phase-03.md): its technical decisions, what comes over from Subapp 1 and the status mapping. Feature endpoints and pages belong to specs 02–07.
+
+## Requirements and contracts
+
+### API project (S01T01)
+
+- `Subapp-2/api`: an ASP.NET 10 Web API that runs on its own. Copy the Subapp 1 backend from `main` as listed under "What comes over from Subapp 1" in the plan: models, DAL (DbContext, migrations, seed, repositories, query helpers), services and results, the background release, rule helpers, the common-password list and settings.
+- `Program.cs`: keep the Identity options, password validator, rate limits, Serilog, service registrations and the seed. Use `AddControllers` with enums as strings, `AddProblemDetails` and the OpenAPI document with Scalar in development. Drop the cookie, status-code pages and static assets. JWT authentication is added in [S02T01](02-accounts-authentication.md#s02t01).
+- Database: its own SQLite file with the same migrations and seed. A fresh database migrates and seeds at startup, as in Subapp 1.
+- CORS: one policy that allows only the Vite address and any header, without credentials.
+- Dates: DTOs carry UTC with a `Z`. Mark dates read from SQLite as UTC when building DTOs.
+- One shared place maps service results to status codes, as in the plan's table: success 200/201/204, not found or hidden 404, access denied 403, refusals such as clash, full or closed 409, field errors 400 as ValidationProblemDetails.
+- The README gives the run command: `dotnet run` in `api`.
+
+### API contract (S01T02)
+
+A contract page, `specs/phase-03/api-contract.md`, lists every endpoint from the plan's API contract table with its request DTO, response DTO, possible results and status codes. It names the Subapp 1 service method behind each endpoint. Entities are never returned. @Tammzz reviews it for what the pages need. The OpenAPI document becomes its live version once the endpoints exist.
+
+### Client project (S01T03)
+
+- `Subapp-2/client`: Vite with React and TypeScript, React Router and ESLint, so `npm run build` fails on lint and type errors.
+- Tailwind with Subapp 1's design tokens and DM Sans, so the client matches the approved Figma design.
+- API service layer: one `fetch` wrapper that reads the API address from `VITE_API_URL`, adds the token, signs out on 401 while keeping the current page, and reads ProblemDetails into field errors. One service file per feature.
+- Generated types: `schema.d.ts` from the API's OpenAPI document with openapi-typescript, with short aliases for the DTOs. If it causes trouble in the thin slice ([S02T02](02-accounts-authentication.md#s02t02)), switch to hand-written types.
+- Campus time: formatting and conversion with `Intl.DateTimeFormat` in the campus time zone.
+- App shell: the header and menu, the page layout and the Something went wrong, 404 and 403 pages.
+- The README gives the run commands: `npm install`, then `npm run dev` in `client`.
+
+## Work
+
+- [ ] <a id="s01t01"></a> 🟢 **S01T01** — Create the API project from the copied Subapp 1 backend, with its database, ProblemDetails, OpenAPI, CORS and the status mapping
+- [ ] <a id="s01t02"></a> 🟢 **S01T02** — Write the API contract: endpoints, DTOs, results and status codes
+- [ ] <a id="s01t03"></a> 🟢 **S01T03** — Create the client project with Tailwind tokens, the API service layer, generated types, campus-time helpers and the app shell
+
+## Checks
+
+- [ ] `dotnet build` in `api` and `npm run build` in `client` finish with 0 warnings
+- [ ] A fresh database migrates and seeds, and the demo accounts and sample bookings match Subapp 1's
+- [ ] The OpenAPI document opens in Scalar, and the generated types build in the client
+- [ ] A request from another origin than the Vite address is refused by CORS
+- [ ] The contract covers every endpoint in the plan, and @Tammzz has reviewed it
+- [ ] Independent owner review, testing and debugging
+
+## References
+
+- Course React demos: [6-React-Intro](https://github.com/Baifan-Zhou/ITPE3200-26H/tree/main/6-React-Intro), including `Demo-react-10-authentication-frontend`.
+- Subapp 1's backend contracts in the [Phase 02 specs](../phase-02/README.md).
