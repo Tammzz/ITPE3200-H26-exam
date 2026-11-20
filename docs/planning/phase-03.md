@@ -44,7 +44,7 @@ Build in vertical slices: each feature area gets its endpoints and pages togethe
 7. **Invitations:** inviting, the invitation preview, Accept and Decline, and student suggestions.
 8. **Attendance and ending:** check-in, check-out, handover and End booking.
 
-After slice 6 every criterion is met. Slices 7 and 8 complete parity with Subapp 1 and are planned, not optional: their backend already exists, so the work is mostly their React pages. Only if time runs short and slice 8 is left out, the attendance deadline must not apply in Subapp 2. Otherwise every booking is released 15 minutes after it starts, because nobody can check in. Seed and create bookings with `AttendanceRulesApply = false`, or leave the release job out.
+After slice 6 every criterion is met. Slices 7 and 8 complete parity with Subapp 1 and are planned, not optional: their backend already exists, so the work is mostly their React pages. Only if time runs short and slice 8 is left out, the attendance deadline must not apply in Subapp 2. Otherwise every booking is released 15 minutes after it starts, because nobody can check in. Set `AttendanceRulesApply` to false after each booking is created, with `ExecuteUpdate` as `DBInit` does for the sample bookings. Leaving the release job out is not enough, because the services also run the release.
 
 ## What comes over from Subapp 1
 

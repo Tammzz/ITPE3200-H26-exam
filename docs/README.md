@@ -176,7 +176,7 @@ git branch -r
 | `docs/spec-02-checks-db`        | Spec 02 startup, migration and relationship checks, owned by @Bhavan.              | Merged to `main` through PR #28 at `e24e558`.                                                                                         |
 | `docs/attendance-merge-records` | Records the attendance ending fixes and PR #31 as merged.                          | Merged to `main` at `7dfe05c` without a pull request.                                                                                 |
 | `docs/chat-verification`        | Chat and historical access verification (spec 06, S06T04), owned by @Bhavan.       | Merged to `main` through PR #41 at `f0dcd0d`.                                                                                         |
-| `docs/phase-03-planning`        | Phase 03 planning: the Subapp 2 plan proposal and its decisions, owned by @Tammzz. | The plan merged to `main` at `50556ac`. Now holds the Phase 03 specs, pull request pending.                                           |
+| `docs/phase-03-planning`        | Phase 03 planning: the Subapp 2 plan proposal and its decisions, owned by @Tammzz. | The plan merged to `main` at `50556ac`, and the Phase 03 specs through PR #43.                                                        |
 
 #### Housekeeping (`chore/`)
 

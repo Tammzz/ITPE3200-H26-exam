@@ -15,7 +15,7 @@ Integration: Not merged to `main`
 
 Check-in, check-out, organiser handover, rejoining and End booking in Subapp 2. Planned, not optional. The rules are Subapp 1's, in [Phase 02 spec 05](../phase-02/05-participation-attendance.md). The release job comes over with the backend in [S01T01](01-foundation.md#s01t01).
 
-Only if time runs short and this spec is left out, Subapp 2 must not apply the attendance deadline. Otherwise every booking is released 15 minutes after it starts, because nobody can check in. Seed and create bookings with `AttendanceRulesApply = false`, or leave the release job out.
+Only if time runs short and this spec is left out, Subapp 2 must not apply the attendance deadline. Otherwise every booking is released 15 minutes after it starts, because nobody can check in. Set `AttendanceRulesApply` to false after each booking is created, with `ExecuteUpdate` as `DBInit` does for the sample bookings. Leaving the release job out is not enough, because the services also run the release.
 
 ## Requirements and contracts
 
