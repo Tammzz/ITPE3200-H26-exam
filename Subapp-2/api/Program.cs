@@ -1,22 +1,144 @@
+using System.Text.Json.Serialization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using RoomBooking.DAL;
+using RoomBooking.Helpers;
+using RoomBooking.Service;
+using Scalar.AspNetCore;
+using Serilog;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-
-builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
+// JSON endpoints only, no views. Enums are sent as their names, so the client receives "Clash" instead of 3.
+builder.Services.AddControllers()
+    .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+// Refusals and failures are answered as ProblemDetails, the one error format the client reads.
+builder.Services.AddProblemDetails();
+// The OpenAPI document at /openapi/v1.json. Scalar shows it in development, and the client's types are generated from it.
 builder.Services.AddOpenApi();
+
+builder.Services.AddDbContext<RoomBookingDbContext>(options =>
+{
+    var dbConnection = new SqliteConnectionStringBuilder(
+    builder.Configuration["ConnectionStrings:RoomBookingDbContextConnection"]);
+    dbConnection.DataSource = Path.Combine(builder.Environment.ContentRootPath, dbConnection.DataSource);
+    options.UseSqlite(dbConnection.ToString()); //Telling it which DbContext it is to connect to, which is specified in appsettings.
+});
+
+/* Identity for the accounts, using the RoomBookingDbContext for storing user data. AddIdentityCore sets up no cookie,
+so [Authorize] will use the JWT scheme that the sign-in task adds. */
+builder.Services
+    .AddIdentityCore<IdentityUser>(options =>
+    {
+        /* Email is the username. Identity's unique username index then also keeps emails unique, ignoring case.
+        Email format is checked separately, so the extra username-character restriction is switched off. */
+        options.User.RequireUniqueEmail = true;
+        options.User.AllowedUserNameCharacters = string.Empty;
+
+        // 15–128 characters with no required character mix. AccountPasswordValidator adds the maximum and the common-password list.
+        options.Password.RequiredLength = AccountPasswordRules.MinLength;
+        options.Password.RequireDigit = false;
+        options.Password.RequireLowercase = false;
+        options.Password.RequireUppercase = false;
+        options.Password.RequireNonAlphanumeric = false;
+        options.Password.RequiredUniqueChars = 1;
+
+        // Five failed sign-ins in a row lock the account's sign-in for five minutes.
+        options.Lockout.MaxFailedAccessAttempts = 5;
+        options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
+        options.Lockout.AllowedForNewUsers = true;
+
+        // No email delivery in the MVP, so accounts are usable straight after registration.
+        options.SignIn.RequireConfirmedAccount = false;
+    })
+    .AddEntityFrameworkStores<RoomBookingDbContext>()
+    .AddSignInManager() // AccountService checks passwords with CheckPasswordSignInAsync, which keeps the lockout.
+    .AddPasswordValidator<AccountPasswordValidator>();
+// The sign-in manager needs the authentication services. The sign-in task adds the JWT scheme here.
+builder.Services.AddAuthentication();
+
+// The local common-password list (Data/README.md), loaded once. Startup fails if the file is missing.
+builder.Services.AddSingleton(new CommonPasswordList(
+    Path.Combine(builder.Environment.ContentRootPath, "Data", "common-passwords.txt")));
+builder.Services.TryAddSingleton(TimeProvider.System);
+
+/* Browsers may only call the API from the React client's address (Cors:ClientOrigin in appsettings.json).
+The token travels in a header, so cookies and other credentials are not allowed. */
+const string ClientPolicy = "Client";
+builder.Services.AddCors(options => options.AddPolicy(ClientPolicy, policy => policy
+    .WithOrigins(builder.Configuration["Cors:ClientOrigin"]
+        ?? throw new InvalidOperationException("Cors:ClientOrigin is missing from appsettings.json."))
+    .AllowAnyHeader()
+    .AllowAnyMethod()));
+
+builder.Services.AddRateLimiter(options =>
+{
+    AccountRateLimits.Configure(options);
+    InviteSuggestionLimits.Configure(options);
+});
+
+builder.Services.AddScoped<IBookingRepository, BookingRepository>();
+builder.Services.AddScoped<IRoomRepository, RoomRepository>();
+builder.Services.AddScoped<IParticipantRepository, ParticipantRepository>();
+builder.Services.AddScoped<IAttendanceRepository, AttendanceRepository>();
+builder.Services.AddScoped<IStudentRepository, StudentRepository>();
+builder.Services.AddScoped<IMessageRepository, MessageRepository>();
+builder.Services.AddScoped<IBookingService, BookingService>();
+builder.Services.AddScoped<IStudentCreationService, StudentCreationService>();
+builder.Services.AddScoped<IAccountService, AccountService>();
+builder.Services.AddScoped<IStudentProfileService, StudentProfileService>();
+builder.Services.AddScoped<IParticipationService, ParticipationService>();
+builder.Services.AddScoped<IActivityDiscoveryService, ActivityDiscoveryService>();
+builder.Services.AddScoped<IMessageService, MessageService>();
+builder.Services.AddScoped<IAttendanceService, AttendanceService>();
+builder.Services.AddScoped<ICurrentStudentService, CurrentStudentService>();
+builder.Services.AddScoped<IBookingAccessService, BookingAccessService>();
+builder.Services.AddHostedService<BookingReleaseBackgroundService>();
+
+// Add Serilog logging, configured from appsettings.json and the DI container.
+builder.Host.UseSerilog((context, services, configuration) => configuration
+    .ReadFrom.Configuration(context.Configuration)
+    .ReadFrom.Services(services)
+    .Enrich.FromLogContext());
 
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
+// The request logger comes first, before the exception handler, so every request, a crash included, is logged once.
+app.UseSerilogRequestLogging();
+
+if (!app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
+    // A crash is answered as a ProblemDetails 500. Development shows the detailed error page instead.
+    app.UseExceptionHandler();
+    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
+    app.UseHsts();
 }
 
+await DBInit.Seed(app);
+
 app.UseHttpsRedirection();
+app.UseRouting();
+
+// Before authentication and the rate limiter, so 401 and 429 answers also carry the headers the browser needs to read them.
+app.UseCors(ClientPolicy);
+
+app.UseAuthentication();
+
+/* After routing, so each action's limit applies, and after authentication, so the student suggestions can be counted
+   per signed-in account. Before authorisation and the controllers, so refused and invalid requests are counted too. */
+app.UseRateLimiter();
 
 app.UseAuthorization();
+
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi();               // /openapi/v1.json
+    app.MapScalarApiReference();    // /scalar
+}
 
 app.MapControllers();
 
