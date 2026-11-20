@@ -137,14 +137,24 @@ On the client, one `fetch` wrapper adds the token, signs out on 401 while keepin
 | DTO changes break pages late                                 | Agree the contract first. The generated TypeScript types catch it at build time               |
 | Time runs out before parity                                  | Follow the build order, so every criterion is met after slice 6                               |
 
-## Allocation
+## Task allocation
 
-| Area                                                | Owner   |
-| --------------------------------------------------- | ------- |
-| API: setup, copied backend, JWT, DTOs and endpoints | @Bhavan |
-| Client: setup, service layer, shared UI and pages   | @Tammzz |
-| Subapp 1 backend unit tests (12)                    | @Tara   |
-| Report for both subapps                             | @Tara   |
+Each row links the tasks in the [Phase 03 specs](../../specs/phase-03/README.md). The specs hold their progress and checks.
+
+| Area                                             | Owner   | Spec tasks                                                                                                                               |
+| ------------------------------------------------ | ------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| API: setup, copied backend and contract          | @Bhavan | [S01T01](../../specs/phase-03/01-foundation.md#s01t01), [S01T02](../../specs/phase-03/01-foundation.md#s01t02)                           |
+| API: authentication and account endpoints        | @Bhavan | [S02T01](../../specs/phase-03/02-accounts-authentication.md#s02t01)                                                                      |
+| API: room, option and booking endpoints          | @Bhavan | [S03T01](../../specs/phase-03/03-rooms-bookings.md#s03t01), [S03T02](../../specs/phase-03/03-rooms-bookings.md#s03t02)                   |
+| API: activity, joining and message endpoints     | @Bhavan | [S04T01](../../specs/phase-03/04-activities-joining.md#s04t01), [S05T01](../../specs/phase-03/05-chat.md#s05t01)                         |
+| API: invitation and attendance endpoints         | @Bhavan | [S06T01](../../specs/phase-03/06-invitations.md#s06t01), [S07T01](../../specs/phase-03/07-attendance-ending.md#s07t01)                   |
+| Client: setup, service layer and app shell       | @Tammzz | [S01T03](../../specs/phase-03/01-foundation.md#s01t03)                                                                                   |
+| Client: thin slice and account pages             | @Tammzz | [S02T02](../../specs/phase-03/02-accounts-authentication.md#s02t02), [S02T03](../../specs/phase-03/02-accounts-authentication.md#s02t03) |
+| Client: booking pages, My bookings and Dashboard | @Tammzz | [S03T03](../../specs/phase-03/03-rooms-bookings.md#s03t03), [S03T04](../../specs/phase-03/03-rooms-bookings.md#s03t04)                   |
+| Client: Join a room, Members and Chat            | @Tammzz | [S04T02](../../specs/phase-03/04-activities-joining.md#s04t02), [S05T02](../../specs/phase-03/05-chat.md#s05t02)                         |
+| Client: invitations and attendance               | @Tammzz | [S06T02](../../specs/phase-03/06-invitations.md#s06t02), [S07T02](../../specs/phase-03/07-attendance-ending.md#s07t02)                   |
+| Subapp 1 backend unit tests (12)                 | @Tara   | [S08T01](../../specs/phase-03/08-subapp1-unit-tests.md#s08t01)                                                                           |
+| Report for both subapps                          | @Tara   | Written separately                                                                                                                       |
 
 ## Before implementation
 

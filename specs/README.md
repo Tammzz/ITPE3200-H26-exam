@@ -96,6 +96,17 @@ Use the [overview](phase-02/README.md) for area status and handovers, the [phase
 | [06](phase-02/06-booking-chat.md)             | Booking chat                 | @Bhavan: backend. @Tammzz: MVC                                                                                                             |
 ## Phase 03: Subapp 2 · full app
 
-The [Phase 03 outline](../docs/planning/phase-03.md) records the same full product with React and a separate .NET API. No implementation tasks are assigned yet. Use Phase 03 specs for that work once the team approves its plan.
+Use the [overview](phase-03/README.md) for area status and handovers, the [phase allocation](../docs/planning/phase-03.md#task-allocation) for owners/tasks, and each spec's Work for progress. The [Phase 03 plan](../docs/planning/phase-03.md) holds the decisions and the build order.
+
+| Spec                                         | Area                        | Owners                                                                    |
+| -------------------------------------------- | --------------------------- | ------------------------------------------------------------------------- |
+| [01](phase-03/01-foundation.md)              | Foundation and API contract | @Bhavan: API project and contract. @Tammzz: client project                |
+| [02](phase-03/02-accounts-authentication.md) | Accounts and authentication | @Bhavan: JWT and account endpoints. @Tammzz: thin slice and account pages |
+| [03](phase-03/03-rooms-bookings.md)          | Rooms and bookings          | @Bhavan: endpoints. @Tammzz: pages                                        |
+| [04](phase-03/04-activities-joining.md)      | Activities and joining      | @Bhavan: endpoints. @Tammzz: pages                                        |
+| [05](phase-03/05-chat.md)                    | Booking chat                | @Bhavan: endpoints. @Tammzz: Chat tab                                     |
+| [06](phase-03/06-invitations.md)             | Invitations                 | @Bhavan: endpoints. @Tammzz: pages                                        |
+| [07](phase-03/07-attendance-ending.md)       | Attendance and ending       | @Bhavan: endpoints. @Tammzz: attendance card                              |
+| [08](phase-03/08-subapp1-unit-tests.md)      | Subapp 1 backend unit tests | @Tara                                                                     |
 
 The [full project checklist](../docs/planning/FULL_PROJECT_CHECKLIST.md) tracks work carried over from the basic app and ideas still deferred.
