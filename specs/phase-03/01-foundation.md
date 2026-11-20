@@ -5,9 +5,9 @@ Owners:
 * @Bhavan — [S01T01](#s01t01), [S01T02](#s01t02)
 * @Tammzz — [S01T03](#s01t03)
 
-Status: Planned
+Status: In progress
 
-Branches: Not created. Planned: `feature/api` (@Bhavan) and `feature/client` (@Tammzz)
+Branches: `feature/api` (@Bhavan) holds the API project ([S01T01](#s01t01)), in progress. `feature/client` (@Tammzz) is planned
 
 Integration: Not merged to `main`
 
