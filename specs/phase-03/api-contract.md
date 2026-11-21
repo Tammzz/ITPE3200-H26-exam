@@ -41,18 +41,18 @@ Some responses come before the endpoint runs and have no body:
 
 ## Status codes
 
-| Status | Meaning                                                                                 |
-| ------ | --------------------------------------------------------------------------------------- |
-| 200    | Success, with the endpoint's response                                                   |
-| 201    | A record was created. The response has its id, or for registration the sign-in response |
-| 204    | Success with nothing to return                                                          |
-| 400    | Invalid input                                                                           |
-| 401    | Not signed in (see above)                                                               |
-| 403    | Not allowed, such as cancelling a booking the student doesn't organise                  |
-| 404    | Not found, or hidden from this student, such as a private booking                       |
-| 409    | Refused because of the current state, such as a clash, a full room or an ended booking  |
-| 429    | A rate limit (see above)                                                                |
-| 500    | Something failed on the server. The client shows Something went wrong                   |
+| Status | Meaning                                                                                                                           |
+| ------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| 200    | Success, with the endpoint's response                                                                                             |
+| 201    | A record was created. The response has its id, or for registration the sign-in response, and a `Location` header with its address |
+| 204    | Success with nothing to return                                                                                                    |
+| 400    | Invalid input                                                                                                                     |
+| 401    | Not signed in (see above)                                                                                                         |
+| 403    | Not allowed, such as cancelling a booking the student doesn't organise                                                            |
+| 404    | Not found, or hidden from this student, such as a private booking                                                                 |
+| 409    | Refused because of the current state, such as a clash, a full room or an ended booking                                            |
+| 429    | A rate limit (see above)                                                                                                          |
+| 500    | Something failed on the server. The client shows Something went wrong                                                             |
 
 ## Results
 
@@ -196,7 +196,7 @@ Every result the services return, with its status. A few results mean something 
 
 ## Accounts and profile
 
-These endpoints use `AccountService` and `StudentProfileService`, copied from Subapp 1, with Subapp 1's rules and messages. Where a token is needed, the account always comes from it.
+These endpoints use `AccountService` and `StudentProfileService`, copied from Subapp 1, with Subapp 1's rules and messages. Where a token is needed, the account always comes from it. `/api/account` is for registering and signing in and out, and `/api/me` for the signed-in student's own profile, password and account.
 
 ### `GET /api/options/profile`
 
@@ -227,7 +227,7 @@ Creates the account and signs the student in. No token needed. Allows 3 a minute
 
 | Result          | Status | Body                                                                                                                                                                                                           |
 | --------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Registered`    | 201    | The sign-in response                                                                                                                                                                                           |
+| `Registered`    | 201    | The sign-in response, with `Location: /api/me/profile`                                                                                                                                                         |
 | `InvalidFields` | 400    | Field errors on `name`, `email`, `password`, `programme` and `graduationYear`. When the email is already registered, also `"emailRegistered": true`, so the client can add the Sign in link beside the message |
 | `Failed`        | 500    | Nothing was saved                                                                                                                                                                                              |
 
@@ -262,9 +262,9 @@ Behind it: `AccountService.SignIn`, changed to return the token.
 
 ### `POST /api/account/logout`
 
-Signs the student out on every device, as in Subapp 1. No body. Answers 204, and the client deletes its token. Behind it: `AccountService.SignOut`, which changes the security stamp.
+Signs the student out on every device, as in Subapp 1. No body. Answers 204, and the client deletes its token. Without a valid token it answers 401, and the client deletes its token anyway. Behind it: `AccountService.SignOut`, which changes the security stamp.
 
-### `POST /api/account/change-password`
+### `PUT /api/me/password`
 
 ```json
 { "currentPassword": "…", "newPassword": "…" }
@@ -304,9 +304,9 @@ The email can't be changed.
 
 Behind it: `StudentProfileService.UpdateProfile`, then `GetProfile`.
 
-### `DELETE /api/me/profile`
+### `DELETE /api/me`
 
-Deletes the account. No body.
+Deletes the account, with its profile. No body.
 
 | Result                       | Status | Body                                                                                               |
 | ---------------------------- | ------ | -------------------------------------------------------------------------------------------------- |
