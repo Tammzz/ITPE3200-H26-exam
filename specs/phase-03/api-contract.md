@@ -758,3 +758,88 @@ The booking page's Members tab.
 | A pending invitee, or a non-member of a Public booking   | 403    | `AccessDenied`    |
 
 Behind it: `BookingAccessService.GetAccess`, `IParticipantRepository.GetParticipantsForBooking`, and `ParticipationRules.HoldsSeat` and `IsExpiredInvitation`.
+
+## Chat
+
+The booking page's Chat tab. These endpoints use `MessageService`, copied from Subapp 1, and need a token. Messages are plain text, and the client shows them as text, never as HTML.
+
+### `GET /api/bookings/{id}/messages`
+
+The chat as this student may see it. A due release is processed first, so the chat can come back already ended.
+
+```json
+{
+  "access": "CanWrite",
+  "messages": [
+    {
+      "messageId": 31,
+      "senderName": "Kari Nordmann",
+      "isMine": true,
+      "content": "See you at two",
+      "sentUtc": "2026-11-23T12:40:00Z",
+      "editedUtc": null,
+      "canChange": true
+    }
+  ]
+}
+```
+
+- `access` is `CanWrite`, `ReadOnlyCheckedOut` or `ReadOnlyEnded`. With `CanWrite` the client shows the composer. With the read-only values it shows Subapp 1's notice instead: the student checked out, or the booking has ended.
+- `messages` come oldest first, with equal times in the order they were saved.
+- `senderName` is `null` when the sender has deleted their account, and the client shows "Deleted user".
+- `canChange` is true on the student's own messages while they can write. It shows Edit and Delete.
+
+| Case                                                     | Status | Body              |
+| -------------------------------------------------------- | ------ | ----------------- |
+| The chat                                                 | 200    | As above          |
+| Unknown, a campus block, or Private without a membership | 404    | `BookingNotFound` |
+| A pending invitee, or a non-member of a Public booking   | 403    | `AccessDenied`    |
+
+Behind it: `MessageService.GetChat`.
+
+### `POST /api/bookings/{id}/messages`
+
+Sends a message.
+
+```json
+{ "content": "See you at two" }
+```
+
+The text is trimmed, and a line break counts as one character. It must not be blank, and it has at most 500 characters.
+
+| Result                       | Status | Body                                                                                      |
+| ---------------------------- | ------ | ----------------------------------------------------------------------------------------- |
+| `Sent`                       | 201    | The new message, as in the list, with `Location: /api/bookings/{id}/messages/{messageId}` |
+| `Blank`, `TooLong`           | 400    | A field error on `content`, with Subapp 1's text                                          |
+| `CheckedOut`, `BookingEnded` | 409    | The client reloads the chat, which is now read-only                                       |
+| `AccessDenied`               | 403    | Not a member                                                                              |
+| `BookingNotFound`            | 404    |                                                                                           |
+
+Behind it: `MessageService.TrySendMessage`, then the saved message from `GetChat`.
+
+### `PUT /api/bookings/{id}/messages/{messageId}`
+
+Edits the student's own message. The body and text rules are as for sending. A message can't be edited to blank; Delete removes it instead.
+
+| Result                               | Status | Body                                                |
+| ------------------------------------ | ------ | --------------------------------------------------- |
+| `Edited`                             | 200    | The edited message, as in the list                  |
+| `Blank`, `TooLong`                   | 400    | A field error on `content`                          |
+| `CheckedOut`, `BookingEnded`         | 409    | The client reloads the chat, which is now read-only |
+| `AccessDenied`                       | 403    | Someone else's message, or not a member             |
+| `MessageNotFound`, `BookingNotFound` | 404    |                                                     |
+
+Behind it: `MessageService.TryEditMessage`, then the saved message from `GetChat`.
+
+### `DELETE /api/bookings/{id}/messages/{messageId}`
+
+Deletes the student's own message for everyone.
+
+| Result                               | Status | Body                                                |
+| ------------------------------------ | ------ | --------------------------------------------------- |
+| `Deleted`                            | 204    |                                                     |
+| `CheckedOut`, `BookingEnded`         | 409    | The client reloads the chat, which is now read-only |
+| `AccessDenied`                       | 403    | Someone else's message, or not a member             |
+| `MessageNotFound`, `BookingNotFound` | 404    | A second delete of the same message is 404 too      |
+
+Behind it: `MessageService.TryDeleteMessage`.
