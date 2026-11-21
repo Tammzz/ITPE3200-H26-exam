@@ -41,18 +41,18 @@ Some responses come before the endpoint runs and have no body:
 
 ## Status codes
 
-| Status | Meaning                                                                                |
-| ------ | -------------------------------------------------------------------------------------- |
-| 200    | Success, with the endpoint's response                                                  |
-| 201    | A record was created. The response has its id                                          |
-| 204    | Success with nothing to return                                                         |
-| 400    | Invalid input                                                                          |
-| 401    | Not signed in (see above)                                                              |
-| 403    | Not allowed, such as cancelling a booking the student doesn't organise                 |
-| 404    | Not found, or hidden from this student, such as a private booking                      |
-| 409    | Refused because of the current state, such as a clash, a full room or an ended booking |
-| 429    | A rate limit (see above)                                                               |
-| 500    | Something failed on the server. The client shows Something went wrong                  |
+| Status | Meaning                                                                                 |
+| ------ | --------------------------------------------------------------------------------------- |
+| 200    | Success, with the endpoint's response                                                   |
+| 201    | A record was created. The response has its id, or for registration the sign-in response |
+| 204    | Success with nothing to return                                                          |
+| 400    | Invalid input                                                                           |
+| 401    | Not signed in (see above)                                                               |
+| 403    | Not allowed, such as cancelling a booking the student doesn't organise                  |
+| 404    | Not found, or hidden from this student, such as a private booking                       |
+| 409    | Refused because of the current state, such as a clash, a full room or an ended booking  |
+| 429    | A rate limit (see above)                                                                |
+| 500    | Something failed on the server. The client shows Something went wrong                   |
 
 ## Results
 
@@ -193,3 +193,126 @@ Every result the services return, with its status. A few results mean something 
 | `BookingEnded`    | 409    | The chat is read-only after the booking ends |
 
 `ResultsFromStudentCreation` isn't listed, because registration uses it inside the service and no endpoint returns it. `BookingAccess`, `ChatAccess` and `InviteeProblem` aren't results: they appear as fields in responses and are described with their endpoints.
+
+## Accounts and profile
+
+These endpoints use `AccountService` and `StudentProfileService`, copied from Subapp 1, with Subapp 1's rules and messages. Where a token is needed, the account always comes from it.
+
+### `GET /api/options/profile`
+
+The lists the registration and profile forms offer. No token needed.
+
+```json
+{
+  "programmes": [
+    { "value": "Bachelor in IT", "label": "Bachelor in IT (BIT)" },
+    { "value": "MSc in Nursing", "label": "MSc in Nursing (MSN)" },
+    { "value": "BSc in Astrobiology", "label": "BSc in Astrobiology" }
+  ],
+  "graduationYears": [2027, 2028, 2029]
+}
+```
+
+The forms show `label` and send `value`. Behind it: `StudentProfileOptions`.
+
+### `POST /api/account/register`
+
+Creates the account and signs the student in. No token needed. Allows 3 a minute per network address.
+
+```json
+{ "name": "Kari Nordmann", "email": "kari@alderwick.edu", "password": "…", "programme": "Bachelor in IT", "graduationYear": 2028 }
+```
+
+`graduationYear` may be `null`.
+
+| Result          | Status | Body                                                                                                                                                                                                           |
+| --------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Registered`    | 201    | The sign-in response                                                                                                                                                                                           |
+| `InvalidFields` | 400    | Field errors on `name`, `email`, `password`, `programme` and `graduationYear`. When the email is already registered, also `"emailRegistered": true`, so the client can add the Sign in link beside the message |
+| `Failed`        | 500    | Nothing was saved                                                                                                                                                                                              |
+
+Behind it: `AccountService.CreateAccount`, then the token.
+
+**The sign-in response**, from registration and sign-in:
+
+```json
+{ "token": "eyJ…", "expiresUtc": "2026-11-22T06:00:00Z" }
+```
+
+The token lasts 8 hours. The client sends it as `Authorization: Bearer <token>`.
+
+### `POST /api/account/login`
+
+Signs a student in. No token needed. Allows 3 a minute per network address.
+
+```json
+{ "email": "kari@alderwick.edu", "password": "…" }
+```
+
+The fields are checked first, as in Subapp 1. An empty or invalid email, or an empty password, gives 400 `InvalidFields` with field errors on `email` and `password`, and doesn't count towards the lockout.
+
+| Result               | Status | Body                                                                    |
+| -------------------- | ------ | ----------------------------------------------------------------------- |
+| `SignedIn`           | 200    | The sign-in response                                                    |
+| `Failed`             | 400    | No field errors. A wrong email and a wrong password get the same answer |
+| `LockedOut`          | 409    |                                                                         |
+| `AccountUnavailable` | 403    | The account has no student profile                                      |
+
+Behind it: `AccountService.SignIn`, changed to return the token.
+
+### `POST /api/account/logout`
+
+Signs the student out on every device, as in Subapp 1. No body. Answers 204, and the client deletes its token. Behind it: `AccountService.SignOut`, which changes the security stamp.
+
+### `POST /api/account/change-password`
+
+```json
+{ "currentPassword": "…", "newPassword": "…" }
+```
+
+| Result                 | Status | Body                                                                          |
+| ---------------------- | ------ | ----------------------------------------------------------------------------- |
+| `Changed`              | 204    | Every session ends, this one included. The client signs out and opens Sign in |
+| `InvalidFields`        | 400    | Field errors on `currentPassword` and `newPassword`                           |
+| `WrongCurrentPassword` | 400    | No field errors                                                               |
+| `AccountNotFound`      | 404    |                                                                               |
+| `Failed`               | 500    |                                                                               |
+
+Behind it: `AccountService.ChangePassword`.
+
+### `GET /api/me/profile`
+
+```json
+{ "name": "Kari Nordmann", "email": "kari@alderwick.edu", "programme": "Bachelor in IT", "graduationYear": 2028 }
+```
+
+`graduationYear` may be `null`. The client shows the programme's label from `GET /api/options/profile`. An account without a profile gets 404 `ProfileNotFound`, although the token check normally answers 401 first. Behind it: `StudentProfileService.GetProfile`.
+
+### `PUT /api/me/profile`
+
+```json
+{ "name": "Kari Nordmann", "programme": "Bachelor in IT", "graduationYear": 2028 }
+```
+
+The email can't be changed.
+
+| Result            | Status | Body                                                     |
+| ----------------- | ------ | -------------------------------------------------------- |
+| `Saved`           | 200    | The updated profile, as from `GET`                       |
+| `InvalidProfile`  | 400    | Field errors on `name`, `programme` and `graduationYear` |
+| `ProfileNotFound` | 404    |                                                          |
+
+Behind it: `StudentProfileService.UpdateProfile`, then `GetProfile`.
+
+### `DELETE /api/me/profile`
+
+Deletes the account. No body.
+
+| Result                       | Status | Body                                                                                               |
+| ---------------------------- | ------ | -------------------------------------------------------------------------------------------------- |
+| `Deleted`                    | 204    | The client signs out. Other devices are refused on their next request, because the account is gone |
+| `CheckedIn`                  | 409    | The student checks out first                                                                       |
+| `OrganisesUnfinishedBooking` | 409    | The student cancels or ends that booking first                                                     |
+| `ProfileNotFound`            | 404    |                                                                                                    |
+
+Behind it: `StudentProfileService.TryDeleteProfile`.

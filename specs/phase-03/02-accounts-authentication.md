@@ -24,7 +24,7 @@ Sign-in with JWT, registration, profiles, password changes and account deletion 
 - The token check runs when each token is read: the account exists, its security stamp matches the token and the Student exists. Sign-out, password changes and account deletion change the security stamp, so they end sessions on every device, as in Subapp 1.
 - `AccountService` sign-in returns a token. `CheckPasswordSignInAsync` keeps the lockout. Registration and password changes keep their rules and messages. The rate limits for sign-in and registration still apply.
 - `CurrentStudentService` reads the student from the token. A request without a valid token gets 401.
-- Endpoints: `POST /api/account/register`, `/login`, `/logout`, `/change-password`, and `GET`, `PUT`, `DELETE /api/me/profile`. Register signs the student in and returns a token. Deletion uses `TryDeleteProfile` and its blockers.
+- Endpoints: `POST /api/account/register`, `/login`, `/logout`, `/change-password`, `GET`, `PUT`, `DELETE /api/me/profile`, and `GET /api/options/profile` for the registration and profile forms. Register signs the student in and returns a token. Deletion uses `TryDeleteProfile` and its blockers.
 
 ### Thin slice (S02T02)
 
