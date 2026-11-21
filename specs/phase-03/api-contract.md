@@ -56,7 +56,7 @@ Some responses come before the endpoint runs and have no body:
 
 ## Results
 
-Every result the services return, with its status. A few results mean something different on different endpoints, and those rows say so.
+Every result the services return, with its status. A few results mean something different on different endpoints, and those rows say so. The API keeps this table in one place, `Helpers/ResultStatus.cs`, and checks at startup that every result has a status.
 
 ### Accounts and profile
 

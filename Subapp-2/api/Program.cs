@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -13,8 +14,18 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 // JSON endpoints only, no views. Enums are sent as their names, so the client receives "Clash" instead of 3.
-builder.Services.AddControllers()
-    .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+builder.Services.AddControllers(options =>
+        /* Field errors are named like the JSON the client sends ("startUtc"), not like the C# properties ("StartUtc").
+           This works for DTOs written as classes with properties, like Subapp 1's input models. */
+        options.ModelMetadataDetailsProviders.Add(new SystemTextJsonValidationMetadataProvider()))
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+        // Times are UTC ending in Z in both directions (the API contract's general rules).
+        options.JsonSerializerOptions.Converters.Add(new UtcDateTimeConverter());
+    })
+    // A request that doesn't fit its DTO gets the same answer as the services' field errors.
+    .ConfigureApiBehaviorOptions(options => options.InvalidModelStateResponseFactory = InvalidFieldsResponse.Create);
 // Refusals and failures are answered as ProblemDetails, the one error format the client reads.
 builder.Services.AddProblemDetails();
 // The OpenAPI document at /openapi/v1.json. Scalar shows it in development, and the client's types are generated from it.
@@ -105,6 +116,9 @@ builder.Host.UseSerilog((context, services, configuration) => configuration
     .Enrich.FromLogContext());
 
 var app = builder.Build();
+
+// Every service result needs a status in the shared table before the API starts (the API contract's Results section).
+ResultStatus.CheckEveryResultHasAStatus();
 
 // Configure the HTTP request pipeline.
 // The request logger comes first, before the exception handler, so every request, a crash included, is logged once.
