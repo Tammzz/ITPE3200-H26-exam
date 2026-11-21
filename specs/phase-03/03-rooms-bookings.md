@@ -24,12 +24,12 @@ Book a room, the booking page's Overview, editing and cancelling a booking, My b
 
 ### Booking endpoints (S03T02)
 
-- `POST /api/bookings`, `GET`, `PUT`, `DELETE /api/bookings/{id}`, `GET /api/bookings?tab=` and `GET /api/dashboard`, through `BookingService`, `BookingAccessService` and `GetBookings`.
+- `POST /api/bookings`, `POST /api/bookings/check` for Review booking, `GET`, `PUT`, `DELETE /api/bookings/{id}` and `GET /api/bookings?tab=`, through `BookingService`, `BookingAccessService` and `GetBookings`. The Dashboard has no endpoint of its own: it is built from these lists, the profile and the invitations.
 - The organiser always comes from the token. Create and edit return the same results as in Subapp 1, including `OrganiserBusy` and `RoomOrTimeChangeRefused`, mapped to status codes. Cancel uses `TryCancelBooking` and is refused once the booking has started.
 
 ### Booking pages (S03T03)
 
-Room search with its filters, the timeline, room details with the floor plan, the booking form steps and Review booking, the confirmation, the booking page's Overview tab, Edit booking with its refused and locked states, and Cancel booking with its dialog. Campus times are converted to UTC in the client before sending. React state carries the form between steps. A guest who picks a room signs in and comes back to the same room, date and time.
+Room search with its filters, the timeline, room details with the floor plan, the booking form steps and Review booking, the confirmation, the booking page's Overview tab, Edit booking with its refused and locked states, and Cancel booking with its dialog. The form sends the campus date and times, and the API converts them to UTC. React state carries the form between steps. A guest who picks a room signs in and comes back to the same room, date and time.
 
 ### My bookings and Dashboard (S03T04)
 

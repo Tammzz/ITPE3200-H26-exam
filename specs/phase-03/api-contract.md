@@ -469,3 +469,159 @@ The programmes and their courses, for the activity fields on the booking form an
 ```
 
 Each of the three programmes is listed, with its own courses. Behind it: `ActivityOptions` and `StudentProfileOptions`.
+
+## Bookings
+
+Creating, reading, editing and cancelling a booking, and the My bookings list. They use `BookingService` and `BookingAccessService`, copied from Subapp 1, and need a token. The client keeps the booking form in its own state between the steps. The server checks it at Review and saves it at Confirm, and the confirmation reads the saved booking.
+
+### `POST /api/bookings`
+
+Creates a booking. The signed-in student is the organiser.
+
+```json
+{
+  "roomId": 1,
+  "title": "Exam revision",
+  "description": "Chapters 4 and 5",
+  "date": "2026-11-23",
+  "start": "14:00",
+  "end": "16:00",
+  "visibility": "Private",
+  "activityProgramme": null,
+  "courseCode": null,
+  "invitees": ["kari@alderwick.edu"]
+}
+```
+
+`description`, `activityProgramme` and `courseCode` may be `null`, and `invitees` may be empty. The fields follow Subapp 1's form rules:
+
+- A title is required, with at most 80 characters, and the description has at most 300.
+- The date and times follow the booking-time rules.
+- The activity fields follow Subapp 1's rules: a course must belong to its programme.
+- Each invitee must be a registered student other than the organiser, listed once, and everyone must fit in the room.
+
+| Result             | Status | Body                                                                                                              |
+| ------------------ | ------ | ----------------------------------------------------------------------------------------------------------------- |
+| `Success`          | 201    | `{ "bookingId": 7 }`, with `Location: /api/bookings/7`                                                            |
+| `InvalidFields`    | 400    | Field errors on `title`, `description`, `date`, `start`, `end`, `visibility`, `activityProgramme` or `courseCode` |
+| `InvalidTimeRange` | 400    | A field error on `end`                                                                                            |
+| `InvalidActivity`  | 400    | A field error on `courseCode`                                                                                     |
+| `InvalidInvitees`  | 400    | A field error on each refused invitee, such as `invitees[1]`                                                      |
+| `TooManyInvitees`  | 400    | A field error on `invitees`                                                                                       |
+| `Clash`            | 409    | Someone booked the room in the meantime. Nothing was saved, and the client offers another time or room            |
+| `OrganiserBusy`    | 409    | The organiser joined another booking at that time in the meantime                                                 |
+| `NotFoundRoom`     | 404    |                                                                                                                   |
+
+Behind it: Subapp 1's form rules, then `BookingService.TryCreateBooking`, which saves the organiser's membership and the invitations with the booking.
+
+### `POST /api/bookings/check`
+
+The Review step. It takes the same body as `POST /api/bookings` and runs the same checks without saving: the form rules, the invitees, and whether the organiser is busy. It answers 204, or 400 and 409 as above. Like Subapp 1's Review, it doesn't check or hold the room, so a clash shows when saving. Behind it: Subapp 1's form rules, `BookingService.CheckInvitees` and `IsOrganiserBusy`.
+
+### `GET /api/bookings/{id}`
+
+The booking page's Overview, the confirmation, and the edit form's starting values.
+
+```json
+{
+  "bookingId": 7,
+  "title": "Exam revision",
+  "description": "Chapters 4 and 5",
+  "startUtc": "2026-11-23T13:00:00Z",
+  "endUtc": "2026-11-23T15:00:00Z",
+  "visibility": "Private",
+  "activityProgramme": "Bachelor in IT",
+  "courseCode": "IT2200",
+  "organiserName": "Kari Nordmann",
+  "room": {
+    "roomId": 1,
+    "name": "A-204",
+    "campus": "Willow Campus",
+    "building": "Building A",
+    "floor": 2,
+    "capacity": 6,
+    "equipment": ["Whiteboard", "Display"],
+    "floorPlan": "a-204"
+  },
+  "access": "Organiser",
+  "canEdit": true,
+  "roomAndTimeLocked": false,
+  "canCancel": true,
+  "canEnd": false
+}
+```
+
+- `access` is `Organiser` or `Member`.
+- The flags follow Subapp 1's rules:
+  - `canEdit`: the organiser, until the booking ends.
+  - `roomAndTimeLocked`: once the booking has started or anyone has checked in, the edit form keeps the room, date and times.
+  - `canCancel`: the organiser, before the start.
+  - `canEnd`: the organiser, from the start until the end.
+- `organiserName` is `null` when the organiser has deleted their account, and the client shows "Deleted user".
+- `floorPlan` names the map in the client's `maps` folder, or is `null` for a room without one.
+- The attendance section adds the attendance card's data to this response.
+
+| Case                                                     | Status | Body                                                                            |
+| -------------------------------------------------------- | ------ | ------------------------------------------------------------------------------- |
+| The booking                                              | 200    | As above                                                                        |
+| Unknown, a campus block, or Private without a membership | 404    | `BookingNotFound`                                                               |
+| A pending invitee, or a non-member of a Public booking   | 403    | `AccessDenied`. The client opens the invitation or the activity preview instead |
+
+Behind it: `ProcessDueRelease`, `BookingAccessService.GetAccess`, Subapp 1's rules for the flags, and `FloorPlans`, copied from Subapp 1.
+
+### `PUT /api/bookings/{id}`
+
+Edits a booking. Only the organiser can do this. The body is as for `POST /api/bookings`, without `invitees`, and follows the same rules. Subapp 1's edit form allows one exception: a time that hasn't changed may already have started. While `roomAndTimeLocked` is true, the client sends the saved room, date and times.
+
+| Result                                                 | Status | Body                                                                                                                                                      |
+| ------------------------------------------------------ | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Success`                                              | 200    | The booking, as from `GET`                                                                                                                                |
+| `InvalidFields`, `InvalidTimeRange`, `InvalidActivity` | 400    | Field errors, as for `POST`                                                                                                                               |
+| `Clash`                                                | 409    |                                                                                                                                                           |
+| `RoomOrTimeChangeRefused`                              | 409    | The room or time can't move: the booking has started, someone has checked in, the room is too small for everyone holding a seat, or a member is busy then |
+| `BookingClosed`                                        | 409    | The booking has ended. Subapp 1 hides Edit booking then, and the API refuses it                                                                           |
+| `BookingNotFound`, `NotFoundRoom`                      | 404    |                                                                                                                                                           |
+| `AccessDenied`                                         | 403    | Not the organiser                                                                                                                                         |
+
+Behind it: `BookingAccessService.GetAccess`, Subapp 1's edit form rules and `BookingService.TryUpdateBooking`.
+
+### `DELETE /api/bookings/{id}`
+
+Cancels a booking, removing it with its chat, members and invitations. Only the organiser can do this, and only before the start.
+
+| Result            | Status | Body                                                    |
+| ----------------- | ------ | ------------------------------------------------------- |
+| `Cancelled`       | 204    |                                                         |
+| `BookingNotFound` | 404    |                                                         |
+| `AccessDenied`    | 403    |                                                         |
+| `AlreadyStarted`  | 409    | After the start, the organiser ends the booking instead |
+
+Behind it: `BookingService.TryCancelBooking`.
+
+### `GET /api/bookings`
+
+My bookings. It takes `tab` (`Upcoming`, the default, or `Past`) and `search`, which matches the title or the room name.
+
+```json
+{
+  "bookings": [
+    { "bookingId": 7, "title": "Exam revision", "roomName": "A-204", "campus": "Willow Campus", "startUtc": "2026-11-23T13:00:00Z", "endUtc": "2026-11-23T15:00:00Z" }
+  ]
+}
+```
+
+- **Upcoming** lists the bookings that haven't ended, including one in progress, soonest first.
+- **Past** lists the ended bookings, most recent first.
+- The Invitations tab uses `GET /api/invitations`.
+
+Behind it: `ProcessDueRelease` and `IBookingRepository.GetBookings`.
+
+### The Dashboard
+
+The Dashboard has no endpoint of its own. The client builds it from:
+
+- `GET /api/me/profile` for the greeting;
+- `GET /api/bookings`, for the first upcoming booking and the count;
+- `GET /api/invitations`, for the first invitation and the count.
+
+These are the same three queries Subapp 1's Dashboard uses.
