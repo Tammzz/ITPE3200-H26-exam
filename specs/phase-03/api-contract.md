@@ -9,7 +9,7 @@ This first part holds the rules every endpoint follows. The endpoint sections fo
 - **Address.** In development the API runs at `https://localhost:7038`, started with `dotnet run --launch-profile https`. Every endpoint starts with `/api/`. The client reads the address from `VITE_API_URL`.
 - **Token.** Every endpoint needs the header `Authorization: Bearer <token>`, except registration, sign-in and the guest endpoints for rooms and options. The student always comes from the token, never from the request.
 - **JSON.** Field names are camelCase. Enums are sent as their names, such as `"Public"` or `"OrganiserBusy"`.
-- **Times.** UTC in ISO 8601 ending in `Z`, in both directions, such as `"2026-11-20T13:00:00Z"`. A request time without the `Z` is refused with 400. A date without a time, such as the timeline's date, is a campus date written `yyyy-MM-dd`.
+- **Times.** UTC in ISO 8601 ending in `Z`, in both directions, such as `"2026-11-20T13:00:00Z"`. A request time without the `Z` is refused with 400. A date without a time is a campus date written `yyyy-MM-dd`, and a time of day from the 30-minute lists is a campus time written `HH:mm`, as the dropdowns show them. The server converts them to UTC with Subapp 1's rules.
 - **DTOs only.** Requests and responses use their own small types (DTOs), shaped for the page that uses them, like Subapp 1's view models and input models. The database classes in `Models/` are never sent or accepted.
 
 ## Errors
@@ -316,3 +316,156 @@ Deletes the account. No body.
 | `ProfileNotFound`            | 404    |                                                                                                    |
 
 Behind it: `StudentProfileService.TryDeleteProfile`.
+
+## Rooms and options
+
+Book a room, the room page and the lists the forms offer. Guests can use them without a token. They follow Subapp 1's rules for Book a room and the room page. Display choices, such as paging, the selected room, the calendar and Vacant only, are left to the client. The API applies what it's sent and refuses values that break a rule; it doesn't correct them.
+
+### `GET /api/options/rooms`
+
+The lists and the starting point for Book a room, the room page and the booking form. No token needed.
+
+```json
+{
+  "today": "2026-11-21",
+  "defaultSelection": { "date": "2026-11-21", "start": "15:00", "end": "17:00" },
+  "dateOptionDays": 14,
+  "startTimes": ["08:00", "08:30", "…", "21:30"],
+  "endTimes": ["08:30", "09:00", "…", "22:00"],
+  "minimumSeats": [2, 4, 6, 8, 10, 12],
+  "equipment": ["Whiteboard", "Display", "Power outlets", "Blackboard", "Projector"]
+}
+```
+
+- `today` and `defaultSelection` follow campus time when the request is made, so the client fetches this when Book a room opens.
+- `defaultSelection` is Subapp 1's first-visit time: the next half hour, two hours long. After the last start time of the day, it's 08:00–10:00 tomorrow.
+- `dateOptionDays` is how many days the Date dropdown lists, starting with `today`.
+
+Behind it: `BookingTimeOptions`, `EquipmentOptions` and the Minimum seats choices from Subapp 1's Book a room.
+
+### `GET /api/options/locations`
+
+Every campus with its buildings and their floors, for the Campus, Building and Floor dropdowns. No token needed.
+
+```json
+{
+  "campuses": [
+    {
+      "name": "Willow Campus",
+      "buildings": [
+        { "name": "Building A", "floors": [2] },
+        { "name": "Building B", "floors": [1] }
+      ]
+    }
+  ]
+}
+```
+
+The client fills Building and Floor from the chosen campus and building. Behind it: `IRoomRepository.GetCampuses`, `GetBuildings` and `GetFloors`.
+
+### `GET /api/rooms`
+
+The rooms for Book a room, each with the chosen day's timeline.
+
+| Query field                   | Example                                  | Note                                                                                 |
+| ----------------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------ |
+| `date`                        | `2026-11-23`                             | Required. A campus date, today or later                                              |
+| `start`, `end`                | `14:00`, `16:00`                         | Required. Campus times from the 30-minute lists                                      |
+| `campus`, `building`, `floor` | `Willow Campus`                          | Optional                                                                             |
+| `minSeats`                    | `6`                                      | Optional. At least this many seats                                                   |
+| `equipment`                   | `equipment=Whiteboard&equipment=Display` | Optional. The room must have all of them                                             |
+| `bookingId`                   | `7`                                      | Optional. The booking being changed, from Change room on Edit booking. Needs a token |
+
+```json
+{
+  "totalRooms": 5,
+  "rooms": [
+    {
+      "roomId": 1,
+      "name": "A-204",
+      "campus": "Willow Campus",
+      "building": "Building A",
+      "floor": 2,
+      "capacity": 6,
+      "equipment": ["Whiteboard", "Display"],
+      "isFree": true,
+      "blocks": [
+        { "kind": "Booked", "title": null, "startUtc": "2026-11-23T08:00:00Z", "endUtc": "2026-11-23T09:30:00Z" },
+        { "kind": "Unavailable", "title": "Maintenance", "startUtc": "2026-11-23T15:00:00Z", "endUtc": "2026-11-23T16:00:00Z" }
+      ]
+    }
+  ]
+}
+```
+
+- `rooms` has every room that passes the filters, free or not. A filter that matches nothing gives an empty list.
+- `isFree` says whether the room is free at the chosen time.
+- `blocks` are that campus day's bookings. A student booking is `Booked` with no title, so no one's booking is revealed. A campus block, such as teaching, an exam or maintenance, is `Unavailable` with its title. The client places them on the 08:00–22:00 grid and draws the selection.
+- `totalRooms` counts every room, for "3 of 5 rooms".
+- With `bookingId`, that booking is left out of `isFree` and `blocks`, so its own time reads as free.
+
+| Case                                                                  | Status | Body                                                           |
+| --------------------------------------------------------------------- | ------ | -------------------------------------------------------------- |
+| The rooms                                                             | 200    | As above                                                       |
+| A missing, past or unreadable date, or a time that isn't on the lists | 400    | `InvalidFields`, with field errors on `date`, `start` or `end` |
+| The end isn't after the start                                         | 400    | `InvalidFields`, with Subapp 1's message on `end`              |
+| `bookingId`: booking hidden, unknown, or no token                     | 404    | `BookingNotFound`                                              |
+| `bookingId`: not the organiser                                        | 403    | `AccessDenied`                                                 |
+
+As on Subapp 1's Book a room, a start time that has already passed today isn't refused here. Booking it is refused by the availability check and when saving. Behind it: `ProcessDueRelease`, then `IRoomRepository.GetRoomsWithBookings` and `GetAllRooms`, with Subapp 1's free check and timeline rules, and `BookingAccessService` for `bookingId`.
+
+### `GET /api/rooms/{id}`
+
+The room page: one room with a day's timeline. It takes `date` (required), and `start`, `end` and `bookingId` (optional), with the same rules as above.
+
+```json
+{
+  "roomId": 1,
+  "name": "A-204",
+  "campus": "Willow Campus",
+  "building": "Building A",
+  "floor": 2,
+  "capacity": 6,
+  "equipment": ["Whiteboard", "Display"],
+  "isFree": true,
+  "blocks": []
+}
+```
+
+`isFree` is `null` when no times were sent. The cases are as for `GET /api/rooms`, plus 404 `NotFoundRoom` for an unknown room. Behind it: `ProcessDueRelease` and `IRoomRepository.GetRoomWithBookings`.
+
+### `GET /api/rooms/{id}/availability`
+
+Whether a booking can be made: the date and times pass all of Subapp 1's booking-time rules, and the room is free. Continue to booking calls it before the booking form opens. It takes `date`, `start`, `end` and `bookingId`.
+
+| Case                                                          | Status     | Body                                                                                |
+| ------------------------------------------------------------- | ---------- | ----------------------------------------------------------------------------------- |
+| Valid and free                                                | 204        |                                                                                     |
+| A date or time breaks a rule, such as a start that has passed | 400        | `InvalidFields`, with field errors on `date`, `start` and `end` in Subapp 1's texts |
+| The time is valid, but the room is taken                      | 409        | `Clash`                                                                             |
+| No room with that id                                          | 404        | `NotFoundRoom`                                                                      |
+| `bookingId`                                                   | 404 or 403 | As for `GET /api/rooms`                                                             |
+
+Behind it: `BookingTimeValidator.Validate` and Subapp 1's free check. Saving the booking checks again, as in Subapp 1.
+
+### `GET /api/options/activities`
+
+The programmes and their courses, for the activity fields on the booking form and the Join a room filters. No token needed.
+
+```json
+{
+  "programmes": [
+    {
+      "value": "Bachelor in IT",
+      "label": "Bachelor in IT (BIT)",
+      "courses": [
+        { "code": "IT2100", "name": "Database Systems" },
+        { "code": "IT2200", "name": "Web Applications" },
+        { "code": "IT2300", "name": "Information Security" }
+      ]
+    }
+  ]
+}
+```
+
+Each of the three programmes is listed, with its own courses. Behind it: `ActivityOptions` and `StudentProfileOptions`.
