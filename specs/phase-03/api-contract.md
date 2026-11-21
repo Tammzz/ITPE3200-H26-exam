@@ -454,6 +454,7 @@ The programmes and their courses, for the activity fields on the booking form an
 
 ```json
 {
+  "defaultWindow": { "date": "2026-11-21", "start": "14:00", "end": "22:00" },
   "programmes": [
     {
       "value": "Bachelor in IT",
@@ -468,7 +469,7 @@ The programmes and their courses, for the activity fields on the booking form an
 }
 ```
 
-Each of the three programmes is listed, with its own courses. Behind it: `ActivityOptions` and `StudentProfileOptions`.
+Each of the three programmes is listed, with its own courses. `defaultWindow` is Join a room's first search: today, from the half hour that's running now until 22:00, so a session in progress is still found. It follows campus time when the request is made. Behind it: `ActivityOptions`, `StudentProfileOptions` and Subapp 1's Join a room defaults.
 
 ## Bookings
 
@@ -625,3 +626,135 @@ The Dashboard has no endpoint of its own. The client builds it from:
 - `GET /api/invitations`, for the first invitation and the count.
 
 These are the same three queries Subapp 1's Dashboard uses.
+
+## Activities and joining
+
+Join a room, the activity preview, joining and rejoining, and the booking page's Members tab. They use `ActivityDiscoveryService` and `ParticipationService`, copied from Subapp 1, and need a token: as in Subapp 1, a guest signs in before Join a room.
+
+### `GET /api/activities`
+
+Join a room's search: Public activities that haven't ended and overlap the chosen window.
+
+| Query field                                            | Example                    | Note                                                                            |
+| ------------------------------------------------------ | -------------------------- | ------------------------------------------------------------------------------- |
+| `date`                                                 | `2026-11-23`               | Required. A campus date, today or later                                         |
+| `start`, `end`                                         | `14:00`, `22:00`           | Required. Campus times from the 30-minute lists                                 |
+| `programme`, `course`                                  | `Bachelor in IT`, `IT2200` | Optional. Without `programme`, activities with any programme or none are listed |
+| `campus`, `building`, `floor`, `minSeats`, `equipment` |                            | Optional, as for `GET /api/rooms`                                               |
+
+```json
+{
+  "activities": [
+    {
+      "bookingId": 12,
+      "title": "Web development practice",
+      "roomName": "A-206",
+      "campus": "Willow Campus",
+      "building": "Building A",
+      "floor": 2,
+      "startUtc": "2026-11-23T14:00:00Z",
+      "endUtc": "2026-11-23T16:00:00Z",
+      "activityProgramme": "Bachelor in IT",
+      "courseCode": "IT2200",
+      "seatsReserved": 4,
+      "capacity": 8,
+      "isMember": false
+    }
+  ]
+}
+```
+
+- The activities come soonest first. Private bookings and campus blocks never appear.
+- A full activity is still listed, because a seat may free up.
+- `seatsReserved` counts the members and the unexpired invitations, with the organiser counted once.
+- `isMember` is true when the student organises the booking or is or was a member. The card then opens the booking page instead of the preview.
+
+| Case                                                                                                     | Status | Body                                     |
+| -------------------------------------------------------------------------------------------------------- | ------ | ---------------------------------------- |
+| The activities                                                                                           | 200    | As above                                 |
+| A missing, past or unreadable date, a time that isn't on the lists, or an end that isn't after the start | 400    | `InvalidFields`, as for `GET /api/rooms` |
+
+Behind it: `ProcessDueRelease`, `ActivityDiscoveryService.SearchActivities`, and `IBookingRepository.GetBookings` for `isMember`.
+
+### `GET /api/activities/{id}`
+
+The activity preview before joining. As in Subapp 1, it shows no members, chat or description.
+
+```json
+{
+  "bookingId": 12,
+  "title": "Web development practice",
+  "roomName": "A-206",
+  "campus": "Willow Campus",
+  "building": "Building A",
+  "floor": 2,
+  "startUtc": "2026-11-23T14:00:00Z",
+  "endUtc": "2026-11-23T16:00:00Z",
+  "activityProgramme": "Bachelor in IT",
+  "courseCode": "IT2200",
+  "seatsReserved": 4,
+  "capacity": 8,
+  "isFull": false,
+  "status": "Open",
+  "studentStatus": null
+}
+```
+
+- `status` is `Open`, `Ended` or `Released`. A released booking ended at its attendance deadline because too few members checked in. An ended or released activity can't be joined, and the client shows Subapp 1's closed page.
+- `studentStatus` is the student's own place: `null`, `Joined`, `CheckedOut` or `Invited`. As in Subapp 1, the client opens the booking page for `Joined` and `CheckedOut`, and the invitation preview for `Invited`.
+
+| Case                                                                                          | Status | Body                                                     |
+| --------------------------------------------------------------------------------------------- | ------ | -------------------------------------------------------- |
+| The preview                                                                                   | 200    | As above                                                 |
+| Unknown, a campus block, or Private without the student organising it or having a place in it | 404    | `BookingNotFound`. An expired invitation gives no access |
+
+Behind it: `ActivityDiscoveryService.GetActivityPreview`, and Subapp 1's rule for a release: the booking ended 15 minutes after its start.
+
+### `POST /api/bookings/{id}/join`
+
+Joins a Public activity, or rejoins a booking the student checked out of. No body. Join activity on the preview and Rejoin on the booking page's attendance card both use it.
+
+| Result            | Status | Body                                                               |
+| ----------------- | ------ | ------------------------------------------------------------------ |
+| `Joined`          | 200    | `{ "result": "Joined" }`                                           |
+| `Rejoined`        | 200    | `{ "result": "Rejoined" }`                                         |
+| `AlreadyMember`   | 200    | `{ "result": "AlreadyMember" }`. Nothing changes                   |
+| `AlreadyInvited`  | 409    | The client opens the invitation preview, where the student accepts |
+| `Full`            | 409    | The client reloads the preview, which then shows it as full        |
+| `Conflict`        | 409    | The student is in another booking at that time                     |
+| `BookingClosed`   | 409    | The booking has ended or was released                              |
+| `BookingNotFound` | 404    | Also for a Private booking the student has no place in             |
+
+The checks and the join run in one transaction, so two students can't both take the last seat. Behind it: `ParticipationService.TryJoinBooking`.
+
+### `GET /api/bookings/{id}/members`
+
+The booking page's Members tab.
+
+```json
+{
+  "seatsReserved": 3,
+  "capacity": 6,
+  "members": [
+    { "name": "Kari Nordmann", "role": "Organiser", "isYou": true },
+    { "name": "Jonas Larsen", "role": "Member", "isYou": false }
+  ],
+  "invited": [
+    { "name": "Sara Adams" }
+  ],
+  "canInvite": true
+}
+```
+
+- `members` lists the joined members, with the organiser first.
+- `invited` lists the invitations that still hold a seat.
+- Checked-out members, expired invitations and deleted accounts aren't listed.
+- `canInvite` is true for the organiser until the booking ends, and shows Invite students.
+
+| Case                                                     | Status | Body              |
+| -------------------------------------------------------- | ------ | ----------------- |
+| The members                                              | 200    | As above          |
+| Unknown, a campus block, or Private without a membership | 404    | `BookingNotFound` |
+| A pending invitee, or a non-member of a Public booking   | 403    | `AccessDenied`    |
+
+Behind it: `BookingAccessService.GetAccess`, `IParticipantRepository.GetParticipantsForBooking`, and `ParticipationRules.HoldsSeat` and `IsExpiredInvitation`.
