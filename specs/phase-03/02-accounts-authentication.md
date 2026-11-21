@@ -36,7 +36,7 @@ Registration, the profile and its editing, password change, account deletion wit
 
 ## Work
 
-- [ ] <a id="s02t01"></a> 🟠 **S02T01** — Add JWT authentication, the token check and the account and profile endpoints (depends on [S01T01](01-foundation.md#s01t01))
+- [ ] <a id="s02t01"></a> 🟢 **S02T01** — Add JWT authentication, the token check and the account and profile endpoints (depends on [S01T01](01-foundation.md#s01t01))
 - [ ] <a id="s02t02"></a> 🟠 **S02T02** — Build the thin slice: sign-in, the auth context, protected routes and one protected call (depends on [S01T03](01-foundation.md#s01t03), [S02T01](#s02t01))
 - [ ] <a id="s02t03"></a> 🟠 **S02T03** — Build the registration, profile, password and account deletion pages (depends on [S02T02](#s02t02))
 

@@ -6,11 +6,11 @@ The [documentation guide](docs/README.md) explains where the product, design, pl
 
 ## Deliveries and status
 
-| Phase | Delivery             | Purpose and architecture                                                     |
-| ----- | -------------------- | ---------------------------------------------------------------------------- |
-| 01    | Subapp 1 · basic app | Early progress delivery for TA feedback. A simplified ASP.NET Core MVC app.  |
-| 02    | Subapp 1 · full app  | Final MVC implementation with server-rendered Razor views. Complete.         |
-| 03    | Subapp 2 · full app  | The same full product with a separate React frontend and .NET API. Planning. |
+| Phase | Delivery             | Purpose and architecture                                                        |
+| ----- | -------------------- | ------------------------------------------------------------------------------- |
+| 01    | Subapp 1 · basic app | Early progress delivery for TA feedback. A simplified ASP.NET Core MVC app.     |
+| 02    | Subapp 1 · full app  | Final MVC implementation with server-rendered Razor views. Complete.            |
+| 03    | Subapp 2 · full app  | The same full product with a separate React frontend and .NET API. In progress. |
 
 Both final subapps share features, behaviour and design.
 
@@ -47,6 +47,8 @@ Subapp 1 is an ASP.NET Core 10 MVC app written in C#, with server-rendered Razor
 
 ## Install and run
 
+### Subapp 1
+
 From the project root:
 
 ```powershell
@@ -69,6 +71,21 @@ Remove-Item -LiteralPath BookingRoom.db, BookingRoom.db-shm, BookingRoom.db-wal 
 ```
 
 On macOS and Linux: `rm -f BookingRoom.db BookingRoom.db-shm BookingRoom.db-wal`.
+
+### Subapp 2 API
+
+From the project root:
+
+```powershell
+cd Subapp-2/api
+dotnet run --launch-profile https
+```
+
+The API starts at https://localhost:7038. Use this HTTPS address, because it's the one the React client calls. A plain `dotnet run` uses the HTTP profile at http://localhost:5020 instead. Run `dotnet dev-certs https --trust` once, if you haven't already for Subapp 1.
+
+In development, Scalar at https://localhost:7038/scalar shows the endpoints and lets you try them, from the OpenAPI document at `/openapi/v1.json`.
+
+The first start creates the API's own SQLite database, `Subapp-2/api/BookingRoomApi.db`, with the same sample rooms, bookings and default accounts as Subapp 1. To start again with fresh sample data, stop the API and delete `BookingRoomApi.db` and its `-shm` and `-wal` files from `Subapp-2/api`.
 
 ## Default accounts
 
@@ -101,6 +118,16 @@ ITPE3200-H26-exam/
 │   ├── Styles/             Tailwind source with the design tokens
 │   ├── wwwroot/            Built CSS, scripts, icons and fonts
 │   └── Program.cs          Startup: services, Identity, logging and routing
+├── Subapp-2/               Subapp 2: the same product with a React client and a separate .NET API
+│   └── api/                ASP.NET Core Web API, with Subapp 1's backend copied in
+│       ├── Controllers/    API controllers and their shared base class
+│       ├── Models/         Copied unchanged from Subapp 1
+│       ├── DAL/            Copied unchanged from Subapp 1
+│       ├── Service/        Copied unchanged from Subapp 1
+│       ├── Migrations/     Copied unchanged from Subapp 1
+│       ├── Helpers/        Subapp 1's rule helpers, plus the status table, error answers and UTC time rule
+│       ├── Data/           Common-password list and its source
+│       └── Program.cs      Startup: services, Identity, JSON, OpenAPI, CORS and logging
 ├── docs/                   Product, design, planning, reviews and quality records
 └── specs/                  Task specs for each phase
 ```
