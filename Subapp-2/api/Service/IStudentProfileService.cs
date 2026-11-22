@@ -1,7 +1,7 @@
 namespace RoomBooking.Service;
 
 /* Own-profile reads and updates. Email belongs to Identity and is read-only here.
-The caller passes the signed-in account ID from the cookie, never a Student ID or account ID from a form. */
+The caller passes the signed-in account ID from the token, never a Student ID or account ID from the request. */
 public interface IStudentProfileService
 {
     // Null means the account has no Student profile. The caller signs out and shows the account-unavailable page.
@@ -11,7 +11,7 @@ public interface IStudentProfileService
 
     /* Refuses while the student is checked in or organises an unfinished booking (spec 03). Otherwise removes their invitations,
     leaves their unfinished bookings, and deletes the Student profile and the Identity account in one transaction.
-    Other devices are signed out on their next request. The caller signs this request out with IAccountService.SignOut. */
+    Every token for the account then fails its next check (AccountSession), on every device, this one included. */
     Task<ResultsFromProfileDeletion> TryDeleteProfile(string userId, DateTime nowUtc);
 }
 

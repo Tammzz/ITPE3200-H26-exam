@@ -82,7 +82,7 @@ dotnet user-secrets set "Jwt:Key" ([Convert]::ToBase64String([Security.Cryptogra
 dotnet run --launch-profile https
 ```
 
-The `user-secrets` line is needed only once. It gives the API a random key for signing its sign-in tokens, stored in your user profile and never in the repository. On macOS and Linux, use `dotnet user-secrets set "Jwt:Key" "$(openssl rand -base64 48)"` instead.
+The `user-secrets` line is needed only once. It gives the API a random key for signing its sign-in tokens, stored in your user profile and never in the repository. Without it, the API stops at startup with a message saying so. On macOS and Linux, use `dotnet user-secrets set "Jwt:Key" "$(openssl rand -base64 48)"` instead.
 
 The API starts at https://localhost:7038. Use this HTTPS address, because it's the one the React client calls. A plain `dotnet run` uses the HTTP profile at http://localhost:5020 instead. Run `dotnet dev-certs https --trust` once, if you haven't already for Subapp 1.
 

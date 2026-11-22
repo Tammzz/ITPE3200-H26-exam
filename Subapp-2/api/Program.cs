@@ -1,9 +1,12 @@
+using System.Text;
 using System.Text.Json.Serialization;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.IdentityModel.Tokens;
 using RoomBooking.DAL;
 using RoomBooking.Helpers;
 using RoomBooking.Service;
@@ -40,7 +43,7 @@ builder.Services.AddDbContext<RoomBookingDbContext>(options =>
 });
 
 /* Identity for the accounts, using the RoomBookingDbContext for storing user data. AddIdentityCore sets up no cookie,
-so [Authorize] will use the JWT scheme that the sign-in task adds. */
+so [Authorize] uses the JWT scheme set up below. */
 builder.Services
     .AddIdentityCore<IdentityUser>(options =>
     {
@@ -68,8 +71,39 @@ builder.Services
     .AddEntityFrameworkStores<RoomBookingDbContext>()
     .AddSignInManager() // AccountService checks passwords with CheckPasswordSignInAsync, which keeps the lockout.
     .AddPasswordValidator<AccountPasswordValidator>();
-// The sign-in manager needs the authentication services. The sign-in task adds the JWT scheme here.
-builder.Services.AddAuthentication();
+
+/* Sign-in is a JWT in the Authorization header (spec 02). The handler checks each token's signature, issuer, audience
+and expiry, then AccountSession checks the account behind it. The key is checked here, at startup, so a missing key
+stops the API with the README hint instead of failing later. HMAC-SHA256 needs a key of at least 32 bytes. */
+var jwtKey = builder.Configuration["Jwt:Key"];
+if (string.IsNullOrEmpty(jwtKey) || Encoding.UTF8.GetByteCount(jwtKey) < 32)
+    throw new InvalidOperationException(
+        "Jwt:Key is missing or shorter than 32 bytes. Set it once with the dotnet user-secrets command in the README.");
+var signingKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey));
+
+builder.Services.AddAuthentication(options =>
+    {
+        options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+        options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+        options.DefaultScheme = JwtBearerDefaults.AuthenticationScheme;
+    })
+    .AddJwtBearer(options =>
+    {
+        options.SaveToken = true; // Keeps the token on the request, readable with HttpContext.GetTokenAsync("access_token")
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+            ValidIssuer = builder.Configuration["Jwt:Issuer"],
+            ValidAudience = builder.Configuration["Jwt:Audience"],
+            IssuerSigningKey = signingKey,
+            ClockSkew = TimeSpan.Zero // A token ends exactly at its expiry. The default accepts it for 5 more minutes
+        };
+        // Then the account behind the token: it still exists, its security stamp matches and it has a Student profile.
+        options.Events = new JwtBearerEvents { OnTokenValidated = AccountSession.ValidateToken };
+    });
 
 // The local common-password list (Data/README.md), loaded once. Startup fails if the file is missing.
 builder.Services.AddSingleton(new CommonPasswordList(

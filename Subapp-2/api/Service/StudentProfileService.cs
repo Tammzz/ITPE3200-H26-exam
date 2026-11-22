@@ -86,7 +86,7 @@ public class StudentProfileService : IStudentProfileService
 
         // The Student first: its bookings, participant rows and messages stay, with the student cleared, and show as Deleted user.
         if (!await _students.DeleteStudent(student.StudentId)) return ResultsFromProfileDeletion.ProfileNotFound;
-        // Then the Identity account. Its cookies on other devices fail their next security-stamp check (AccountSession).
+        // Then the Identity account. Its tokens fail their next check (AccountSession), because the account no longer exists.
         var deleted = await _users.DeleteAsync(user);
         if (!deleted.Succeeded)
             throw new InvalidOperationException($"Identity could not delete account {userId}: {string.Join(", ", deleted.Errors.Select(e => e.Code))}");
