@@ -6,7 +6,7 @@ namespace RoomBooking.Helpers;
 
 /* Submission limits for sign-in and registration: three POSTs per IP address in a fixed one-minute window,
 counted separately for each form, with no queue.
-Every submission counts, including valid, invalid and successful ones, because the limiter runs before MVC reads the form.
+Every submission counts, including valid, invalid and successful ones, because the limiter runs before the controller reads the request.
 Students behind one shared IP address share the limit. */
 public static class AccountRateLimits
 {
@@ -21,8 +21,8 @@ public static class AccountRateLimits
         AddPerIpPolicy(options, SignIn);
         AddPerIpPolicy(options, Register);
 
-        /* 429 with no body: the status-code page then shows the "Too many attempts" message.
-        Retry-After tells the browser when the window resets. */
+        /* 429 with no body: the client shows "Too many attempts".
+        Retry-After tells it how many seconds until the window resets. */
         options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
         options.OnRejected = (context, _) =>
         {
