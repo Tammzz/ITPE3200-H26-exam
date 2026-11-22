@@ -548,7 +548,18 @@ The booking page's Overview, the confirmation, and the edit form's starting valu
   "canEdit": true,
   "roomAndTimeLocked": false,
   "canCancel": true,
-  "canEnd": false
+  "canEnd": false,
+  "attendance": {
+    "state": "Upcoming",
+    "checkedInCount": 0,
+    "membersNeeded": 2,
+    "deadlineUtc": "2026-11-23T13:15:00Z",
+    "checkInOpensUtc": "2026-11-23T12:45:00Z",
+    "openAttendanceId": null,
+    "checkedOutUtc": null,
+    "checkedOutAutomatically": false,
+    "checkOut": null
+  }
 }
 ```
 
@@ -560,7 +571,7 @@ The booking page's Overview, the confirmation, and the edit form's starting valu
   - `canEnd`: the organiser, from the start until the end.
 - `organiserName` is `null` when the organiser has deleted their account, and the client shows "Deleted user".
 - `floorPlan` names the map in the client's `maps` folder, or is `null` for a room without one.
-- The attendance section adds the attendance card's data to this response.
+- `attendance` is the Overview's attendance card, described in [the attendance card](#the-attendance-card).
 
 | Case                                                     | Status | Body                                                                            |
 | -------------------------------------------------------- | ------ | ------------------------------------------------------------------------------- |
@@ -966,3 +977,97 @@ Decline invitation, from the preview's dialog, the Dashboard or the Invitations 
 | `InvitationNotFound`, `BookingNotFound` | 404    | A second decline is 404 too                                                                                                 |
 
 Behind it: `ParticipationService.TryDeclineInvitation`.
+
+## Attendance and ending
+
+The attendance card on the booking page's Overview, check-in, check-out and End booking. They use `AttendanceService`, copied from Subapp 1, and need a token. Check-in opens 15 minutes before the start. On a booking with attendance rules, 2 members must be checked in together by 15 minutes after the start, or the room is released. Rejoin on the card uses `POST /api/bookings/{id}/join`.
+
+### The attendance card
+
+`GET /api/bookings/{id}` includes the card as `attendance`, worked out for the signed-in student:
+
+```json
+{
+  "state": "CheckedIn",
+  "checkedInCount": 1,
+  "membersNeeded": 1,
+  "deadlineUtc": "2026-11-23T13:15:00Z",
+  "checkInOpensUtc": "2026-11-23T12:45:00Z",
+  "openAttendanceId": 41,
+  "checkedOutUtc": null,
+  "checkedOutAutomatically": false,
+  "checkOut": { "endsBooking": true, "nextOrganiserName": null }
+}
+```
+
+- `checkedInCount` is the number of members checked in now.
+- `membersNeeded` is how many more members must check in by `deadlineUtc` to keep the room: 2 or 1, until the deadline passes. Otherwise it is `null`.
+- `deadlineUtc` is `null` for a booking without attendance rules, such as the sample bookings.
+- `openAttendanceId` is the student's check-in while `state` is `CheckedIn`. Check-out sends it back.
+- `checkOut` describes the check-out dialog while `state` is `CheckedIn`, and is otherwise `null`. `endsBooking` is true when fewer than 2 members would stay checked in. `nextOrganiserName` names who becomes the organiser when the organiser checks out.
+- `attendance` is `null` when there is no card to show, as in Subapp 1.
+
+| `state`        | Subapp 1's card                                | The client uses                                                                                                          |
+| -------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `Upcoming`     | "Your booking is upcoming"                     | `membersNeeded` and `deadlineUtc`, or `checkInOpensUtc` when `membersNeeded` is `null`                                   |
+| `CheckInOpen`  | "Check-in is open", with Check in              | `membersNeeded` and `deadlineUtc`, or the end time when `membersNeeded` is `null`                                        |
+| `NotCheckedIn` | "You’re not checked in", with Check in         | The end time                                                                                                             |
+| `CheckedIn`    | "You’re checked in", with Check out            | `membersNeeded` and `deadlineUtc`, or `checkedInCount` and the end time. `openAttendanceId` and `checkOut` for Check out |
+| `CheckedOut`   | "You checked out at …", with Rejoin            | `checkedOutUtc`                                                                                                          |
+| `Ended`        | "This booking has ended", at its scheduled end | The end time                                                                                                             |
+| `EndedEarly`   | "This booking has ended", early                |                                                                                                                          |
+| `Released`     | "The room was released"                        | `deadlineUtc`, and `checkedOutAutomatically` when the release checked the student out                                    |
+
+Behind it: `ProcessDueRelease` first, then `IParticipantRepository.FindParticipation`, `IAttendanceRepository.GetAttendanceForBooking`, and Subapp 1's card rules. A release is recorded as ending exactly at the deadline, which tells it apart from an early end.
+
+### `POST /api/bookings/{id}/check-in`
+
+Check in. No body. Only the organiser or a member can do this, while the room is free.
+
+| Result             | Status | Body                                                                                                        |
+| ------------------ | ------ | ----------------------------------------------------------------------------------------------------------- |
+| `Success`          | 200    | `{ "result": "Success" }`. The client reloads the booking and shows "You checked in"                        |
+| `AlreadyCheckedIn` | 200    | `{ "result": "AlreadyCheckedIn" }`. Nothing changes                                                         |
+| `TooEarly`         | 409    | The client shows Subapp 1's banner with `checkInOpensUtc`                                                   |
+| `RoomOccupied`     | 409    | The room is still in use. The client shows Subapp 1's banner with the room's name                           |
+| `BookingClosed`    | 409    | The client reloads the booking, and the card says how it ended                                              |
+| `NotMember`        | 409    | The student checked out after the page loaded. The client shows Subapp 1's "out of date" banner and reloads |
+| `AccessDenied`     | 403    | A pending invitee, or a non-member of a Public booking                                                      |
+| `BookingNotFound`  | 404    | Also for a Private booking the student has no place in                                                      |
+
+The checks and the check-in run in one transaction. Behind it: `BookingAccessService.GetAccess`, then `AttendanceService.TryCheckIn`.
+
+### `POST /api/bookings/{id}/check-out`
+
+Check out, from the dialog. The client reloads the booking before opening the dialog, so it describes who is checked in now, as Subapp 1's does.
+
+```json
+{ "attendanceId": 41 }
+```
+
+`attendanceId` is the card's `openAttendanceId`, so an old page can't close a later check-in. In the same transaction, the booking ends for everyone if fewer than 2 members stay checked in. If the organiser leaves, the checked-in member who joined first becomes the organiser.
+
+| Result                          | Status | Body                                                                                                                                                                                                                                                                           |
+| ------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `Success`                       | 200    | `{ "result": "Success", "newOrganiserName": "Jonas Larsen" }`. `newOrganiserName` is given when the organiser handed the booking over, for the checked-out card's "… is now the organiser". Otherwise it is `null`. The client reloads the booking and shows "You checked out" |
+| `InvalidFields`                 | 400    | `attendanceId` is missing                                                                                                                                                                                                                                                      |
+| `NoOpenAttendance`, `NotMember` | 409    | A second press, or a page that showed an earlier check-in. The client shows Subapp 1's "out of date" banner and reloads                                                                                                                                                        |
+| `BookingClosed`                 | 409    | The client reloads the booking, and the card says how it ended                                                                                                                                                                                                                 |
+| `AccessDenied`                  | 403    | A pending invitee, or a non-member of a Public booking                                                                                                                                                                                                                         |
+| `BookingNotFound`               | 404    |                                                                                                                                                                                                                                                                                |
+
+Behind it: `BookingAccessService.GetAccess`, then `AttendanceService.TryCheckOut`.
+
+### `POST /api/bookings/{id}/end`
+
+End booking, from the dialog. No body. Only the organiser can do this, from the start until the booking ends. Everyone still checked in is checked out, pending invitations are removed, and the room is free for others.
+
+| Result                          | Status | Body                                                                |
+| ------------------------------- | ------ | ------------------------------------------------------------------- |
+| `Ended`                         | 204    | The client reloads the booking and shows "Booking ended"            |
+| `AlreadyEnded`, `BookingClosed` | 409    | The client reloads the booking, and the card says how it ended      |
+| `NotStarted`                    | 409    | The client shows Subapp 1's banner, with its link to Cancel booking |
+| `AccessDenied`                  | 403    | Not the organiser, for example after a handover                     |
+| `BookingNotFound`               | 404    |                                                                     |
+
+Behind it: `BookingAccessService.GetAccess`, then `AttendanceService.TryEndBooking`.
