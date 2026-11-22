@@ -21,7 +21,7 @@ Join a room in Subapp 2: activity search with its filters, the activity preview,
 
 - `GET /api/activities` and `/api/activities/{id}` through `ActivityDiscoveryService`, with the same filters, seat counts and visibility rules as Subapp 1. A hidden booking is 404.
 - `POST /api/bookings/{id}/join` through `TryJoinBooking`. Joined and Rejoined succeed. Full, Conflict and BookingClosed are 409. The student comes from the token.
-- The booking page's members come from `BookingAccessService` and the participant data, with pending invitees in their own group for members.
+- `GET /api/bookings/{id}/members` gives the booking page's members from `BookingAccessService` and the participant data, with pending invitees in their own group.
 
 ### Join a room and Members pages (S04T02)
 
