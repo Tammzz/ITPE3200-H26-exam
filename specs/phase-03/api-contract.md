@@ -132,23 +132,23 @@ Every result the services return, with its status. A few results mean something 
 
 ### Joining and invitations (`ResultsFromParticipation`)
 
-| Result               | Status                                            | Note                                                                                  |
-| -------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `Invited`            | 201                                               |                                                                                       |
-| `Accepted`           | 200                                               |                                                                                       |
-| `Declined`           | 204                                               |                                                                                       |
-| `Joined`             | 200                                               |                                                                                       |
-| `Rejoined`           | 200                                               |                                                                                       |
-| `AlreadyMember`      | 200 on join and accept, 409 on invite and decline | On join and accept nothing changes, and the client opens the booking as Subapp 1 does |
-| `AlreadyInvited`     | 409                                               | On join, the client opens the invitation instead                                      |
-| `Full`               | 409                                               |                                                                                       |
-| `Conflict`           | 409                                               | The student is in another booking at that time                                        |
-| `StudentNotFound`    | 400                                               | When inviting: a field error on `email`, because no student uses that email           |
-| `InvitationNotFound` | 404                                               |                                                                                       |
-| `InvitationExpired`  | 409                                               |                                                                                       |
-| `BookingNotFound`    | 404                                               | Also for a private booking the student can't see                                      |
-| `BookingClosed`      | 409                                               | The booking has ended or was released                                                 |
-| `AccessDenied`       | 403                                               |                                                                                       |
+| Result               | Status                                            | Note                                                                                                |
+| -------------------- | ------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `Invited`            | 201                                               |                                                                                                     |
+| `Accepted`           | 200                                               |                                                                                                     |
+| `Declined`           | 204                                               |                                                                                                     |
+| `Joined`             | 200                                               |                                                                                                     |
+| `Rejoined`           | 200                                               |                                                                                                     |
+| `AlreadyMember`      | 200 on join and accept, 409 on invite and decline | On join and accept nothing changes, and the client opens the booking as Subapp 1 does               |
+| `AlreadyInvited`     | 409                                               | On join, the client opens the invitation instead                                                    |
+| `Full`               | 409                                               |                                                                                                     |
+| `Conflict`           | 409                                               | The student is in another booking at that time                                                      |
+| `StudentNotFound`    | 400                                               | When inviting: a field error on `email`, because no student uses that email                         |
+| `InvitationNotFound` | 404                                               |                                                                                                     |
+| `InvitationExpired`  | 409                                               |                                                                                                     |
+| `BookingNotFound`    | 404                                               | Also for a private booking the student can't see                                                    |
+| `BookingClosed`      | 409                                               | The booking has ended or was released. On accept and decline, the body's `bookingStatus` says which |
+| `AccessDenied`       | 403                                               |                                                                                                     |
 
 ### Attendance and ending
 
@@ -696,19 +696,21 @@ The activity preview before joining. As in Subapp 1, it shows no members, chat o
   "capacity": 8,
   "isFull": false,
   "status": "Open",
-  "studentStatus": null
+  "studentStatus": null,
+  "organiserName": null
 }
 ```
 
 - `status` is `Open`, `Ended` or `Released`. A released booking ended at its attendance deadline because too few members checked in. An ended or released activity can't be joined, and the client shows Subapp 1's closed page.
 - `studentStatus` is the student's own place: `null`, `Joined`, `CheckedOut` or `Invited`. As in Subapp 1, the client opens the booking page for `Joined` and `CheckedOut`, and the invitation preview for `Invited`.
+- `organiserName` is only filled in while `studentStatus` is `Invited`, for the invitation preview. Otherwise it is `null`, because Subapp 1's activity preview names no organiser. For an invited student, `null` means the organiser has deleted their account.
 
 | Case                                                                                          | Status | Body                                                     |
 | --------------------------------------------------------------------------------------------- | ------ | -------------------------------------------------------- |
 | The preview                                                                                   | 200    | As above                                                 |
 | Unknown, a campus block, or Private without the student organising it or having a place in it | 404    | `BookingNotFound`. An expired invitation gives no access |
 
-Behind it: `ActivityDiscoveryService.GetActivityPreview`, and Subapp 1's rule for a release: the booking ended 15 minutes after its start.
+Behind it: `ActivityDiscoveryService.GetActivityPreview`, `IBookingRepository.FindBookingWithOrganiser` for `organiserName`, and Subapp 1's rule for a release: the booking ended 15 minutes after its start.
 
 ### `POST /api/bookings/{id}/join`
 
@@ -843,3 +845,124 @@ Deletes the student's own message for everyone.
 | `MessageNotFound`, `BookingNotFound` | 404    | A second delete of the same message is 404 too      |
 
 Behind it: `MessageService.TryDeleteMessage`.
+
+## Invitations
+
+Inviting students on the booking form and the Members tab, the student suggestions, the invitation preview, Accept and Decline, and the invitation list. They use `BookingService` and `ParticipationService`, copied from Subapp 1, and need a token. An invitation reserves a seat until it expires: at the start if it was sent before the start, otherwise when the booking ends.
+
+### `POST /api/bookings/invitees/check`
+
+Add under Invite students on the booking form. It checks the list without saving anything. The client keeps the list in the form state, and `POST /api/bookings` sends the invitations with the booking.
+
+```json
+{ "roomId": 1, "invitees": ["kari@alderwick.edu", "jonas@alderwick.edu"] }
+```
+
+`invitees` is the list so far with the typed email last, so a student added twice is caught. If Review booking is pressed with an email still in the field, the client adds it with this check first, as Subapp 1 does.
+
+| Case                                                             | Status | Body                                                                                                                           |
+| ---------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| Everyone can be invited                                          | 200    | `{ "invitees": [{ "email": "kari@alderwick.edu", "name": "Kari Nordmann" }] }`, with the names for the list and Review booking |
+| A student isn't registered, is listed twice, or is the organiser | 400    | `InvalidInvitees`, with a field error on each, such as `invitees[1]`                                                           |
+| Everyone, the organiser included, doesn't fit in the room        | 400    | `TooManyInvitees`, with a field error on `invitees`. Checked only when no invitee is refused                                   |
+| Unknown room                                                     | 404    | `NotFoundRoom`                                                                                                                 |
+
+Behind it: `BookingService.CheckInvitees`, Subapp 1's seat rule, and the names from `IStudentRepository.FindStudentByEmail`.
+
+### `POST /api/bookings/{id}/invitations`
+
+Invite students on the Members tab. Only the organiser can do this, until the booking ends.
+
+```json
+{ "email": "sara@alderwick.edu" }
+```
+
+| Result                            | Status | Body                                                                                                                  |
+| --------------------------------- | ------ | --------------------------------------------------------------------------------------------------------------------- |
+| `Invited`                         | 201    | The Members tab, as from `GET /api/bookings/{id}/members`, with `Location: /api/bookings/{id}/members`                |
+| `InvalidFields`                   | 400    | A field error on `email`: empty, or not an email address                                                              |
+| `StudentNotFound`                 | 400    | A field error on `email`                                                                                              |
+| `AlreadyMember`, `AlreadyInvited` | 409    | The client shows Subapp 1's text under the field. A student who checked out counts as a member and rejoins instead    |
+| `Full`                            | 409    | The client shows Subapp 1's text under the field                                                                      |
+| `BookingClosed`                   | 409    | The booking has ended or was released. The client shows Subapp 1's banner and reloads the tab without Invite students |
+| `AccessDenied`                    | 403    | Not the organiser                                                                                                     |
+| `BookingNotFound`                 | 404    | Also for a Private booking the student has no place in                                                                |
+
+The checks and the invitation run in one transaction, so two invitations can't both take the last seat. Behind it: `ParticipationService.TryInviteStudent`, then the members as for `GET`.
+
+### `GET /api/students/suggestions`
+
+The suggestion menu under Invite students, on the booking form and the Members tab. Allows 30 a minute per account. The typed text is never logged.
+
+| Query field | Example              | Note                                                                                   |
+| ----------- | -------------------- | -------------------------------------------------------------------------------------- |
+| `q`         | `kar`                | The typed text. Fewer than 3 characters gives an empty list, so the client waits for 3 |
+| `bookingId` | `7`                  | From the Members tab: a booking the student organises                                  |
+| `added`     | `kari@alderwick.edu` | From the booking form: the emails already on the list, one `added` each                |
+
+```json
+{ "students": [{ "name": "Kari Nordmann", "email": "kari@alderwick.edu" }] }
+```
+
+- At most 5 students whose email starts with the typed text, sorted by email.
+- The signed-in student and the `added` emails are left out. With `bookingId`, so are its members, students who checked out and students with an unexpired invitation, and an ended booking gives an empty list.
+- Choosing a student only fills in the email. Add and Invite still check the student.
+
+| Case                                                               | Status | Body                            |
+| ------------------------------------------------------------------ | ------ | ------------------------------- |
+| The students                                                       | 200    | As above. The list may be empty |
+| `bookingId` is unknown, a campus block, or Private without a place | 404    | `BookingNotFound`               |
+| `bookingId` is a booking the student can see but doesn't organise  | 403    | `AccessDenied`                  |
+
+Behind it: `BookingAccessService.GetAccess` for `bookingId`, then `ParticipationService.SuggestInvitees`.
+
+### `GET /api/invitations`
+
+The My bookings Invitations tab and the Dashboard's invitations. It takes `search`, which matches the title or the room name, as for `GET /api/bookings`.
+
+```json
+{
+  "invitations": [
+    { "bookingId": 7, "title": "Exam revision", "organiserName": "Kari Nordmann", "roomName": "A-204", "campus": "Willow Campus", "startUtc": "2026-11-23T13:00:00Z", "endUtc": "2026-11-23T15:00:00Z" }
+  ]
+}
+```
+
+- Only invitations that can still be answered, soonest first.
+- `organiserName` is `null` when the organiser has deleted their account, and the client shows "Deleted user".
+- A card has enough data for the Decline dialog, so the client doesn't need to load the preview first.
+
+Behind it: `ParticipationService.GetActiveInvitations`, which processes a due release first.
+
+### The invitation preview
+
+There's no endpoint of its own, as in Subapp 1. The client uses `GET /api/activities/{id}`. When `studentStatus` is `Invited`, it shows the invitation preview with Accept invitation and Decline invitation. That response then also gives `organiserName`, for the decline dialog and the expired banner.
+
+### `POST /api/bookings/{id}/invitation/accept`
+
+Accept invitation. No body. The service looks up the signed-in student's own invitation, so nobody can answer someone else's.
+
+| Result                                  | Status | Body                                                                                                                                   |
+| --------------------------------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `Accepted`                              | 200    | `{ "result": "Accepted" }`. The client opens the booking page with Subapp 1's notice                                                   |
+| `AlreadyMember`                         | 200    | `{ "result": "AlreadyMember" }`. Nothing changes                                                                                       |
+| `Conflict`                              | 409    | The student is in another booking at that time. The preview stays, with Subapp 1's banner                                              |
+| `InvitationExpired`                     | 409    | It ran out at the start and has been removed. The client shows Subapp 1's expired banner, which names the start time and the organiser |
+| `BookingClosed`                         | 409    | The booking has ended or was released. `bookingStatus` says which: `Ended` or `Released`                                               |
+| `InvitationNotFound`, `BookingNotFound` | 404    |                                                                                                                                        |
+
+Accepting keeps the seat the invitation already holds, so the seats aren't counted again. The checks run in one transaction. Behind it: `ParticipationService.TryAcceptInvitation`.
+
+### `DELETE /api/bookings/{id}/invitation`
+
+Decline invitation, from the preview's dialog, the Dashboard or the Invitations tab. It removes the invitation, which frees the seat, and the organiser can invite the student again.
+
+| Result                                  | Status | Body                                                                                                                        |
+| --------------------------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------- |
+| `Declined`                              | 204    |                                                                                                                             |
+| `InvitationExpired`                     | 409    | It had already run out. It's removed all the same, and the client shows the expired banner instead of "Invitation declined" |
+| `AlreadyMember`                         | 409    | The student has already accepted. The client opens the booking page                                                         |
+| `BookingClosed`                         | 409    | As for accept                                                                                                               |
+| `InvitationNotFound`, `BookingNotFound` | 404    | A second decline is 404 too                                                                                                 |
+
+Behind it: `ParticipationService.TryDeclineInvitation`.
