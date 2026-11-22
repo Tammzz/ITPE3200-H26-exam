@@ -11,6 +11,8 @@ Branches: `feature/api` (@Bhavan) supplied the API project ([S01T01](#s01t01)) a
 
 Integration: The API project and the contract's first part merged to `main` through PR #44 at `36b2b3d`, and the full contract through PR #45 at `88a0c1b`
 
+Outstanding: The client project ([S01T03](#s01t03)). See [Work](#work)
+
 ## Scope
 
 Set up the two halves of Subapp 2 and agree how they talk to each other, so every feature spec can build on them. Follows the [Phase 03 plan](../../docs/planning/phase-03.md): its technical decisions, what comes over from Subapp 1 and the status mapping. Feature endpoints and pages belong to specs 02–07.
@@ -37,7 +39,7 @@ A contract page, `specs/phase-03/api-contract.md`, lists every endpoint from the
 - Tailwind with Subapp 1's design tokens and DM Sans, so the client matches the approved Figma design.
 - API service layer: one `fetch` wrapper that reads the API address from `VITE_API_URL`, adds the token, signs out on 401 while keeping the current page, and reads ProblemDetails into field errors. One service file per feature.
 - Generated types: `schema.d.ts` from the API's OpenAPI document with openapi-typescript, with short aliases for the DTOs. If it causes trouble in the thin slice ([S02T02](02-accounts-authentication.md#s02t02)), switch to hand-written types.
-- Campus time: formatting and conversion with `Intl.DateTimeFormat` in the campus time zone.
+- Campus time: the API returns UTC, and the client shows it in the campus time zone with `Intl.DateTimeFormat`. Forms send campus dates and times as they are, and the API converts them to UTC.
 - App shell: the header and menu, the page layout and the Something went wrong, 404 and 403 pages.
 - The README gives the run commands: `npm install`, then `npm run dev` in `client`.
 

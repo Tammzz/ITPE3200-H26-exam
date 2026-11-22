@@ -31,6 +31,8 @@ A 400 for invalid fields also has `errors`. Each key is the request field's JSON
 }
 ```
 
+Two answers add one more field. A registration 400 for an email that is already registered has `"emailRegistered": true`, so the client can add the Sign in link beside the message. An accept 409 `BookingClosed` has `bookingStatus`, `Ended` or `Released`, so the client can show the right closed page.
+
 Some responses come before the endpoint runs and have no body:
 
 | Status | When                                                                                                                     | What the client does                                               |

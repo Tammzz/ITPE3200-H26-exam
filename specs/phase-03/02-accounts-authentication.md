@@ -7,9 +7,11 @@ Owners:
 
 Status: In progress
 
-Branches: `feature/api-jwtauth` (@Bhavan) holds JWT sign-in and the account and profile endpoints ([S02T01](#s02t01)), pull request pending. `feature/client` (@Tammzz) is planned
+Branches: `feature/api-jwtauth` (@Bhavan) supplied JWT sign-in and the account and profile endpoints ([S02T01](#s02t01)). `feature/client` (@Tammzz) is planned
 
-Integration: Not merged to `main`
+Integration: JWT sign-in and the account and profile endpoints merged to `main` through PR #46 at `c58aa0a`
+
+Outstanding: The thin slice and the account pages ([S02T02](#s02t02), [S02T03](#s02t03)). See [Work](#work)
 
 ## Scope
 

@@ -68,7 +68,7 @@ MVC styles use Tailwind CSS v4 through its standalone CLI, so no Node.js install
 
 ## Later decisions
 
-The basic app uses grayscale wireframe colours. The full-app design currently reuses them. An approved branding pass would change the Figma variable values and the implementations together.
+The basic app uses grayscale wireframe colours, and the full-app design and both apps still use them. The team agreed a palette of Pine, Lime and Catkin with their tonal steps, alongside the neutral greys. [Phase 03 spec 09](../../specs/phase-03/09-colour-palette.md) applies it to Figma first, then to Subapp 1 and Subapp 2 together. Layout, wording and type stay as they are.
 
 ## States and verification
 

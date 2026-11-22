@@ -108,5 +108,6 @@ Use the [overview](phase-03/README.md) for area status and handovers, the [phase
 | [06](phase-03/06-invitations.md)             | Invitations                 | @Bhavan: endpoints. @Tammzz: pages                                        |
 | [07](phase-03/07-attendance-ending.md)       | Attendance and ending       | @Bhavan: endpoints. @Tammzz: attendance card                              |
 | [08](phase-03/08-subapp1-unit-tests.md)      | Subapp 1 backend unit tests | @Tara                                                                     |
+| [09](phase-03/09-colour-palette.md)          | Colour palette              | @Tammzz                                                                   |
 
 The [full project checklist](../docs/planning/FULL_PROJECT_CHECKLIST.md) tracks work carried over from the basic app and ideas still deferred.
