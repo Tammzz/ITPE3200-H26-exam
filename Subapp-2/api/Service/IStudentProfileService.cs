@@ -4,7 +4,7 @@ namespace RoomBooking.Service;
 The caller passes the signed-in account ID from the token, never a Student ID or account ID from the request. */
 public interface IStudentProfileService
 {
-    // Null means the account has no Student profile. The caller signs out and shows the account-unavailable page.
+    // Null means the account has no Student profile. The caller answers 404 (ProfileNotFound).
     Task<StudentProfileDetails?> GetProfile(string userId);
 
     Task<ProfileUpdateResult> UpdateProfile(string userId, StudentProfileInput profile);
