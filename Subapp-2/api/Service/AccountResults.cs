@@ -43,7 +43,8 @@ public enum ResultsFromRegistration
 public record RegistrationResult(
     ResultsFromRegistration Status,
     IReadOnlyDictionary<string, string>? FieldErrors = null,
-    bool EmailAlreadyRegistered = false);
+    bool EmailAlreadyRegistered = false,
+    AccessToken? Token = null); // Set by Register once both records are saved. CreateAccount (demo seeding) leaves it empty
 
 public enum ResultsFromSignIn
 {
@@ -52,6 +53,12 @@ public enum ResultsFromSignIn
     LockedOut,         // Five failed attempts. Identity blocks sign-in for five minutes
     AccountUnavailable // The account has no Student profile. Not signed in, and the fault is logged
 }
+
+// The sign-in result, with the token when it succeeded. (The name SignInResult is already Identity's own type.)
+public record SignInOutcome(ResultsFromSignIn Status, AccessToken? Token = null);
+
+// A sign-in token. The client sends it as "Authorization: Bearer <Token>" until ExpiresUtc.
+public record AccessToken(string Token, DateTime ExpiresUtc);
 
 public enum ResultsFromPasswordChange
 {
