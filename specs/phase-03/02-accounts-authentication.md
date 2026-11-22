@@ -5,9 +5,9 @@ Owners:
 * @Bhavan — [S02T01](#s02t01)
 * @Tammzz — [S02T02](#s02t02), [S02T03](#s02t03)
 
-Status: Planned
+Status: In progress
 
-Branches: Not created. Planned: `feature/api` (@Bhavan) and `feature/client` (@Tammzz)
+Branches: `feature/api-jwtauth` (@Bhavan) holds JWT sign-in and the account and profile endpoints ([S02T01](#s02t01)), pull request pending. `feature/client` (@Tammzz) is planned
 
 Integration: Not merged to `main`
 
@@ -36,15 +36,15 @@ Registration, the profile and its editing, password change, account deletion wit
 
 ## Work
 
-- [ ] <a id="s02t01"></a> 🟢 **S02T01** — Add JWT authentication, the token check and the account and profile endpoints (depends on [S01T01](01-foundation.md#s01t01))
+- [X] <a id="s02t01"></a> 🟢 **S02T01** — Add JWT authentication, the token check and the account and profile endpoints (depends on [S01T01](01-foundation.md#s01t01))
 - [ ] <a id="s02t02"></a> 🟠 **S02T02** — Build the thin slice: sign-in, the auth context, protected routes and one protected call (depends on [S01T03](01-foundation.md#s01t03), [S02T01](#s02t01))
 - [ ] <a id="s02t03"></a> 🟠 **S02T03** — Build the registration, profile, password and account deletion pages (depends on [S02T02](#s02t02))
 
 ## Checks
 
-- [ ] A request without a token, with an expired token or after sign-out gets 401. A password change or account deletion ends the session on another device
-- [ ] Lockout after five failed sign-ins and the sign-in and registration limits still apply
-- [ ] No signing key is committed: it comes from user secrets or an environment variable
+- [X] A request without a token, with an expired token or after sign-out gets 401. A password change or account deletion ends the session on another device. Result: on a throwaway database, requests got 401 with no token, with an expired token (a 0-hour lifetime for that test run) and with a token used after sign-out. After a password change, and after an account deletion, a second token for the same account got 401 too
+- [X] Lockout after five failed sign-ins and the sign-in and registration limits still apply. Result: the fifth wrong password got 409 `LockedOut`, and so did the right password straight after. A fourth sign-in or registration within a minute got 429 with `Retry-After: 60`
+- [X] No signing key is committed: it comes from user secrets or an environment variable. Result: the key is set with `dotnet user-secrets`, and a search of every commit on every branch and of the tracked files found it nowhere. Without a key, the API stops at startup with the README's command
 - [ ] A booking time shows in campus time in the browser, and a field error from the API appears under its field
 - [ ] The account journeys work at 390, 768 and 1440px, with keyboard use, visible focus, screen-reader feedback and 200% zoom
 - [ ] Independent owner review, testing and debugging

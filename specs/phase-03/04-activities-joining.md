@@ -29,7 +29,7 @@ Activity search with its filters and results, the activity preview with Join, Re
 
 ## Work
 
-- [ ] <a id="s04t01"></a> 🟠 **S04T01** — Add the activity search, preview, joining and members endpoints (depends on [S01T01](01-foundation.md#s01t01), [S02T01](02-accounts-authentication.md#s02t01))
+- [ ] <a id="s04t01"></a> 🟢 **S04T01** — Add the activity search, preview, joining and members endpoints (depends on [S01T01](01-foundation.md#s01t01), [S02T01](02-accounts-authentication.md#s02t01))
 - [ ] <a id="s04t02"></a> 🟠 **S04T02** — Build Join a room, the activity preview, joining and the Members tab (depends on [S03T03](03-rooms-bookings.md#s03t03), [S04T01](#s04t01))
 
 ## Checks

@@ -12,22 +12,22 @@ Colour-coded dots show a task's readiness:
 
 The checkboxes record when a task is completed.
 
-**Task progress:** 1/19 completed
+**Task progress:** 3/19 completed
 
-**Available tasks:** 5
+**Available tasks:** 6
 
 Available tasks are unchecked tasks marked 🟢. Update both counts after completing a session or task, or after adding a spec or spec task.
 
-| Spec                                                             | Status      | Current boundary                                                                                                                                   |
-| ---------------------------------------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [01: Foundation and API contract](01-foundation.md)              | In progress | API project merged through PR #44 ([S01T01](01-foundation.md#s01t01)). [API contract](api-contract.md) started ([S01T02](01-foundation.md#s01t02)) |
-| [02: Accounts and authentication](02-accounts-authentication.md) | Planned     | JWT, the thin slice and the account and profile pages                                                                                              |
-| [03: Rooms and bookings](03-rooms-bookings.md)                   | Planned     | Book a room, the booking page's Overview, My bookings and the Dashboard                                                                            |
-| [04: Activities and joining](04-activities-joining.md)           | Planned     | Join a room, joining and the Members tab                                                                                                           |
-| [05: Booking chat](05-chat.md)                                   | Planned     | The Chat tab                                                                                                                                       |
-| [06: Invitations](06-invitations.md)                             | Planned     | Invitations, student suggestions and the invitation lists                                                                                          |
-| [07: Attendance and ending](07-attendance-ending.md)             | Planned     | Check-in, check-out, handover and End booking                                                                                                      |
-| [08: Subapp 1 backend unit tests](08-subapp1-unit-tests.md)      | Planned     | The 12 unit tests the brief requires for Subapp 1                                                                                                  |
+| Spec                                                             | Status      | Current boundary                                                                                                                                                                                                |
+| ---------------------------------------------------------------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [01: Foundation and API contract](01-foundation.md)              | In progress | API project ([S01T01](01-foundation.md#s01t01)) and [API contract](api-contract.md) ([S01T02](01-foundation.md#s01t02)) merged through PRs #44 and #45. Client project ([S01T03](01-foundation.md#s01t03)) next |
+| [02: Accounts and authentication](02-accounts-authentication.md) | In progress | JWT and the account endpoints done ([S02T01](02-accounts-authentication.md#s02t01)), pull request pending. Thin slice and account pages next                                                                    |
+| [03: Rooms and bookings](03-rooms-bookings.md)                   | Planned     | Book a room, the booking page's Overview, My bookings and the Dashboard                                                                                                                                         |
+| [04: Activities and joining](04-activities-joining.md)           | Planned     | Join a room, joining and the Members tab                                                                                                                                                                        |
+| [05: Booking chat](05-chat.md)                                   | Planned     | The Chat tab                                                                                                                                                                                                    |
+| [06: Invitations](06-invitations.md)                             | Planned     | Invitations, student suggestions and the invitation lists                                                                                                                                                       |
+| [07: Attendance and ending](07-attendance-ending.md)             | Planned     | Check-in, check-out, handover and End booking                                                                                                                                                                   |
+| [08: Subapp 1 backend unit tests](08-subapp1-unit-tests.md)      | Planned     | The 12 unit tests the brief requires for Subapp 1                                                                                                                                                               |
 
 ## Connections between specs
 

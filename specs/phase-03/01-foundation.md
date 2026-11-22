@@ -7,9 +7,9 @@ Owners:
 
 Status: In progress
 
-Branches: `feature/api` (@Bhavan) supplied the API project ([S01T01](#s01t01)) and now holds the API contract ([S01T02](#s01t02)), in progress. `feature/client` (@Tammzz) is planned
+Branches: `feature/api` (@Bhavan) supplied the API project ([S01T01](#s01t01)) and the API contract ([S01T02](#s01t02)). `feature/client` (@Tammzz) is planned
 
-Integration: The API project and the contract's first part merged to `main` through PR #44 at `36b2b3d`
+Integration: The API project and the contract's first part merged to `main` through PR #44 at `36b2b3d`, and the full contract through PR #45 at `88a0c1b`
 
 ## Scope
 
@@ -44,7 +44,7 @@ A contract page, `specs/phase-03/api-contract.md`, lists every endpoint from the
 ## Work
 
 - [X] <a id="s01t01"></a> 🟢 **S01T01** — Create the API project from the copied Subapp 1 backend, with its database, ProblemDetails, OpenAPI, CORS and the status mapping
-- [ ] <a id="s01t02"></a> 🟢 **S01T02** — Write the API contract: endpoints, DTOs, results and status codes
+- [X] <a id="s01t02"></a> 🟢 **S01T02** — Write the API contract: endpoints, DTOs, results and status codes
 - [ ] <a id="s01t03"></a> 🟢 **S01T03** — Create the client project with Tailwind tokens, the API service layer, generated types, campus-time helpers and the app shell
 
 ## Checks
@@ -53,7 +53,7 @@ A contract page, `specs/phase-03/api-contract.md`, lists every endpoint from the
 - [X] A fresh database migrates and seeds, and the demo accounts and sample bookings match Subapp 1's. Result: on throwaway databases, a fresh API database and a fresh Subapp 1 database had the same schema (30 tables and indexes) and identical accounts, students, rooms and bookings (5, 5, 5 and 13). The 20 memberships and 12 messages differed only in seed-time timestamps, a few seconds apart. The startup log shows EF Core's three warnings about table rebuilds in migrations, the same as Subapp 1's
 - [ ] The OpenAPI document opens in Scalar, and the generated types build in the client. Result so far: `/openapi/v1.json` and `/scalar` answer 200. The generated types come with the client
 - [X] A request from another origin than the Vite address is refused by CORS. Result: requests from `http://localhost:5173`, including the browser's pre-check for a PUT with a token and JSON, got the CORS headers, without credentials. Requests from `http://localhost:3000` got none
-- [ ] The contract covers every endpoint in the plan, and @Tammzz has reviewed it
+- [X] The contract covers every endpoint in the plan, and @Tammzz has reviewed it. Result: the [API contract](api-contract.md) describes all 37 endpoints named in specs 02–07. @Tammzz reviewed it, and it merged through PR #45
 - [ ] Independent owner review, testing and debugging
 
 ## References

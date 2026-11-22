@@ -1,8 +1,12 @@
 using System.ComponentModel.DataAnnotations;
+using System.Globalization;
+using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
+using System.Text;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using RoomBooking.DAL;
 using RoomBooking.Helpers;
 
@@ -15,16 +19,18 @@ public class AccountService : IAccountService
     private readonly IStudentRepository _students;
     private readonly IStudentCreationService _studentCreation;
     private readonly TimeProvider _time;
+    private readonly IConfiguration _configuration; // The Jwt settings: appsettings.json, and the signing key from user secrets
     private readonly ILogger<AccountService> _logger;
 
     public AccountService(UserManager<IdentityUser> users, SignInManager<IdentityUser> signIn, IStudentRepository students,
-        IStudentCreationService studentCreation, TimeProvider time, ILogger<AccountService> logger)
+        IStudentCreationService studentCreation, TimeProvider time, IConfiguration configuration, ILogger<AccountService> logger)
     {
         _users = users;
         _signIn = signIn;
         _students = students;
         _studentCreation = studentCreation;
         _time = time;
+        _configuration = configuration;
         _logger = logger;
     }
 
@@ -34,10 +40,11 @@ public class AccountService : IAccountService
     public async Task<RegistrationResult> Register(string? email, string? password, StudentProfileInput profile)
     {
         var (result, user) = await CreateAccountAndReturnUser(email, password, profile);
-        // Sign in only after the transaction has committed both records.
-        if (result.Status == ResultsFromRegistration.Registered && user != null)
-            await SignInWithSessionStart(user);
-        return result;
+        if (result.Status != ResultsFromRegistration.Registered || user == null)
+            return result;
+
+        // The token is created only after the transaction has committed both records.
+        return result with { Token = await CreateToken(user) };
     }
 
     private async Task<(RegistrationResult Result, IdentityUser? User)> CreateAccountAndReturnUser(
@@ -109,41 +116,39 @@ public class AccountService : IAccountService
             new Dictionary<string, string> { [AccountFields.Email] = AccountFields.EmailRegistered }, EmailAlreadyRegistered: true);
     }
 
-    public async Task<ResultsFromSignIn> SignIn(string? email, string? password)
+    public async Task<SignInOutcome> SignIn(string? email, string? password)
     {
         if (string.IsNullOrWhiteSpace(email) || string.IsNullOrEmpty(password))
-            return ResultsFromSignIn.Failed;
+            return new(ResultsFromSignIn.Failed);
 
         // An unknown email and a wrong password give the same result, so sign-in does not reveal which accounts exist.
         var user = await _users.FindByEmailAsync(email.Trim());
         if (user == null)
-            return ResultsFromSignIn.Failed;
+            return new(ResultsFromSignIn.Failed);
 
         /* lockoutOnFailure counts this failure. The fifth failure in a row locks sign-in for five minutes (Program.cs).
-        CheckPasswordSignInAsync does not sign in, so the session claim can be added below. */
+        CheckPasswordSignInAsync only checks the password and signs nothing in. The token is created below. */
         var check = await _signIn.CheckPasswordSignInAsync(user, password, lockoutOnFailure: true);
         if (check.IsLockedOut)
-            return ResultsFromSignIn.LockedOut;
+            return new(ResultsFromSignIn.LockedOut);
         if (!check.Succeeded)
-            return ResultsFromSignIn.Failed;
+            return new(ResultsFromSignIn.Failed);
 
         if (await _students.FindStudentByUserId(user.Id) == null)
         {
             _logger.LogError("[AccountService] Account {UserId} has no Student profile. Sign-in was blocked.", user.Id);
-            return ResultsFromSignIn.AccountUnavailable;
+            return new(ResultsFromSignIn.AccountUnavailable);
         }
 
-        await SignInWithSessionStart(user);
-        return ResultsFromSignIn.SignedIn;
+        return new(ResultsFromSignIn.SignedIn, await CreateToken(user));
     }
 
     public async Task SignOut(ClaimsPrincipal principal)
     {
-        // A new security stamp makes every other cookie for this account fail its next check (AccountSession).
+        // A new security stamp makes every token for this account fail its next check (AccountSession), on every device.
         var user = await _users.GetUserAsync(principal);
         if (user != null)
             await _users.UpdateSecurityStampAsync(user);
-        await _signIn.SignOutAsync();
     }
 
     public async Task<PasswordChangeResult> ChangePassword(ClaimsPrincipal principal, string? currentPassword, string? newPassword)
@@ -175,8 +180,8 @@ public class AccountService : IAccountService
             return new(ResultsFromPasswordChange.Failed);
         }
 
-        // The new stamp already ends other sessions. This request's cookie is removed too, so the student signs in again.
-        await _signIn.SignOutAsync();
+        // Identity changed the security stamp, so every token for this account fails its next check, this one included.
+        // The student signs in again.
         return new(ResultsFromPasswordChange.Changed);
     }
 
@@ -200,8 +205,41 @@ public class AccountService : IAccountService
         return AccountFields.PasswordLength;
     }
 
-    /* A session cookie (no Remember me) carrying the original sign-in time.
-    AccountSession rejects it eight hours later, even though the security-stamp check renews the cookie. */
-    private Task SignInWithSessionStart(IdentityUser user) =>
-        _signIn.SignInWithClaimsAsync(user, isPersistent: false, [AccountSession.CreateSignedInClaim(_time.GetUtcNow())]);
+    /* The sign-in token. It holds the security stamp and lasts 8 hours (spec 02). It has no "sub" claim: JwtBearer
+    would read it as a second user id, and UserManager.GetUserId would then get the email instead of the account id. */
+    private async Task<AccessToken> CreateToken(IdentityUser user)
+    {
+        var jwtKey = _configuration["Jwt:Key"]; // The secret key used for the signature, from user secrets (README)
+        if (string.IsNullOrEmpty(jwtKey)) // Ensure the key is not null or empty
+        {
+            _logger.LogError("[AccountService] JWT key is missing from configuration");
+            throw new InvalidOperationException("JWT key is missing from configuration");
+        }
+        var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey));
+        var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256); // Signs the token with HMAC-SHA256
+
+        // Whole seconds, as the token stores its times, so ExpiresUtc in the response matches the token exactly.
+        var now = DateTimeOffset.FromUnixTimeSeconds(_time.GetUtcNow().ToUnixTimeSeconds());
+        var expiresUtc = now.UtcDateTime.AddHours(_configuration.GetValue<int>("Jwt:LifetimeHours")); // 8 hours (spec 02)
+
+        var claims = new[]
+        {
+            new Claim(ClaimTypes.NameIdentifier, user.Id), // Id of the user. CurrentStudentService and the suggestion rate limit read it
+            // The security stamp. AccountSession compares it on every request, so sign-out and password changes end the token
+            new Claim(_users.Options.ClaimsIdentity.SecurityStampClaimType, await _users.GetSecurityStampAsync(user)),
+            new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()), // Id for the token
+            new Claim(JwtRegisteredClaimNames.Iat, now.ToUnixTimeSeconds().ToString(CultureInfo.InvariantCulture),
+                ClaimValueTypes.Integer64) // Issued at, as a number
+        };
+
+        var token = new JwtSecurityToken(
+            issuer: _configuration["Jwt:Issuer"],
+            audience: _configuration["Jwt:Audience"],
+            claims: claims,
+            expires: expiresUtc,
+            signingCredentials: credentials);
+
+        _logger.LogInformation("[AccountService] Sign-in token created for account {UserId}", user.Id);
+        return new AccessToken(new JwtSecurityTokenHandler().WriteToken(token), expiresUtc);
+    }
 }

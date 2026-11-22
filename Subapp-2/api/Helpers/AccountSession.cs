@@ -1,77 +1,48 @@
-using System.Globalization;
 using System.Security.Claims;
-using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using RoomBooking.DAL;
 
 namespace RoomBooking.Helpers;
 
-/* Server-side checks for the sign-in cookie. Program.cs connects them to Identity's cookie.
-On every request with a sign-in cookie, the cookie is rejected when:
-- eight hours have passed since sign-in
-- the security stamp has changed (logout, password change or account deletion on any device)
+/* The check behind every signed-in request (spec 02). Program.cs connects it to the JWT handler, which has already
+checked the token's signature, issuer, audience and 8-hour expiry. This rejects the token, so the request counts as
+signed out and a protected endpoint answers 401, when:
+- the account no longer exists, because it was deleted
+- the security stamp has changed since the token was made, after a sign-out or password change on any device
 - the account has no Student profile */
 public static class AccountSession
 {
-    public static readonly TimeSpan MaxAge = TimeSpan.FromHours(8);
-
-    // The original sign-in time, in Unix seconds. Added once at sign-in and copied whenever Identity rebuilds the claims.
-    public const string SignedInClaimType = "signed_in_utc";
-
-    public static Claim CreateSignedInClaim(DateTimeOffset now) =>
-        new(SignedInClaimType, now.ToUnixTimeSeconds().ToString(CultureInfo.InvariantCulture));
-
-    // A missing or unreadable sign-in time counts as expired, so an old cookie without the claim cannot stay valid.
-    public static bool HasExpired(ClaimsPrincipal principal, DateTimeOffset now)
-    {
-        var value = principal.FindFirst(SignedInClaimType)?.Value;
-        if (!long.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var seconds)) return true;
-        return now - DateTimeOffset.FromUnixTimeSeconds(seconds) >= MaxAge;
-    }
-
-    /* The security-stamp check rebuilds the user's claims from the database on each request.
-    The sign-in time is not stored there, so it is copied from the old cookie.
-    Without this, every request would restart the eight hours. */
-    public static Task KeepSignInTime(SecurityStampRefreshingPrincipalContext context)
-    {
-        var claim = context.CurrentPrincipal?.FindFirst(SignedInClaimType);
-        if (claim != null && context.NewPrincipal?.Identity is ClaimsIdentity identity && !identity.HasClaim(c => c.Type == SignedInClaimType))
-            identity.AddClaim(new Claim(SignedInClaimType, claim.Value));
-        return Task.CompletedTask;
-    }
-
-    // Replaces Identity's default cookie check. Runs before MVC, so a rejected cookie makes the request anonymous.
-    public static async Task ValidatePrincipal(CookieValidatePrincipalContext context)
+    public static async Task ValidateToken(TokenValidatedContext context)
     {
         var services = context.HttpContext.RequestServices;
-        var now = (services.GetService<TimeProvider>() ?? TimeProvider.System).GetUtcNow();
+        var users = services.GetRequiredService<UserManager<IdentityUser>>();
 
-        if (context.Principal == null || HasExpired(context.Principal, now))
+        // The account from the token's account-id claim.
+        var principal = context.Principal;
+        var user = principal == null ? null : await users.GetUserAsync(principal);
+        if (principal == null || user == null)
         {
-            await Reject(context);
+            context.Fail("The account no longer exists.");
             return;
         }
 
-        // Identity compares the cookie's security stamp with the database and signs out on a mismatch.
-        await SecurityStampValidator.ValidatePrincipalAsync(context);
-        if (context.Principal == null) return;
+        // Sign-out and password changes give the account a new stamp, which ends every token made before.
+        var tokenStamp = principal.FindFirstValue(users.Options.ClaimsIdentity.SecurityStampClaimType);
+        if (tokenStamp != await users.GetSecurityStampAsync(user))
+        {
+            context.Fail("The token was ended by a sign-out or password change.");
+            return;
+        }
 
         /* Every account should have a Student profile, because registration saves both together.
-        A missing link is an integration fault: block access, sign out and log it for the team. */
-        var userId = services.GetRequiredService<UserManager<IdentityUser>>().GetUserId(context.Principal);
+        A missing link is an integration fault: reject the token and log it for the team. */
         var students = services.GetRequiredService<IStudentRepository>();
-        if (userId == null || await students.FindStudentByUserId(userId) == null)
+        if (await students.FindStudentByUserId(user.Id) == null)
         {
             services.GetRequiredService<ILoggerFactory>().CreateLogger(typeof(AccountSession))
-                .LogError("[AccountSession] Signed-in account {UserId} has no Student profile. The session was ended.", userId);
-            await Reject(context);
+                .LogError("[AccountSession] Signed-in account {UserId} has no Student profile. The token was rejected.", user.Id);
+            context.Fail("The account has no Student profile.");
         }
-    }
-
-    private static async Task Reject(CookieValidatePrincipalContext context)
-    {
-        context.RejectPrincipal();
-        await context.HttpContext.SignOutAsync(IdentityConstants.ApplicationScheme);
     }
 }
