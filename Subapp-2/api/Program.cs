@@ -26,6 +26,8 @@ builder.Services.AddControllers(options =>
         options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
         // Times are UTC ending in Z in both directions (the API contract's general rules).
         options.JsonSerializerOptions.Converters.Add(new UtcDateTimeConverter());
+        // Times of day are campus times written HH:mm, such as "14:00".
+        options.JsonSerializerOptions.Converters.Add(new TimeOfDayConverter());
     })
     // A request that doesn't fit its DTO gets the same answer as the services' field errors.
     .ConfigureApiBehaviorOptions(options => options.InvalidModelStateResponseFactory = InvalidFieldsResponse.Create);
