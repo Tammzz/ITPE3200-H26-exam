@@ -20,7 +20,7 @@ Inviting students, the student suggestions, the invitation preview, Accept and D
 ### Invitation endpoints (S06T01)
 
 - `POST /api/bookings/invitees/check` for the booking form, and initial invitations sent with `POST /api/bookings`.
-- `POST /api/bookings/{id}/invitations`, `/invitation/accept` and `/invitation/decline`, and `GET /api/invitations`, through `ParticipationService`.
+- `POST /api/bookings/{id}/invitations` and `/invitation/accept`, `DELETE /api/bookings/{id}/invitation` for Decline, and `GET /api/invitations`, through `ParticipationService`.
 - `GET /api/students/suggestions` through `SuggestInvitees`, with the same rules and the limit of 30 searches a minute per account. The typed text is never logged.
 
 ### Invitation pages (S06T02)
