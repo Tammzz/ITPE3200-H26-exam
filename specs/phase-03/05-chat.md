@@ -28,7 +28,7 @@ The message list, the composer, editing and deleting own messages with the messa
 
 ## Work
 
-- [ ] <a id="s05t01"></a> 🟠 **S05T01** — Add the message endpoints (depends on [S01T01](01-foundation.md#s01t01), [S02T01](02-accounts-authentication.md#s02t01))
+- [ ] <a id="s05t01"></a> 🟢 **S05T01** — Add the message endpoints (depends on [S01T01](01-foundation.md#s01t01), [S02T01](02-accounts-authentication.md#s02t01))
 - [ ] <a id="s05t02"></a> 🟠 **S05T02** — Build the Chat tab (depends on [S04T02](04-activities-joining.md#s04t02), [S05T01](#s05t01))
 
 ## Checks
