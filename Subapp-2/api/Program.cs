@@ -31,6 +31,9 @@ builder.Services.AddControllers(options =>
     })
     // A request that doesn't fit its DTO gets the same answer as the services' field errors.
     .ConfigureApiBehaviorOptions(options => options.InvalidModelStateResponseFactory = InvalidFieldsResponse.Create);
+// The OpenAPI document reads the minimal-API JSON settings, not the controllers' ones above, so enums are named there
+// too. Without this, the document calls them numbers while the API sends names such as "Public" or "Organiser".
+builder.Services.ConfigureHttpJsonOptions(options => options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 // Refusals and failures are answered as ProblemDetails, the one error format the client reads.
 builder.Services.AddProblemDetails();
 // The OpenAPI document at /openapi/v1.json. Scalar shows it in development, and the client's types are generated from it.
