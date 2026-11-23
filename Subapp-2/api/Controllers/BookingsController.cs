@@ -9,8 +9,8 @@ using RoomBooking.Service;
 namespace RoomBooking.Controllers;
 
 /* Bookings (spec 03, the API contract's Bookings section): My bookings, the booking page, Review and Confirm booking,
-   and Edit booking, with cancelling to follow. BookingService and BookingAccessService do the work with Subapp 1's
-   rules, and BookingFormValidator holds its form rules. The student always comes from the token. */
+   Edit booking and Cancel booking. BookingService and BookingAccessService do the work with Subapp 1's rules, and
+   BookingFormValidator holds its form rules. The student always comes from the token. */
 [ApiController]
 [Route("api/bookings")]
 [Authorize]
@@ -245,6 +245,33 @@ public class BookingsController : ApiControllerBase
                 { ["CourseCode"] = BookingFormValidator.CourseMismatch }),
             _ => Refused(result) // Clash and RoomOrTimeChangeRefused: 409. BookingNotFound and NotFoundRoom: 404
         };
+    }
+
+    /* Cancel booking: only the organiser, and only before the start. The booking is deleted with its chat, members,
+       invitations and attendance records. The access rule answers first, as in Subapp 1: on its own, the service
+       refuses anyone but the organiser with AccessDenied, which would tell a stranger that a Private booking exists.
+       BookingService.TryCancelBooking then checks the organiser and the start again inside its transaction, so a
+       booking that started, changed organiser or was cancelled after the client loaded it is refused. */
+    [HttpDelete("{id:int}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> CancelBooking(int id)
+    {
+        if (await _currentStudent.GetStudentId(User) is not int studentId)
+            return Unauthorized();
+
+        var nowUtc = DateTime.UtcNow;
+        var (access, _) = await _access.GetAccess(id, studentId, nowUtc);
+        if (access != BookingAccess.Organiser)
+            return AccessRefused(access); // 404 when the booking is hidden from the student, otherwise 403
+
+        var result = await _bookingService.TryCancelBooking(id, studentId, nowUtc);
+        if (result == ResultsFromCancellation.Cancelled)
+            return NoContent();
+
+        // A refused cancellation logs one line with the result's name, as in Subapp 1. Nothing was deleted.
+        _logger.LogWarning("[BookingsController] Booking cancellation failed with the result {Result} for the BookingId {BookingId}",
+            result, id);
+        return Refused(result); // AlreadyStarted: 409. BookingNotFound: 404. AccessDenied: 403
     }
 
     // Confirm booking found the invitees refused: the same messages as Review. If they've cleared up meanwhile, it was
