@@ -519,7 +519,7 @@ Behind it: Subapp 1's form rules, then `BookingService.TryCreateBooking`, which 
 
 ### `POST /api/bookings/check`
 
-The Review step. It takes the same body as `POST /api/bookings` and runs the same checks without saving: the form rules, the invitees, and whether the organiser is busy. It answers 204, or 400 and 409 as above. Like Subapp 1's Review, it doesn't check or hold the room, so a clash shows when saving. Behind it: Subapp 1's form rules, `BookingService.CheckInvitees` and `IsOrganiserBusy`.
+The Review step. It takes the same body as `POST /api/bookings` and runs the same checks without saving: the form rules, the invitees, and whether the organiser is busy. It answers 204, or 400 and 409 as above. When other fields are wrong as well, the result is `InvalidFields`, with the invitees' errors among them. Like Subapp 1's Review, it doesn't check or hold the room, so a clash shows when saving. Behind it: Subapp 1's form rules, `BookingService.CheckInvitees` and `IsOrganiserBusy`.
 
 ### `GET /api/bookings/{id}`
 
@@ -585,7 +585,7 @@ Behind it: `ProcessDueRelease`, `BookingAccessService.GetAccess`, Subapp 1's rul
 
 ### `PUT /api/bookings/{id}`
 
-Edits a booking. Only the organiser can do this. The body is as for `POST /api/bookings`, without `invitees`, and follows the same rules. Subapp 1's edit form allows one exception: a time that hasn't changed may already have started. While `roomAndTimeLocked` is true, the client sends the saved room, date and times.
+Edits a booking. Only the organiser can do this. The body is as for `POST /api/bookings`, without `invitees`, and follows the same rules. Subapp 1's edit form allows one exception: a time that hasn't changed may already have started. While `roomAndTimeLocked` is true, the client sends the saved room, date and times, and a different room or time is refused.
 
 | Result                                                 | Status | Body                                                                                                                                                      |
 | ------------------------------------------------------ | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -593,28 +593,28 @@ Edits a booking. Only the organiser can do this. The body is as for `POST /api/b
 | `InvalidFields`, `InvalidTimeRange`, `InvalidActivity` | 400    | Field errors, as for `POST`                                                                                                                               |
 | `Clash`                                                | 409    |                                                                                                                                                           |
 | `RoomOrTimeChangeRefused`                              | 409    | The room or time can't move: the booking has started, someone has checked in, the room is too small for everyone holding a seat, or a member is busy then |
-| `BookingClosed`                                        | 409    | The booking has ended. Subapp 1 hides Edit booking then, and the API refuses it                                                                           |
+| `BookingClosed`                                        | 409    | The booking has ended or was released. Subapp 1 hides Edit booking then, and the API refuses it                                                           |
 | `BookingNotFound`, `NotFoundRoom`                      | 404    |                                                                                                                                                           |
 | `AccessDenied`                                         | 403    | Not the organiser                                                                                                                                         |
 
-Behind it: `BookingAccessService.GetAccess`, Subapp 1's edit form rules and `BookingService.TryUpdateBooking`.
+Behind it: `ProcessDueRelease`, `BookingAccessService.GetAccess`, Subapp 1's edit form rules and `BookingService.TryUpdateBooking`.
 
 ### `DELETE /api/bookings/{id}`
 
 Cancels a booking, removing it with its chat, members and invitations. Only the organiser can do this, and only before the start.
 
-| Result            | Status | Body                                                    |
-| ----------------- | ------ | ------------------------------------------------------- |
-| `Cancelled`       | 204    |                                                         |
-| `BookingNotFound` | 404    |                                                         |
-| `AccessDenied`    | 403    |                                                         |
-| `AlreadyStarted`  | 409    | After the start, the organiser ends the booking instead |
+| Result            | Status | Body                                                                 |
+| ----------------- | ------ | -------------------------------------------------------------------- |
+| `Cancelled`       | 204    |                                                                      |
+| `BookingNotFound` | 404    | Also for a booking hidden from the student, or one already cancelled |
+| `AccessDenied`    | 403    | Not the organiser                                                    |
+| `AlreadyStarted`  | 409    | After the start, the organiser ends the booking instead              |
 
-Behind it: `BookingService.TryCancelBooking`.
+Behind it: `BookingAccessService.GetAccess`, then `BookingService.TryCancelBooking`.
 
 ### `GET /api/bookings`
 
-My bookings. It takes `tab` (`Upcoming`, the default, or `Past`) and `search`, which matches the title or the room name.
+My bookings. It takes `tab` (`Upcoming`, the default, or `Past`) and `search`, which matches the title, the room name or the course code.
 
 ```json
 {
