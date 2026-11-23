@@ -31,7 +31,7 @@ A 400 for invalid fields also has `errors`. Each key is the request field's JSON
 }
 ```
 
-Two answers add one more field. A registration 400 for an email that is already registered has `"emailRegistered": true`, so the client can add the Sign in link beside the message. An accept 409 `BookingClosed` has `bookingStatus`, `Ended` or `Released`, so the client can show the right closed page.
+Two answers add one more field. A registration 400 for an email that is already registered has `"emailRegistered": true`, so the client can add the Sign in link beside the message. An accept or decline 409 `BookingClosed` has `bookingStatus`, `Ended` or `Released`, so the client can show the right closed page.
 
 Some responses come before the endpoint runs and have no body:
 
@@ -363,7 +363,7 @@ Every campus with its buildings and their floors, for the Campus, Building and F
 }
 ```
 
-The client fills Building and Floor from the chosen campus and building. Behind it: `IRoomRepository.GetCampuses`, `GetBuildings` and `GetFloors`.
+The client fills Building and Floor from the chosen campus and building. Behind it: `IRoomRepository.GetAllRooms`, grouped by campus and building.
 
 ### `GET /api/rooms`
 
@@ -400,7 +400,7 @@ The rooms for Book a room, each with the chosen day's timeline.
 }
 ```
 
-- `rooms` has every room that passes the filters, free or not. A filter that matches nothing gives an empty list.
+- `rooms` has every room that passes the filters, free or not. Each filter is applied as sent, even one Subapp 1's form wouldn't offer, such as a building without its campus. A filter that matches nothing gives an empty list.
 - `isFree` says whether the room is free at the chosen time.
 - `blocks` are that campus day's bookings. A student booking is `Booked` with no title, so no one's booking is revealed. A campus block, such as teaching, an exam or maintenance, is `Unavailable` with its title. The client places them on the 08:00–22:00 grid and draws the selection.
 - `totalRooms` counts every room, for "3 of 5 rooms".
@@ -418,7 +418,7 @@ As on Subapp 1's Book a room, a start time that has already passed today isn't r
 
 ### `GET /api/rooms/{id}`
 
-The room page: one room with a day's timeline. It takes `date` (required), and `start`, `end` and `bookingId` (optional), with the same rules as above.
+The room page: one room with a day's timeline. It takes `date` (required), and `start`, `end` and `bookingId` (optional), with the same rules as above. The times come as a pair: when either is sent, both are checked.
 
 ```json
 {

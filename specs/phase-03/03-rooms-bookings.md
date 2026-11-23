@@ -5,11 +5,13 @@ Owners:
 * @Bhavan — [S03T01](#s03t01), [S03T02](#s03t02)
 * @Tammzz — [S03T03](#s03t03), [S03T04](#s03t04)
 
-Status: Planned
+Status: In progress
 
-Branches: Not created. Planned: `feature/api` (@Bhavan) and `feature/client` (@Tammzz)
+Branches: `feature/api-rooms` (@Bhavan) holds the room and option endpoints ([S03T01](#s03t01)), pull request pending. `feature/client` (@Tammzz) is planned
 
 Integration: Not merged to `main`
+
+Outstanding: The booking endpoints ([S03T02](#s03t02)), and the booking pages, My bookings and the Dashboard ([S03T03](#s03t03), [S03T04](#s03t04)). See [Work](#work)
 
 ## Scope
 
@@ -37,7 +39,7 @@ My bookings with its Upcoming and Past tabs and search, and the Dashboard with t
 
 ## Work
 
-- [ ] <a id="s03t01"></a> 🟢 **S03T01** — Add the room and option endpoints (depends on [S01T01](01-foundation.md#s01t01))
+- [X] <a id="s03t01"></a> 🟢 **S03T01** — Add the room and option endpoints (depends on [S01T01](01-foundation.md#s01t01))
 - [ ] <a id="s03t02"></a> 🟢 **S03T02** — Add the booking endpoints: create, read, edit, cancel, lists and Dashboard (depends on [S01T01](01-foundation.md#s01t01), [S02T01](02-accounts-authentication.md#s02t01))
 - [ ] <a id="s03t03"></a> 🟠 **S03T03** — Build Book a room, the booking form, the booking page's Overview, Edit booking and Cancel booking (depends on [S02T02](02-accounts-authentication.md#s02t02), [S03T01](#s03t01), [S03T02](#s03t02))
 - [ ] <a id="s03t04"></a> 🟠 **S03T04** — Build My bookings and the Dashboard (depends on [S02T02](02-accounts-authentication.md#s02t02), [S03T02](#s03t02))
@@ -46,6 +48,6 @@ My bookings with its Upcoming and Past tabs and search, and the Dashboard with t
 
 - [ ] Each endpoint returns the status from the shared mapping for every result: clash, organiser busy, refused change, already started, not found and access denied
 - [ ] A booking saved in the client shows the same room and campus times on the booking page, in My bookings and in Subapp 1's rules
-- [ ] Room search, the timeline and room details match Subapp 1 for the same filters and date
+- [ ] Room search, the timeline and room details match Subapp 1 for the same filters and date. Result so far: on throwaway databases with the same seed, the API gave the same rooms, free states and timeline blocks as Subapp 1 for 37 room searches and 30 room pages. It differs only for filter values Subapp 1's form never sends, such as a building without its campus: Subapp 1 drops them, and the API applies them as sent, as the contract says. The pages come with S03T03
 - [ ] The journeys work at 390, 768 and 1440px, with keyboard use, visible focus, screen-reader feedback and 200% zoom
 - [ ] Independent owner review, testing and debugging

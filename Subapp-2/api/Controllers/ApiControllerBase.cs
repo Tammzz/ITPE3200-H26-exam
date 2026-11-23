@@ -2,6 +2,7 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using RoomBooking.Helpers;
+using RoomBooking.Service;
 
 namespace RoomBooking.Controllers;
 
@@ -23,6 +24,13 @@ public abstract class ApiControllerBase : ControllerBase
     /* Invalid fields found by the controller itself, before any service runs, such as sign-in's empty email.
        Result "InvalidFields", the same as for a request that doesn't fit its DTO (InvalidFieldsResponse). */
     protected ObjectResult FieldErrors(IReadOnlyDictionary<string, string> errors) => FieldErrors("InvalidFields", errors);
+
+    /* A booking the student may not use, answered the same way on every endpoint (the API contract's access rows):
+       404 BookingNotFound when it's hidden from them, so they can't tell it exists, and 403 AccessDenied when they can
+       see it but may not use it this way. */
+    protected ObjectResult AccessRefused(BookingAccess access) => access == BookingAccess.Hidden
+        ? WithResult(ProblemDetailsFactory.CreateProblemDetails(HttpContext, StatusCodes.Status404NotFound), "BookingNotFound")
+        : WithResult(ProblemDetailsFactory.CreateProblemDetails(HttpContext, StatusCodes.Status403Forbidden), "AccessDenied");
 
     private ObjectResult FieldErrors(string result, IReadOnlyDictionary<string, string> errors)
     {
