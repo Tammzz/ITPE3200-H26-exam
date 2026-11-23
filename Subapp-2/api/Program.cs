@@ -28,12 +28,19 @@ builder.Services.AddControllers(options =>
         options.JsonSerializerOptions.Converters.Add(new UtcDateTimeConverter());
         // Times of day are campus times written HH:mm, such as "14:00".
         options.JsonSerializerOptions.Converters.Add(new TimeOfDayConverter());
+        // Numbers are sent as numbers ("roomId": 4, not "4"), as the contract's JSON shows them.
+        options.JsonSerializerOptions.NumberHandling = JsonNumberHandling.Strict;
     })
     // A request that doesn't fit its DTO gets the same answer as the services' field errors.
     .ConfigureApiBehaviorOptions(options => options.InvalidModelStateResponseFactory = InvalidFieldsResponse.Create);
-// The OpenAPI document reads the minimal-API JSON settings, not the controllers' ones above, so enums are named there
-// too. Without this, the document calls them numbers while the API sends names such as "Public" or "Organiser".
-builder.Services.ConfigureHttpJsonOptions(options => options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+/* The OpenAPI document reads the minimal-API JSON settings, not the controllers' ones above, so they get the same enum
+   and number rules. Without this, the document calls enums numbers while the API sends names such as "Public", and
+   calls every whole number "a number or a string". */
+builder.Services.ConfigureHttpJsonOptions(options =>
+{
+    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
+    options.SerializerOptions.NumberHandling = JsonNumberHandling.Strict;
+});
 // Refusals and failures are answered as ProblemDetails, the one error format the client reads.
 builder.Services.AddProblemDetails();
 // The OpenAPI document at /openapi/v1.json. Scalar shows it in development, and the client's types are generated from it.
