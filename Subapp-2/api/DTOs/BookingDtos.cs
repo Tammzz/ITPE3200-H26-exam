@@ -69,3 +69,31 @@ public enum BookingRole
     Organiser,
     Member
 }
+
+/* The fields of Add booking details and Edit booking. Every field may be missing: the controller checks them all in
+   one pass with Subapp 1's messages, so none is marked required. The date is a campus date, and the times campus
+   times from the 30-minute lists, which the API converts to UTC. */
+public class BookingDetailsRequest
+{
+    public int RoomId { get; set; }
+    public string? Title { get; set; }
+    public string? Description { get; set; }
+    public DateOnly? Date { get; set; }
+    public TimeOnly? Start { get; set; }
+    public TimeOnly? End { get; set; }
+    public BookingVisibility? Visibility { get; set; }
+    public string? ActivityProgramme { get; set; }
+    public string? CourseCode { get; set; }
+}
+
+// POST /api/bookings and /api/bookings/check: the details, plus the students to invite. Null counts as no invitees.
+public class NewBookingRequest : BookingDetailsRequest
+{
+    public List<string>? Invitees { get; set; }
+}
+
+// The answer to POST /api/bookings: the new booking's id. The Location header gives its address.
+public class BookingCreatedResponse
+{
+    public required int BookingId { get; set; }
+}
