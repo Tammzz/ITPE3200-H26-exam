@@ -30,7 +30,7 @@ The attendance card on the booking page's Overview with every state, check-in, t
 
 ## Work
 
-- [ ] <a id="s07t01"></a> 🟠 **S07T01** — Add the check-in, check-out and End booking endpoints and the attendance card's state (depends on [S03T02](03-rooms-bookings.md#s03t02))
+- [ ] <a id="s07t01"></a> 🟢 **S07T01** — Add the check-in, check-out and End booking endpoints and the attendance card's state (depends on [S03T02](03-rooms-bookings.md#s03t02))
 - [ ] <a id="s07t02"></a> 🟠 **S07T02** — Build the attendance card, check-in, check-out, rejoining and End booking (depends on [S03T03](03-rooms-bookings.md#s03t03), [S07T01](#s07t01))
 
 ## Checks

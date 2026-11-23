@@ -12,7 +12,7 @@ Colour-coded dots show a task's readiness:
 
 The checkboxes record when a task is completed.
 
-**Task progress:** 4/23 completed
+**Task progress:** 5/23 completed
 
 **Available tasks:** 6
 
@@ -22,7 +22,7 @@ Available tasks are unchecked tasks marked 🟢. Update both counts after comple
 | ---------------------------------------------------------------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [01: Foundation and API contract](01-foundation.md)              | In progress | API project ([S01T01](01-foundation.md#s01t01)) and [API contract](api-contract.md) ([S01T02](01-foundation.md#s01t02)) merged through PRs #44 and #45. Client project ([S01T03](01-foundation.md#s01t03)) next |
 | [02: Accounts and authentication](02-accounts-authentication.md) | In progress | JWT and the account endpoints ([S02T01](02-accounts-authentication.md#s02t01)) merged through PR #46. Thin slice and account pages next                                                                         |
-| [03: Rooms and bookings](03-rooms-bookings.md)                   | In progress | Room and option endpoints done ([S03T01](03-rooms-bookings.md#s03t01)), pull request pending. Booking endpoints and pages next                                                                                  |
+| [03: Rooms and bookings](03-rooms-bookings.md)                   | In progress | Room and option endpoints ([S03T01](03-rooms-bookings.md#s03t01)) merged through PR #47. Booking endpoints ([S03T02](03-rooms-bookings.md#s03t02)) done, pull request pending. Booking pages next               |
 | [04: Activities and joining](04-activities-joining.md)           | Planned     | Join a room, joining and the Members tab                                                                                                                                                                        |
 | [05: Booking chat](05-chat.md)                                   | Planned     | The Chat tab                                                                                                                                                                                                    |
 | [06: Invitations](06-invitations.md)                             | Planned     | Invitations, student suggestions and the invitation lists                                                                                                                                                       |
