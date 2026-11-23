@@ -9,7 +9,8 @@ using RoomBooking.Service;
 namespace RoomBooking.Controllers;
 
 /* Bookings (spec 03, the API contract's Bookings section): My bookings, the booking page, Review and Confirm booking,
-   Edit booking and Cancel booking. BookingService and BookingAccessService do the work with Subapp 1's rules, and
+   Edit booking and Cancel booking, plus joining and the Members tab (spec 04), whose addresses start with /api/bookings.
+   BookingService, ParticipationService and BookingAccessService do the work with Subapp 1's rules, and
    BookingFormValidator holds its form rules. The student always comes from the token. */
 [ApiController]
 [Route("api/bookings")]
@@ -22,12 +23,15 @@ public class BookingsController : ApiControllerBase
     private readonly IBookingAccessService _access;
     private readonly IAttendanceService _attendance; // A due release is saved first, so an ended booking is on the right tab.
     private readonly IAttendanceRepository _attendanceRecords; // Whether anyone has checked in, which locks the room and time.
+    private readonly IParticipationService _participation; // Joining and rejoining.
+    private readonly IParticipantRepository _participants; // The Members tab's rows.
     private readonly ICurrentStudentService _currentStudent;
     private readonly ILogger<BookingsController> _logger;
 
     public BookingsController(IBookingRepository bookings, IBookingService bookingService, IRoomRepository rooms,
         IBookingAccessService access, IAttendanceService attendance, IAttendanceRepository attendanceRecords,
-        ICurrentStudentService currentStudent, ILogger<BookingsController> logger)
+        IParticipationService participation, IParticipantRepository participants, ICurrentStudentService currentStudent,
+        ILogger<BookingsController> logger)
     {
         _bookings = bookings;
         _bookingService = bookingService;
@@ -35,6 +39,8 @@ public class BookingsController : ApiControllerBase
         _access = access;
         _attendance = attendance;
         _attendanceRecords = attendanceRecords;
+        _participation = participation;
+        _participants = participants;
         _currentStudent = currentStudent;
         _logger = logger;
     }
@@ -72,7 +78,7 @@ public class BookingsController : ApiControllerBase
         await _attendance.ProcessDueRelease(nowUtc);
         var (access, booking) = await _access.GetAccess(id, studentId, nowUtc);
         if (access is BookingAccess.Hidden or BookingAccess.Denied || booking == null)
-            return AccessRefused(access);
+            return BookingRefused(id, access);
         return await ToResponse(booking, access == BookingAccess.Organiser, nowUtc);
     }
 
@@ -192,7 +198,7 @@ public class BookingsController : ApiControllerBase
         await _attendance.ProcessDueRelease(nowUtc); // First, so a booking released just now counts as closed
         var (access, existing) = await _access.GetAccess(id, studentId, nowUtc);
         if (access != BookingAccess.Organiser || existing == null)
-            return AccessRefused(access); // 404 when the booking is hidden from the student, otherwise 403
+            return BookingRefused(id, access); // 404 when the booking is hidden from the student, otherwise 403
         if (!ParticipationRules.IsOpen(existing, nowUtc))
         {
             // Ended or released, so canEdit is false. The same result the joining and attendance endpoints give then.
@@ -262,7 +268,7 @@ public class BookingsController : ApiControllerBase
         var nowUtc = DateTime.UtcNow;
         var (access, _) = await _access.GetAccess(id, studentId, nowUtc);
         if (access != BookingAccess.Organiser)
-            return AccessRefused(access); // 404 when the booking is hidden from the student, otherwise 403
+            return BookingRefused(id, access); // 404 when the booking is hidden from the student, otherwise 403
 
         var result = await _bookingService.TryCancelBooking(id, studentId, nowUtc);
         if (result == ResultsFromCancellation.Cancelled)
@@ -272,6 +278,64 @@ public class BookingsController : ApiControllerBase
         _logger.LogWarning("[BookingsController] Booking cancellation failed with the result {Result} for the BookingId {BookingId}",
             result, id);
         return Refused(result); // AlreadyStarted: 409. BookingNotFound: 404. AccessDenied: 403
+    }
+
+    /* Join activity on the activity preview, and Rejoin on the attendance card. In one transaction, TryJoinBooking saves
+       a due release and refuses a booking that has ended, even to its members. Then it checks the student's own place,
+       their other bookings at that time and the seats, so two students can't both take the last seat. Joined, Rejoined
+       and AlreadyMember answer 200, because Subapp 1 opens the booking page for all three. A repeated join changes
+       nothing. */
+    [HttpPost("{id:int}/join")]
+    public async Task<ActionResult<ParticipationResponse>> JoinBooking(int id)
+    {
+        if (await _currentStudent.GetStudentId(User) is not int studentId)
+            return Unauthorized();
+
+        var result = await _participation.TryJoinBooking(id, studentId, DateTime.UtcNow);
+        if (result is ResultsFromParticipation.Joined or ResultsFromParticipation.Rejoined or ResultsFromParticipation.AlreadyMember)
+            return new ParticipationResponse { Result = result };
+
+        // A refused join logs one line with the result's name, as in Subapp 1.
+        _logger.LogWarning("[BookingsController] Join refused with the result {Result} for the BookingId {BookingId}", result, id);
+        return Refused(result); // AlreadyInvited, Full, Conflict and BookingClosed: 409. BookingNotFound: 404
+    }
+
+    /* The booking page's Members tab, as in Subapp 1: the seats reserved, the joined members with the organiser first,
+       and the invitations that still hold a seat. Checked-out members, expired invitations and deleted accounts aren't
+       listed. Access is the Overview's, and a due release is saved first, as there, so a booking released just now
+       offers no Invite students. */
+    [HttpGet("{id:int}/members")]
+    public async Task<ActionResult<BookingMembersResponse>> GetMembers(int id)
+    {
+        if (await _currentStudent.GetStudentId(User) is not int studentId)
+            return Unauthorized();
+
+        var nowUtc = DateTime.UtcNow;
+        await _attendance.ProcessDueRelease(nowUtc);
+        var (access, booking) = await _access.GetAccess(id, studentId, nowUtc);
+        if (access is BookingAccess.Hidden or BookingAccess.Denied || booking == null)
+            return BookingRefused(id, access);
+
+        // A deleted account's row has no student. It holds no seat and isn't listed.
+        var rows = (await _participants.GetParticipantsForBooking(id)).Where(p => p.Student != null).ToList();
+        return new BookingMembersResponse
+        {
+            SeatsReserved = rows.Count(p => ParticipationRules.HoldsSeat(p, booking, nowUtc)),
+            Capacity = booking.Room.Capacity,
+            // The organiser first. The others keep the repository's order: earliest joined first.
+            Members = rows.Where(p => p.Status == ParticipantStatus.Joined)
+                .OrderBy(p => p.StudentId != booking.OrganiserStudentId)
+                .Select(p => new BookingMember
+                {
+                    Name = p.Student!.Name,
+                    Role = p.StudentId == booking.OrganiserStudentId ? BookingRole.Organiser : BookingRole.Member,
+                    IsYou = p.StudentId == studentId
+                }).ToList(),
+            // In the repository's order, which for invitations is the order they were sent.
+            Invited = rows.Where(p => p.Status == ParticipantStatus.Invited && !ParticipationRules.IsExpiredInvitation(p, booking, nowUtc))
+                .Select(p => new BookingInvitee { Name = p.Student!.Name }).ToList(),
+            CanInvite = access == BookingAccess.Organiser && ParticipationRules.IsOpen(booking, nowUtc)
+        };
     }
 
     // Confirm booking found the invitees refused: the same messages as Review. If they've cleared up meanwhile, it was
@@ -290,6 +354,16 @@ public class BookingsController : ApiControllerBase
     {
         _logger.LogWarning("[BookingsController] Room not found for the RoomId {RoomId}", id);
         return Refused(ResultsFromBooking.NotFoundRoom);
+    }
+
+    // A booking the student may not use: 404 when it's hidden from them, otherwise 403. Logged as in Subapp 1.
+    private ObjectResult BookingRefused(int id, BookingAccess access)
+    {
+        if (access == BookingAccess.Hidden)
+            _logger.LogWarning("[BookingsController] Booking not found for the BookingId {BookingId}", id);
+        else
+            _logger.LogWarning("[BookingsController] Access denied as {Access} for the BookingId {BookingId}", access, id);
+        return AccessRefused(access);
     }
 
     /* The booking page's answer, for GET and after a saved edit. The flags follow Subapp 1's booking page:

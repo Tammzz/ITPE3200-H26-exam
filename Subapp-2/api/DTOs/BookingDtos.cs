@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using RoomBooking.DAL;
 using RoomBooking.Models;
+using RoomBooking.Service;
 
 namespace RoomBooking.DTOs;
 
@@ -96,4 +97,38 @@ public class NewBookingRequest : BookingDetailsRequest
 public class BookingCreatedResponse
 {
     public required int BookingId { get; set; }
+}
+
+/* The answer to POST /api/bookings/{id}/join: Joined, Rejoined or AlreadyMember. Subapp 1 opens the booking page for
+   each, with its own notice. */
+public class ParticipationResponse
+{
+    public required ResultsFromParticipation Result { get; set; }
+}
+
+/* GET /api/bookings/{id}/members: the booking page's Members tab. SeatsReserved counts the members and the invitations
+   that still hold a seat, as in Subapp 1's "3 of 6 seats reserved". Members are the joined members: the organiser
+   first, then in the order they joined. Invited are the invitations that still hold a seat, in the order they were
+   sent. CanInvite shows Invite students: the organiser, until the booking ends. */
+public class BookingMembersResponse
+{
+    public required int SeatsReserved { get; set; }
+    public required int Capacity { get; set; }
+    public required IReadOnlyList<BookingMember> Members { get; set; }
+    public required IReadOnlyList<BookingInvitee> Invited { get; set; }
+    public required bool CanInvite { get; set; }
+}
+
+// A joined member. IsYou marks the student's own row, which Subapp 1 labels "Organiser · You" or "You".
+public class BookingMember
+{
+    public required string Name { get; set; }
+    public required BookingRole Role { get; set; }
+    public required bool IsYou { get; set; }
+}
+
+// An invitation that still holds a seat, which Subapp 1 shows as "Seat reserved" and "Pending".
+public class BookingInvitee
+{
+    public required string Name { get; set; }
 }

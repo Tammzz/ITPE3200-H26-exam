@@ -762,8 +762,8 @@ The booking page's Members tab.
 }
 ```
 
-- `members` lists the joined members, with the organiser first.
-- `invited` lists the invitations that still hold a seat.
+- `members` lists the joined members: the organiser first, then in the order they joined. `isYou` marks the student's own row.
+- `invited` lists the invitations that still hold a seat, in the order they were sent.
 - Checked-out members, expired invitations and deleted accounts aren't listed.
 - `canInvite` is true for the organiser until the booking ends, and shows Invite students.
 
@@ -773,7 +773,7 @@ The booking page's Members tab.
 | Unknown, a campus block, or Private without a membership | 404    | `BookingNotFound` |
 | A pending invitee, or a non-member of a Public booking   | 403    | `AccessDenied`    |
 
-Behind it: `BookingAccessService.GetAccess`, `IParticipantRepository.GetParticipantsForBooking`, and `ParticipationRules.HoldsSeat` and `IsExpiredInvitation`.
+Behind it: `ProcessDueRelease`, `BookingAccessService.GetAccess`, `IParticipantRepository.GetParticipantsForBooking`, and `ParticipationRules.HoldsSeat` and `IsExpiredInvitation`.
 
 ## Chat
 
