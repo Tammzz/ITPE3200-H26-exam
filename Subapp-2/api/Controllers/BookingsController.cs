@@ -8,8 +8,8 @@ using RoomBooking.Service;
 
 namespace RoomBooking.Controllers;
 
-/* Bookings (spec 03, the API contract's Bookings section): My bookings, the booking page, and Review and Confirm
-   booking, with editing and cancelling to follow. BookingService and BookingAccessService do the work with Subapp 1's
+/* Bookings (spec 03, the API contract's Bookings section): My bookings, the booking page, Review and Confirm booking,
+   and Edit booking, with cancelling to follow. BookingService and BookingAccessService do the work with Subapp 1's
    rules, and BookingFormValidator holds its form rules. The student always comes from the token. */
 [ApiController]
 [Route("api/bookings")]
@@ -61,12 +61,7 @@ public class BookingsController : ApiControllerBase
         return new BookingListResponse { Bookings = bookings.Select(ToListItem).ToList() };
     }
 
-    /* The booking page: the organiser and members may open it, and anyone else gets the contract's 404 or 403.
-       The flags follow Subapp 1's booking page:
-       - CanEdit: the organiser, until the booking ends
-       - RoomAndTimeLocked: once it has started or anyone has checked in, Edit booking keeps the room and time (D08)
-       - CanCancel: the organiser, before the start
-       - CanEnd: the organiser, from the start until the end */
+    // The booking page: the organiser and members may open it, and anyone else gets the contract's 404 or 403.
     [HttpGet("{id:int}")]
     public async Task<ActionResult<BookingResponse>> GetBooking(int id)
     {
@@ -78,30 +73,7 @@ public class BookingsController : ApiControllerBase
         var (access, booking) = await _access.GetAccess(id, studentId, nowUtc);
         if (access is BookingAccess.Hidden or BookingAccess.Denied || booking == null)
             return AccessRefused(access);
-
-        var isOrganiser = access == BookingAccess.Organiser;
-        var started = booking.StartUtc <= nowUtc;
-        var ended = ParticipationRules.EffectiveEndUtc(booking) <= nowUtc;
-        var anyoneCheckedIn = (await _attendanceRecords.GetAttendanceForBooking(id)).Any();
-
-        return new BookingResponse
-        {
-            BookingId = booking.BookingId,
-            Title = booking.Title,
-            Description = booking.Description,
-            StartUtc = booking.StartUtc,
-            EndUtc = booking.EndUtc,
-            Visibility = booking.Visibility,
-            ActivityProgramme = booking.ActivityProgramme,
-            CourseCode = booking.CourseCode,
-            OrganiserName = booking.OrganiserStudent?.Name,
-            Room = ToRoom(booking.Room),
-            Access = isOrganiser ? BookingRole.Organiser : BookingRole.Member,
-            CanEdit = isOrganiser && !ended,
-            RoomAndTimeLocked = started || anyoneCheckedIn,
-            CanCancel = isOrganiser && !started,
-            CanEnd = isOrganiser && started && !ended
-        };
+        return await ToResponse(booking, access == BookingAccess.Organiser, nowUtc);
     }
 
     /* Review booking: Subapp 1's form rules, the invitees and whether the organiser is busy then, without saving. As on
@@ -172,7 +144,7 @@ public class BookingsController : ApiControllerBase
         {
             RoomId = request.RoomId,
             Title = request.Title!.Trim(), // Saved without spaces around it, as in Subapp 1
-            Description = string.IsNullOrEmpty(request.Description) ? null : request.Description, // As Subapp 1's form saves an empty one
+            Description = string.IsNullOrWhiteSpace(request.Description) ? null : request.Description, // Empty or only spaces is saved as none, as in Subapp 1
             StartUtc = startUtc,
             EndUtc = endUtc,
             Type = BookingType.StudentBooking,
@@ -204,6 +176,77 @@ public class BookingsController : ApiControllerBase
         };
     }
 
+    /* Edit booking: only the organiser, until the booking ends, as Subapp 1 offers Edit booking only then. The form
+       rules are Subapp 1's, with its one exception: a date or start the booking already had may have passed. Then
+       BookingService.TryUpdateBooking checks the room and clashes in one transaction. Once the booking has started or
+       anyone has checked in, it refuses a new room or time, and also when someone holding a seat wouldn't fit or is
+       busy then. While they are locked, the client sends the saved room and times, so a different one is refused.
+       The answer is the saved booking, as from GET. */
+    [HttpPut("{id:int}")]
+    public async Task<ActionResult<BookingResponse>> UpdateBooking(int id, BookingDetailsRequest request)
+    {
+        if (await _currentStudent.GetStudentId(User) is not int studentId)
+            return Unauthorized();
+
+        var nowUtc = DateTime.UtcNow;
+        await _attendance.ProcessDueRelease(nowUtc); // First, so a booking released just now counts as closed
+        var (access, existing) = await _access.GetAccess(id, studentId, nowUtc);
+        if (access != BookingAccess.Organiser || existing == null)
+            return AccessRefused(access); // 404 when the booking is hidden from the student, otherwise 403
+        if (!ParticipationRules.IsOpen(existing, nowUtc))
+        {
+            // Ended or released, so canEdit is false. The same result the joining and attendance endpoints give then.
+            _logger.LogWarning("[BookingsController] Booking update refused because the booking has ended, for the BookingId {BookingId}", id);
+            return Refused(ResultsFromParticipation.BookingClosed);
+        }
+        if (await _rooms.GetById(request.RoomId) == null)
+            return RoomNotFound(request.RoomId);
+
+        var errors = BookingFormValidator.Validate(request, CampusTimeConversion.TryToConvertToCampusTime(nowUtc),
+            out var startUtc, out var endUtc, editing: existing);
+        if (errors.Count > 0)
+        {
+            _logger.LogWarning("[BookingsController] Booking update failed validation with {ErrorCount} errors for the BookingId {BookingId} and RoomId {RoomId}",
+                errors.Count, id, request.RoomId);
+            return FieldErrors(errors);
+        }
+
+        // Only what the form edits. The repository keeps the organiser, the type and the members.
+        var result = await _bookingService.TryUpdateBooking(new Booking
+        {
+            BookingId = id,
+            RoomId = request.RoomId,
+            Title = request.Title!.Trim(),
+            Description = string.IsNullOrWhiteSpace(request.Description) ? null : request.Description,
+            StartUtc = startUtc,
+            EndUtc = endUtc,
+            Visibility = request.Visibility!.Value,
+            ActivityProgramme = request.ActivityProgramme,
+            CourseCode = request.CourseCode
+        }, nowUtc);
+        if (result == ResultsFromBooking.Success)
+        {
+            // Read again, so the answer has the saved values and, after a room change, the new room.
+            var saved = await _bookings.FindBookingWithOrganiser(id);
+            if (saved != null)
+                return await ToResponse(saved, isOrganiser: true, nowUtc);
+            return Refused(ResultsFromBooking.BookingNotFound); // Cancelled in another tab just after the save
+        }
+
+        // A refused save logs one line with the result's name. Nothing was saved.
+        _logger.LogWarning("[BookingsController] Booking update failed with the result {Result} for the BookingId {BookingId} and RoomId {RoomId}",
+            result, id, request.RoomId);
+        return result switch
+        {
+            // As on Confirm booking, the form rules stop these first.
+            ResultsFromBooking.InvalidTimeRange => FieldErrors(result, new Dictionary<string, string>
+                { ["End"] = $"Choose an end time after {BookingTimeOptions.Value(request.Start!.Value)}." }),
+            ResultsFromBooking.InvalidActivity => FieldErrors(result, new Dictionary<string, string>
+                { ["CourseCode"] = BookingFormValidator.CourseMismatch }),
+            _ => Refused(result) // Clash and RoomOrTimeChangeRefused: 409. BookingNotFound and NotFoundRoom: 404
+        };
+    }
+
     // Confirm booking found the invitees refused: the same messages as Review. If they've cleared up meanwhile, it was
     // the seats, as in Subapp 1.
     private async Task<ObjectResult> InviteeRefusal(int organiserId, List<string> invitees, int capacity, ResultsFromBooking result)
@@ -220,6 +263,37 @@ public class BookingsController : ApiControllerBase
     {
         _logger.LogWarning("[BookingsController] Room not found for the RoomId {RoomId}", id);
         return Refused(ResultsFromBooking.NotFoundRoom);
+    }
+
+    /* The booking page's answer, for GET and after a saved edit. The flags follow Subapp 1's booking page:
+       - CanEdit: the organiser, until the booking ends
+       - RoomAndTimeLocked: once it has started or anyone has checked in, Edit booking keeps the room and time (D08)
+       - CanCancel: the organiser, before the start
+       - CanEnd: the organiser, from the start until the end */
+    private async Task<BookingResponse> ToResponse(Booking booking, bool isOrganiser, DateTime nowUtc)
+    {
+        var started = booking.StartUtc <= nowUtc;
+        var ended = ParticipationRules.EffectiveEndUtc(booking) <= nowUtc;
+        var anyoneCheckedIn = (await _attendanceRecords.GetAttendanceForBooking(booking.BookingId)).Any();
+
+        return new BookingResponse
+        {
+            BookingId = booking.BookingId,
+            Title = booking.Title,
+            Description = booking.Description,
+            StartUtc = booking.StartUtc,
+            EndUtc = booking.EndUtc,
+            Visibility = booking.Visibility,
+            ActivityProgramme = booking.ActivityProgramme,
+            CourseCode = booking.CourseCode,
+            OrganiserName = booking.OrganiserStudent?.Name,
+            Room = ToRoom(booking.Room),
+            Access = isOrganiser ? BookingRole.Organiser : BookingRole.Member,
+            CanEdit = isOrganiser && !ended,
+            RoomAndTimeLocked = started || anyoneCheckedIn,
+            CanCancel = isOrganiser && !started,
+            CanEnd = isOrganiser && started && !ended
+        };
     }
 
     private static BookingListItem ToListItem(Booking booking) => new()

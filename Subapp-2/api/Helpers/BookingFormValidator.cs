@@ -12,9 +12,11 @@ public static class BookingFormValidator
     public const string CourseMismatch = "Choose a course from the selected programme.";
 
     /* Every field in one pass, so the client can show all its messages: the title and description lengths, the date
-       and time rules, who can join, and the activity labels. When the date and times pass, they come back in UTC. */
+       and time rules, who can join, and the activity labels. When the date and times pass, they come back in UTC.
+       On Edit booking, editing is the saved booking: a date or start it already had is left out of the rules about
+       the past (BookingTimeValidator.ValidateEdit), so a booking in progress can still change its title. */
     public static Dictionary<string, string> Validate(BookingDetailsRequest request, DateTime campusNow,
-        out DateTime startUtc, out DateTime endUtc)
+        out DateTime startUtc, out DateTime endUtc, Booking? editing = null)
     {
         var errors = new Dictionary<string, string>();
         if (string.IsNullOrWhiteSpace(request.Title))
@@ -25,7 +27,10 @@ public static class BookingFormValidator
             errors["Description"] = "Use 300 characters or fewer.";
 
         startUtc = endUtc = default;
-        var timeErrors = BookingTimeValidator.Validate(request.Date, request.Start, request.End, campusNow);
+        var timeErrors = editing == null
+            ? BookingTimeValidator.Validate(request.Date, request.Start, request.End, campusNow)
+            : BookingTimeValidator.ValidateEdit(request.Date, request.Start, request.End, campusNow,
+                CampusTimeConversion.TryToConvertToCampusTime(editing.StartUtc));
         foreach (var error in timeErrors)
             errors[error.Field.ToString()] = error.Message;
         if (timeErrors.Count == 0)
