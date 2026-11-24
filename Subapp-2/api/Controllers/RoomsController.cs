@@ -1,4 +1,3 @@
-using System.Globalization;
 using Microsoft.AspNetCore.Mvc;
 using RoomBooking.DAL;
 using RoomBooking.DTOs;
@@ -43,8 +42,8 @@ public class RoomsController : ApiControllerBase
             return refusal;
         await _attendance.ProcessDueRelease(nowUtc);
 
-        var (date, start, end) = ParseTimes(query);
-        var timeErrors = BrowsingErrors(date, start, end, CampusTimeConversion.TryToConvertToCampusTime(nowUtc));
+        var (date, start, end) = QueryTimes.Parse(query.Date, query.Start, query.End);
+        var timeErrors = QueryTimes.BrowsingErrors(date, start, end, CampusTimeConversion.TryToConvertToCampusTime(nowUtc));
         if (timeErrors.Count > 0)
             return FieldErrors(timeErrors);
         // The checks above make sure the date and both times are set.
@@ -62,7 +61,7 @@ public class RoomsController : ApiControllerBase
         LeaveOut(rooms, query.BookingId);
         var totalRooms = (await _rooms.GetAllRooms()).Count();
 
-        var slot = ToUtc(day, start!.Value, end!.Value);
+        var slot = QueryTimes.ToUtc(day, start!.Value, end!.Value);
         return new RoomSearchResponse
         {
             TotalRooms = totalRooms,
@@ -82,18 +81,18 @@ public class RoomsController : ApiControllerBase
         await _attendance.ProcessDueRelease(nowUtc);
 
         var campusNow = CampusTimeConversion.TryToConvertToCampusTime(nowUtc);
-        var (date, start, end) = ParseTimes(query);
+        var (date, start, end) = QueryTimes.Parse(query.Date, query.Start, query.End);
         var room = await LoadRoom(id, date ?? DateOnly.FromDateTime(campusNow), query.BookingId);
         if (room == null)
             return RoomNotFound(id);
 
         var timesSent = query.Start != null || query.End != null;
-        var timeErrors = BrowsingErrors(date, start, end, campusNow, checkTimes: timesSent);
+        var timeErrors = QueryTimes.BrowsingErrors(date, start, end, campusNow, checkTimes: timesSent);
         if (timeErrors.Count > 0)
             return FieldErrors(timeErrors);
 
         // The checks above make sure the date is set, and both times whenever either was sent.
-        bool? isFree = timesSent ? IsFree(room, ToUtc(date!.Value, start!.Value, end!.Value)) : null;
+        bool? isFree = timesSent ? IsFree(room, QueryTimes.ToUtc(date!.Value, start!.Value, end!.Value)) : null;
         return ToResponse(room, isFree);
     }
 
@@ -109,7 +108,7 @@ public class RoomsController : ApiControllerBase
         await _attendance.ProcessDueRelease(nowUtc);
 
         var campusNow = CampusTimeConversion.TryToConvertToCampusTime(nowUtc);
-        var (date, start, end) = ParseTimes(query);
+        var (date, start, end) = QueryTimes.Parse(query.Date, query.Start, query.End);
         var room = await LoadRoom(id, date ?? DateOnly.FromDateTime(campusNow), query.BookingId);
         if (room == null)
             return RoomNotFound(id);
@@ -119,7 +118,7 @@ public class RoomsController : ApiControllerBase
         if (timeErrors.Count > 0)
             return FieldErrors(timeErrors);
 
-        return IsFree(room, ToUtc(date!.Value, start!.Value, end!.Value))
+        return IsFree(room, QueryTimes.ToUtc(date!.Value, start!.Value, end!.Value))
             ? NoContent()
             : Refused(ResultsFromBooking.Clash);
     }
@@ -159,35 +158,6 @@ public class RoomsController : ApiControllerBase
             LeaveOut([room], bookingId);
         return room;
     }
-
-       /* A campus date written yyyy-MM-dd and a time written HH:mm. Anything else counts as missing, so it gets the
-       same message as in Subapp 1: "Choose a date." or "Choose a start time.". */
-    private static DateOnly? ParseDate(string? text) =>
-        DateOnly.TryParseExact(text, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date) ? date : null;
-
-    private static TimeOnly? ParseTime(string? text) =>
-        TimeOnly.TryParseExact(text, "HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out var time) ? time : null;
-
-    // A request's date and times, each read with the two methods above.
-    private static (DateOnly? Date, TimeOnly? Start, TimeOnly? End) ParseTimes(RoomTimeQuery query) =>
-        (ParseDate(query.Date), ParseTime(query.Start), ParseTime(query.End));
-
-    /* Subapp 1's date and time rules for looking at rooms: the booking rules, except that a start that has already
-       passed today isn't refused (the availability check and saving refuse it). With checkTimes false, for the room
-       page without times, only the date is checked. */
-    private static Dictionary<string, string> BrowsingErrors(DateOnly? date, TimeOnly? start, TimeOnly? end,
-        DateTime campusNow, bool checkTimes = true) =>
-        BookingTimeValidator.Validate(date, start, end, campusNow)
-            .Where(error => error.Rule != BookingTimeRule.StartPassed && (checkTimes || error.Field == BookingTimeField.Date))
-            .ToDictionary(error => error.Field.ToString(), error => error.Message);
-
-    // The chosen campus times in UTC, to compare with the stored bookings. Null only inside a clock change at night,
-    // which the 08:00–22:00 lists never reach.
-    private static (DateTime StartUtc, DateTime EndUtc)? ToUtc(DateOnly day, TimeOnly start, TimeOnly end) =>
-        CampusTimeConversion.TryConvertToUtc(day.ToDateTime(start), out var startUtc)
-        && CampusTimeConversion.TryConvertToUtc(day.ToDateTime(end), out var endUtc)
-            ? (startUtc, endUtc)
-            : null;
 
     // The booking being changed doesn't count against its own room or show as a block, as in Subapp 1.
     private static void LeaveOut(IEnumerable<Room> rooms, int? bookingId)

@@ -681,6 +681,7 @@ Join a room's search: Public activities that haven't ended and overlap the chose
 - A full activity is still listed, because a seat may free up.
 - `seatsReserved` counts the members and the unexpired invitations, with the organiser counted once.
 - `isMember` is true when the student organises the booking or is or was a member. The card then opens the booking page instead of the preview.
+- Each filter is applied as sent, as for `GET /api/rooms`. An unknown programme, or a course from another programme, gives an empty list.
 
 | Case                                                                                                     | Status | Body                                     |
 | -------------------------------------------------------------------------------------------------------- | ------ | ---------------------------------------- |
@@ -715,7 +716,7 @@ The activity preview before joining. As in Subapp 1, it shows no members, chat o
 ```
 
 - `status` is `Open`, `Ended` or `Released`. A released booking ended at its attendance deadline because too few members checked in. An ended or released activity can't be joined, and the client shows Subapp 1's closed page.
-- `studentStatus` is the student's own place: `null`, `Joined`, `CheckedOut` or `Invited`. As in Subapp 1, the client opens the booking page for `Joined` and `CheckedOut`, and the invitation preview for `Invited`.
+- `studentStatus` is the student's own place: `null`, `Joined`, `CheckedOut` or `Invited`. While `status` is `Open`, the client opens the booking page for `Joined` and `CheckedOut`, and the invitation preview for `Invited`, as in Subapp 1. An ended or released activity shows the closed page whatever the student's place.
 - `organiserName` is only filled in while `studentStatus` is `Invited`, for the invitation preview. Otherwise it is `null`, because Subapp 1's activity preview names no organiser. For an invited student, `null` means the organiser has deleted their account.
 
 | Case                                                                                          | Status | Body                                                     |
@@ -723,7 +724,7 @@ The activity preview before joining. As in Subapp 1, it shows no members, chat o
 | The preview                                                                                   | 200    | As above                                                 |
 | Unknown, a campus block, or Private without the student organising it or having a place in it | 404    | `BookingNotFound`. An expired invitation gives no access |
 
-Behind it: `ActivityDiscoveryService.GetActivityPreview`, `IBookingRepository.FindBookingWithOrganiser` for `organiserName`, and Subapp 1's rule for a release: the booking ended 15 minutes after its start.
+Behind it: `ActivityDiscoveryService.GetActivityPreview`, `IBookingRepository.FindBookingWithOrganiser` for `status` and `organiserName`, and Subapp 1's rule for a release: the booking ended 15 minutes after its start.
 
 ### `POST /api/bookings/{id}/join`
 
@@ -761,8 +762,8 @@ The booking page's Members tab.
 }
 ```
 
-- `members` lists the joined members, with the organiser first.
-- `invited` lists the invitations that still hold a seat.
+- `members` lists the joined members: the organiser first, then in the order they joined. `isYou` marks the student's own row.
+- `invited` lists the invitations that still hold a seat, in the order they were sent.
 - Checked-out members, expired invitations and deleted accounts aren't listed.
 - `canInvite` is true for the organiser until the booking ends, and shows Invite students.
 
@@ -772,7 +773,7 @@ The booking page's Members tab.
 | Unknown, a campus block, or Private without a membership | 404    | `BookingNotFound` |
 | A pending invitee, or a non-member of a Public booking   | 403    | `AccessDenied`    |
 
-Behind it: `BookingAccessService.GetAccess`, `IParticipantRepository.GetParticipantsForBooking`, and `ParticipationRules.HoldsSeat` and `IsExpiredInvitation`.
+Behind it: `ProcessDueRelease`, `BookingAccessService.GetAccess`, `IParticipantRepository.GetParticipantsForBooking`, and `ParticipationRules.HoldsSeat` and `IsExpiredInvitation`.
 
 ## Chat
 
