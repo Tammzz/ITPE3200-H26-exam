@@ -29,7 +29,7 @@ Invite students on the booking form and on the Members tab, the student suggesti
 
 ## Work
 
-- [ ] <a id="s06t01"></a> 🟠 **S06T01** — Add the invitation and student suggestion endpoints (depends on [S03T02](03-rooms-bookings.md#s03t02), [S04T01](04-activities-joining.md#s04t01))
+- [ ] <a id="s06t01"></a> 🟢 **S06T01** — Add the invitation and student suggestion endpoints (depends on [S03T02](03-rooms-bookings.md#s03t02), [S04T01](04-activities-joining.md#s04t01))
 - [ ] <a id="s06t02"></a> 🟠 **S06T02** — Build Invite students, the suggestion menu, the invitation preview and the invitation lists (depends on [S04T02](04-activities-joining.md#s04t02), [S06T01](#s06t01))
 
 ## Checks

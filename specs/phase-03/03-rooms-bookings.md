@@ -7,9 +7,9 @@ Owners:
 
 Status: In progress
 
-Branches: `feature/api-rooms` (@Bhavan) supplied the room and option endpoints ([S03T01](#s03t01)). `feature/api-bookings` (@Bhavan) holds the booking endpoints ([S03T02](#s03t02)), pull request pending. `feature/client` (@Tammzz) is planned
+Branches: `feature/api-rooms` (@Bhavan) supplied the room and option endpoints ([S03T01](#s03t01)), and `feature/api-bookings` (@Bhavan) the booking endpoints ([S03T02](#s03t02)). `feature/client` (@Tammzz) is planned
 
-Integration: The room and option endpoints merged to `main` through PR #47 at `8d735d7`. The booking endpoints are not merged yet
+Integration: The room and option endpoints merged to `main` through PR #47 at `8d735d7`, and the booking endpoints through PR #48 at `6898cab`
 
 Outstanding: The booking pages, My bookings and the Dashboard ([S03T03](#s03t03), [S03T04](#s03t04)). See [Work](#work)
 
