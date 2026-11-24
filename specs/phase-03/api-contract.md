@@ -820,7 +820,7 @@ Sends a message.
 { "content": "See you at two" }
 ```
 
-The text is trimmed, and a line break counts as one character. It must not be blank, and it has at most 500 characters.
+The text is trimmed, and a line break counts as one character. It must not be blank, and it has at most 500 characters. A missing `content` counts as blank.
 
 | Result                       | Status | Body                                                                                      |
 | ---------------------------- | ------ | ----------------------------------------------------------------------------------------- |
