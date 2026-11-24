@@ -7,9 +7,9 @@ Owners:
 
 Status: In progress
 
-Branches: `feature/api-activities` (@Bhavan) holds the activity, joining and members endpoints ([S04T01](#s04t01)), pull request pending. `feature/client` (@Tammzz) is planned
+Branches: `feature/api-activities` (@Bhavan) supplied the activity, joining and members endpoints ([S04T01](#s04t01)). `feature/client` (@Tammzz) is planned
 
-Integration: Not merged to `main`
+Integration: The activity, joining and members endpoints merged to `main` through PR #49 at `e4d647c`
 
 Outstanding: Join a room, the activity preview, joining and the Members tab in the client ([S04T02](#s04t02)). See [Work](#work)
 
