@@ -5,11 +5,13 @@ Owners:
 * @Bhavan — [S05T01](#s05t01)
 * @Tammzz — [S05T02](#s05t02)
 
-Status: Planned
+Status: In progress
 
-Branches: Not created. Planned: `feature/api` (@Bhavan) and `feature/client` (@Tammzz)
+Branches: `feature/api-chat` (@Bhavan) holds the message endpoints ([S05T01](#s05t01)), pull request pending. `feature/client` (@Tammzz) is planned
 
 Integration: Not merged to `main`
+
+Outstanding: The Chat tab in the client ([S05T02](#s05t02)). See [Work](#work)
 
 ## Scope
 
@@ -28,12 +30,12 @@ The message list, the composer, editing and deleting own messages with the messa
 
 ## Work
 
-- [ ] <a id="s05t01"></a> 🟢 **S05T01** — Add the message endpoints (depends on [S01T01](01-foundation.md#s01t01), [S02T01](02-accounts-authentication.md#s02t01))
+- [X] <a id="s05t01"></a> 🟢 **S05T01** — Add the message endpoints (depends on [S01T01](01-foundation.md#s01t01), [S02T01](02-accounts-authentication.md#s02t01))
 - [ ] <a id="s05t02"></a> 🟠 **S05T02** — Build the Chat tab (depends on [S04T02](04-activities-joining.md#s04t02), [S05T01](#s05t01))
 
 ## Checks
 
-- [ ] Only members can write while the booking is open. Former members and ended bookings get read-only chat, and others get 403 or 404
-- [ ] A message containing HTML or a script shows as plain text
+- [X] Only members can write while the booking is open. Former members and ended bookings get read-only chat, and others get 403 or 404. Result: on throwaway databases with the same seed, 15 added bookings covering each chat state and 15 added messages, the API's chat matched Subapp 1's Chat tab in 174 comparisons for three students, before and after the writes. The messages, their order, the sender lines, Edit and Delete, the read-only notices, the empty states and the composer were the same. The same 38 sends, edits and deletes gave the same results in both apps and left the same messages. Members of open bookings could write. Checked-out members and ended, ended early or released bookings got the read-only chat, and writes there were 409. Invitees and non-members of Public bookings got 403, and hidden, unknown and campus-block bookings 404. Someone else's message was 403, and a message reached through another booking's address 404. The apps differ only for blank text from a student who can no longer write: the API answers 409, while Subapp 1 checks the text first and shows the read-only chat
+- [ ] A message containing HTML or a script shows as plain text. Result so far: the API saved a message with `<script>` and `<b>` tags and returned it unchanged, as text. The Chat tab comes with [S05T02](#s05t02)
 - [ ] The journeys work at 390, 768 and 1440px, with keyboard use, visible focus, screen-reader feedback and 200% zoom
 - [ ] Independent owner review, testing and debugging
