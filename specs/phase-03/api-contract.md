@@ -874,6 +874,8 @@ Add under Invite students on the booking form. It checks the list without saving
 
 `invitees` is the list so far with the typed email last, so a student added twice is caught. If Review booking is pressed with an email still in the field, the client adds it with this check first, as Subapp 1 does.
 
+Spaces around each email are removed, as in Subapp 1's Add, and the answer gives each email without them.
+
 | Case                                                             | Status | Body                                                                                                                           |
 | ---------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------ |
 | Everyone can be invited                                          | 200    | `{ "invitees": [{ "email": "kari@alderwick.edu", "name": "Kari Nordmann" }] }`, with the names for the list and Review booking |
@@ -904,9 +906,9 @@ Invite students on the Members tab. Only the organiser can do this, until the bo
 
 The checks and the invitation run in one transaction, so two invitations can't both take the last seat. Behind it: `ParticipationService.TryInviteStudent`, then the members as for `GET`.
 
-### `GET /api/students/suggestions`
+### `GET /api/bookings/invitees/suggestions`
 
-The suggestion menu under Invite students, on the booking form and the Members tab. Allows 30 a minute per account. The typed text is never logged.
+The suggestion menu under Invite students, on the booking form and the Members tab. Allows 30 a minute per account, so the client asks after a pause in typing, as Subapp 1 does after 300 ms. Above the limit, the menu stays closed instead of showing "Too many attempts", as in Subapp 1, and the field still takes a full email. The typed text is never logged.
 
 | Query field | Example              | Note                                                                                   |
 | ----------- | -------------------- | -------------------------------------------------------------------------------------- |
