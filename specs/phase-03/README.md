@@ -12,9 +12,9 @@ Colour-coded dots show a task's readiness:
 
 The checkboxes record when a task is completed.
 
-**Task progress:** 7/23 completed
+**Task progress:** 8/23 completed
 
-**Available tasks:** 5
+**Available tasks:** 4
 
 Available tasks are unchecked tasks marked 🟢. Update both counts after completing a session or task, or after adding a spec or spec task.
 
@@ -24,8 +24,8 @@ Available tasks are unchecked tasks marked 🟢. Update both counts after comple
 | [02: Accounts and authentication](02-accounts-authentication.md) | In progress | JWT and the account endpoints ([S02T01](02-accounts-authentication.md#s02t01)) merged through PR #46. Thin slice and account pages next                                                                         |
 | [03: Rooms and bookings](03-rooms-bookings.md)                   | In progress | Room and option endpoints ([S03T01](03-rooms-bookings.md#s03t01)) and booking endpoints ([S03T02](03-rooms-bookings.md#s03t02)) merged through PRs #47 and #48. Booking pages next                              |
 | [04: Activities and joining](04-activities-joining.md)           | In progress | Activity, joining and members endpoints ([S04T01](04-activities-joining.md#s04t01)) merged through PR #49. Join a room pages next                                                                               |
-| [05: Booking chat](05-chat.md)                                   | In progress | Message endpoints ([S05T01](05-chat.md#s05t01)) done, pull request pending. The Chat tab next                                                                                                                   |
-| [06: Invitations](06-invitations.md)                             | Planned     | Invitations, student suggestions and the invitation lists                                                                                                                                                       |
+| [05: Booking chat](05-chat.md)                                   | In progress | Message endpoints ([S05T01](05-chat.md#s05t01)) merged through PR #50. The Chat tab next                                                                                                                        |
+| [06: Invitations](06-invitations.md)                             | In progress | Invitation and suggestion endpoints ([S06T01](06-invitations.md#s06t01)) done, pull request pending. Invitation pages next                                                                                      |
 | [07: Attendance and ending](07-attendance-ending.md)             | Planned     | Check-in, check-out, handover and End booking                                                                                                                                                                   |
 | [08: Subapp 1 backend unit tests](08-subapp1-unit-tests.md)      | Planned     | The 12 unit tests the brief requires for Subapp 1                                                                                                                                                               |
 | [09: Colour palette](09-colour-palette.md)                       | Planned     | Pine, Lime and Catkin in Figma, Subapp 1 and Subapp 2                                                                                                                                                           |

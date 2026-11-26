@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using RoomBooking.DAL;
 using RoomBooking.DTOs;
 using RoomBooking.Helpers;
@@ -9,7 +10,8 @@ using RoomBooking.Service;
 namespace RoomBooking.Controllers;
 
 /* Bookings (spec 03, the API contract's Bookings section): My bookings, the booking page, Review and Confirm booking,
-   Edit booking and Cancel booking, plus joining and the Members tab (spec 04), whose addresses start with /api/bookings.
+   Edit booking and Cancel booking, plus joining and the Members tab (spec 04) and the organiser's side of invitations
+   (spec 06): the invitee check, the student suggestions and Invite students. Their addresses start with /api/bookings.
    BookingService, ParticipationService and BookingAccessService do the work with Subapp 1's rules, and
    BookingFormValidator holds its form rules. Check-in, check-out and End booking on the attendance card (spec 07, the
    API contract's Attendance and ending section) go through AttendanceService. The student always comes from the token. */
@@ -24,15 +26,16 @@ public class BookingsController : ApiControllerBase
     private readonly IBookingAccessService _access;
     private readonly IAttendanceService _attendance; // Check-in, check-out and End booking. A due release is saved first, so an ended booking is on the right tab.
     private readonly IAttendanceRepository _attendanceRecords; // Whether anyone has checked in, which locks the room and time, and the attendance card.
-    private readonly IParticipationService _participation; // Joining and rejoining.
+    private readonly IParticipationService _participation; // Joining, rejoining, inviting and the student suggestions.
     private readonly IParticipantRepository _participants; // The Members tab's rows, and the student's own row for the attendance card.
+    private readonly IStudentRepository _students; // The invitees' names on the booking form.
     private readonly ICurrentStudentService _currentStudent;
     private readonly ILogger<BookingsController> _logger;
 
     public BookingsController(IBookingRepository bookings, IBookingService bookingService, IRoomRepository rooms,
         IBookingAccessService access, IAttendanceService attendance, IAttendanceRepository attendanceRecords,
-        IParticipationService participation, IParticipantRepository participants, ICurrentStudentService currentStudent,
-        ILogger<BookingsController> logger)
+        IParticipationService participation, IParticipantRepository participants, IStudentRepository students,
+        ICurrentStudentService currentStudent, ILogger<BookingsController> logger)
     {
         _bookings = bookings;
         _bookingService = bookingService;
@@ -42,6 +45,7 @@ public class BookingsController : ApiControllerBase
         _attendanceRecords = attendanceRecords;
         _participation = participation;
         _participants = participants;
+        _students = students;
         _currentStudent = currentStudent;
         _logger = logger;
     }
@@ -404,26 +408,107 @@ public class BookingsController : ApiControllerBase
         var (access, booking) = await _access.GetAccess(id, studentId, nowUtc);
         if (access is BookingAccess.Hidden or BookingAccess.Denied || booking == null)
             return BookingRefused(id, access);
+        return await ToMembers(booking, access, studentId, nowUtc);
+    }
 
-        // A deleted account's row has no student. It holds no seat and isn't listed.
-        var rows = (await _participants.GetParticipantsForBooking(id)).Where(p => p.Student != null).ToList();
-        return new BookingMembersResponse
+    /* Add under Invite students on the booking form. invitees is the list so far with the typed email last. Spaces
+       around each email are removed, as Subapp 1's Add removes them from the typed one. The rules are Review booking's:
+       a message beside each student who can't be invited, then the seats once nobody is refused. Nothing is saved or
+       logged, and the answer gives the names for the list and Review booking. */
+    [HttpPost("invitees/check")]
+    public async Task<ActionResult<InviteeCheckResponse>> CheckInvitees(InviteeCheckRequest request)
+    {
+        if (await _currentStudent.GetStudentId(User) is not int studentId)
+            return Unauthorized();
+        var room = await _rooms.GetById(request.RoomId);
+        if (room == null)
+            return RoomNotFound(request.RoomId);
+
+        var invitees = (request.Invitees ?? []).Select(email => email?.Trim() ?? "").ToList();
+        var errors = BookingFormValidator.InviteeErrors(
+            await _bookingService.CheckInvitees(studentId, invitees), invitees.Count, room.Capacity);
+        if (errors.Count > 0)
+            return FieldErrors(errors.ContainsKey("Invitees") ? ResultsFromBooking.TooManyInvitees : ResultsFromBooking.InvalidInvitees, errors);
+
+        // The names for the list. An account deleted since the check above is refused like any unknown email.
+        var checkedInvitees = new List<CheckedInvitee>();
+        for (var i = 0; i < invitees.Count; i++)
         {
-            SeatsReserved = rows.Count(p => ParticipationRules.HoldsSeat(p, booking, nowUtc)),
-            Capacity = booking.Room.Capacity,
-            // The organiser first. The others keep the repository's order: earliest joined first.
-            Members = rows.Where(p => p.Status == ParticipantStatus.Joined)
-                .OrderBy(p => p.StudentId != booking.OrganiserStudentId)
-                .Select(p => new BookingMember
-                {
-                    Name = p.Student!.Name,
-                    Role = p.StudentId == booking.OrganiserStudentId ? BookingRole.Organiser : BookingRole.Member,
-                    IsYou = p.StudentId == studentId
-                }).ToList(),
-            // In the repository's order, which for invitations is the order they were sent.
-            Invited = rows.Where(p => p.Status == ParticipantStatus.Invited && !ParticipationRules.IsExpiredInvitation(p, booking, nowUtc))
-                .Select(p => new BookingInvitee { Name = p.Student!.Name }).ToList(),
-            CanInvite = access == BookingAccess.Organiser && ParticipationRules.IsOpen(booking, nowUtc)
+            if (await _students.FindStudentByEmail(invitees[i]) is not Student student)
+                return FieldErrors(ResultsFromBooking.InvalidInvitees, BookingFormValidator.InviteeErrors(
+                    new Dictionary<int, InviteeProblem> { [i] = InviteeProblem.NotRegistered }, invitees.Count, room.Capacity));
+            checkedInvitees.Add(new CheckedInvitee { Email = invitees[i], Name = student.Name });
+        }
+        return new InviteeCheckResponse { Invitees = checkedInvitees };
+    }
+
+    /* Invite students on the Members tab. Only the organiser: 404 when the booking is hidden from the student, 403
+       otherwise. The email is checked next, with Subapp 1's messages. Then, in one transaction, TryInviteStudent saves a
+       due release, refuses an ended booking, finds the student, removes invitations that have run out and checks the
+       student's place and the seats, so two invitations can't both take the last seat. The answer is the Members tab
+       with the new invitation, as from GET. The email is never logged. */
+    [HttpPost("{id:int}/invitations")]
+    [ProducesResponseType<BookingMembersResponse>(StatusCodes.Status201Created)]
+    public async Task<IActionResult> InviteStudent(int id, InvitationRequest request)
+    {
+        if (await _currentStudent.GetStudentId(User) is not int studentId)
+            return Unauthorized();
+        var (access, _) = await _access.GetAccess(id, studentId, DateTime.UtcNow);
+        if (access != BookingAccess.Organiser)
+            return BookingRefused(id, access);
+
+        var email = request.Email?.Trim() ?? "";
+        if (email.Length == 0)
+            return FieldErrors(new Dictionary<string, string> { ["Email"] = "Enter the student’s email address." });
+        if (AccountFields.EmailFormatError(email) is string formatError)
+            return FieldErrors(new Dictionary<string, string> { ["Email"] = formatError });
+
+        var nowUtc = DateTime.UtcNow;
+        var result = await _participation.TryInviteStudent(id, studentId, email, nowUtc);
+        if (result == ResultsFromParticipation.Invited)
+        {
+            // Read again, so the tab has the new invitation. A booking cancelled just after is 404.
+            var (accessNow, booking) = await _access.GetAccess(id, studentId, nowUtc);
+            if (accessNow != BookingAccess.Organiser || booking == null)
+                return BookingRefused(id, accessNow);
+            return Created($"/api/bookings/{id}/members", await ToMembers(booking, accessNow, studentId, nowUtc));
+        }
+        // The service checks the organiser again inside its transaction, so these follow a change after the check above.
+        if (result == ResultsFromParticipation.BookingNotFound)
+            return BookingRefused(id, BookingAccess.Hidden);
+        if (result == ResultsFromParticipation.AccessDenied)
+            return BookingRefused(id, BookingAccess.Denied);
+
+        // A refused invitation logs one line with the result's name, as in Subapp 1. Nothing was saved.
+        _logger.LogWarning("[BookingsController] Invitation refused with the result {Result} for the BookingId {BookingId}", result, id);
+        return result == ResultsFromParticipation.StudentNotFound
+            ? FieldErrors(result, new Dictionary<string, string> { ["Email"] = "No student uses this email." })
+            : Refused(result); // AlreadyMember, AlreadyInvited, Full and BookingClosed: 409
+    }
+
+    /* The student suggestions under Invite students, on the booking form and the Members tab: at most 5 students whose
+       email starts with the typed text, sorted by email. The booking form sends the emails already on its list as
+       added. The Members tab sends its booking, which must be the student's own: 404 when it's hidden from them, 403
+       otherwise, as for Invite students. 30 a minute per account, then 429. Choosing a student only fills in the email,
+       so Add and Invite still check them. Only the number found is logged, as in Subapp 1. */
+    [HttpGet("invitees/suggestions")]
+    [EnableRateLimiting(InviteSuggestionLimits.Policy)]
+    public async Task<ActionResult<InviteeSuggestionsResponse>> GetInviteeSuggestions([FromQuery] InviteeSuggestionsQuery query)
+    {
+        if (await _currentStudent.GetStudentId(User) is not int studentId)
+            return Unauthorized();
+        if (query.BookingId is int id)
+        {
+            var (access, _) = await _access.GetAccess(id, studentId, DateTime.UtcNow);
+            if (access != BookingAccess.Organiser)
+                return BookingRefused(id, access);
+        }
+
+        var students = await _participation.SuggestInvitees(studentId, query.BookingId, query.Q, query.Added ?? [], DateTime.UtcNow);
+        _logger.LogInformation("[BookingsController] Invite suggestions found {Count} students", students.Count);
+        return new InviteeSuggestionsResponse
+        {
+            Students = students.Select(s => new SuggestedStudent { Name = s.Name, Email = s.Email }).ToList()
         };
     }
 
@@ -487,6 +572,31 @@ public class BookingsController : ApiControllerBase
             CanCancel = isOrganiser && !started,
             CanEnd = isOrganiser && started && !ended,
             Attendance = AttendanceCards.For(booking, studentId, own, records, nowUtc)
+        };
+    }
+
+    // The Members tab's answer, for GET and after an invitation.
+    private async Task<BookingMembersResponse> ToMembers(Booking booking, BookingAccess access, int studentId, DateTime nowUtc)
+    {
+        // A deleted account's row has no student. It holds no seat and isn't listed.
+        var rows = (await _participants.GetParticipantsForBooking(booking.BookingId)).Where(p => p.Student != null).ToList();
+        return new BookingMembersResponse
+        {
+            SeatsReserved = rows.Count(p => ParticipationRules.HoldsSeat(p, booking, nowUtc)),
+            Capacity = booking.Room.Capacity,
+            // The organiser first. The others keep the repository's order: earliest joined first.
+            Members = rows.Where(p => p.Status == ParticipantStatus.Joined)
+                .OrderBy(p => p.StudentId != booking.OrganiserStudentId)
+                .Select(p => new BookingMember
+                {
+                    Name = p.Student!.Name,
+                    Role = p.StudentId == booking.OrganiserStudentId ? BookingRole.Organiser : BookingRole.Member,
+                    IsYou = p.StudentId == studentId
+                }).ToList(),
+            // In the repository's order, which for invitations is the order they were sent.
+            Invited = rows.Where(p => p.Status == ParticipantStatus.Invited && !ParticipationRules.IsExpiredInvitation(p, booking, nowUtc))
+                .Select(p => new BookingInvitee { Name = p.Student!.Name }).ToList(),
+            CanInvite = access == BookingAccess.Organiser && ParticipationRules.IsOpen(booking, nowUtc)
         };
     }
 

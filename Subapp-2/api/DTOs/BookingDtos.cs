@@ -145,8 +145,8 @@ public class BookingCreatedResponse
     public required int BookingId { get; set; }
 }
 
-/* The answer to POST /api/bookings/{id}/join: Joined, Rejoined or AlreadyMember. Subapp 1 opens the booking page for
-   each, with its own notice. */
+/* The answer to POST /api/bookings/{id}/join (Joined, Rejoined or AlreadyMember) and to Accept invitation (Accepted or
+   AlreadyMember). Subapp 1 opens the booking page for each, with its own notice. */
 public class ParticipationResponse
 {
     public required ResultsFromParticipation Result { get; set; }
@@ -198,4 +198,54 @@ public class BookingMember
 public class BookingInvitee
 {
     public required string Name { get; set; }
+}
+
+/* POST /api/bookings/invitees/check: Add under Invite students on the booking form. Invitees is the list so far with the
+   typed email last. Null counts as an empty list. */
+public class InviteeCheckRequest
+{
+    public int RoomId { get; set; }
+    public List<string>? Invitees { get; set; }
+}
+
+// The answer to the invitee check: each email as checked, without spaces around it, with the student's name.
+public class InviteeCheckResponse
+{
+    public required IReadOnlyList<CheckedInvitee> Invitees { get; set; }
+}
+
+// A student on the booking form's list, for the list and Review booking.
+public class CheckedInvitee
+{
+    public required string Email { get; set; }
+    public required string Name { get; set; }
+}
+
+/* POST /api/bookings/{id}/invitations: Invite students on the Members tab. Email isn't required here: the controller
+   checks it, so an empty one gets Subapp 1's message. */
+public class InvitationRequest
+{
+    public string? Email { get; set; }
+}
+
+/* GET /api/bookings/invitees/suggestions: the typed text, and the booking form's list (added, one each) or the
+   Members tab's booking. */
+public class InviteeSuggestionsQuery
+{
+    [FromQuery(Name = "q")] public string? Q { get; set; }
+    [FromQuery(Name = "bookingId")] public int? BookingId { get; set; }
+    [FromQuery(Name = "added")] public List<string>? Added { get; set; }
+}
+
+// The suggestion menu: at most 5 students, sorted by email.
+public class InviteeSuggestionsResponse
+{
+    public required IReadOnlyList<SuggestedStudent> Students { get; set; }
+}
+
+// A suggested student. Choosing one only fills in the email.
+public class SuggestedStudent
+{
+    public required string Name { get; set; }
+    public required string Email { get; set; }
 }

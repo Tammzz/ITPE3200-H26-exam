@@ -7,9 +7,9 @@ Owners:
 
 Status: In progress
 
-Branches: `feature/api-chat` (@Bhavan) holds the message endpoints ([S05T01](#s05t01)), pull request pending. `feature/client` (@Tammzz) is planned
+Branches: `feature/api-chat` (@Bhavan) supplied the message endpoints ([S05T01](#s05t01)). `feature/client` (@Tammzz) is planned
 
-Integration: Not merged to `main`
+Integration: The message endpoints merged to `main` through PR #50 at `e1f0ea3`
 
 Outstanding: The Chat tab in the client ([S05T02](#s05t02)). See [Work](#work)
 
