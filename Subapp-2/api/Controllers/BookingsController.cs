@@ -13,7 +13,8 @@ namespace RoomBooking.Controllers;
    Edit booking and Cancel booking, plus joining and the Members tab (spec 04) and the organiser's side of invitations
    (spec 06): the invitee check, the student suggestions and Invite students. Their addresses start with /api/bookings.
    BookingService, ParticipationService and BookingAccessService do the work with Subapp 1's rules, and
-   BookingFormValidator holds its form rules. The student always comes from the token. */
+   BookingFormValidator holds its form rules. Check-in, check-out and End booking on the attendance card (spec 07, the
+   API contract's Attendance and ending section) go through AttendanceService. The student always comes from the token. */
 [ApiController]
 [Route("api/bookings")]
 [Authorize]
@@ -23,10 +24,10 @@ public class BookingsController : ApiControllerBase
     private readonly IBookingService _bookingService;
     private readonly IRoomRepository _rooms;
     private readonly IBookingAccessService _access;
-    private readonly IAttendanceService _attendance; // A due release is saved first, so an ended booking is on the right tab.
-    private readonly IAttendanceRepository _attendanceRecords; // Whether anyone has checked in, which locks the room and time.
+    private readonly IAttendanceService _attendance; // Check-in, check-out and End booking. A due release is saved first, so an ended booking is on the right tab.
+    private readonly IAttendanceRepository _attendanceRecords; // Whether anyone has checked in, which locks the room and time, and the attendance card.
     private readonly IParticipationService _participation; // Joining, rejoining, inviting and the student suggestions.
-    private readonly IParticipantRepository _participants; // The Members tab's rows.
+    private readonly IParticipantRepository _participants; // The Members tab's rows, and the student's own row for the attendance card.
     private readonly IStudentRepository _students; // The invitees' names on the booking form.
     private readonly ICurrentStudentService _currentStudent;
     private readonly ILogger<BookingsController> _logger;
@@ -71,7 +72,8 @@ public class BookingsController : ApiControllerBase
         return new BookingListResponse { Bookings = bookings.Select(ToListItem).ToList() };
     }
 
-    // The booking page: the organiser and members may open it, and anyone else gets the contract's 404 or 403.
+    /* The booking page with the student's attendance card: the organiser and members may open it, and anyone else
+       gets the contract's 404 or 403. A due release is saved first, so the card shows a missed deadline. */
     [HttpGet("{id:int}")]
     public async Task<ActionResult<BookingResponse>> GetBooking(int id)
     {
@@ -83,7 +85,7 @@ public class BookingsController : ApiControllerBase
         var (access, booking) = await _access.GetAccess(id, studentId, nowUtc);
         if (access is BookingAccess.Hidden or BookingAccess.Denied || booking == null)
             return BookingRefused(id, access);
-        return await ToResponse(booking, access == BookingAccess.Organiser, nowUtc);
+        return await ToResponse(booking, access == BookingAccess.Organiser, studentId, nowUtc);
     }
 
     /* Review booking: Subapp 1's form rules, the invitees and whether the organiser is busy then, without saving. As on
@@ -239,7 +241,7 @@ public class BookingsController : ApiControllerBase
             // Read again, so the answer has the saved values and, after a room change, the new room.
             var saved = await _bookings.FindBookingWithOrganiser(id);
             if (saved != null)
-                return await ToResponse(saved, isOrganiser: true, nowUtc);
+                return await ToResponse(saved, isOrganiser: true, studentId, nowUtc);
             return Refused(ResultsFromBooking.BookingNotFound); // Cancelled in another tab just after the save
         }
 
@@ -302,6 +304,93 @@ public class BookingsController : ApiControllerBase
         // A refused join logs one line with the result's name, as in Subapp 1.
         _logger.LogWarning("[BookingsController] Join refused with the result {Result} for the BookingId {BookingId}", result, id);
         return Refused(result); // AlreadyInvited, Full, Conflict and BookingClosed: 409. BookingNotFound: 404
+    }
+
+    /* Check in from the attendance card. The organiser or a member, a former member included: 404 when the booking is
+       hidden from the student, 403 for anyone else, as in Subapp 1. TryCheckIn checks the membership, the time, the
+       room and the ending again in one transaction. Success and AlreadyCheckedIn answer 200, because a second press
+       changes nothing. */
+    [HttpPost("{id:int}/check-in")]
+    public async Task<ActionResult<CheckInResponse>> CheckIn(int id)
+    {
+        if (await _currentStudent.GetStudentId(User) is not int studentId)
+            return Unauthorized();
+
+        var nowUtc = DateTime.UtcNow;
+        var (access, _) = await _access.GetAccess(id, studentId, nowUtc);
+        if (access is BookingAccess.Hidden or BookingAccess.Denied)
+            return BookingRefused(id, access);
+
+        var result = await _attendance.TryCheckIn(id, studentId, nowUtc);
+        if (result is AttendanceCheckResult.Success or AttendanceCheckResult.AlreadyCheckedIn)
+            return new CheckInResponse { Result = result };
+        if (result == AttendanceCheckResult.BookingNotFound)
+            return BookingRefused(id, BookingAccess.Hidden); // Cancelled just after the access check
+
+        // A refused check-in logs one line with the result's name, as in Subapp 1. Nothing was saved.
+        _logger.LogWarning("[BookingsController] Check-in refused with the result {Result} for the BookingId {BookingId}", result, id);
+        return Refused(result); // RoomOccupied, TooEarly, BookingClosed and NotMember: 409
+    }
+
+    /* Check out in the dialog. attendanceId is the card's openAttendanceId, so an old page can't close a later
+       check-in. In the same transaction, TryCheckOut ends the booking when fewer than 2 members stay checked in, or
+       hands it over to the member still checked in who joined first when the organiser leaves. newOrganiserName
+       names them, for the checked-out card's "… is now the organiser." */
+    [HttpPost("{id:int}/check-out")]
+    public async Task<ActionResult<CheckOutResponse>> CheckOut(int id, CheckOutRequest request)
+    {
+        if (await _currentStudent.GetStudentId(User) is not int studentId)
+            return Unauthorized();
+
+        var nowUtc = DateTime.UtcNow;
+        var (access, _) = await _access.GetAccess(id, studentId, nowUtc);
+        if (access is BookingAccess.Hidden or BookingAccess.Denied)
+            return BookingRefused(id, access);
+
+        var result = await _attendance.TryCheckOut(id, studentId, request.AttendanceId!.Value, nowUtc);
+        if (result == AttendanceCheckResult.Success)
+        {
+            // After the organiser's check-out, a different organiser means the booking was handed over. Named once, as in Subapp 1.
+            string? newOrganiserName = null;
+            if (access == BookingAccess.Organiser
+                && (await _bookings.FindBookingWithOrganiser(id))?.OrganiserStudent is { } organiser
+                && organiser.StudentId != studentId)
+                newOrganiserName = organiser.Name;
+            return new CheckOutResponse { Result = result, NewOrganiserName = newOrganiserName };
+        }
+        if (result == AttendanceCheckResult.BookingNotFound)
+            return BookingRefused(id, BookingAccess.Hidden);
+
+        // A second press or an old page (NoOpenAttendance, NotMember), or a booking that ended meanwhile (BookingClosed).
+        _logger.LogWarning("[BookingsController] Check-out refused with the result {Result} for the BookingId {BookingId}", result, id);
+        return Refused(result); // 409
+    }
+
+    /* End booking in the dialog: only the organiser, as in Subapp 1, so 404 when the booking is hidden from the
+       student and 403 otherwise. TryEndBooking checks the organiser, the start and the ending again in one
+       transaction, then closes every open attendance record and removes pending invitations. */
+    [HttpPost("{id:int}/end")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> EndBooking(int id)
+    {
+        if (await _currentStudent.GetStudentId(User) is not int studentId)
+            return Unauthorized();
+
+        var nowUtc = DateTime.UtcNow;
+        var (access, _) = await _access.GetAccess(id, studentId, nowUtc);
+        if (access != BookingAccess.Organiser)
+            return BookingRefused(id, access);
+
+        var result = await _attendance.TryEndBooking(id, studentId, nowUtc);
+        if (result == AttendanceEndResult.Ended)
+            return NoContent();
+        if (result == AttendanceEndResult.BookingNotFound)
+            return BookingRefused(id, BookingAccess.Hidden);
+
+        // A refused end logs one line with the result's name, as in Subapp 1. AccessDenied means the organiser handed
+        // the booking over after the check above.
+        _logger.LogWarning("[BookingsController] End booking refused with the result {Result} for the BookingId {BookingId}", result, id);
+        return Refused(result); // AlreadyEnded, BookingClosed and NotStarted: 409. AccessDenied: 403
     }
 
     /* The booking page's Members tab, as in Subapp 1: the seats reserved, the joined members with the organiser first,
@@ -455,12 +544,15 @@ public class BookingsController : ApiControllerBase
        - CanEdit: the organiser, until the booking ends
        - RoomAndTimeLocked: once it has started or anyone has checked in, Edit booking keeps the room and time (D08)
        - CanCancel: the organiser, before the start
-       - CanEnd: the organiser, from the start until the end */
-    private async Task<BookingResponse> ToResponse(Booking booking, bool isOrganiser, DateTime nowUtc)
+       - CanEnd: the organiser, from the start until the end
+       Attendance is the student's attendance card, with Subapp 1's rules (AttendanceCards). */
+    private async Task<BookingResponse> ToResponse(Booking booking, bool isOrganiser, int studentId, DateTime nowUtc)
     {
         var started = booking.StartUtc <= nowUtc;
         var ended = ParticipationRules.EffectiveEndUtc(booking) <= nowUtc;
-        var anyoneCheckedIn = (await _attendanceRecords.GetAttendanceForBooking(booking.BookingId)).Any();
+        var records = (await _attendanceRecords.GetAttendanceForBooking(booking.BookingId)).ToList();
+        var anyoneCheckedIn = records.Count > 0;
+        var own = await _participants.FindParticipation(booking.BookingId, studentId);
 
         return new BookingResponse
         {
@@ -478,7 +570,8 @@ public class BookingsController : ApiControllerBase
             CanEdit = isOrganiser && !ended,
             RoomAndTimeLocked = started || anyoneCheckedIn,
             CanCancel = isOrganiser && !started,
-            CanEnd = isOrganiser && started && !ended
+            CanEnd = isOrganiser && started && !ended,
+            Attendance = AttendanceCards.For(booking, studentId, own, records, nowUtc)
         };
     }
 

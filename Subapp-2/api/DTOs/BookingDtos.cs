@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
 using RoomBooking.DAL;
 using RoomBooking.Models;
@@ -31,7 +32,8 @@ public class BookingListItem
 
 /* GET /api/bookings/{id}: the booking page's Overview, the confirmation and the edit form's starting values.
    The flags follow Subapp 1's rules, so the client shows the same buttons. EndUtc is the planned end.
-   OrganiserName is null when the organiser has deleted their account. */
+   OrganiserName is null when the organiser has deleted their account. Attendance is the Overview's attendance card
+   for the student, or null when there's no card to show, as in Subapp 1. */
 public class BookingResponse
 {
     public required int BookingId { get; set; }
@@ -49,6 +51,7 @@ public class BookingResponse
     public required bool RoomAndTimeLocked { get; set; }
     public required bool CanCancel { get; set; }
     public required bool CanEnd { get; set; }
+    public required AttendanceCard? Attendance { get; set; }
 }
 
 // The booking's room. FloorPlan names the map in the client's maps folder, or is null for a room without one.
@@ -69,6 +72,49 @@ public enum BookingRole
 {
     Organiser,
     Member
+}
+
+/* The attendance card on the booking page's Overview, worked out for the signed-in student. The client writes
+   Subapp 1's texts from State and the times:
+   - CheckedInCount: the members checked in now, 0 once the booking has ended
+   - MembersNeeded: 2 or 1 more must check in by DeadlineUtc to keep the room, until the deadline passes. Otherwise null
+   - DeadlineUtc: null for a booking without attendance rules, such as the sample bookings
+   - OpenAttendanceId: the student's check-in while State is CheckedIn, which Check out sends back
+   - CheckedOutUtc: when the student checked out, while State is CheckedOut
+   - CheckedOutAutomatically: on a Released card, when the release checked the student out
+   - CheckOut: the check-out dialog while State is CheckedIn */
+public class AttendanceCard
+{
+    public required AttendanceState State { get; set; }
+    public required int CheckedInCount { get; set; }
+    public required int? MembersNeeded { get; set; }
+    public required DateTime? DeadlineUtc { get; set; }
+    public required DateTime CheckInOpensUtc { get; set; }
+    public required int? OpenAttendanceId { get; set; }
+    public required DateTime? CheckedOutUtc { get; set; }
+    public required bool CheckedOutAutomatically { get; set; }
+    public required CheckOutPreview? CheckOut { get; set; }
+}
+
+// Subapp 1's card in each state, from "Your booking is upcoming" to "The room was released".
+public enum AttendanceState
+{
+    Upcoming,
+    CheckInOpen,
+    NotCheckedIn,
+    CheckedIn,
+    CheckedOut,
+    Ended,
+    EndedEarly,
+    Released
+}
+
+/* The check-out dialog. EndsBooking: fewer than 2 members would stay checked in, so checking out ends the booking.
+   NextOrganiserName: who becomes the organiser when the organiser checks out, or null. */
+public class CheckOutPreview
+{
+    public required bool EndsBooking { get; set; }
+    public required string? NextOrganiserName { get; set; }
 }
 
 /* The fields of Add booking details and Edit booking. Every field may be missing: the controller checks them all in
@@ -104,6 +150,27 @@ public class BookingCreatedResponse
 public class ParticipationResponse
 {
     public required ResultsFromParticipation Result { get; set; }
+}
+
+/* POST /api/bookings/{id}/check-out: the card's openAttendanceId, so an old page can't close a later check-in. The
+   client always sends it, so a missing one gets ASP.NET's own 400 InvalidFields. */
+public class CheckOutRequest
+{
+    [Required] public int? AttendanceId { get; set; }
+}
+
+// The answer to POST /api/bookings/{id}/check-in: Success or AlreadyCheckedIn.
+public class CheckInResponse
+{
+    public required AttendanceCheckResult Result { get; set; }
+}
+
+/* The answer to POST /api/bookings/{id}/check-out: Success, with the new organiser's name when the organiser handed the
+   booking over, for the checked-out card's "… is now the organiser". Otherwise NewOrganiserName is null. */
+public class CheckOutResponse
+{
+    public required AttendanceCheckResult Result { get; set; }
+    public required string? NewOrganiserName { get; set; }
 }
 
 /* GET /api/bookings/{id}/members: the booking page's Members tab. SeatsReserved counts the members and the invitations
