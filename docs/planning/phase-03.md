@@ -1,6 +1,6 @@
 # Phase 03 — Subapp 2 · full app
 
-Status: **Planning**
+Status: **In progress.** Every API task merged to `main` through PRs #44 to #52. The client, the Subapp 1 unit tests and the colour palette come next.
 
 This plan combines the first Phase 03 outline with @Bhavan's draft "Subapp 2 plan: API + React SPA". @Bhavan and @Tammzz agreed the decisions below.
 
@@ -102,20 +102,22 @@ Every service result maps to a status code in one shared place:
 | Clash, full, conflict, booking closed, already started | 409                                             |
 | Blank, too long, invalid fields, invalid activity      | 400 with field errors                           |
 
-## API contract (suggested)
+## API contract outline
 
-Almost every endpoint wraps a service or repository method that already exists. Every endpoint except register and sign-in needs a token, and the student always comes from the token, never from the request body. The agreed contract should also list each request and response DTO.
+Almost every endpoint wraps a service or repository method that already exists. Every endpoint except register and sign-in needs a token, and the student always comes from the token, never from the request body. The agreed [API contract](../../specs/phase-03/api-contract.md) gives each endpoint with its request and response DTOs, results and status codes.
 
-| Area            | Endpoints                                                                                                                                            | Code behind it                       |
-| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
-| Account         | `POST /api/account/register`, `/login`, `/logout`, `/change-password`                                                                                | AccountService                       |
-| Student profile | `GET`, `PUT`, `DELETE /api/me/profile`                                                                                                               | StudentProfileService                |
-| Rooms           | `GET /api/rooms`, `/api/rooms/timeline?date=`, `/api/rooms/{id}`, `/api/options/...`                                                                 | RoomRepository, option helpers       |
-| Bookings        | `POST /api/bookings`; `GET`, `PUT`, `DELETE /api/bookings/{id}`; `GET /api/bookings?tab=`; `GET /api/dashboard`; `POST /api/bookings/invitees/check` | BookingService, BookingAccessService |
-| Activities      | `GET /api/activities`, `/api/activities/{id}`                                                                                                        | ActivityDiscoveryService             |
-| Participation   | `POST /api/bookings/{id}/join`, `/invitations`, `/invitation/accept`, `/invitation/decline`; `GET /api/invitations`; `GET /api/students/suggestions` | ParticipationService                 |
-| Attendance      | `POST /api/bookings/{id}/check-in`, `/check-out`, `/end`                                                                                             | AttendanceService                    |
-| Chat            | `GET`, `POST /api/bookings/{id}/messages`; `PUT`, `DELETE /api/bookings/{id}/messages/{messageId}`                                                   | MessageService                       |
+| Area            | Endpoints                                                                                                                                                                                                | Code behind it                       |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| Account         | `POST /api/account/register`, `/login`, `/logout`; `PUT /api/me/password`                                                                                                                                | AccountService                       |
+| Student profile | `GET`, `PUT /api/me/profile`; `DELETE /api/me`; `GET /api/options/profile`                                                                                                                               | StudentProfileService                |
+| Rooms           | `GET /api/rooms`, `/api/rooms/{id}`, `/api/rooms/{id}/availability`; `GET /api/options/rooms`, `/locations`, `/activities`                                                                               | RoomRepository, option helpers       |
+| Bookings        | `POST /api/bookings`, `/api/bookings/check`, `/api/bookings/invitees/check`; `GET`, `PUT`, `DELETE /api/bookings/{id}`; `GET /api/bookings`                                                              | BookingService, BookingAccessService |
+| Activities      | `GET /api/activities`, `/api/activities/{id}`                                                                                                                                                            | ActivityDiscoveryService             |
+| Participation   | `POST /api/bookings/{id}/join`, `/invitations`, `/invitation/accept`; `DELETE /api/bookings/{id}/invitation`; `GET /api/bookings/{id}/members`, `/api/invitations`, `/api/bookings/invitees/suggestions` | ParticipationService                 |
+| Attendance      | `POST /api/bookings/{id}/check-in`, `/check-out`, `/end`                                                                                                                                                 | AttendanceService                    |
+| Chat            | `GET`, `POST /api/bookings/{id}/messages`; `PUT`, `DELETE /api/bookings/{id}/messages/{messageId}`                                                                                                       | MessageService                       |
+
+The Dashboard has no endpoint of its own: the client builds it from `GET /api/me/profile`, `GET /api/bookings` and `GET /api/invitations`, as the contract describes.
 
 On the client, one `fetch` wrapper adds the token, signs out on 401 while keeping the current page, and reads ProblemDetails into field errors.
 
