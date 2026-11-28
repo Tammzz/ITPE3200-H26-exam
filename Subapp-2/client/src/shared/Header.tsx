@@ -5,12 +5,21 @@ import Icon from './Icon'
 import Logo from './Logo'
 
 // The sections in nav order, shared by the desktop nav and the menu. "match" is the start of each section's addresses.
-const items = [
+const memberItems = [
   { label: 'Dashboard', icon: 'dashboard', to: '/', match: '/' },
   { label: 'Book a room', icon: 'calendar', to: '/rooms', match: '/rooms' },
   { label: 'Join a room', icon: 'student', to: '/activities', match: '/activities' },
   { label: 'My bookings', icon: 'calendar-check', to: '/bookings', match: '/bookings' },
   { label: 'My profile', icon: 'student', to: '/profile', match: '/profile' },
+]
+
+/* Signed-out visitors (Figma Header / Desktop, Access=Guest): the open pages, then Sign in and Register where
+   members have My profile. The landing page at / is reached from the brand, so it has no link of its own. */
+const guestItems = [
+  { label: 'Book a room', icon: 'calendar', to: '/rooms', match: '/rooms' },
+  { label: 'Join a room', icon: 'student', to: '/activities', match: '/activities' },
+  { label: 'Sign in', icon: 'lock', to: '/login', match: '/login' },
+  { label: 'Register', icon: 'student', to: '/register', match: '/register' },
 ]
 
 /* The section a page belongs to, as Subapp 1's ActiveNav. Mostly the start of its address, with these exceptions:
@@ -36,14 +45,16 @@ function isCurrent(match: string, pathname: string) {
 }
 
 /* Website header (Figma Header / mobile / guest and member, and Header / Desktop), as Subapp 1's _Header.
-   Guests see the brand only. A signed-in student gets the desktop top nav, or on mobile and tablet the menu
-   button, which opens the menu panel (Figma Account / menu) in place of the page content.
+   Everyone gets the desktop top nav, or on mobile and tablet the menu button, which opens the menu panel (Figma
+   Account / menu, and Account / guest-menu for visitors) in place of the page content. Members see their five
+   sections and Sign out. Visitors see Book a room, Join a room, Sign in and Register.
    The menu works like Subapp 1's: focus moves into the panel when it opens and back to the button when it
    closes, Escape closes it, and widening to desktop closes it so the page content isn't left hidden. */
 export default function Header({ inert }: { inert: boolean }) {
   const { isSignedIn, signOut } = useAuth()
   const { pathname, search } = useLocation()
   const section = sectionOf(pathname, search)
+  const items = isSignedIn ? memberItems : guestItems
   const [menuOpen, setMenuOpen] = useState(false)
   const toggleRef = useRef<HTMLButtonElement>(null)
   const menuRef = useRef<HTMLElement>(null)
@@ -96,44 +107,38 @@ export default function Header({ inert }: { inert: boolean }) {
       <div className="site-header-bar">
         <Logo />
 
-        {isSignedIn && (
-          <>
-            {/* Desktop top nav. The current section is bold with an underline and marked with aria-current. */}
-            <nav className="site-nav" aria-label="Main">
-              {items.map(item => (
-                <Link key={item.to} className="nav-link" to={item.to}
-                  aria-current={isCurrent(item.match, section) ? 'page' : undefined}>
-                  <Icon name={item.icon} />
-                  {item.label}
-                </Link>
-              ))}
-            </nav>
+        {/* Desktop top nav. The current section is bold with an underline and marked with aria-current. */}
+        <nav className="site-nav" aria-label="Main">
+          {items.map(item => (
+            <Link key={item.to} className="nav-link" to={item.to}
+              aria-current={isCurrent(item.match, section) ? 'page' : undefined}>
+              <Icon name={item.icon} />
+              {item.label}
+            </Link>
+          ))}
+        </nav>
 
-            <button type="button" className="menu-button" ref={toggleRef} aria-label="Menu" aria-controls="site-menu"
-              aria-expanded={menuOpen} onClick={() => (menuOpen ? closeMenu(true) : openMenu())}>
-              <span className="menu-button-open"><Icon name="menu" /></span>
-              <span className="menu-button-close"><Icon name="close" /></span>
-            </button>
-          </>
-        )}
+        <button type="button" className="menu-button" ref={toggleRef} aria-label="Menu" aria-controls="site-menu"
+          aria-expanded={menuOpen} onClick={() => (menuOpen ? closeMenu(true) : openMenu())}>
+          <span className="menu-button-open"><Icon name="menu" /></span>
+          <span className="menu-button-close"><Icon name="close" /></span>
+        </button>
       </div>
 
-      {isSignedIn && (
-        /* Menu panel: the section buttons, then Sign out and Close menu. */
-        <nav className="site-menu" id="site-menu" aria-labelledby="site-menu-title" tabIndex={-1} ref={menuRef}>
-          <h1 id="site-menu-title">Navigation</h1>
-          <div className="site-menu-links">
-            {items.map(item => (
-              <Link key={item.to} className="btn btn-secondary" to={item.to}
-                aria-current={isCurrent(item.match, section) ? 'page' : undefined}>
-                {item.label}
-              </Link>
-            ))}
-            <button type="button" className="btn-text self-start" onClick={signOut}>Sign out</button>
-            <button type="button" className="btn-text self-start" onClick={() => closeMenu(true)}>Close menu</button>
-          </div>
-        </nav>
-      )}
+      {/* Menu panel: the section buttons, then Sign out for members, and Close menu. */}
+      <nav className="site-menu" id="site-menu" aria-labelledby="site-menu-title" tabIndex={-1} ref={menuRef}>
+        <h1 id="site-menu-title">Navigation</h1>
+        <div className="site-menu-links">
+          {items.map(item => (
+            <Link key={item.to} className="btn btn-secondary" to={item.to}
+              aria-current={isCurrent(item.match, section) ? 'page' : undefined}>
+              {item.label}
+            </Link>
+          ))}
+          {isSignedIn && <button type="button" className="btn-text self-start" onClick={signOut}>Sign out</button>}
+          <button type="button" className="btn-text self-start" onClick={() => closeMenu(true)}>Close menu</button>
+        </div>
+      </nav>
     </header>
   )
 }

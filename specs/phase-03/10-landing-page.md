@@ -6,9 +6,9 @@ Status: In progress
 
 Branches: `docs/phase-03-planning` (@Tammzz) records the Figma work ([S10T01](#s10t01)). The client is built on `feature/client` ([S10T02](#s10t02)) and Subapp 1 on `feature/mvc-pages` ([S10T03](#s10t03))
 
-Integration: The Figma design ([S10T01](#s10t01)) and this spec are recorded on `main` through PR #57. Neither app is built yet
+Integration: The Figma design ([S10T01](#s10t01)) and this spec merged to `main` at `198af38` without a pull request, and the client ([S10T02](#s10t02)) through PR #57. Subapp 1 is not built yet
 
-Outstanding: The client ([S10T02](#s10t02)) and Subapp 1 ([S10T03](#s10t03)). Create an account has no hover state in Figma. See [Notes for the code](#notes-for-the-code)
+Outstanding: Subapp 1 ([S10T03](#s10t03)). Create an account has no hover state in Figma. See [Notes for the code](#notes-for-the-code)
 
 ## Scope
 
@@ -68,17 +68,24 @@ For [S10T02](#s10t02) and [S10T03](#s10t03):
 - **Subapp 1, grayscale.** `HomeController.Index` stops requiring sign-in and returns the landing view to guests. Subapp 1 has no separate Select room colour: its Select room is `.btn-primary` (Ink, bold white label). Add `--color-action-select` pointing to Ink and a `.btn-select` rule as in the client, so Create an account is Ink with a regular white label. `_Header.cshtml` gets the guest links and menu, and the active-section helper gets Sign in and Register.
 - Both apps: update the README's access line once the page is built.
 
+What [S10T02](#s10t02) built in the client:
+
+- `home/LandingPage.tsx` holds the page and `HomeRoute`, which shows the Dashboard or the landing page at `/`. The index route moved out of `ProtectedRoute`. A student whose session ends on the Dashboard now stays at `/` and sees the landing page, as a signed-out visitor would.
+- The page reuses the Dashboard's `.dashboard`, `.page-heading` and `.dashboard-actions`. The prompt is a `section` on the profile's `.account-content`, with `.account-note` for its text, so it has the profile card's spacing. `.landing-prompt` adds the desktop width (two action widths and their gap) and the Heading 3 size for its `h2`.
+- The browser tab shows "Alderwick Study Spaces" once, as the heading is the site name.
+- `Header.tsx` renders the nav and the menu panel for everyone, from `memberItems` or `guestItems`. Sign out shows for members only.
+
 ## Work
 
 - [X] <a id="s10t01"></a> 🟢 **S10T01** — Design the landing page and the guest header on Explorations at 390, 768 and 1440px, then adopt them on the shared components, screen masters and device pages
-- [ ] <a id="s10t02"></a> 🟢 **S10T02** — Build the landing page, the guest header and the guest menu in the Subapp 2 client (depends on [S10T01](#s10t01))
+- [X] <a id="s10t02"></a> 🟢 **S10T02** — Build the landing page, the guest header and the guest menu in the Subapp 2 client (depends on [S10T01](#s10t01))
 - [ ] <a id="s10t03"></a> 🟢 **S10T03** — Build the landing page, the guest header and the guest menu in Subapp 1, in its grayscale colours (depends on [S10T01](#s10t01))
 
 ## Checks
 
-- [ ] Every text, control edge and meaningful icon meets WCAG 2.2 AA on its background, measured. Figma result (S10T01), measured on the rendered fills: text 6.39:1 (the lead on Panel) to 16.12:1, header links 7.82:1 on Pine, the Primary tile label 12.59:1 on Lime, the Sign in edge 7.16:1, Create an account's label 12.14:1 on Pine and its Pine edge 12.14:1 on white. Client and Subapp 1 not done yet
+- [ ] Every text, control edge and meaningful icon meets WCAG 2.2 AA on its background, measured. Figma result (S10T01), measured on the rendered fills: text 6.39:1 (the lead on Panel) to 16.12:1, header links 7.82:1 on Pine, the Primary tile label 12.59:1 on Lime, the Sign in edge 7.16:1, Create an account's label 12.14:1 on Pine and its Pine edge 12.14:1 on white. Client result (S10T02), measured from the computed colours in headless Edge at 390, 768, 1440 and 320px: text 6.39:1 (the lead on the desktop page) to 16.12:1, header links 7.82:1 on Pine and Create an account 12.14:1. Subapp 1 not done yet
 - [ ] No raw values: every colour, spacing and radius binds a token. Figma result (S10T01): the audit found no unbound colours and no unbound spacing in the new screens and components
-- [ ] The landing page, the guest header and the guest menu match their Figma masters at 390, 768 and 1440px. Client and Subapp 1 not done yet
-- [ ] Keyboard: Tab, Shift+Tab, Enter and Space reach and use every link and the menu. The focus ring shows on Pine (`color/focus-ring-on-pine`) and on the page. 200% zoom loses no content. Screen readers announce the current link and the menu state. Client and Subapp 1 not done yet
-- [ ] A signed-in student at `/` gets the Dashboard, and a signed-out visitor gets the landing page, in both apps
+- [ ] The landing page, the guest header and the guest menu match their Figma masters at 390, 768 and 1440px. Client result (S10T02): screenshots matched the masters side by side. The prompt measured 342×180 at 390, 600×180 at 768 and 416×232 at 1440, 32px below the tiles on mobile and tablet and 24px on desktop, with 24px padding and a 10px radius on desktop only. The desktop links are 160px each. Subapp 1 not done yet
+- [ ] Keyboard: Tab, Shift+Tab, Enter and Space reach and use every link and the menu. The focus ring shows on Pine (`color/focus-ring-on-pine`) and on the page. 200% zoom loses no content. Screen readers announce the current link and the menu state. Client result (S10T02), in headless Edge: Tab goes brand, Book a room, Join a room, Sign in, Register, then the tiles, Sign in and Create an account. The ring is `#7893d9` on Pine (4.03:1) and the standard blue on the page (5.54:1 on Panel, 6.21:1 on white). Enter on the menu button opens the guest menu with focus on the panel and the page content hidden, and Escape closes it and returns focus to the button. At 320px nothing scrolls sideways. `aria-current="page"` marks Book a room on /rooms and the room page, Join a room on /activities, Sign in on /login and Register on /register. Not tested: a real screen reader, and browser zoom itself (320px stands in for 200% on a phone). Subapp 1 not done yet
+- [ ] A signed-in student at `/` gets the Dashboard, and a signed-out visitor gets the landing page, in both apps. Client result (S10T02): signed out, `/` showed the landing page. After signing in as student-01 on a throwaway API, `/` showed "Hi, Miya Cruz" with the five member links and no prompt. Subapp 1 not done yet
 - [ ] Independent owner review, testing and debugging

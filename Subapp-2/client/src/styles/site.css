@@ -341,7 +341,7 @@
     }
   }
 
-  /* Desktop top nav: five links 8 apart (Figma Header / Desktop). Hidden below the desktop breakpoint, where the
+  /* Desktop top nav: five links for members and four for guests, 8 apart (Figma Header / Desktop). Hidden below the desktop breakpoint, where the
      menu takes over. Between 1024 and about 1180px the five 160px links do not fit beside the brand, so they narrow
      together, never below their own icon and label. Figma only draws the 1440 width. */
   .site-nav {
@@ -1271,6 +1271,19 @@
     display: flex;
     flex-direction: column;
     gap: var(--spacing-item-gap);
+  }
+
+  /* Landing page sign-in prompt (Figma Dashboard / Sign in prompt), on .account-content. On desktop it is as wide as
+     the two main actions above it. The title is an h2 in the Heading 3 size, as in Figma. */
+  .landing-prompt {
+    h2 {
+      font-size: var(--text-heading-3);
+      line-height: var(--text-heading-3--line-height);
+    }
+
+    @variant desktop {
+      width: calc(2 * var(--spacing-dashboard-action-width) + var(--spacing-item-gap));
+    }
   }
 
   /* Fields side by side, sharing the width equally (Start and End). */
