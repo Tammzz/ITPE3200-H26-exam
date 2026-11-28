@@ -115,6 +115,8 @@ What [S09T04](#s09t04) changed in the client's `src/styles/site.css`:
 
 PR #55 added two rules that aren't about colour: `button.chat-bubble` and `button.menu-item` ([spec 05](05-chat.md#what-the-chat-tab-does)). Subapp 1 uses links there, so copying them changes nothing in Subapp 1.
 
+PR #56 let two rows wrap when they don't fit, which happens at 200% zoom on a phone (320px): the tabs (`.tabs` has `flex-wrap: wrap` and a minimum height in place of its fixed height), and Review invitation and Decline on the invitation card (`.invitation-card-actions`). Nothing changes at 390px and wider. Subapp 1 has the same overflow at 320px, so S09T03 copies both rules.
+
 ## Work
 
 - [X] <a id="s09t01"></a> 🟢 **S09T01** — Add the palette to Figma as variables and apply it to the key screens on Explorations at 390, 768 and 1440px

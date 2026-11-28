@@ -8,7 +8,7 @@ import { dateValueText } from '../shared/campusTime'
 import { usePageTitle } from '../shared/Layout'
 import { ApiErrorPage } from '../shared/StatusPages'
 import { useBookingDraft } from './BookingDraftContext'
-import { draftFor } from './draft'
+import { draftFor, inviteeErrors, withoutInviteeErrors } from './draft'
 import { activityText, receiptTimeText, visibilityText } from './bookingDisplay'
 import { bookingMessages, formBanner } from './bookingMessages'
 import { createBooking } from './bookingService'
@@ -19,7 +19,8 @@ import { SelectionUnavailablePage, StaleSelectionPage } from './SelectionUnavail
    Confirm booking. Nothing is reserved until then. The API checked the form when Review booking opened this page.
    Confirm booking checks everything again and saves:
    - Saved: Room reserved opens with the saved booking.
-   - Field problems or a busy organiser: Add booking details comes back with the messages and the values kept.
+   - Field problems or a busy organiser: Add booking details comes back with the messages and the values kept. An
+     invited student who can no longer be invited, or a group that no longer fits, is marked there as on Review.
    - Clash: someone booked the room in the meantime. The page offers another room or time, and the draft waits. */
 export default function ReviewPage() {
   usePageTitle('Check your booking')
@@ -64,7 +65,8 @@ export default function ReviewPage() {
       const created = await createBooking({
         roomId: values.roomId, title: values.title, description: values.description || null, date: values.date,
         start: values.start, end: values.end, visibility: values.visibility,
-        activityProgramme: values.activityProgramme || null, courseCode: values.courseCode || null, invitees: [],
+        activityProgramme: values.activityProgramme || null, courseCode: values.courseCode || null,
+        invitees: values.invitees.map(invitee => invitee.email),
       })
       setDraft(null)
       navigate(`/bookings/confirmation/${created.bookingId}`, { replace: true })
@@ -74,11 +76,12 @@ export default function ReviewPage() {
       else if (error.result === 'OrganiserBusy' || error.status === 400) {
         // Back to Add booking details with everything kept. The times open when the organiser is busy then.
         const busy = error.result === 'OrganiserBusy'
+        const others = withoutInviteeErrors(error.fieldErrors)
         setDraft({
           ...draft!,
           refusal: {
-            fieldErrors: busy ? {} : error.fieldErrors,
-            banner: busy ? bookingMessages.organiserBusy : formBanner(values.title, error.fieldErrors, false),
+            fieldErrors: busy ? {} : { ...others, ...inviteeErrors(error.fieldErrors, null) },
+            banner: busy ? bookingMessages.organiserBusy : formBanner(values.title, others, false),
             timeRefused: busy,
           },
         })
@@ -108,6 +111,7 @@ export default function ReviewPage() {
               timeText: receiptTimeText(values.start, values.end),
               visibility: visibilityText(values.visibility),
               activity: activityText(programmes, values.activityProgramme || null, values.courseCode || null),
+              invited: values.invitees.map(invitee => invitee.name).join(', ') || null,
             }} />
             <div className="booking-review-actions">
               <button type="button" className="btn btn-primary" onClick={confirm}>Confirm booking</button>

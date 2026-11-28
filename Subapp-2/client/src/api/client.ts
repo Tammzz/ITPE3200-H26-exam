@@ -43,11 +43,12 @@ interface RequestOptions {
   /* Sign-out turns this off: its 401 only means the session had already ended, and it opens Book a room
      instead of Sign in. */
   signOutOnUnauthorized?: boolean
+  signal?: AbortSignal // Cancels a request that is no longer needed, such as an older student search
 }
 
 // Sends one request and returns the response body, or undefined for 204 No Content.
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
-  const { method = 'GET', body, signOutOnUnauthorized = true } = options
+  const { method = 'GET', body, signOutOnUnauthorized = true, signal } = options
 
   const headers: Record<string, string> = {}
   const token = getToken()
@@ -60,8 +61,11 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
       method,
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),
+      signal,
     })
-  } catch {
+  } catch (error) {
+    // A cancelled request is passed on as it is, so the caller can ignore it.
+    if (signal?.aborted) throw error
     // The API is down, or the browser refused the request (CORS). The pages show Something went wrong.
     throw new ApiError(0)
   }

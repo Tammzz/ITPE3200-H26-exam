@@ -16,20 +16,7 @@ export default function BookingCard({ booking, to, headingLevel = 2 }:
     <article className="booking-card">
       <div className="booking-card-summary">
         <Heading className="booking-card-title" id={titleId}>{booking.title}</Heading>
-        <div className="booking-card-details">
-          <div className="booking-card-place">
-            <p className="booking-card-detail"><Icon name="room" /><span><span className="sr-only">Room: </span>{booking.roomName}</span></p>
-            <p className="booking-card-detail"><Icon name="campus-and-area" /><span><span className="sr-only">Campus: </span>{booking.campus}</span></p>
-          </div>
-          <div className="booking-card-schedule">
-            <p className="booking-card-detail">
-              <Icon name="clock" /><span><span className="sr-only">Time: </span>{timeRangeText(booking.startUtc, booking.endUtc)}</span>
-            </p>
-            <p className="booking-card-detail">
-              <Icon name="calendar" /><span><span className="sr-only">Date: </span>{dateText(booking.startUtc)}</span>
-            </p>
-          </div>
-        </div>
+        <BookingCardDetails item={booking} />
       </div>
       <div className="booking-card-actions">
         <Link className="btn btn-secondary" to={to} aria-describedby={titleId}>
@@ -38,5 +25,25 @@ export default function BookingCard({ booking, to, headingLevel = 2 }:
         </Link>
       </div>
     </article>
+  )
+}
+
+// The room and campus on the left, the time and date on the right. The invitation card shows the same rows.
+export function BookingCardDetails({ item }: { item: { roomName: string; campus: string; startUtc: string; endUtc: string } }) {
+  return (
+    <div className="booking-card-details">
+      <div className="booking-card-place">
+        <p className="booking-card-detail"><Icon name="room" /><span><span className="sr-only">Room: </span>{item.roomName}</span></p>
+        <p className="booking-card-detail"><Icon name="campus-and-area" /><span><span className="sr-only">Campus: </span>{item.campus}</span></p>
+      </div>
+      <div className="booking-card-schedule">
+        <p className="booking-card-detail">
+          <Icon name="clock" /><span><span className="sr-only">Time: </span>{timeRangeText(item.startUtc, item.endUtc)}</span>
+        </p>
+        <p className="booking-card-detail">
+          <Icon name="calendar" /><span><span className="sr-only">Date: </span>{dateText(item.startUtc)}</span>
+        </p>
+      </div>
+    </div>
   )
 }

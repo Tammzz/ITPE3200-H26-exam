@@ -11,7 +11,7 @@ Branches: `feature/api-chat` (@Bhavan) supplied the message endpoints ([S05T01](
 
 Integration: The message endpoints merged to `main` through PR #50 at `e1f0ea3`, and the Chat tab through PR #55
 
-Outstanding: None in this spec. Rejoin, which makes a checked-out member's chat writable again, comes with the attendance card in [spec 07](07-attendance-ending.md)
+Outstanding: None in this spec. Rejoin, which makes a checked-out member's chat writable again, came with the attendance card in [spec 07](07-attendance-ending.md)
 
 ## Scope
 
