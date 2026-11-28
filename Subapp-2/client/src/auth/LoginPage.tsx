@@ -9,7 +9,7 @@ import { useOneOffNotice } from '../shared/useOneOffNotice'
 import { accountMessages, emailError, fieldMessages, signInFieldsBanner } from './accountMessages'
 import { login } from './accountService'
 import { useAuth } from './AuthContext'
-import { returnPath } from './returnPath'
+import { returnPath, selectionNotice, stateText } from './returnPath'
 
 /* Sign in (Figma Account / signin, signin-error, signin-locked, signin-limited, signin-invalid, signin-required and
    password-saved), as Subapp 1's. After signing in, the page the student asked for opens, or else the Dashboard.
@@ -31,7 +31,11 @@ export default function LoginPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [errors, setErrors] = useState<FieldErrors>({})
-  const [banner, setBanner] = useState<BannerContent | null>(notice ? { type: 'information', message: notice } : null)
+  /* "Sign in to continue with A-204, Thu, 1 Oct 2026 14:00–16:00. Nothing is reserved yet." A guest's Sign in to
+     book room comes here with the booking form as the page to return to, and the selection it names. */
+  const selection = selectionNotice(location.state, from, 'Sign in')
+  const [banner, setBanner] = useState<BannerContent | null>(
+    notice ? { type: 'information', message: notice } : selection ? { type: 'information', message: selection } : null)
   const [submitting, setSubmitting] = useState(false)
   // Each refusal shows the banner afresh, so screen readers announce it again even when the text is the same.
   const [attempt, setAttempt] = useState(0)
@@ -88,14 +92,15 @@ export default function LoginPage() {
 
       {/* noValidate: the page checks the fields itself, with the messages the design uses. */}
       <form className="account-content" onSubmit={submit} noValidate>
-        {/* //TODO: S03T03 adds the "Sign in to continue with …" notice for a kept booking selection. */}
         {banner && <Banner key={attempt} {...banner} />}
         <Field id="email" label="Email" inputType="email" autoComplete="username" value={email} onChange={setEmail}
           error={errors.email} />
         <Field id="password" label="Password" kind="password" autoComplete="current-password" value={password}
           onChange={setPassword} error={errors.password} />
         <button type="submit" className="btn btn-primary w-full">Sign in</button>
-        <Link className="btn-text self-start" to="/register" state={from ? { from } : undefined}>Create an account</Link>
+        <Link className="btn-text self-start" to="/register" state={from ? { from, selection: stateText(location.state, 'selection') } : undefined}>
+          Create an account
+        </Link>
       </form>
     </div>
   )

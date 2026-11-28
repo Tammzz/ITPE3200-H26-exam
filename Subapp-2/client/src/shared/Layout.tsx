@@ -1,13 +1,14 @@
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Outlet, useLocation, useMatches } from 'react-router-dom'
 import { AuthProvider } from '../auth/AuthContext'
+import { BookingDraftProvider } from '../bookings/BookingDraftContext'
 import Header from './Header'
 
 /* The page shell, as Subapp 1's _Layout: the header, then the page in <main>.
    - Page width: wide (1040px on desktop) unless the route's handle says "narrow" (680px) or "full".
    - A page with an open dialog marks the header and main inert, so they can't be clicked, focused or read by a
      screen reader, and the page behind doesn't scroll.
-   - After moving to another page, focus goes to the new page's heading, as a page load would start at the top.
+   - After moving to another page, focus goes to the new page's heading once it shows, as a page load would start at the top.
      A page that moves focus itself (to a dialog or back to a button) is left alone. */
 
 export type PageWidth = 'wide' | 'narrow' | 'full'
@@ -47,28 +48,51 @@ export default function Layout() {
 
   useEffect(() => {
     if (shownPath.current === location.pathname) return
+
+    /* Focuses the heading, unless something else already has focus. Returns false while the page has no heading yet,
+       such as a page that shows its title once its data has loaded. */
+    function focusHeading() {
+      const active = document.activeElement
+      if (active && active !== document.body && !active.closest('.site-header')) return true
+      const heading = document.querySelector<HTMLElement>('main h1')
+      if (!heading) return false
+      heading.setAttribute('tabindex', '-1')
+      heading.focus()
+      return true
+    }
+
     // Waits a moment, so a page that just closed a dialog is no longer inert, and the page's own focus comes first.
+    // A heading that appears later, within a few seconds, still gets focus when it does.
+    let observer: MutationObserver | null = null
+    let giveUp = 0
     const timer = window.setTimeout(() => {
       shownPath.current = location.pathname
-      const active = document.activeElement
-      if (active && active !== document.body && !active.closest('.site-header')) return
-      const heading = document.querySelector<HTMLElement>('main h1')
-      if (heading) {
-        heading.setAttribute('tabindex', '-1')
-        heading.focus()
-      }
+      if (focusHeading()) return
+      const main = document.querySelector('main')
+      if (!main) return
+      observer = new MutationObserver(() => {
+        if (focusHeading()) observer?.disconnect()
+      })
+      observer.observe(main, { childList: true, subtree: true })
+      giveUp = window.setTimeout(() => observer?.disconnect(), 5000)
     }, 0)
-    return () => window.clearTimeout(timer)
+    return () => {
+      window.clearTimeout(timer)
+      window.clearTimeout(giveUp)
+      observer?.disconnect()
+    }
   }, [location.pathname])
 
   return (
     <AuthProvider>
-      <ModalContext.Provider value={setModalOpen}>
-        <Header inert={modalOpen} />
-        <main className={pageClass[width]} inert={modalOpen}>
-          <Outlet />
-        </main>
-      </ModalContext.Provider>
+      <BookingDraftProvider>
+        <ModalContext.Provider value={setModalOpen}>
+          <Header inert={modalOpen} />
+          <main className={pageClass[width]} inert={modalOpen}>
+            <Outlet />
+          </main>
+        </ModalContext.Provider>
+      </BookingDraftProvider>
     </AuthProvider>
   )
 }

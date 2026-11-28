@@ -13,6 +13,19 @@ const items = [
   { label: 'My profile', icon: 'student', to: '/profile', match: '/profile' },
 ]
 
+/* The section a page belongs to, as Subapp 1's ActiveNav. Mostly the start of its address, with two exceptions:
+   - The booking steps (Add booking details, Check your booking, Room reserved) belong to Book a room.
+   - The booking page opened from the Dashboard or Join a room (?from=) belongs to that section. */
+function sectionOf(pathname: string, search: string) {
+  if (/^\/bookings\/(create|review|confirmation)(\/|$)/.test(pathname)) return '/rooms'
+  if (/^\/bookings\/(details|delete)\//.test(pathname)) {
+    const from = new URLSearchParams(search).get('from')
+    if (from === 'dashboard') return '/'
+    if (from === 'activities') return '/activities'
+  }
+  return pathname
+}
+
 function isCurrent(match: string, pathname: string) {
   return match === '/' ? pathname === '/' : pathname === match || pathname.startsWith(`${match}/`)
 }
@@ -24,7 +37,8 @@ function isCurrent(match: string, pathname: string) {
    closes, Escape closes it, and widening to desktop closes it so the page content isn't left hidden. */
 export default function Header({ inert }: { inert: boolean }) {
   const { isSignedIn, signOut } = useAuth()
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
+  const section = sectionOf(pathname, search)
   const [menuOpen, setMenuOpen] = useState(false)
   const toggleRef = useRef<HTMLButtonElement>(null)
   const menuRef = useRef<HTMLElement>(null)
@@ -83,7 +97,7 @@ export default function Header({ inert }: { inert: boolean }) {
             <nav className="site-nav" aria-label="Main">
               {items.map(item => (
                 <Link key={item.to} className="nav-link" to={item.to}
-                  aria-current={isCurrent(item.match, pathname) ? 'page' : undefined}>
+                  aria-current={isCurrent(item.match, section) ? 'page' : undefined}>
                   <Icon name={item.icon} />
                   {item.label}
                 </Link>
@@ -106,7 +120,7 @@ export default function Header({ inert }: { inert: boolean }) {
           <div className="site-menu-links">
             {items.map(item => (
               <Link key={item.to} className="btn btn-secondary" to={item.to}
-                aria-current={isCurrent(item.match, pathname) ? 'page' : undefined}>
+                aria-current={isCurrent(item.match, section) ? 'page' : undefined}>
                 {item.label}
               </Link>
             ))}
