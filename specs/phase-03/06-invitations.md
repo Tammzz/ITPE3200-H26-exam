@@ -47,7 +47,7 @@ Decisions taken for S06T02:
 - **An invitation that ran out before a decline from a list.** Subapp 1 opens the expired preview. Here the warning shows on the Dashboard or the Invitations tab instead, with the list read again, because a Private booking is hidden once its invitation is gone. A decline from the preview shows the expired preview, as in Subapp 1.
 - **The suggestion limit.** After a refused search (429), the client waits the seconds in `Retry-After` before it searches again. In both apps the menu stays closed. Subapp 1 keeps asking after each pause in typing.
 - **Join a room** shows no toast after a decline from a preview opened there, as in Subapp 1.
-- **Styles.** The tabs and the invitation card's buttons wrap at 320px (200% zoom) instead of running off the screen. Subapp 1 has the same overflow at 320px and doesn't have these rules ([spec 09](09-colour-palette.md#code)).
+- **Styles.** The tabs and the invitation card's buttons wrap at 320px (200% zoom) instead of running off the screen. Subapp 1 has the same rules since the interface audit in [spec 09](09-colour-palette.md#code).
 
 ## Work
 
