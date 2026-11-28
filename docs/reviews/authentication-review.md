@@ -42,6 +42,8 @@ Status: Deferred
 
 A guest landing page and expiry dialog can wait until core journeys are implemented. Revisit then. A dialog cannot extend the eight-hour login limit.
 
+The landing page was picked up later in [Phase 03 spec 10](../../specs/phase-03/10-landing-page.md). The expiry dialog is still deferred.
+
 ## Implementation references
 
 The [accounts spec references](../../specs/phase-02/03-accounts-profiles.md#references) include the professor's demo, Microsoft Identity guidance and OWASP controls.

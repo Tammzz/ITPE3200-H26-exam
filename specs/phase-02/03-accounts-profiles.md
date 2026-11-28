@@ -36,7 +36,7 @@ Create Identity and Student in one database transaction. Sign in only after both
 
 For a duplicate email, show “This email is already registered. Sign in or use another email.” beside Email with a Sign in link. Retain other entries and clear the password. D01 accepts the account-existence disclosure. Sign-in failures remain generic.
 
-Use Identity with cookies. External sign-in/SSO/OAuth/OIDC, email delivery, confirmation and password recovery are outside the MVP. Registration proves neither email ownership nor university eligibility. State this in the product brief/report. Landing and expiry-dialog designs remain deferred.
+Use Identity with cookies. External sign-in/SSO/OAuth/OIDC, email delivery, confirmation and password recovery are outside the MVP. Registration proves neither email ownership nor university eligibility. State this in the product brief/report. Landing and expiry-dialog designs remain deferred. The landing page was designed later in [Phase 03 spec 10](../phase-03/10-landing-page.md).
 
 ### Name
 

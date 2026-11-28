@@ -26,11 +26,12 @@ Implementation progress stays in the source specs:
 
 Rejected: admin/room-management features are outside the [student-only scope](../product/PRODUCT.md#purpose-and-users). Rooms remain campus data.
 
-Deferred: waitlists, notifications, public profiles, contact sharing, statistics and Book again. A guest landing page and expiry dialog remain in the [auth review](../reviews/authentication-review.md#deferred-ideas), to revisit after core journeys.
+Deferred: waitlists, notifications, public profiles, contact sharing, statistics and Book again. The expiry dialog remains in the [auth review](../reviews/authentication-review.md#deferred-ideas), to revisit after core journeys. The guest landing page from that review is now [Phase 03 spec 10](../../specs/phase-03/10-landing-page.md).
 ## Design
 
 - Deferred: reservation limits seen in legacy Figma examples. Revisit only after the core booking and attendance rules are implemented. They are not current requirements
 - [X] **Branding pass:** [Phase 03 spec 09](../../specs/phase-03/09-colour-palette.md) puts Pine, Lime and Catkin with the neutral greys on the Figma masters and in the Subapp 2 client. Subapp 1 keeps the grayscale colours, to show the before and after. Type stays DM Sans.
+- [ ] **Landing page for visitors:** [Phase 03 spec 10](../../specs/phase-03/10-landing-page.md) adds a page at `/` for signed-out visitors and the guest links in the header, in both apps. Figma is adopted. The client and Subapp 1 still need it. Owner: @Tammzz.
 - [ ] **Dark mode.** Explore after light-mode branding. Needs dark colour tokens, measured text/control/status/focus contrast, dark floor plans in `wwwroot/maps`, and a toggle with agreed placement and saved preference. Owner: @Tammzz.
 
 ## Checks that were not run

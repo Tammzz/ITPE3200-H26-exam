@@ -38,7 +38,7 @@ Phase 02 will use Identity and cookies, with automatic sign-in after registratio
 
 Registration reports when an email is already in use, so account existence is not hidden. This MVP trade-off is covered by [D01](../reviews/authentication-review.md#d01).
 
-Identity owns credentials; Student holds the profile. [Spec 03](../../specs/phase-02/03-accounts-profiles.md) defines access and profile behaviour. The [group review](../reviews/authentication-review.md) holds demo data and decision context. A landing page and expiry dialog are deferred.
+Identity owns credentials; Student holds the profile. [Spec 03](../../specs/phase-02/03-accounts-profiles.md) defines access and profile behaviour. The [group review](../reviews/authentication-review.md) holds demo data and decision context. Signed-out visitors get a landing page at `/`, and signed-in students the Dashboard ([Phase 03 spec 10](../../specs/phase-03/10-landing-page.md)). An expiry dialog is deferred.
 
 ## Current phase: Subapp 1 · full app
 
