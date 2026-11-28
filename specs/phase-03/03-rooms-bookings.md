@@ -11,7 +11,7 @@ Branches: `feature/api-rooms` (@Bhavan) supplied the room and option endpoints (
 
 Integration: The room and option endpoints merged to `main` through PR #47 at `8d735d7`, the booking endpoints through PR #48 at `6898cab`, and the client pages through PR #54
 
-Outstanding: None in this spec. Invite students on the booking form and the invitation lists follow in [spec 06](06-invitations.md), the Members and Chat tabs in [spec 04](04-activities-joining.md) and [spec 05](05-chat.md), and the attendance card with End booking in [spec 07](07-attendance-ending.md)
+Outstanding: None in this spec. Invite students on the booking form and the invitation lists follow in [spec 06](06-invitations.md), and the attendance card with End booking in [spec 07](07-attendance-ending.md). The Members and Chat tabs came with [spec 04](04-activities-joining.md) and [spec 05](05-chat.md)
 
 ## Scope
 
@@ -45,7 +45,7 @@ My bookings with its Upcoming and Past tabs and search, and the Dashboard with t
 - **The form between the steps** is kept in memory (`BookingDraftContext`), never in storage. Change room and the room link take it along, Cancel brings it back as it was, and signing out clears it. After a reload, Book a room, the room page and Check your booking show Subapp 1's "no longer valid" page, and Change room on Edit booking shows "Booking draft unavailable".
 - **A guest** who picks a room goes to Sign in with the form as the page to return to. Sign in and Create your account then say "… to continue with A-204, Thu, 1 Oct 2026 14:00–16:00. Nothing is reserved yet."
 - **Refusals** show Subapp 1's sentences: a busy organiser opens Date & time with Cancel, a clash at Confirm offers another room or time with the draft kept, and Edit booking shows the clash and refused-change banners. A started booking keeps its room and time, with the information banner.
-- **Left for later tasks.** The booking page has no tab row until the Members and Chat tabs come ([S04T02](04-activities-joining.md#s04t02), [S05T02](05-chat.md#s05t02)), and My bookings has Upcoming and Past only until the Invitations tab ([S06T02](06-invitations.md#s06t02)). Until the attendance card ([S07T02](07-attendance-ending.md#s07t02)), Edit booking is the Overview's Primary button, and a student who can see a booking but isn't a member gets Access denied instead of the preview.
+- **Left for later tasks.** My bookings has Upcoming and Past only until the Invitations tab ([S06T02](06-invitations.md#s06t02)). Until the attendance card ([S07T02](07-attendance-ending.md#s07t02)), Edit booking is the Overview's Primary button. PR #55 added the tab row with the Members and Chat tabs ([S04T02](04-activities-joining.md#s04t02), [S05T02](05-chat.md#s05t02)), and a non-member now gets the activity preview in place of the Overview. A pending invitee still gets Access denied until the invitation preview ([S06T02](06-invitations.md#s06t02)).
 
 ## Work
 

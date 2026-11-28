@@ -35,9 +35,22 @@ const text = (value: string | null) => (value?.trim() ? value.trim() : null)
    lists, and the calendar month only kept while it differs from the chosen date's month. */
 export function readSearch(params: URLSearchParams, options: RoomOptionsResponse, locations: LocationOptionsResponse): RoomSearch {
   const time = resolveTime(options, params.get('date'), params.get('start'), params.get('end'))
+  return {
+    ...time,
+    ...readRoomFilters(params, options, locations),
+    vacantOnly: params.get('vacantOnly') === 'true',
+    roomId: number(params.get('roomId')),
+    bookingId: number(params.get('bookingId')),
+    draftReturn: params.get('draftReturn'),
+    month: readMonth(params, options.today, time.date),
+    page: Math.max(number(params.get('page')) ?? 1, 1),
+  }
+}
 
-  // A building belongs to its campus and a floor to its building, so a value that doesn't fit is dropped with
-  // everything below it.
+/* The room filters from the address, checked against the lists. Join a room uses the same rules.
+   A building belongs to its campus and a floor to its building, so a value that doesn't fit is dropped with
+   everything below it. */
+export function readRoomFilters(params: URLSearchParams, options: RoomOptionsResponse, locations: LocationOptionsResponse) {
   let campus = text(params.get('campus'))
   const campusOption = locations.campuses.find(option => option.name === campus)
   if (!campusOption) campus = null
@@ -49,23 +62,20 @@ export function readSearch(params: URLSearchParams, options: RoomOptionsResponse
 
   const minSeats = number(params.get('minSeats'))
   const chosen = params.getAll('equipment')
-  const month = params.get('month')
-  const monthOk = month !== null && /^\d{4}-\d{2}$/.test(month) && month >= options.today.slice(0, 7)
-
   return {
-    ...time,
     campus,
     building,
     floor,
     minSeats: minSeats !== null && options.minimumSeats.includes(minSeats) ? minSeats : null,
     equipment: options.equipment.filter(item => chosen.includes(item)), // In the fixed order of the filter list
-    vacantOnly: params.get('vacantOnly') === 'true',
-    roomId: number(params.get('roomId')),
-    bookingId: number(params.get('bookingId')),
-    draftReturn: params.get('draftReturn'),
-    month: monthOk && month !== time.date.slice(0, 7) ? month : null,
-    page: Math.max(number(params.get('page')) ?? 1, 1),
   }
+}
+
+// The calendar month, only kept while it is this month or later and differs from the chosen date's month.
+export function readMonth(params: URLSearchParams, today: string, date: string): string | null {
+  const month = params.get('month')
+  const monthOk = month !== null && /^\d{4}-\d{2}$/.test(month) && month >= today.slice(0, 7)
+  return monthOk && month !== date.slice(0, 7) ? month : null
 }
 
 // The search as address fields, in a fixed order. Defaults and empty values are left out.
