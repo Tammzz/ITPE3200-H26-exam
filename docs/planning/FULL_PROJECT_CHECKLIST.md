@@ -30,7 +30,7 @@ Deferred: waitlists, notifications, public profiles, contact sharing, statistics
 ## Design
 
 - Deferred: reservation limits seen in legacy Figma examples. Revisit only after the core booking and attendance rules are implemented. They are not current requirements
-- [ ] **Branding pass:** the colours are planned in [Phase 03 spec 09](../../specs/phase-03/09-colour-palette.md): Pine, Lime and Catkin with the neutral greys. Type stays DM Sans.
+- [ ] **Branding pass:** [Phase 03 spec 09](../../specs/phase-03/09-colour-palette.md) puts Pine, Lime and Catkin with the neutral greys on the Figma masters. Subapp 1 and the client follow. Type stays DM Sans.
 - [ ] **Dark mode.** Explore after light-mode branding. Needs dark colour tokens, measured text/control/status/focus contrast, dark floor plans in `wwwroot/maps`, and a toggle with agreed placement and saved preference. Owner: @Tammzz.
 
 ## Checks that were not run

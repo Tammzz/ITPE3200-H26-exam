@@ -1,6 +1,6 @@
 # Phase 03 — Subapp 2 · full app
 
-Status: **In progress.** Every API task merged to `main` through PRs #44 to #52. The client, the Subapp 1 unit tests and the colour palette come next.
+Status: **In progress.** Every API task merged to `main` through PRs #44 to #52. The colour palette is on the Figma masters, and Subapp 1 and the client take it next. The client and the Subapp 1 unit tests come next.
 
 This plan combines the first Phase 03 outline with @Bhavan's draft "Subapp 2 plan: API + React SPA". @Bhavan and @Tammzz agreed the decisions below.
 

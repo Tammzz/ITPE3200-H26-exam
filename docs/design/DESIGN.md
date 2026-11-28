@@ -10,6 +10,7 @@ Shared design record for the website. Frontend design and tooling decisions belo
 
 - A responsive task-based website. Prioritise easy room discovery, clear booking details and understandable forms.
 - **Typeface: DM Sans**, in Figma and in the app.
+- **Colour: Pine, Lime and Catkin with the neutral greys** ([spec 09](../../specs/phase-03/09-colour-palette.md)). Pine marks the header bar and Select room. Lime is the primary button fill, always with a Pine Ink label and edge. Catkin Deep marks what is current or chosen, and Catkin Pale fills the icon tiles. The neutrals carry surfaces, edges and secondary text, and Pine Ink is the text colour. Status colours and the blue focus ring are unchanged. On the Pine bar the ring is a lighter shade of the same blue (`color/focus-ring-on-pine`). Layers bind role tokens such as `color/header-bar` and `color/action-primary`, never `palette/…` or `neutral/…` steps.
 - **Figma is the source of truth.** Approved screens and shared library variables define the layout, colour, spacing, radius and type. The basic-app screens record Phase 01. The full-app design is shared by the final MVC app in Phase 02 and React/API app in Phase 03. Legacy frames await redesign and approval.
 - **MVC styling: Tailwind CSS v4** with the standalone CLI (no Node install for the current MVC app). Figma variables are copied into the Tailwind theme under the same names. Bootstrap is removed from the layout. jQuery and the validation scripts stay. Phase 03 build tooling needs its own implementation plan.
 - **Responsive:** mobile-first, breakpoints at 768px (tablet) and 1024px (desktop). Design frames are 390, 768 and 1440px wide. Tablet uses the mobile layout with content capped at 600px, and dialogs use the 520px desktop width from tablet up. Each width has its own sizes: desktop screens use the Responsive collection's Desktop mode for type, card padding and page spacing, and are never copies of the mobile values.
@@ -68,7 +69,7 @@ MVC styles use Tailwind CSS v4 through its standalone CLI, so no Node.js install
 
 ## Later decisions
 
-The basic app uses grayscale wireframe colours, and the full-app design and both apps still use them. The team agreed a palette of Pine, Lime and Catkin with their tonal steps, alongside the neutral greys. [Phase 03 spec 09](../../specs/phase-03/09-colour-palette.md) applies it to Figma first, then to Subapp 1 and Subapp 2 together. Layout, wording and type stay as they are.
+Figma has the colour palette on every master and shared component, including the basic-app pages, which use the same components. Both apps still use the grayscale wireframe colours until [spec 09](../../specs/phase-03/09-colour-palette.md) brings the palette to Subapp 1 and Subapp 2 (S09T03, S09T04). The grayscale design is kept in a separate Figma file, Design system · Grayscale · archive. Apart from the icon tiles on Book a room, layout, wording and type stay as they are.
 
 ## States and verification
 

@@ -12,7 +12,7 @@ Colour-coded dots show a task's readiness:
 
 The checkboxes record when a task is completed.
 
-**Task progress:** 9/23 completed
+**Task progress:** 11/23 completed
 
 **Available tasks:** 3
 
@@ -28,7 +28,7 @@ Available tasks are unchecked tasks marked 🟢. Update both counts after comple
 | [06: Invitations](06-invitations.md)                             | In progress | Invitation and suggestion endpoints ([S06T01](06-invitations.md#s06t01)) merged through PR #51. Invitation pages next                                                                                           |
 | [07: Attendance and ending](07-attendance-ending.md)             | In progress | Attendance endpoints ([S07T01](07-attendance-ending.md#s07t01)) merged through PR #52. The attendance card next                                                                                                 |
 | [08: Subapp 1 backend unit tests](08-subapp1-unit-tests.md)      | Planned     | The 12 unit tests the brief requires for Subapp 1                                                                                                                                                               |
-| [09: Colour palette](09-colour-palette.md)                       | Planned     | Pine, Lime and Catkin in Figma, Subapp 1 and Subapp 2                                                                                                                                                           |
+| [09: Colour palette](09-colour-palette.md)                       | In progress | Figma done: exploration ([S09T01](09-colour-palette.md#s09t01)) and masters ([S09T02](09-colour-palette.md#s09t02)) merged through PR #53. Subapp 1 next, then the client                                       |
 
 ## Connections between specs
 
