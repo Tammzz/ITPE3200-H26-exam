@@ -1,0 +1,93 @@
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Outlet, useLocation, useMatches } from 'react-router-dom'
+import { AuthProvider } from '../auth/AuthContext'
+import Header from './Header'
+
+/* The page shell, as Subapp 1's _Layout: the header, then the page in <main>.
+   - Page width: wide (1040px on desktop) unless the route's handle says "narrow" (680px) or "full".
+   - A page with an open dialog marks the header and main inert, so they can't be clicked, focused or read by a
+     screen reader, and the page behind doesn't scroll.
+   - After moving to another page, focus goes to the new page's heading, as a page load would start at the top.
+     A page that moves focus itself (to a dialog or back to a button) is left alone. */
+
+export type PageWidth = 'wide' | 'narrow' | 'full'
+export interface RouteHandle {
+  width?: PageWidth
+}
+
+const pageClass: Record<PageWidth, string> = { wide: 'page', narrow: 'page page-narrow', full: 'page page-full' }
+
+const ModalContext = createContext<(open: boolean) => void>(() => {})
+
+export default function Layout() {
+  const matches = useMatches()
+  const location = useLocation()
+  const [modalOpen, setModalOpen] = useState(false)
+  const shownPath = useRef(location.pathname) // The page whose heading last had focus, or the first page loaded
+
+  // The deepest route that names a width decides it.
+  const widths = matches.map(match => (match.handle as RouteHandle | undefined)?.width)
+  const width = widths.reverse().find(Boolean) ?? 'wide'
+
+  useEffect(() => {
+    document.body.classList.toggle('modal-open', modalOpen)
+  }, [modalOpen])
+
+  // Button-shaped links also accept Space, as in Subapp 1. Text links and real buttons keep their own keys.
+  useEffect(() => {
+    function pressLinkButton(event: KeyboardEvent) {
+      const link = (event.target as Element | null)?.closest?.('a.btn[href]:not(.btn-text)') as HTMLAnchorElement | null
+      if (event.defaultPrevented || event.key !== ' ' || !link || event.ctrlKey || event.metaKey || event.altKey) return
+      event.preventDefault()
+      if (!event.repeat) link.click()
+    }
+    document.addEventListener('keydown', pressLinkButton)
+    return () => document.removeEventListener('keydown', pressLinkButton)
+  }, [])
+
+  useEffect(() => {
+    if (shownPath.current === location.pathname) return
+    // Waits a moment, so a page that just closed a dialog is no longer inert, and the page's own focus comes first.
+    const timer = window.setTimeout(() => {
+      shownPath.current = location.pathname
+      const active = document.activeElement
+      if (active && active !== document.body && !active.closest('.site-header')) return
+      const heading = document.querySelector<HTMLElement>('main h1')
+      if (heading) {
+        heading.setAttribute('tabindex', '-1')
+        heading.focus()
+      }
+    }, 0)
+    return () => window.clearTimeout(timer)
+  }, [location.pathname])
+
+  return (
+    <AuthProvider>
+      <ModalContext.Provider value={setModalOpen}>
+        <Header inert={modalOpen} />
+        <main className={pageClass[width]} inert={modalOpen}>
+          <Outlet />
+        </main>
+      </ModalContext.Provider>
+    </AuthProvider>
+  )
+}
+
+/* A page shows a dialog: the header and the page behind it become inert while it is open. A layout effect, so
+   closing the dialog lifts inert in the same commit, before the page moves focus back to the control behind it. */
+// eslint-disable-next-line react-refresh/only-export-components -- the hook belongs with the layout it controls
+export function useModalOpen(open: boolean) {
+  const setModalOpen = useContext(ModalContext)
+  useLayoutEffect(() => {
+    setModalOpen(open)
+    return () => setModalOpen(false)
+  }, [open, setModalOpen])
+}
+
+// The browser tab's title: "My profile – Alderwick Study Spaces", as in Subapp 1.
+// eslint-disable-next-line react-refresh/only-export-components -- a small hook every page uses
+export function usePageTitle(title: string) {
+  useEffect(() => {
+    document.title = `${title} – Alderwick Study Spaces`
+  }, [title])
+}

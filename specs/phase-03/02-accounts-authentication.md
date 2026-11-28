@@ -5,13 +5,13 @@ Owners:
 * @Bhavan — [S02T01](#s02t01)
 * @Tammzz — [S02T02](#s02t02), [S02T03](#s02t03)
 
-Status: In progress
+Status: Implemented
 
-Branches: `feature/api-jwtauth` (@Bhavan) supplied JWT sign-in and the account and profile endpoints ([S02T01](#s02t01)). `feature/client` (@Tammzz) is planned
+Branches: `feature/api-jwtauth` (@Bhavan) supplied JWT sign-in and the account and profile endpoints ([S02T01](#s02t01)). `feature/client` (@Tammzz) supplied the thin slice and the account pages ([S02T02](#s02t02), [S02T03](#s02t03))
 
-Integration: JWT sign-in and the account and profile endpoints merged to `main` through PR #46 at `c58aa0a`
+Integration: JWT sign-in and the account and profile endpoints merged to `main` through PR #46 at `c58aa0a`, and the thin slice and the account pages through PR #53
 
-Outstanding: The thin slice and the account pages ([S02T02](#s02t02), [S02T03](#s02t03)). See [Work](#work)
+Outstanding: None
 
 ## Scope
 
@@ -39,14 +39,14 @@ Registration, the profile and its editing, password change, account deletion wit
 ## Work
 
 - [X] <a id="s02t01"></a> 🟢 **S02T01** — Add JWT authentication, the token check and the account and profile endpoints (depends on [S01T01](01-foundation.md#s01t01))
-- [ ] <a id="s02t02"></a> 🟠 **S02T02** — Build the thin slice: sign-in, the auth context, protected routes and one protected call (depends on [S01T03](01-foundation.md#s01t03), [S02T01](#s02t01))
-- [ ] <a id="s02t03"></a> 🟠 **S02T03** — Build the registration, profile, password and account deletion pages (depends on [S02T02](#s02t02))
+- [X] <a id="s02t02"></a> 🟢 **S02T02** — Build the thin slice: sign-in, the auth context, protected routes and one protected call (depends on [S01T03](01-foundation.md#s01t03), [S02T01](#s02t01))
+- [X] <a id="s02t03"></a> 🟢 **S02T03** — Build the registration, profile, password and account deletion pages (depends on [S02T02](#s02t02))
 
 ## Checks
 
 - [X] A request without a token, with an expired token or after sign-out gets 401. A password change or account deletion ends the session on another device. Result: on a throwaway database, requests got 401 with no token, with an expired token (a 0-hour lifetime for that test run) and with a token used after sign-out. After a password change, and after an account deletion, a second token for the same account got 401 too
 - [X] Lockout after five failed sign-ins and the sign-in and registration limits still apply. Result: the fifth wrong password got 409 `LockedOut`, and so did the right password straight after. A fourth sign-in or registration within a minute got 429 with `Retry-After: 60`
 - [X] No signing key is committed: it comes from user secrets or an environment variable. Result: the key is set with `dotnet user-secrets`, and a search of every commit on every branch and of the tracked files found it nowhere. Without a key, the API stops at startup with the README's command
-- [ ] A booking time shows in campus time in the browser, and a field error from the API appears under its field
-- [ ] The account journeys work at 390, 768 and 1440px, with keyboard use, visible focus, screen-reader feedback and 200% zoom
+- [X] A booking time shows in campus time in the browser, and a field error from the API appears under its field. Result: in headless Edge against a throwaway database, the Dashboard showed a booking the API sent as `2026-11-28T09:00:00Z`–`10:30:00Z` as "Sat, 28 Nov 2026 10:00–11:30", campus time in November being UTC+1. Registering with a taken email showed the API's "This email is already registered. Sign in or use another email." under Email, with the Sign in link, and a common password showed the API's message under Password
+- [ ] The account journeys work at 390, 768 and 1440px, with keyboard use, visible focus, screen-reader feedback and 200% zoom. Result so far: scripted checks in headless Edge passed 125 of 125. They covered sign-in and its refusals (wrong password, field errors, the fourth sign-in in a minute), a protected page sending a signed-out student to Sign in and back, a rejected token signing the student out, registration with its client and API errors, My profile, Edit profile with Clear year, Change password with its notice, Delete account with the dialog and the organiser blocker, sign-out and the mobile menu. Tab and Shift+Tab reached every control with a visible focus ring, Enter and Space worked, Escape closed the menu and the dialog, focus moved to each new page's heading and back to Delete account after the dialog, and no page scrolled sideways at 720px (1440px at 200%) or 320px. Not yet checked: a screen reader, and the lockout after five wrong passwords in the browser
 - [ ] Independent owner review, testing and debugging

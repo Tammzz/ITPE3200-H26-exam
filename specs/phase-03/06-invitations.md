@@ -7,7 +7,7 @@ Owners:
 
 Status: In progress
 
-Branches: `feature/api-invitations` (@Bhavan) supplied the invitation and student suggestion endpoints ([S06T01](#s06t01)). `feature/client` (@Tammzz) is planned
+Branches: `feature/api-invitations` (@Bhavan) supplied the invitation and student suggestion endpoints ([S06T01](#s06t01)). The client pages are planned on `feature/client` (@Tammzz)
 
 Integration: The invitation and student suggestion endpoints merged to `main` through PR #51 at `9cad6b1`
 

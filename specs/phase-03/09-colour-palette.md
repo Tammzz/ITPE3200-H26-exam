@@ -4,7 +4,7 @@ Owner: @Tammzz — [S09T01](#s09t01)–[S09T04](#s09t04)
 
 Status: In progress
 
-Branches: `docs/phase-03-planning` (@Tammzz) records the Figma work ([S09T01](#s09t01), [S09T02](#s09t02)). `feature/mvc-pages` (Subapp 1) and `feature/client` (Subapp 2) are planned
+Branches: `docs/phase-03-planning` (@Tammzz) records the Figma work ([S09T01](#s09t01), [S09T02](#s09t02)). Subapp 1 takes the palette on `feature/mvc-pages` and the client on `feature/client`
 
 Integration: The Figma exploration ([S09T01](#s09t01)) and the masters ([S09T02](#s09t02)) are recorded on `main` through PR #53. Neither app uses the palette yet
 
@@ -109,7 +109,7 @@ Agreed for [S09T03](#s09t03) and [S09T04](#s09t04):
 - [X] <a id="s09t01"></a> 🟢 **S09T01** — Add the palette to Figma as variables and apply it to the key screens on Explorations at 390, 768 and 1440px
 - [X] <a id="s09t02"></a> 🟢 **S09T02** — Apply the approved palette to the shared variables and master components, and record it in DESIGN.md (depends on [S09T01](#s09t01))
 - [ ] <a id="s09t03"></a> 🟢 **S09T03** — Apply the palette to Subapp 1's tokens and colour rules (depends on [S09T02](#s09t02))
-- [ ] <a id="s09t04"></a> 🟠 **S09T04** — Apply the palette to the Subapp 2 client's tokens (depends on [S09T02](#s09t02), [S01T03](01-foundation.md#s01t03))
+- [ ] <a id="s09t04"></a> 🟢 **S09T04** — Apply the palette to the Subapp 2 client's tokens (depends on [S09T02](#s09t02), [S01T03](01-foundation.md#s01t03))
 
 ## Checks
 

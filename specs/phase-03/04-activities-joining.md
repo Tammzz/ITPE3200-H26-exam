@@ -7,7 +7,7 @@ Owners:
 
 Status: In progress
 
-Branches: `feature/api-activities` (@Bhavan) supplied the activity, joining and members endpoints ([S04T01](#s04t01)). `feature/client` (@Tammzz) is planned
+Branches: `feature/api-activities` (@Bhavan) supplied the activity, joining and members endpoints ([S04T01](#s04t01)). The client pages are planned on `feature/client` (@Tammzz)
 
 Integration: The activity, joining and members endpoints merged to `main` through PR #49 at `e4d647c`
 

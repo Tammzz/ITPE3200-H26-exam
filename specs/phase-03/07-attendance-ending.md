@@ -7,7 +7,7 @@ Owners:
 
 Status: In progress
 
-Branches: `feature/api-attendance` (@Bhavan) supplied the check-in, check-out and End booking endpoints and the attendance card ([S07T01](#s07t01)). `feature/client` (@Tammzz) is planned
+Branches: `feature/api-attendance` (@Bhavan) supplied the check-in, check-out and End booking endpoints and the attendance card ([S07T01](#s07t01)). The client pages are planned on `feature/client` (@Tammzz)
 
 Integration: The check-in, check-out and End booking endpoints and the attendance card merged to `main` through PR #52 at `7b231f2`
 
