@@ -130,7 +130,7 @@ Every default account uses the password tst123.stalder!
 | Jonas Larsen | student-04@alderwick.edu | tst123.stalder! |
 | Sara Adams   | student-05@alderwick.edu | tst123.stalder! |
 
-Guests can browse Book a room and the room pages. The Dashboard, Join a room, My bookings, the booking and invitation pages and My profile need sign-in.
+Guests can browse Book a room and the room pages. The Dashboard, Join a room, My bookings, the booking and invitation pages and My profile need sign-in. A guest at `/` gets a landing page with Book a room, Join a room, Sign in and Create an account.
 
 ## Project structure
 

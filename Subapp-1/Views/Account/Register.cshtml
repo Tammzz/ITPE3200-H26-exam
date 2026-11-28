@@ -2,8 +2,8 @@
 @{
     ViewData["Title"] = "Create your account";
     ViewData["PageWidth"] = "narrow";
-    // No nav item is current. HomeController can also show this view, after the rate limit refuses a post.
-    ViewData["ActiveNav"] = "None";
+    // The guest header marks Register. HomeController can also show this view, after the rate limit refuses a post.
+    ViewData["ActiveNav"] = "Register";
 }
 @* Create your account (Figma Account / register, register-error, register-required, register-password-*,
    register-email-registered, register-limited, register-failed and register-safe-return).

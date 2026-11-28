@@ -270,11 +270,11 @@ public class ActivitiesController : Controller
     }
 
     /* Figma Join a room / sign-in-required. Sign in returns to this address afterwards. Guests have no Dashboard,
-       so the back link goes to Book a room, which is open to them. */
+       so the back link goes to Book a room, which is open to them. The guest header marks Join a room. */
     private ViewResult SignInRequired()
     {
         var here = Request.PathBase + Request.Path + Request.QueryString;
-        ViewData["ActiveNav"] = "None";
+        ViewData["ActiveNav"] = "Activities";
         return View("ActivityStatus", ActivityPages.SignInRequired(new BackLinkModel("Book a room", Url.Action("Index", "Rooms")!),
             Url.Action("Login", "Account", new { returnUrl = here.ToString() })!));
     }

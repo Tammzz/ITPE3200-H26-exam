@@ -11,7 +11,7 @@ import BookingFormPage from './bookings/BookingFormPage'
 import ConfirmationPage from './bookings/ConfirmationPage'
 import MyBookingsPage from './bookings/MyBookingsPage'
 import ReviewPage from './bookings/ReviewPage'
-import DashboardPage from './home/DashboardPage'
+import { HomeRoute } from './home/LandingPage'
 import InvitationPreviewPage from './invitations/InvitationPreviewPage'
 import ChangePasswordPage from './profile/ChangePasswordPage'
 import EditProfilePage from './profile/EditProfilePage'
@@ -37,7 +37,8 @@ const router = createBrowserRouter([
       {
         errorElement: <ErrorPage />,
         children: [
-          // Open to everyone. Guests can browse rooms, and sign in to book one.
+          // Open to everyone. Guests get the landing page at /, can browse rooms, and sign in to book one.
+          { index: true, element: <HomeRoute /> },
           { path: 'login', element: <LoginPage />, handle: narrow },
           { path: 'register', element: <RegisterPage />, handle: narrow },
           { path: 'account/unavailable', element: <UnavailablePage />, handle: narrow },
@@ -59,7 +60,6 @@ const router = createBrowserRouter([
           {
             element: <ProtectedRoute />,
             children: [
-              { index: true, element: <DashboardPage /> },
               { path: 'bookings', element: <MyBookingsPage /> },
               { path: 'bookings/create', element: <BookingFormPage mode="create" /> },
               { path: 'bookings/review', element: <ReviewPage />, handle: narrow },

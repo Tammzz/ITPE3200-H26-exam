@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { Fragment, useEffect, useRef, type ReactNode } from 'react'
 
 export type MessagePanelType = 'status' | 'empty' | 'dialog'
 
@@ -38,12 +38,13 @@ export default function MessagePanel({
       </Heading>
       <div className="message-panel-body">
         {details.length > 0 && (
+          /* The lines in one paragraph with a break between them, the same markup as Subapp 1's _MessagePanel. */
           <p>
             {details.map((line, i) => (
-              <span key={i}>
+              <Fragment key={i}>
                 {i > 0 && <br />}
                 {line}
-              </span>
+              </Fragment>
             ))}
           </p>
         )}

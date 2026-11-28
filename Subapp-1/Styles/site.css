@@ -76,6 +76,11 @@
   --color-focus-ring-on-dark: var(--color-white);
   --color-action-primary-hover: var(--color-neutral-600);
   --color-action-secondary-hover: var(--color-neutral-50);
+  --color-action-select: var(--color-ink); /* color/action-select: Create an account on the landing page. Grayscale Select room is the Primary ink */
+  --color-chosen-time: var(--color-white); /* color/chosen-time: the selected timeline block and the ticket time */
+  --color-chosen-time-edge: var(--color-border); /* color/chosen-time-edge: the ticket time edge (decorative) */
+  --color-icon-tile: var(--color-panel); /* color/icon-tile: equipment icon tiles and the success badge */
+  --color-icon-tile-edge: var(--color-border); /* color/icon-tile-edge: their edge (decorative) */
   --color-disabled-bg: var(--color-neutral-50);
   --color-disabled-text: var(--color-neutral-400);
   --color-disabled-border: var(--color-neutral-200);
@@ -123,7 +128,6 @@
   --spacing-timeline-hour: 4rem; /* 64px per hour */
 
   /* Sizes from the px to rem guide (DS · Foundations). */
-  --spacing-nav-link-width: 10rem; /* 160px */
   --spacing-icon: 1.25rem; /* 20px */
   --spacing-icon-small: 1rem; /* 16px */
   --spacing-logo-width: 1.6875rem; /* 27px */
@@ -149,6 +153,7 @@
   /* Breakpoints: mobile-first, tablet then desktop. */
   --breakpoint-tablet: 48rem; /* 768px */
   --breakpoint-desktop: 64rem; /* 1024px */
+  --breakpoint-wide: 80rem; /* 1280px: the desktop nav links move from 16 to 32 apart */
 
   /* Radius. */
   --radius-control: 0.625rem; /* 10px */
@@ -300,7 +305,8 @@
       justify-content: space-between;
       gap: var(--spacing-24);
       padding-block: var(--spacing-12);
-      padding-inline: var(--spacing-screen-padding);
+      /* 32 in, the same as full-width pages (.page-full), so the brand and the nav line up with Book a room's content. */
+      padding-inline: var(--spacing-32);
       border-bottom: 0;
 
       .brand {
@@ -309,18 +315,22 @@
     }
   }
 
-  /* Desktop top nav: five links 8 apart (Figma Header / Desktop). Hidden below the desktop breakpoint, where the
-     menu takes over. Between 1024 and about 1180px the five 160px links do not fit beside the brand, so they narrow
-     together, never below their own icon and label. Figma only draws the 1440 width. */
+  /* Desktop top nav: five links for members and four for guests (Figma Header / Desktop). Each link hugs its icon and
+     label, and the links are 32 apart, so they look evenly spaced. Hidden below the desktop breakpoint, where the menu
+     takes over. Between 1024 and 1279px the gap is 16: the five member links 32 apart need about 1080px beside the
+     brand. Figma only draws the 1440 width. */
   .site-nav {
     display: none;
 
     @variant desktop {
       display: flex;
-      flex: 0 1 auto;
+      flex: none;
       align-items: center;
-      gap: var(--spacing-8);
-      min-width: 0;
+      gap: var(--spacing-16);
+    }
+
+    @variant wide {
+      gap: var(--spacing-32);
     }
   }
 
@@ -331,7 +341,6 @@
     align-items: center;
     justify-content: center;
     gap: var(--spacing-8);
-    width: var(--spacing-nav-link-width); /* A flex item, so it can narrow to its icon and label when the nav must shrink. */
     height: var(--spacing-44);
     color: var(--color-muted);
     white-space: nowrap;
@@ -501,6 +510,15 @@
     &:hover {
       background-color: var(--color-action-secondary-hover);
     }
+  }
+
+  /* Select: the Select room fill with a white label, as in the Subapp 2 client. Here it is ink, and without
+     .btn-primary the label keeps the regular weight (Create an account on the landing page). */
+  .btn-select,
+  .btn-select:hover {
+    border-color: var(--color-action-select);
+    background-color: var(--color-action-select);
+    color: var(--color-white);
   }
 
   /* Sizes and icon layouts: Compact (32 high, small text), icon only (a 44px square), icon above the label. */
@@ -1232,6 +1250,20 @@
     gap: var(--spacing-item-gap);
   }
 
+  /* Landing page sign-in prompt (Figma Dashboard / Sign in prompt), on .account-content. On desktop it is as wide as
+     the Sign in and Register cards (the narrow column), so its buttons match theirs. The title is an h2 in the
+     Heading 3 size, as in Figma. */
+  .landing-prompt {
+    h2 {
+      font-size: var(--text-heading-3);
+      line-height: var(--text-heading-3--line-height);
+    }
+
+    @variant desktop {
+      width: var(--container-desktop-column-narrow);
+    }
+  }
+
   /* Fields side by side, sharing the width equally (Start and End). */
   .field-row {
     display: flex;
@@ -1635,10 +1667,20 @@
     width: 100%;
   }
 
-  /* Equipment as icons only: 8px on both sides of each dot, in a row as tall as a line of Body text. */
-  .equipment-list-icons {
-    column-gap: var(--spacing-8);
-    min-height: var(--spacing-24);
+  /* Equipment as icon tiles (Figma Room / Timeline header and Room / Compact result), on Book a room only: each icon
+     alone in a 32px tile with a 1px edge, 8 apart, without a label or dot. The name is visually hidden text. */
+  .equipment-tiles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-8);
+  }
+
+  .equipment-tile {
+    display: flex;
+    padding: var(--spacing-6);
+    border: 1px solid var(--color-icon-tile-edge);
+    border-radius: var(--radius-control);
+    background-color: var(--color-icon-tile);
   }
 
   /* A button-shaped status label (Selected): it looks like its button style but does not react. */
@@ -1753,10 +1795,10 @@
     text-overflow: ellipsis;
   }
 
-  /* Selected: the chosen time, white with a 2px ink border. */
+  /* Selected: the chosen time, with a 1px ink border that sets it apart from the Booked blocks. */
   .timeline-event-selected {
-    border: 2px solid var(--color-ink);
-    background-color: var(--color-white);
+    border-color: var(--color-ink);
+    background-color: var(--color-chosen-time);
   }
 
   /*
@@ -2180,10 +2222,12 @@
     icon lines up with the column's own edge. This also leaves room for the three tabs at 390.
     Tablet: the bar is exactly the content width, with the same 8 inset. Desktop: it fills the page column, with no inset.
   */
+  /* The tabs wrap onto a second row only when they don't fit, such as three tabs at 200% zoom on a phone. */
   .tabs {
     display: flex;
+    flex-wrap: wrap;
     align-items: flex-end;
-    height: var(--spacing-44);
+    min-height: var(--spacing-44);
     padding-left: max(var(--spacing-tabs-inset), calc((100% - var(--container-tablet-content-max)) / 2 - var(--spacing-16)));
     box-shadow: inset 0 -1px 0 var(--color-border);
 
@@ -2511,8 +2555,8 @@
     width: var(--spacing-success-badge);
     height: var(--spacing-success-badge);
     border-radius: var(--spacing-28);
-    border: 1px solid var(--color-border);
-    background: var(--color-panel);
+    border: 1px solid var(--color-icon-tile-edge);
+    background: var(--color-icon-tile);
   }
   .booking-confirmation-actions {
     display: flex;
@@ -2894,10 +2938,13 @@
     }
   }
 
-  /* Ticket uses the approved spacing tokens for geometry; its 6/4 perforation is SVG stroke geometry. */
+  /* Ticket uses the approved spacing tokens for geometry; its 6/4 perforation is SVG stroke geometry.
+     The 1px muted outline is drawn inside, and the notches carry the same edge, so they read as bites out of the
+     outline. */
   .booking-ticket {
     border-radius: var(--radius-card);
     background: var(--color-panel);
+    box-shadow: inset 0 0 0 1px var(--color-muted);
     overflow: hidden;
   }
   .booking-ticket-room {
@@ -2915,9 +2962,9 @@
   .booking-ticket-time {
     margin-top: var(--spacing-8);
     padding: var(--spacing-4) var(--spacing-12);
-    border: 1px solid var(--color-border);
+    border: 1px solid var(--color-chosen-time-edge);
     border-radius: var(--spacing-14);
-    background: var(--color-white);
+    background: var(--color-chosen-time);
     font-size: var(--text-body-small);
     line-height: var(--text-body-small--line-height);
     font-weight: var(--font-weight-bold);
@@ -2939,6 +2986,7 @@
     top: 0;
     width: var(--spacing-20);
     height: var(--spacing-20);
+    border: 1px solid var(--color-muted);
     border-radius: 50%;
     background: var(--color-white);
   }
@@ -3078,11 +3126,9 @@
     }
     .booking-ticket {
       background: var(--color-white);
-      box-shadow: inset 0 0 0 1px var(--color-border);
     }
     .booking-perforation::before, .booking-perforation::after {
       background: var(--color-panel);
-      border: 1px solid var(--color-border);
     }
   }
 }
@@ -3278,8 +3324,9 @@
     color: var(--color-muted);
   }
 
-  /* Review invitation and Decline, right-aligned and 8 apart. */
+  /* Review invitation and Decline, right-aligned and 8 apart. Decline moves under Review invitation when both don't fit. */
   .invitation-card-actions {
+    flex-wrap: wrap;
     gap: var(--spacing-8);
   }
 

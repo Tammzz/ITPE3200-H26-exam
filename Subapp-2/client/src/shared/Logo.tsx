@@ -1,12 +1,10 @@
 import { Link } from 'react-router-dom'
-import { useAuth } from '../auth/AuthContext'
 
-/* Brand: the Alderwick logo (Figma Brand / Alderwick logo, Tree shield) and the site name. Links to the Dashboard
-   when signed in. The Dashboard needs sign-in, so a guest goes to Book a room instead, the page guests can use. */
+/* Brand: the Alderwick logo (Figma Brand / Alderwick logo, Tree shield) and the site name. Links to /, which is the
+   Dashboard when signed in and the landing page for a guest. */
 export default function Logo() {
-  const { isSignedIn } = useAuth()
   return (
-    <Link className="brand" to={isSignedIn ? '/' : '/rooms'}>
+    <Link className="brand" to="/">
       {/* Logo artwork exported from the library, in its 27 × 30 box. Decorative: the site name is the link text. */}
       <svg className="brand-logo" viewBox="0 0 27 30" fill="none" aria-hidden="true" focusable="false">
         <g transform="translate(1 1.6667)">
