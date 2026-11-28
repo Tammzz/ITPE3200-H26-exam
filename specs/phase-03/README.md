@@ -1,6 +1,6 @@
 # Phase 03 spec overview
 
-Nine specs cover Subapp 2, the Subapp 1 unit tests and the colour palette for both apps. Each spec owns its Work checkboxes, requirements and checks. The [phase allocation](../../docs/planning/phase-03.md#task-allocation) links each person's tasks, and the [Phase 03 plan](../../docs/planning/phase-03.md) holds the decisions, the build order and the API contract outline.
+Nine specs cover Subapp 2, the Subapp 1 unit tests and the colour palette for Figma and Subapp 2. Each spec owns its Work checkboxes, requirements and checks. The [phase allocation](../../docs/planning/phase-03.md#task-allocation) links each person's tasks, and the [Phase 03 plan](../../docs/planning/phase-03.md) holds the decisions, the build order and the API contract outline.
 
 Colour-coded dots show a task's readiness:
 
@@ -12,9 +12,9 @@ Colour-coded dots show a task's readiness:
 
 The checkboxes record when a task is completed.
 
-**Task progress:** 21/23 completed
+**Task progress:** 21/22 completed
 
-**Available tasks:** 2
+**Available tasks:** 1
 
 Available tasks are unchecked tasks marked 🟢. Update both counts after completing a session or task, or after adding a spec or spec task.
 
@@ -28,7 +28,7 @@ Available tasks are unchecked tasks marked 🟢. Update both counts after comple
 | [06: Invitations](06-invitations.md)                             | Implemented | Invitation and suggestion endpoints ([S06T01](06-invitations.md#s06t01)) merged through PR #51, and Invite students, the invitation preview and the invitation lists ([S06T02](06-invitations.md#s06t02)) through PR #56                                                                                           |
 | [07: Attendance and ending](07-attendance-ending.md)             | Implemented | Attendance endpoints ([S07T01](07-attendance-ending.md#s07t01)) merged through PR #52, and the attendance card with check-in, check-out, Rejoin and End booking ([S07T02](07-attendance-ending.md#s07t02)) through PR #56                                                                                          |
 | [08: Subapp 1 backend unit tests](08-subapp1-unit-tests.md)      | Planned     | The 12 unit tests the brief requires for Subapp 1                                                                                                                                                                                                                                                                  |
-| [09: Colour palette](09-colour-palette.md)                       | In progress | Figma done: exploration ([S09T01](09-colour-palette.md#s09t01)) and masters ([S09T02](09-colour-palette.md#s09t02)) merged through PR #53, and the client ([S09T04](09-colour-palette.md#s09t04)) through PR #54. Subapp 1 next                                                                                    |
+| [09: Colour palette](09-colour-palette.md)                       | Implemented | Figma done: exploration ([S09T01](09-colour-palette.md#s09t01)) and masters ([S09T02](09-colour-palette.md#s09t02)) merged through PR #53, and the client ([S09T03](09-colour-palette.md#s09t03)) through PR #54. Subapp 1 keeps the grayscale colours                                                             |
 
 ## Connections between specs
 

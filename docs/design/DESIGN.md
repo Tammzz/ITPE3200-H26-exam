@@ -69,7 +69,9 @@ MVC styles use Tailwind CSS v4 through its standalone CLI, so no Node.js install
 
 ## Later decisions
 
-Figma has the colour palette on every master and shared component, including the basic-app pages, which use the same components. The Subapp 2 client has it too (S09T04). Subapp 1 still uses the grayscale wireframe colours until [spec 09](../../specs/phase-03/09-colour-palette.md) brings the palette there (S09T03), with the same changes as the client's copy of `site.css`. The grayscale design is kept in a separate Figma file, Design system · Grayscale · archive. Apart from the icon tiles on Book a room, layout, wording and type stay as they are.
+Figma has the colour palette on every master and shared component, including the basic-app pages, which use the same components. The Subapp 2 client has it too (S09T03). Subapp 1 keeps the grayscale wireframe colours, so the two apps show the before and after of the colour pass ([spec 09](../../specs/phase-03/09-colour-palette.md)). Its colours match the grayscale design, which is kept in a separate Figma file, Design system · Grayscale · archive. Apart from the icon tiles on Book a room, layout, wording and type stay as they are.
+
+Both apps use the tree shield from the header logo as their favicon (the small icon on the browser tab), in place of the .NET template's default icon. Subapp 1's shield is Ink (Neutral 800) and the client's is Pine, each matching its app's colours. `favicon.svg` turns the shield white on a dark browser theme, and `favicon.ico` (16, 32 and 48 px) covers browsers that don't read SVG icons. The files are in `Subapp-1/wwwroot` and `Subapp-2/client/public`.
 
 ## States and verification
 

@@ -19,6 +19,10 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] – Alderwick Study Spaces</title>
+    @* Favicon: the tree shield from the header logo. Browsers that read SVG icons take favicon.svg, which turns white
+       on a dark browser theme. The others take favicon.ico (16, 32 and 48 px). *@
+    <link rel="icon" href="~/favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="icon" href="~/favicon.svg" type="image/svg+xml" />
     @* DM Sans is self-hosted (wwwroot/fonts, SIL Open Font License), so no request goes to a third party.
        The Latin file covers English and Norwegian text; it is preloaded so the first paint uses DM Sans. *@
     <link rel="preload" href="~/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
