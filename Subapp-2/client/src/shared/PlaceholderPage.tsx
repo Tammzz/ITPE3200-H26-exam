@@ -1,7 +1,7 @@
 import { usePageTitle } from './Layout'
 
-/* //TODO: S03T03, S03T04 and S04T02 replace these with Book a room, My bookings and Join a room.
-   Until then the header links and the page after sign-out open the page shell with its heading only. */
+/* //TODO: S04T02 replaces this with Join a room.
+   Until then the header link opens the page shell with its heading only. */
 export default function PlaceholderPage({ title }: { title: string }) {
   usePageTitle(title)
   return (

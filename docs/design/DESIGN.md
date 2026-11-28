@@ -69,7 +69,7 @@ MVC styles use Tailwind CSS v4 through its standalone CLI, so no Node.js install
 
 ## Later decisions
 
-Figma has the colour palette on every master and shared component, including the basic-app pages, which use the same components. Both apps still use the grayscale wireframe colours until [spec 09](../../specs/phase-03/09-colour-palette.md) brings the palette to Subapp 1 and Subapp 2 (S09T03, S09T04). The grayscale design is kept in a separate Figma file, Design system · Grayscale · archive. Apart from the icon tiles on Book a room, layout, wording and type stay as they are.
+Figma has the colour palette on every master and shared component, including the basic-app pages, which use the same components. The Subapp 2 client has it too (S09T04). Subapp 1 still uses the grayscale wireframe colours until [spec 09](../../specs/phase-03/09-colour-palette.md) brings the palette there (S09T03), with the same changes as the client's copy of `site.css`. The grayscale design is kept in a separate Figma file, Design system · Grayscale · archive. Apart from the icon tiles on Book a room, layout, wording and type stay as they are.
 
 ## States and verification
 

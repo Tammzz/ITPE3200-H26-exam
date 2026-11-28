@@ -10,7 +10,7 @@ import { ApiErrorPage } from '../shared/StatusPages'
 import { accountMessages, emailError, fieldMessages, registrationBanner } from './accountMessages'
 import { register } from './accountService'
 import { useAuth } from './AuthContext'
-import { returnPath } from './returnPath'
+import { returnPath, selectionNotice, stateText } from './returnPath'
 
 /* Create your account (Figma Account / register, register-error, register-required, register-password-*,
    register-email-registered, register-limited and register-failed), as Subapp 1's.
@@ -34,7 +34,11 @@ export default function RegisterPage() {
   const [year, setYear] = useState('')
   const [errors, setErrors] = useState<FieldErrors>({})
   const [emailRegistered, setEmailRegistered] = useState(false)
-  const [banner, setBanner] = useState<BannerContent | null>(null)
+  // "Create your account to continue with …", when a guest came from Sign in to book room.
+  const [banner, setBanner] = useState<BannerContent | null>(() => {
+    const selection = selectionNotice(location.state, from, 'Create your account')
+    return selection ? { type: 'information', message: selection } : null
+  })
   const [attempt, setAttempt] = useState(0)
   const [submitting, setSubmitting] = useState(false)
   const [failure, setFailure] = useState<unknown>(null)
@@ -117,7 +121,7 @@ export default function RegisterPage() {
           error={errors.email} />
         {/* The email already has an account, so the student can go and sign in instead. */}
         {emailRegistered && (
-          <Link className="btn-text self-start" to="/login" state={from ? { from } : undefined}>Sign in</Link>
+          <Link className="btn-text self-start" to="/login" state={from ? { from, selection: stateText(location.state, 'selection') } : undefined}>Sign in</Link>
         )}
         <Field id="password" label="Password (15–128 characters)" kind="password" autoComplete="new-password"
           value={password} onChange={setPassword} error={errors.password} />
@@ -126,7 +130,7 @@ export default function RegisterPage() {
         <Field id="graduationYear" label="Graduation year (optional)" kind="select" options={yearOptions} value={year}
           onChange={setYear} error={errors.graduationYear} />
         <button type="submit" className="btn btn-primary w-full">Create account</button>
-        <Link className="btn-text self-start" to="/login" state={from ? { from } : undefined}>
+        <Link className="btn-text self-start" to="/login" state={from ? { from, selection: stateText(location.state, 'selection') } : undefined}>
           Already have an account? Sign in
         </Link>
       </form>

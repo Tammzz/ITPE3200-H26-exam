@@ -1,6 +1,6 @@
 # Phase 03 — Subapp 2 · full app
 
-Status: **In progress.** Every API task merged to `main` through PRs #44 to #52. The client project, the thin slice and the account pages merged through PR #53, together with the colour palette on the Figma masters. The booking pages come next in the client, alongside the Subapp 1 unit tests and the palette in both apps.
+Status: **In progress.** Every API task merged to `main` through PRs #44 to #52. The client project, the thin slice and the account pages merged through PR #53, together with the colour palette on the Figma masters. The booking pages, My bookings and the Dashboard merged through PR #54, with the palette in the client. Join a room with the Members and Chat tabs comes next in the client, alongside the Subapp 1 unit tests and the palette in Subapp 1.
 
 This plan combines the first Phase 03 outline with @Bhavan's draft "Subapp 2 plan: API + React SPA". @Bhavan and @Tammzz agreed the decisions below.
 

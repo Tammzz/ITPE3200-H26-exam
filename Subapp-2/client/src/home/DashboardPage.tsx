@@ -2,18 +2,20 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { BookingListResponse } from '../api/types'
 import { useAuth } from '../auth/AuthContext'
+import BookingCard from '../bookings/BookingCard'
 import { getBookings } from '../bookings/bookingService'
 import Banner from '../shared/Banner'
-import { dateText, timeRangeText } from '../shared/campusTime'
 import Icon from '../shared/Icon'
 import { usePageTitle } from '../shared/Layout'
 import { ApiErrorPage } from '../shared/StatusPages'
 import { useOneOffNotice } from '../shared/useOneOffNotice'
 
-/* Dashboard (Figma Account / dashboard and registered), as Subapp 1's Home/Index: the greeting from the profile,
-   the "Account created" banner after registration and the two main actions.
-   //TODO: S03T04 builds the full Dashboard: the Next booking card and the Invitations section. Until then the next
-   upcoming booking is one line of text, which shows a UTC time from the API in campus time. */
+/* Dashboard (Figma Account / dashboard and registered, Join a room / dashboard-no-invitations), as Subapp 1's
+   Home/Index: the greeting from the profile, the "Account created" banner after registration, the two main actions,
+   then the next upcoming booking as a card with View all. The API has no Dashboard endpoint: the greeting comes from
+   the profile and the next booking from My bookings' Upcoming list, as the contract describes. Next booking only
+   appears when there is one, as in the registered master.
+   //TODO: S06T02 adds the Invitations section under Next booking. */
 export default function DashboardPage() {
   usePageTitle('Dashboard')
   const { student } = useAuth()
@@ -40,6 +42,8 @@ export default function DashboardPage() {
             <p className="page-lead">Book a room or manage your bookings.</p>
           </div>
 
+          {/* The banner and the actions are one group (Figma Dashboard / Welcome actions): on desktop the banner is
+              as wide as the two buttons. */}
           <div className="dashboard-welcome">
             {banner && <Banner type="information" message={banner} />}
             <div className="dashboard-actions">
@@ -55,6 +59,9 @@ export default function DashboardPage() {
           </div>
         </div>
 
+        {/* Next booking: the first upcoming booking, with a link to the full list. The visible link text is
+            "View all (n)", and screen readers get "View all upcoming bookings (n)". The booking page opened from here
+            leads back to the Dashboard. */}
         {next && bookings && (
           <section className="dashboard-next" aria-labelledby="next-booking-title">
             <div className="section-header">
@@ -63,9 +70,7 @@ export default function DashboardPage() {
                 View all<span className="sr-only"> upcoming bookings</span> ({bookings.bookings.length})
               </Link>
             </div>
-            <p>
-              {next.title}, {next.roomName}, {dateText(next.startUtc)} {timeRangeText(next.startUtc, next.endUtc)}
-            </p>
+            <BookingCard booking={next} to={`/bookings/details/${next.bookingId}?from=dashboard`} headingLevel={3} />
           </section>
         )}
       </div>
