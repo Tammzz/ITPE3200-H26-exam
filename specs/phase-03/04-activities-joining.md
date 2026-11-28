@@ -11,7 +11,7 @@ Branches: `feature/api-activities` (@Bhavan) supplied the activity, joining and 
 
 Integration: The activity, joining and members endpoints merged to `main` through PR #49 at `e4d647c`, and the client pages through PR #55
 
-Outstanding: None in this spec. The invitation preview and Invite students on the Members tab follow in [spec 06](06-invitations.md), and Rejoin on the attendance card in [spec 07](07-attendance-ending.md)
+Outstanding: None in this spec. The invitation preview and Invite students on the Members tab came with [spec 06](06-invitations.md), and Rejoin on the attendance card with [spec 07](07-attendance-ending.md)
 
 ## Scope
 
@@ -40,7 +40,7 @@ Activity search with its filters and results, the activity preview with Join, Re
 - **Joining.** The button reads "Joining…" while the join is sent, and a second press does nothing. A join opens the Overview with "You joined …", "You rejoined …" or "You have already joined this activity." After Full or Conflict, the preview loads again with Subapp 1's banner. Focus moves to the banner, because Activity full replaces the button. A booking that has closed then shows its closed page.
 - **The booking page for a non-member.** The Overview hands over to the activity preview, as Subapp 1 redirects there. The Members and Chat tabs show Access denied.
 - **Members tab.** The seats, the joined members with the organiser first, the invitations that hold a seat, initials avatars, "Organiser · You" or "You" on the student's own row, and the back button. Changing tab keeps focus on the chosen tab.
-- **Left for later tasks.** Until the invitation preview ([S06T02](06-invitations.md#s06t02)), a pending invitee gets Access denied on the preview, and so does a join answered with `AlreadyInvited`. Invite students on the Members tab comes with the same task.
+- **Added by a later task.** PR #56 sends a pending invitee, and a join answered with `AlreadyInvited`, to the invitation preview, and adds Invite students on the Members tab ([S06T02](06-invitations.md#s06t02)).
 
 ## Work
 

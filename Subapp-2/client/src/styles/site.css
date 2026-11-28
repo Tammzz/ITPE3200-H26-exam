@@ -2233,10 +2233,12 @@
     icon lines up with the column's own edge. This also leaves room for the three tabs at 390.
     Tablet: the bar is exactly the content width, with the same 8 inset. Desktop: it fills the page column, with no inset.
   */
+  /* The tabs wrap onto a second row only when they don't fit, such as three tabs at 200% zoom on a phone. */
   .tabs {
     display: flex;
+    flex-wrap: wrap;
     align-items: flex-end;
-    height: var(--spacing-44);
+    min-height: var(--spacing-44);
     padding-left: max(var(--spacing-tabs-inset), calc((100% - var(--container-tablet-content-max)) / 2 - var(--spacing-16)));
     box-shadow: inset 0 -1px 0 var(--color-border);
 
@@ -3348,8 +3350,9 @@
     color: var(--color-muted);
   }
 
-  /* Review invitation and Decline, right-aligned and 8 apart. */
+  /* Review invitation and Decline, right-aligned and 8 apart. Decline moves under Review invitation when both don't fit. */
   .invitation-card-actions {
+    flex-wrap: wrap;
     gap: var(--spacing-8);
   }
 

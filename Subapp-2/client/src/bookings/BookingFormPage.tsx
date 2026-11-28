@@ -1,7 +1,8 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ApiError, type FieldErrors } from '../api/client'
 import type { BookingResponse, ProgrammeOption, RoomOptionsResponse } from '../api/types'
+import { checkInvitees } from '../invitations/invitationService'
 import { getActivityOptions, getRoom, getRoomOptions } from '../rooms/roomService'
 import { searchHref } from '../rooms/roomSearch'
 import BackLink from '../shared/BackLink'
@@ -12,11 +13,12 @@ import Icon from '../shared/Icon'
 import { usePageTitle } from '../shared/Layout'
 import { ApiErrorPage } from '../shared/StatusPages'
 import { useBookingDraft } from './BookingDraftContext'
-import { draftFor, type BookingFormValues } from './draft'
+import { draftFor, inviteeErrors, withoutInviteeErrors, type BookingFormValues } from './draft'
 import { ActivityFields, DateTimeSection, RoomSummary, type SummaryRoom } from './BookingFormParts'
 import { bookingMessages, formBanner, textErrors } from './bookingMessages'
 import { checkBooking, getBooking, updateBooking } from './bookingService'
 import { readableDate, timeFieldErrors, validateEditTime, validateTime } from './bookingTime'
+import InviteStudents from './InviteStudents'
 import { DraftUnavailablePage, StaleSelectionPage } from './SelectionUnavailablePage'
 
 const number = (value: string | null) => (value !== null && /^\d+$/.test(value) ? Number(value) : null)
@@ -37,10 +39,12 @@ type Outcome = { setup: Setup } | { page: 'stale' | 'draftUnavailable' | 'closed
 
 /* Add booking details (Figma Book / create-form, Step 2 of 3) and Edit booking (Figma Manage / edit-form, edit-date,
    edit-refused and edit-locked), as Subapp 1's Bookings/Create and Bookings/Edit. One component, as the two views
-   share their partials. Invite students on Add booking details comes with the invitation pages.
+   share their partials.
    - Add booking details opens with the room, date and times from the address. Review booking checks the form here
      with Subapp 1's rules, then with the API (POST /api/bookings/check), and opens Check your booking. Nothing is
      saved until Confirm booking.
+   - Invite students is on Add booking details only: the Members tab manages invitations after that. An email still
+     in its field is added by Review booking first, as in Subapp 1, so pressing Review never drops it.
    - Edit booking opens with the saved booking. Save changes checks the form, then saves it (PUT).
    - Change room and the room link keep what was typed in the draft, and Book a room or the room page brings it
      back with draftReturn=selection. Cancel there brings it back as it was (draftReturn=restore). */
@@ -98,7 +102,7 @@ async function load(mode: 'create' | 'edit', bookingId: number | null, params: U
   else if (booking) values = savedValues(booking)
   else values = {
     roomId: number(params.get('roomId')) ?? 0, title: '', description: '', date: '', start: '', end: '',
-    visibility: 'Private', activityProgramme: '', courseCode: '',
+    visibility: 'Private', activityProgramme: '', courseCode: '', invitees: [], inviteeEmail: '',
   }
 
   // The selection from the address. On Cancel (restore) nothing in the address applies.
@@ -147,7 +151,7 @@ function savedValues(booking: BookingResponse): BookingFormValues {
   return {
     roomId: booking.room.roomId, title: booking.title, description: booking.description ?? '',
     date: start.date, start: start.time, end: campusValues(booking.endUtc).time, visibility: booking.visibility ?? 'Private',
-    activityProgramme: booking.activityProgramme ?? '', courseCode: booking.courseCode ?? '',
+    activityProgramme: booking.activityProgramme ?? '', courseCode: booking.courseCode ?? '', invitees: [], inviteeEmail: '',
   }
 }
 
@@ -166,12 +170,23 @@ function BookingForm({ setup, bookingId }: { setup: Setup; bookingId: number | n
   const [attempt, setAttempt] = useState(0)
   const [submitting, setSubmitting] = useState(false)
   const [failure, setFailure] = useState<{ error: unknown; mayHaveSaved: boolean } | null>(null)
+  const [inviteStatus, setInviteStatus] = useState('') // What Add or Remove changed, for screen readers
+  const [adding, setAdding] = useState(false)
+  const inviteRef = useRef<HTMLInputElement>(null)
 
   // The Date & time card opens by itself while the times are missing, off the lists or refused.
   const timesNeedFixing = (shown: BookingFormValues, fieldErrors: FieldErrors) =>
     !shown.date || !options.startTimes.includes(shown.start) || !options.endTimes.includes(shown.end)
     || ['date', 'start', 'end'].some(field => fieldErrors[field])
   const [timeOpen, setTimeOpen] = useState(setup.timeRefused || timesNeedFixing(setup.values, setup.errors))
+
+  /* A refused Confirm booking for the invited students only has no banner, as in Subapp 1, so focus goes to the
+     problem: the email field, or the first refused student's Remove. */
+  useEffect(() => {
+    if (!setup.banner) focusInviteeProblem(setup.errors)
+    // Only when the form opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   if (failure) return <ApiErrorPage error={failure.error} changeMayHaveSaved={failure.mayHaveSaved} />
 
@@ -193,6 +208,67 @@ function BookingForm({ setup, bookingId }: { setup: Setup; bookingId: number | n
     date: values.date || null, start: values.start || null, end: values.end || null, visibility: values.visibility,
     activityProgramme: values.activityProgramme || null, courseCode: values.courseCode || null,
   })
+
+  function focusInviteeProblem(fieldErrors: FieldErrors) {
+    if (fieldErrors.inviteeEmail) inviteRef.current?.focus()
+    else {
+      const refused = Object.keys(fieldErrors).find(field => field.startsWith('invitees['))
+      if (refused) document.getElementById(`invitee-${refused.slice(9, -1)}-remove`)?.focus()
+    }
+  }
+
+  // "Kari Nordmann added." for screen readers, cleared first so the same sentence is read again.
+  function announce(message: string) {
+    setInviteStatus('')
+    window.setTimeout(() => setInviteStatus(message), 100)
+  }
+
+  /* The typed email with the list so far, checked by the API (Subapp 1's Add). Returns the checked list with the
+     names, or null when it was refused, with the messages shown beside the students or under the field. */
+  async function checkTyped(): Promise<BookingFormValues['invitees'] | null> {
+    const typedEmail = values.inviteeEmail.trim()
+    const emails = [...values.invitees.map(invitee => invitee.email), typedEmail]
+    try {
+      const checked = await checkInvitees(values.roomId, emails)
+      change({ invitees: checked.invitees, inviteeEmail: '' })
+      setErrors(current => withoutInviteeErrors(current))
+      return checked.invitees
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 400) {
+        const refused = inviteeErrors(error.fieldErrors, emails.length - 1)
+        setErrors(current => ({ ...withoutInviteeErrors(current), ...refused }))
+        focusInviteeProblem(refused)
+      } else if (!(error instanceof ApiError && error.status === 401)) {
+        setFailure({ error, mayHaveSaved: false })
+      }
+      return null
+    }
+  }
+
+  // Add, and Enter in the email field. An empty field only keeps focus, as in Subapp 1.
+  async function addInvitee() {
+    if (adding) return
+    if (values.inviteeEmail.trim() === '') {
+      inviteRef.current?.focus()
+      return
+    }
+    setAdding(true)
+    const checked = await checkTyped()
+    setAdding(false)
+    if (checked) {
+      announce(`${checked[checked.length - 1].name} added.`)
+      inviteRef.current?.focus()
+    }
+  }
+
+  // Remove takes the student off the list. The other messages about the students go too, as their places change.
+  function removeInvitee(index: number) {
+    const removed = values.invitees[index]
+    change({ invitees: values.invitees.filter((_, i) => i !== index) })
+    setErrors(current => withoutInviteeErrors(current))
+    announce(`${removed.name} removed.`)
+    inviteRef.current?.focus()
+  }
 
   // Change room and the room link: the draft keeps what was typed while the student chooses another room or time.
   function leaveFor(path: '/rooms' | `/rooms/details/${number}`) {
@@ -227,17 +303,32 @@ function BookingForm({ setup, bookingId }: { setup: Setup; bookingId: number | n
     }
   }
 
-  // Review booking: the API runs the same checks without saving, then Check your booking opens.
+  /* Review booking: an email still in the Invite students field is added first. Then the API runs the same checks
+     as Confirm booking without saving, and Check your booking opens. Problems with the invited students alone get
+     no banner, as in Subapp 1: focus goes to them instead. */
   async function review() {
+    let invitees = values.invitees
+    if (values.inviteeEmail.trim() !== '') {
+      const checked = await checkTyped()
+      if (!checked) return
+      invitees = checked
+    }
     try {
-      await checkBooking({ ...request(), invitees: [] })
-      setDraft({ bookingId: null, values })
+      await checkBooking({ ...request(), invitees: invitees.map(invitee => invitee.email) })
+      setDraft({ bookingId: null, values: { ...values, invitees, inviteeEmail: '' } })
       navigate('/bookings/review')
     } catch (error) {
       if (!(error instanceof ApiError)) throw error
       if (error.result === 'OrganiserBusy') refuse({}, bookingMessages.organiserBusy, true)
-      else if (error.status === 400) refuse(error.fieldErrors, formBanner(values.title, error.fieldErrors, false))
-      else if (error.status !== 401) setFailure({ error, mayHaveSaved: false })
+      else if (error.status === 400) {
+        const others = withoutInviteeErrors(error.fieldErrors)
+        const refused = inviteeErrors(error.fieldErrors, null)
+        if (Object.keys(others).length === 0) {
+          setErrors(refused)
+          setBanner(null)
+          focusInviteeProblem(refused)
+        } else refuse({ ...others, ...refused }, formBanner(values.title, others, false))
+      } else if (error.status !== 401) setFailure({ error, mayHaveSaved: false })
     }
   }
 
@@ -279,6 +370,10 @@ function BookingForm({ setup, bookingId }: { setup: Setup; bookingId: number | n
       <Field id="description" label="Description (optional)" kind="textarea" value={values.description}
         error={errors.description} onChange={description => change({ description })} />
       <ActivityFields values={values} errors={errors} programmes={programmes} onChange={change} />
+      {!isEdit && (
+        <InviteStudents invitees={values.invitees} email={values.inviteeEmail} errors={errors} status={inviteStatus}
+          emailRef={inviteRef} onEmailChange={inviteeEmail => change({ inviteeEmail })} onAdd={addInvitee} onRemove={removeInvitee} />
+      )}
     </div>
   )
 

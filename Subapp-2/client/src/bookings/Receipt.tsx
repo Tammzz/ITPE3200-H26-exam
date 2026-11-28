@@ -12,6 +12,7 @@ export interface ReceiptRows {
   timeText: string // "14:00–16:00 (2 hours)"
   visibility?: string // Who can join, on Check your booking only
   activity?: string | null // Left out when the booking has no labels
+  invited?: string | null // The invited students' names, on Check your booking only. Left out when there are none
 }
 
 // A description list keeps each label with its value as the text wraps.
@@ -24,6 +25,7 @@ export function BookingOverview({ rows }: { rows: ReceiptRows }) {
       <div><dt>Date &amp; time</dt><dd>{rows.dateText}</dd><dd>{rows.timeText}</dd></div>
       {rows.visibility && <div><dt>Who can join</dt><dd>{rows.visibility}</dd></div>}
       {rows.activity && <div><dt>Activity</dt><dd>{rows.activity}</dd></div>}
+      {rows.invited && <div><dt>Invited</dt><dd>{rows.invited}</dd></div>}
     </dl>
   )
 }

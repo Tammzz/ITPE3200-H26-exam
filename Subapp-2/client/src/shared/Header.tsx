@@ -13,15 +13,20 @@ const items = [
   { label: 'My profile', icon: 'student', to: '/profile', match: '/profile' },
 ]
 
-/* The section a page belongs to, as Subapp 1's ActiveNav. Mostly the start of its address, with two exceptions:
+/* The section a page belongs to, as Subapp 1's ActiveNav. Mostly the start of its address, with these exceptions:
    - The booking steps (Add booking details, Check your booking, Room reserved) belong to Book a room.
-   - The booking page opened from the Dashboard or Join a room (?from=) belongs to that section. */
+   - The booking page opened from the Dashboard or Join a room (?from=) belongs to that section.
+   - The invitation preview belongs to where it was opened: the Dashboard, Join a room, or My bookings otherwise. */
 function sectionOf(pathname: string, search: string) {
   if (/^\/bookings\/(create|review|confirmation)(\/|$)/.test(pathname)) return '/rooms'
-  if (/^\/bookings\/(details|delete)\//.test(pathname)) {
+  if (/^\/bookings\/(details|delete|checkout|end)\//.test(pathname)) {
     const from = new URLSearchParams(search).get('from')
     if (from === 'dashboard') return '/'
     if (from === 'activities') return '/activities'
+  }
+  if (pathname.startsWith('/invitations/')) {
+    const from = new URLSearchParams(search).get('from')
+    return from === 'dashboard' ? '/' : from === 'activities' ? '/activities' : '/bookings'
   }
   return pathname
 }

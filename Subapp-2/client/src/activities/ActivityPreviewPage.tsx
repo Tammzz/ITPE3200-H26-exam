@@ -2,15 +2,14 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ApiError } from '../api/client'
 import type { ActivityPreviewResponse, ProgrammeOption } from '../api/types'
-import { courseText } from '../bookings/bookingDisplay'
+import { invitationHref } from '../invitations/invitationOrigin'
 import { getActivityOptions } from '../rooms/roomService'
 import BackLink from '../shared/BackLink'
 import Banner from '../shared/Banner'
-import { dateText, timeRangeText } from '../shared/campusTime'
-import InfoList, { type InfoRow } from '../shared/InfoList'
+import InfoList from '../shared/InfoList'
 import { usePageTitle } from '../shared/Layout'
-import { AccessDeniedPage, ApiErrorPage } from '../shared/StatusPages'
-import { seatsAvailableText } from './activitySearch'
+import { ApiErrorPage } from '../shared/StatusPages'
+import { previewRows } from './activitySearch'
 import { getActivity, joinBooking } from './activityService'
 import { ActivityClosedPage, ActivityNotFoundPage } from './ActivityStatusPage'
 
@@ -71,25 +70,16 @@ export default function ActivityPreviewPage() {
   if (preview.studentStatus === 'Joined' || preview.studentStatus === 'CheckedOut') {
     return <Navigate replace to={`/bookings/details/${preview.bookingId}?from=activities`} />
   }
-  //TODO: S06T02 opens the invitation preview here. Until then an invited student gets Access denied, as before.
-  if (preview.studentStatus === 'Invited') return <AccessDeniedPage />
+  if (preview.studentStatus === 'Invited') return <Navigate replace to={invitationHref(preview.bookingId, 'activities')} />
 
   const searchQuery = params.toString()
   const searchHref = searchQuery ? `/activities?${searchQuery}` : '/activities'
 
-  // Room, location, date and time, the programme and course when the activity has them, and the free seats.
-  const rows: InfoRow[] = [
-    { icon: 'room', text: `Room ${preview.roomName}` },
-    { icon: 'campus-and-area', text: `${preview.campus} · ${preview.building} · Floor ${preview.floor}` },
-    { icon: 'date-and-time', text: `${dateText(preview.startUtc)} · ${timeRangeText(preview.startUtc, preview.endUtc)}` },
-  ]
-  if (preview.activityProgramme) rows.push({ icon: 'status-information', text: preview.activityProgramme })
-  if (preview.courseCode) rows.push({ icon: 'status-information', text: courseText(programmes, preview.courseCode) })
-  rows.push({ icon: 'seat', text: seatsAvailableText(preview.seatsReserved, preview.capacity) })
 
   /* Join activity. The API checks the seat, an overlapping booking and the state again in one transaction.
      A join opens the booking page with "You joined …". A full or overlapping activity reads the preview again and
-     says why; an ended one then shows its closed page. While the join is sent, the button says "Joining…" and
+     says why; an ended one then shows its closed page. A student who was invited meanwhile gets the invitation
+     preview, where they accept. While the join is sent, the button says "Joining…" and
      ignores another press. It keeps focus, so it is marked aria-disabled rather than disabled. */
   async function join() {
     if (joining || !preview) return
@@ -103,8 +93,10 @@ export default function ActivityPreviewPage() {
     } catch (error) {
       if (!(error instanceof ApiError) || error.status === 0 || error.status >= 500) {
         setFailure({ error, mayHaveSaved: true })
+      } else if (error.result === 'AlreadyInvited') {
+        navigate(invitationHref(preview.bookingId, 'activities'), { replace: true })
       } else if (error.status === 409) {
-        // Full, Conflict, BookingClosed, or AlreadyInvited (the invitation preview, see the TODO above).
+        // Full, Conflict or BookingClosed.
         await load(preview.bookingId).catch(loadError => setFailure({ error: loadError, mayHaveSaved: false }))
         setBanner(refusals[error.result ?? ''] ?? null)
       } else if (error.status !== 401) {
@@ -128,7 +120,7 @@ export default function ActivityPreviewPage() {
           {banner && <div ref={bannerRef} tabIndex={-1}><Banner type="error" message={banner} /></div>}
 
           <section className="activity-preview-card">
-            <InfoList title={preview.title} rows={rows} />
+            <InfoList title={preview.title} rows={previewRows(preview, programmes)} />
           </section>
 
           <p className="activity-preview-note">Participant details and chat are available after you join.</p>

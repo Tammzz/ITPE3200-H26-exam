@@ -12,6 +12,7 @@ import ConfirmationPage from './bookings/ConfirmationPage'
 import MyBookingsPage from './bookings/MyBookingsPage'
 import ReviewPage from './bookings/ReviewPage'
 import DashboardPage from './home/DashboardPage'
+import InvitationPreviewPage from './invitations/InvitationPreviewPage'
 import ChangePasswordPage from './profile/ChangePasswordPage'
 import EditProfilePage from './profile/EditProfilePage'
 import ProfilePage from './profile/ProfilePage'
@@ -66,7 +67,10 @@ const router = createBrowserRouter([
               { path: 'bookings/details/:id', element: <BookingDetailsPage />, handle: narrow },
               { path: 'bookings/delete/:id', element: <BookingDetailsPage cancelDialog />, handle: narrow },
               { path: 'bookings/:id/messages/:messageId/delete', element: <BookingDetailsPage deleteMessageDialog />, handle: narrow },
+              { path: 'bookings/checkout/:id', element: <BookingDetailsPage checkOutDialog />, handle: narrow },
+              { path: 'bookings/end/:id', element: <BookingDetailsPage endDialog />, handle: narrow },
               { path: 'bookings/edit/:id', element: <BookingFormPage mode="edit" /> },
+              { path: 'invitations/:id', element: <InvitationPreviewPage />, handle: narrow },
               { path: 'profile', element: <ProfilePage />, handle: narrow },
               { path: 'profile/delete', element: <ProfilePage deleteDialog />, handle: narrow },
               { path: 'profile/edit', element: <EditProfilePage />, handle: narrow },

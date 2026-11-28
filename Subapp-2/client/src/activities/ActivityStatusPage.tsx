@@ -7,6 +7,11 @@ import { usePageTitle } from '../shared/Layout'
    ActivityStatus view: the heading, one sentence and one primary button, with no card. The texts are Subapp 1's
    ActivityPages. */
 
+interface StatusLink {
+  label: string
+  to: string
+}
+
 interface ActivityStatus {
   heading: string
   lead: string
@@ -33,19 +38,22 @@ export default function ActivityStatusPage({ heading, lead, button, back }: Acti
 const joinARoom = { label: 'Join a room', to: '/activities' }
 const backToActivities = { label: 'Back to activities', to: '/activities' }
 
-// Ended or released: the booking can no longer be joined. A released booking ended because too few members checked in.
-export function ActivityClosedPage({ released }: { released: boolean }) {
+/* Ended or released: the booking can no longer be joined. A released booking ended because too few members checked in.
+   The invitation preview passes the back link and button for where it was opened from. */
+export function ActivityClosedPage({ released, back = joinARoom, button = backToActivities }:
+  { released: boolean; back?: StatusLink; button?: StatusLink }) {
   return released
-    ? <ActivityStatusPage heading="This booking has been released" back={joinARoom} button={backToActivities}
+    ? <ActivityStatusPage heading="This booking has been released" back={back} button={button}
         lead="The room is no longer reserved for this activity. You cannot join it." />
-    : <ActivityStatusPage heading="This activity has ended" back={joinARoom} button={backToActivities}
+    : <ActivityStatusPage heading="This activity has ended" back={back} button={button}
         lead="You can no longer join this activity. Choose another public activity." />
 }
 
-// A booking that doesn't exist or is hidden from the student.
-export function ActivityNotFoundPage() {
-  return <ActivityStatusPage heading="Page not found" back={joinARoom} button={backToActivities}
-    lead="This page is unavailable. Return to activity search." />
+/* A booking that doesn't exist or is hidden from the student, or an invitation that is no longer there. Outside
+   Join a room the lead doesn't mention activity search. */
+export function ActivityNotFoundPage({ back = joinARoom, button = backToActivities }: { back?: StatusLink; button?: StatusLink }) {
+  return <ActivityStatusPage heading="Page not found" back={back} button={button}
+    lead={button.to === '/activities' ? 'This page is unavailable. Return to activity search.' : 'This page is unavailable.'} />
 }
 
 /* A guest: Join a room needs a student account. Sign in comes back to the same address afterwards. Guests have no

@@ -1,6 +1,11 @@
-import type { ActivityOptionsResponse, LocationOptionsResponse, RoomOptionsResponse } from '../api/types'
+import type {
+  ActivityOptionsResponse, ActivityPreviewResponse, LocationOptionsResponse, ProgrammeOption, RoomOptionsResponse,
+} from '../api/types'
+import { courseText } from '../bookings/bookingDisplay'
 import { readableDate } from '../bookings/bookingTime'
 import { readMonth, readRoomFilters } from '../rooms/roomSearch'
+import { dateText, timeRangeText } from '../shared/campusTime'
+import type { InfoRow } from '../shared/InfoList'
 
 /* The Join a room search as it lives in the address (Subapp 1's ActivitySearchInput and ActivitySearchBuilder), so
    every search has its own address and Back works. The pages read it with readActivitySearch and build links with
@@ -105,4 +110,18 @@ export const seatsReservedText = (reserved: number, capacity: number) => `${rese
 export function seatsAvailableText(reserved: number, capacity: number): string {
   const free = Math.max(0, capacity - reserved)
   return free === 0 ? 'No seats available' : free === 1 ? '1 seat available' : `${free} seats available`
+}
+
+/* The activity card on the activity and invitation previews, as Subapp 1's ActivitySearchBuilder.PreviewRows: the room,
+   the location, the date and time, the programme and course when the activity has them, and the free seats. */
+export function previewRows(preview: ActivityPreviewResponse, programmes: ProgrammeOption[]): InfoRow[] {
+  const rows: InfoRow[] = [
+    { icon: 'room', text: `Room ${preview.roomName}` },
+    { icon: 'campus-and-area', text: `${preview.campus} · ${preview.building} · Floor ${preview.floor}` },
+    { icon: 'date-and-time', text: `${dateText(preview.startUtc)} · ${timeRangeText(preview.startUtc, preview.endUtc)}` },
+  ]
+  if (preview.activityProgramme) rows.push({ icon: 'status-information', text: preview.activityProgramme })
+  if (preview.courseCode) rows.push({ icon: 'status-information', text: courseText(programmes, preview.courseCode) })
+  rows.push({ icon: 'seat', text: seatsAvailableText(preview.seatsReserved, preview.capacity) })
+  return rows
 }
