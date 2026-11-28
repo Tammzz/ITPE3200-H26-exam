@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ApiError } from '../api/client'
 import type { BookingResponse, ProgrammeOption } from '../api/types'
 import { stateText } from '../auth/returnPath'
@@ -18,6 +18,10 @@ import { useOneOffNotice } from '../shared/useOneOffNotice'
 import { courseText } from './bookingDisplay'
 import { bookingMessages } from './bookingMessages'
 import { cancelBooking, getBooking } from './bookingService'
+import ChatTab from '../chat/ChatTab'
+import { readTab, tabHref, type TabFailure } from './bookingTab'
+import BookingTabs from './BookingTabs'
+import MembersTab from './MembersTab'
 import { FloorPlan } from './Receipt'
 
 // Where the page was opened from: the back link and the last button follow it. Anything else counts as My bookings.
@@ -26,31 +30,40 @@ const origins = {
   activities: { label: 'Join a room', to: '/activities', button: 'Back to activities' },
 }
 
-/* The booking page's Overview (Figma Manage / organiser-overview, edit-saved and Join a room / joined), as Subapp 1's
-   Bookings/Details: the title with the booking's labels, date and room, then About this booking, Room information
-   and Directions. The organiser also gets Edit booking until the booking ends, and Cancel booking before it starts.
-   A member gets the back button there instead.
-   //TODO: S04T02 and S05T02 add the Overview, Members and Chat tabs under the title, S07T02 the attendance card and
-   End booking, and S04T02 and S06T02 the activity or invitation preview for a student who isn't a member (403).
+/* The booking page (Figma Manage / organiser-overview, edit-saved, Join a room / joined, members and chat), as
+   Subapp 1's Bookings/Details: the title with the booking's labels, date and room, the Overview, Members and Chat
+   tabs, then the open tab. ?tab=members or ?tab=chat picks the tab, the Overview otherwise.
+   - Overview: About this booking, Room information and Directions. The organiser also gets Edit booking until the
+     booking ends, and Cancel booking before it starts. A member gets the back button there instead.
+   - Members and Chat load their own data under the same heading.
+   A student who may see the booking but isn't a member (403) gets the activity preview in place of the Overview, as
+   Subapp 1 redirects there, and Access denied on the Members and Chat tabs.
+   //TODO: S07T02 adds the attendance card and End booking.
    Cancel booking opens /bookings/delete/{id}, this page with the "Cancel booking?" dialog over it, so the dialog has
    its own address as in Subapp 1 and Back closes it. Keep booking and Escape return to the Cancel booking button. */
-export default function BookingDetailsPage({ cancelDialog = false }: { cancelDialog?: boolean }) {
-  const { id } = useParams()
+export default function BookingDetailsPage({ cancelDialog = false, deleteMessageDialog = false }:
+  { cancelDialog?: boolean; deleteMessageDialog?: boolean }) {
+  const { id, messageId } = useParams()
+  // Delete message opens /bookings/{id}/messages/{messageId}/delete: the Chat tab with its dialog over it.
+  const deletingId = deleteMessageDialog && /^\d+$/.test(messageId ?? '') ? Number(messageId) : null
   const bookingId = /^\d+$/.test(id ?? '') ? Number(id) : null
   const [params] = useSearchParams()
   const location = useLocation()
   const navigate = useNavigate()
   const from = params.get('from') === 'dashboard' || params.get('from') === 'activities' ? params.get('from') as keyof typeof origins : null
+  const tab = cancelDialog ? 'overview' : deleteMessageDialog ? 'chat' : readTab(params.get('tab'))
 
   const [booking, setBooking] = useState<BookingResponse | null>(null)
   const [programmes, setProgrammes] = useState<ProgrammeOption[]>([])
   const [failure, setFailure] = useState<{ error: unknown; mayHaveSaved: boolean } | null>(null)
+  const [tabFailure, setTabFailure] = useState<TabFailure | null>(null) // A tab that couldn't load or save
   const [cancelling, setCancelling] = useState(false)
   const [loadedAt, setLoadedAt] = useState(0) // When the booking was read, to tell whether it has ended
-  // "Changes saved" after Edit booking, and the banner when a cancellation was refused.
+  // "Changes saved" after Edit booking, the banner when a cancellation was refused, and "You joined …" after Join activity.
   const [toast, dismissToast] = useOneOffNotice('toast')
   const [banner] = useOneOffNotice('banner')
-  usePageTitle(cancelDialog ? 'Cancel booking?' : booking?.title ?? 'Booking details')
+  const [notice] = useOneOffNotice('notice')
+  usePageTitle(cancelDialog ? 'Cancel booking?' : deletingId !== null ? 'Delete message?' : booking?.title ?? 'Booking details')
 
   useEffect(() => {
     if (bookingId === null) return
@@ -63,6 +76,7 @@ export default function BookingDetailsPage({ cancelDialog = false }: { cancelDia
       .catch(error => setFailure({ error, mayHaveSaved: false }))
   }, [bookingId])
 
+
   // Back from the dialog: focus returns to Cancel booking once the page behind it is no longer inert.
   const returnFocus = stateText(location.state, 'focus')
   useEffect(() => {
@@ -71,8 +85,17 @@ export default function BookingDetailsPage({ cancelDialog = false }: { cancelDia
     return () => window.clearTimeout(timer)
   }, [booking, returnFocus, location.key])
 
-  if (bookingId === null) return <ApiErrorPage error={new ApiError(404)} />
-  if (failure) return <ApiErrorPage error={failure.error} changeMayHaveSaved={failure.mayHaveSaved} />
+  if (bookingId === null || (deleteMessageDialog && deletingId === null)) return <ApiErrorPage error={new ApiError(404)} />
+  if (failure) {
+    const { error } = failure
+    // Not a member: the Overview becomes the activity preview, which also sends an invited student on.
+    if (error instanceof ApiError && error.status === 403 && tab === 'overview' && !cancelDialog) {
+      return <Navigate replace to={`/activities/${bookingId}`} />
+    }
+    return <ApiErrorPage error={error} changeMayHaveSaved={failure.mayHaveSaved} />
+  }
+  // A tab that can't load its data shows the page for that answer in place of the booking page.
+  if (tabFailure) return <ApiErrorPage error={tabFailure.error} changeMayHaveSaved={tabFailure.mayHaveSaved} />
   if (!booking) return null
   const isOrganiser = booking.access === 'Organiser'
   // Cancel booking is the organiser's only, as in Subapp 1. Anyone else gets Access denied.
@@ -82,8 +105,9 @@ export default function BookingDetailsPage({ cancelDialog = false }: { cancelDia
   const ended = ['Ended', 'EndedEarly', 'Released'].includes(booking.attendance?.state ?? '') || Date.parse(booking.endUtc) <= loadedAt
   const origin = from ? origins[from] : { label: 'My bookings', to: ended ? '/bookings?tab=past' : '/bookings', button: 'Back to My bookings' }
   const fromQuery = from ? `?from=${from}` : ''
-  const detailsHref = `/bookings/details/${booking.bookingId}${fromQuery}`
+  const detailsHref = tabHref(booking.bookingId, 'overview', from)
   const dateTime = `${dateText(booking.startUtc)} · ${timeRangeText(booking.startUtc, booking.endUtc)}`
+  const backButton = { label: origin.button, to: origin.to }
 
   /* Under the title: the programme with the graduation cap, the course with an empty icon space so it lines up with
      the programme, the date and time, and the room. Labels the booking doesn't have are left out. */
@@ -116,43 +140,64 @@ export default function BookingDetailsPage({ cancelDialog = false }: { cancelDia
   }
 
   const hasActions = isOrganiser && (booking.canEdit || booking.canCancel)
+  // The Overview's toast sits above the title. The Members and Chat tabs show theirs at the top of the tab, as in Figma.
+  const shownToast = toast && !cancelDialog && deletingId === null ? <Toast message={toast} onDismiss={dismissToast} /> : null
 
   return (
     <>
       <BackLink label={origin.label} to={origin.to} />
       <div className="page-content booking-heading">
-        {toast && !cancelDialog && <Toast message={toast} onDismiss={dismissToast} />}
+        {tab === 'overview' && shownToast}
         <h1>{booking.title}</h1>
         <InfoList compact plain rows={rows} />
       </div>
 
-      <div className="page-content booking-tab-content">
-        {banner && !cancelDialog && <div className="booking-status"><Banner type="error" message={banner} /></div>}
-        {booking.description?.trim() && (
-          <section className="booking-section" aria-labelledby="about-heading">
-            <h2 id="about-heading" className="booking-section-title">About this booking</h2>
-            <p className="booking-description">{booking.description}</p>
-          </section>
-        )}
-        <section className="booking-section" aria-labelledby="room-information-heading">
-          <h2 id="room-information-heading" className="booking-section-title">Room information</h2>
-          <p>{[seatsText(booking.room.capacity), ...booking.room.equipment].join(' · ')}</p>
-        </section>
+      <BookingTabs bookingId={booking.bookingId} tab={tab} from={from} />
 
-        {/* Directions with the organiser's actions under it. A member gets the back button there instead. */}
-        <div className="booking-card-and-actions">
-          <FloorPlan headingOutside roomName={booking.room.name} location={locationText(booking.room)} floorPlan={booking.room.floorPlan} />
-          {hasActions ? (
-            <div className="booking-details-actions">
-              {booking.canEdit && <Link className="btn btn-primary" to={`/bookings/edit/${booking.bookingId}`}>Edit booking</Link>}
-              {booking.canCancel && (
-                <Link className="btn btn-secondary" id="cancel-booking" to={`/bookings/delete/${booking.bookingId}${fromQuery}`}>Cancel booking</Link>
+      <div className="page-content booking-tab-content">
+        {tab !== 'overview' && shownToast}
+
+        {tab === 'members' && <MembersTab bookingId={booking.bookingId} back={backButton} onFailure={setTabFailure} />}
+        {tab === 'chat' && (
+          <ChatTab bookingId={booking.bookingId} from={from} back={backButton} deletingId={deletingId} onFailure={setTabFailure} />
+        )}
+
+        {tab === 'overview' && (
+          <>
+            {/* "You joined …" and a refused cancellation sit closer together than the sections below. */}
+            {((notice && !cancelDialog) || (banner && !cancelDialog)) && (
+              <div className="booking-status">
+                {notice && !cancelDialog && <Banner type="information" message={notice} />}
+                {banner && !cancelDialog && <Banner type="error" message={banner} />}
+              </div>
+            )}
+            {booking.description?.trim() && (
+              <section className="booking-section" aria-labelledby="about-heading">
+                <h2 id="about-heading" className="booking-section-title">About this booking</h2>
+                <p className="booking-description">{booking.description}</p>
+              </section>
+            )}
+            <section className="booking-section" aria-labelledby="room-information-heading">
+              <h2 id="room-information-heading" className="booking-section-title">Room information</h2>
+              <p>{[seatsText(booking.room.capacity), ...booking.room.equipment].join(' · ')}</p>
+            </section>
+
+            {/* Directions with the organiser's actions under it. A member gets the back button there instead. */}
+            <div className="booking-card-and-actions">
+              <FloorPlan headingOutside roomName={booking.room.name} location={locationText(booking.room)} floorPlan={booking.room.floorPlan} />
+              {hasActions ? (
+                <div className="booking-details-actions">
+                  {booking.canEdit && <Link className="btn btn-primary" to={`/bookings/edit/${booking.bookingId}`}>Edit booking</Link>}
+                  {booking.canCancel && (
+                    <Link className="btn btn-secondary" id="cancel-booking" to={`/bookings/delete/${booking.bookingId}${fromQuery}`}>Cancel booking</Link>
+                  )}
+                </div>
+              ) : !isOrganiser && (
+                <Link className="btn btn-secondary w-full" to={backButton.to}>{backButton.label}</Link>
               )}
             </div>
-          ) : !isOrganiser && (
-            <Link className="btn btn-secondary w-full" to={origin.to}>{origin.button}</Link>
-          )}
-        </div>
+          </>
+        )}
       </div>
 
       {cancelDialog && (

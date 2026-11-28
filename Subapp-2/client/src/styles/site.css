@@ -2825,6 +2825,15 @@
   .chat-message-own .chat-bubble {
     background-color: var(--color-own);
   }
+  /* The client renders your message and the menu items as buttons, which centre their text by default. */
+  button.chat-bubble,
+  button.menu-item {
+    text-align: start;
+    cursor: pointer;
+  }
+  button.menu-item {
+    width: 100%;
+  }
 
   /* Your message's menu: right-aligned 8 under the message, over the messages below it. Hidden until opened:
      site.js adds .is-open, and without JavaScript the message link opens it through :target. */

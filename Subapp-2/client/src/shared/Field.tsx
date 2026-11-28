@@ -4,6 +4,21 @@ import Icon from './Icon'
 export interface FieldOption {
   value: string
   label: string
+  group?: string // Options with a group are listed under it (an <optgroup>), in the order the groups first appear
+}
+
+// The options in order, with each run of options that share a group placed in one <optgroup>.
+function optionElements(options: FieldOption[]) {
+  const groups: { group?: string; options: FieldOption[] }[] = []
+  for (const option of options) {
+    const last = groups[groups.length - 1]
+    if (last && option.group && last.group === option.group) last.options.push(option)
+    else groups.push({ group: option.group, options: [option] })
+  }
+  const items = (list: FieldOption[]) => list.map(option => <option key={option.value} value={option.value}>{option.label}</option>)
+  return groups.flatMap((entry, i) => entry.group
+    ? [<optgroup key={`${entry.group}-${i}`} label={entry.group}>{items(entry.options)}</optgroup>]
+    : items(entry.options))
 }
 
 interface FieldProps {
@@ -47,9 +62,7 @@ export default function Field({
         <div className={`field-select${icon ? ' field-has-icon' : ''}`}>
           {icon && <span className="field-icon"><Icon name={icon} /></span>}
           <select {...control}>
-            {options.map(option => (
-              <option key={option.value} value={option.value}>{option.label}</option>
-            ))}
+            {optionElements(options)}
           </select>
           <Icon name="dropdown" />
         </div>

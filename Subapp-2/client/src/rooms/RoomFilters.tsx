@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
-import type { LocationOptionsResponse, RoomOptionsResponse } from '../api/types'
+import type { LocationOptionsResponse, ProgrammeOption, RoomOptionsResponse } from '../api/types'
 import Field from '../shared/Field'
 import Icon from '../shared/Icon'
 import { equipmentIcon } from './roomDisplay'
@@ -8,10 +8,15 @@ import type { RoomSearch } from './roomSearch'
 
 export type RoomFilterValues = Pick<RoomSearch, 'campus' | 'building' | 'floor' | 'minSeats' | 'equipment'>
 
-/* Room filters (Figma Room / Mobile filters), as Subapp 1's _RoomFilters: Campus, Building, Floor, Minimum seats,
-   Equipment, then Apply filters and Clear filters. The desktop sidebar and the Filter rooms page both use it.
-   Building and Floor depend on their parent: each stays disabled until its parent is chosen, and changing a parent
-   clears what was chosen below it. Nothing applies until Apply filters. */
+// Join a room adds the activity's programme and course to the room filters.
+export interface FilterValues extends RoomFilterValues {
+  programme?: string | null
+  course?: string | null
+}
+
+/* Room filters (Figma Room / Mobile filters), as Subapp 1's _RoomFilters: Book a room's form with Apply filters and
+   Clear filters, used in the desktop sidebar and on the Filter rooms page. The fields are RoomFilterFields below.
+   Nothing applies until Apply filters. */
 export default function RoomFilters({ initial, options, locations, onApply, clearHref }: {
   initial: RoomFilterValues
   options: RoomOptionsResponse
@@ -31,34 +36,76 @@ export default function RoomFilters({ initial, options, locations, onApply, clea
     setFilters(pick(initial))
   }
 
-  const campus = locations.campuses.find(option => option.name === filters.campus)
-  const building = campus?.buildings.find(option => option.name === filters.building)
-
   function submit(event: FormEvent) {
     event.preventDefault()
     onApply(filters)
   }
 
+  return (
+    <form className="room-filters" onSubmit={submit}>
+      <RoomFilterFields values={filters} options={options} locations={locations} onChange={setFilters} />
+      <div className="filter-actions">
+        <button id="room-apply-filters" type="submit" className="btn btn-primary w-full">Apply filters</button>
+        <Link id="room-clear-filters" className="btn-text" to={clearHref}>Clear filters</Link>
+      </div>
+    </form>
+  )
+}
+
+/* The filter fields without a form or actions: Campus, Building, Floor, Minimum seats, then for Join a room Activity
+   programme and Activity course, then Equipment. The page that uses them holds the values.
+   Building and Floor depend on their parent: each stays disabled until its parent is chosen, and changing a parent
+   clears what was chosen below it. Activity course lists every course under its programme while Any programme is
+   chosen, and only the chosen programme's courses otherwise. */
+export function RoomFilterFields<T extends FilterValues>({ values, options, locations, programmes, onChange }: {
+  values: T
+  options: RoomOptionsResponse
+  locations: LocationOptionsResponse
+  programmes?: ProgrammeOption[] // Join a room only: shows Activity programme and Activity course
+  onChange: (values: T) => void
+}) {
+  const campus = locations.campuses.find(option => option.name === values.campus)
+  const building = campus?.buildings.find(option => option.name === values.building)
+  const shownProgrammes = programmes?.filter(option => !values.programme || option.value === values.programme) ?? []
+
   function toggle(item: string, checked: boolean) {
     // Kept in the fixed order of the list, as the address writes them.
-    const chosen = checked ? [...filters.equipment, item] : filters.equipment.filter(other => other !== item)
-    setFilters({ ...filters, equipment: options.equipment.filter(option => chosen.includes(option)) })
+    const chosen = checked ? [...values.equipment, item] : values.equipment.filter(other => other !== item)
+    onChange({ ...values, equipment: options.equipment.filter(option => chosen.includes(option)) })
+  }
+
+  // A new programme keeps the course only when it belongs to that programme.
+  function chooseProgramme(value: string) {
+    const courses = programmes?.find(option => option.value === value)?.courses ?? []
+    const keepCourse = !value || courses.some(course => course.code === values.course)
+    onChange({ ...values, programme: value || null, course: keepCourse ? values.course : null })
   }
 
   return (
-    <form className="room-filters" onSubmit={submit}>
-      <Field id="campus" label="Campus" kind="select" value={filters.campus ?? ''}
-        onChange={value => setFilters({ ...filters, campus: value || null, building: null, floor: null })}
+    <>
+      <Field id="campus" label="Campus" kind="select" value={values.campus ?? ''}
+        onChange={value => onChange({ ...values, campus: value || null, building: null, floor: null })}
         options={[{ value: '', label: 'Choose a campus' }, ...locations.campuses.map(option => ({ value: option.name, label: option.name }))]} />
-      <Field id="building" label="Building" kind="select" value={filters.building ?? ''} disabled={!campus}
-        onChange={value => setFilters({ ...filters, building: value || null, floor: null })}
+      <Field id="building" label="Building" kind="select" value={values.building ?? ''} disabled={!campus}
+        onChange={value => onChange({ ...values, building: value || null, floor: null })}
         options={[{ value: '', label: 'Choose a building' }, ...(campus?.buildings ?? []).map(option => ({ value: option.name, label: option.name }))]} />
-      <Field id="floor" label="Floor" kind="select" value={filters.floor?.toString() ?? ''} disabled={!building}
-        onChange={value => setFilters({ ...filters, floor: value ? Number(value) : null })}
+      <Field id="floor" label="Floor" kind="select" value={values.floor?.toString() ?? ''} disabled={!building}
+        onChange={value => onChange({ ...values, floor: value ? Number(value) : null })}
         options={[{ value: '', label: 'Choose a floor' }, ...(building?.floors ?? []).map(floor => ({ value: String(floor), label: `Floor ${floor}` }))]} />
-      <Field id="minSeats" label="Minimum seats" kind="select" value={filters.minSeats?.toString() ?? ''}
-        onChange={value => setFilters({ ...filters, minSeats: value ? Number(value) : null })}
+      <Field id="minSeats" label="Minimum seats" kind="select" value={values.minSeats?.toString() ?? ''}
+        onChange={value => onChange({ ...values, minSeats: value ? Number(value) : null })}
         options={[{ value: '', label: 'Choose minimum seats' }, ...options.minimumSeats.map(seats => ({ value: String(seats), label: `${seats} or more` }))]} />
+
+      {programmes && (
+        <div className="room-filters-labels">
+          <Field id="programme" label="Activity programme" kind="select" value={values.programme ?? ''} onChange={chooseProgramme}
+            options={[{ value: '', label: 'Any programme' }, ...programmes.map(option => ({ value: option.value, label: option.value }))]} />
+          <Field id="course" label="Activity course" kind="select" value={values.course ?? ''}
+            onChange={value => onChange({ ...values, course: value || null })}
+            options={[{ value: '', label: 'Any course' }, ...shownProgrammes.flatMap(option => option.courses.map(course =>
+              ({ value: course.code, label: `${course.code} · ${course.name}`, group: option.value })))]} />
+        </div>
+      )}
 
       {/* Equipment (Figma Filter / Checkbox row): the room must have every ticked item. The icons are decorative. */}
       <div className="filter-group" role="group" aria-labelledby="equipment-title">
@@ -69,7 +116,7 @@ export default function RoomFilters({ initial, options, locations, onApply, clea
             return (
               <label className="checkbox-row" htmlFor={id} key={item}>
                 <span className="checkbox">
-                  <input type="checkbox" id={id} name="equipment" value={item} checked={filters.equipment.includes(item)}
+                  <input type="checkbox" id={id} name="equipment" value={item} checked={values.equipment.includes(item)}
                     onChange={event => toggle(item, event.target.checked)} />
                   <Icon name="checkbox-check" />
                 </span>
@@ -80,11 +127,6 @@ export default function RoomFilters({ initial, options, locations, onApply, clea
           })}
         </div>
       </div>
-
-      <div className="filter-actions">
-        <button id="room-apply-filters" type="submit" className="btn btn-primary w-full">Apply filters</button>
-        <Link id="room-clear-filters" className="btn-text" to={clearHref}>Clear filters</Link>
-      </div>
-    </form>
+    </>
   )
 }

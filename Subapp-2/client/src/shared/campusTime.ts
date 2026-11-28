@@ -49,6 +49,19 @@ export function shortDateText(utc: string): string {
   return `${parts.weekday}, ${parts.day} ${parts.month}`
 }
 
+const dayHeadingParts = new Intl.DateTimeFormat('en-US', {
+  timeZone: campusTimeZone,
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+})
+
+// "Thursday, 1 October": the chat's day heading, the campus day of a UTC time, as Subapp 1's ChatBuilder writes it.
+export function dayHeadingText(utc: string): string {
+  const parts = partsOf(dayHeadingParts, new Date(utc))
+  return `${parts.weekday}, ${parts.day} ${parts.month}`
+}
+
 // "14:00": the campus time of day of a UTC time.
 export function timeText(utc: string): string {
   return timeFormat.format(new Date(utc))

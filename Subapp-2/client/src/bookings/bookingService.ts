@@ -1,6 +1,7 @@
 import { apiRequest } from '../api/client'
 import type {
-  BookingCreatedResponse, BookingDetailsRequest, BookingListResponse, BookingResponse, NewBookingRequest,
+  BookingCreatedResponse, BookingDetailsRequest, BookingListResponse, BookingMembersResponse, BookingResponse,
+  NewBookingRequest,
 } from '../api/types'
 
 // Bookings (/api/bookings): My bookings, the booking page, Review and Confirm booking, Edit and Cancel booking.
@@ -30,3 +31,7 @@ export const updateBooking = (bookingId: number, request: BookingDetailsRequest)
 // Cancel booking, before the start. It removes the booking with its chat, members and invitations.
 export const cancelBooking = (bookingId: number) =>
   apiRequest<void>(`/api/bookings/${bookingId}`, { method: 'DELETE' })
+
+// The Members tab: the joined members with the organiser first, the invitations that still hold a seat, and the seats.
+export const getMembers = (bookingId: number) =>
+  apiRequest<BookingMembersResponse>(`/api/bookings/${bookingId}/members`)
