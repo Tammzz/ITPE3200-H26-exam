@@ -147,7 +147,6 @@
   --spacing-timeline-hour: 4rem; /* 64px per hour */
 
   /* Sizes from the px to rem guide (DS · Foundations). */
-  --spacing-nav-link-width: 10rem; /* 160px */
   --spacing-icon: 1.25rem; /* 20px */
   --spacing-icon-small: 1rem; /* 16px */
   --spacing-logo-width: 1.6875rem; /* 27px */
@@ -173,6 +172,7 @@
   /* Breakpoints: mobile-first, tablet then desktop. */
   --breakpoint-tablet: 48rem; /* 768px */
   --breakpoint-desktop: 64rem; /* 1024px */
+  --breakpoint-wide: 80rem; /* 1280px: the desktop nav links move from 16 to 32 apart */
 
   /* Radius. */
   --radius-control: 0.625rem; /* 10px */
@@ -332,7 +332,8 @@
       justify-content: space-between;
       gap: var(--spacing-24);
       padding-block: var(--spacing-12);
-      padding-inline: var(--spacing-screen-padding);
+      /* 32 in, the same as full-width pages (.page-full), so the brand and the nav line up with Book a room's content. */
+      padding-inline: var(--spacing-32);
       border-bottom: 0;
 
       .brand {
@@ -341,18 +342,22 @@
     }
   }
 
-  /* Desktop top nav: five links for members and four for guests, 8 apart (Figma Header / Desktop). Hidden below the desktop breakpoint, where the
-     menu takes over. Between 1024 and about 1180px the five 160px links do not fit beside the brand, so they narrow
-     together, never below their own icon and label. Figma only draws the 1440 width. */
+  /* Desktop top nav: five links for members and four for guests (Figma Header / Desktop). Each link hugs its icon and
+     label, and the links are 32 apart, so they look evenly spaced. Hidden below the desktop breakpoint, where the menu
+     takes over. Between 1024 and 1279px the gap is 16: the five member links 32 apart need about 1080px beside the
+     brand. Figma only draws the 1440 width. */
   .site-nav {
     display: none;
 
     @variant desktop {
       display: flex;
-      flex: 0 1 auto;
+      flex: none;
       align-items: center;
-      gap: var(--spacing-8);
-      min-width: 0;
+      gap: var(--spacing-16);
+    }
+
+    @variant wide {
+      gap: var(--spacing-32);
     }
   }
 
@@ -363,7 +368,6 @@
     align-items: center;
     justify-content: center;
     gap: var(--spacing-8);
-    width: var(--spacing-nav-link-width); /* A flex item, so it can narrow to its icon and label when the nav must shrink. */
     height: var(--spacing-44);
     color: var(--color-on-header-muted);
     white-space: nowrap;

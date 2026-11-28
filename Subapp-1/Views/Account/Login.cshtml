@@ -2,8 +2,8 @@
 @{
     ViewData["Title"] = "Sign in";
     ViewData["PageWidth"] = "narrow";
-    // No nav item is current. HomeController can also show this view, after the rate limit refuses a post.
-    ViewData["ActiveNav"] = "None";
+    // The guest header marks Sign in. HomeController can also show this view, after the rate limit refuses a post.
+    ViewData["ActiveNav"] = "SignIn";
 }
 @* Sign in (Figma Account / signin, signin-error, signin-locked, signin-limited, signin-safe-return, password-saved
    and deleted). Mobile and tablet: the form on the white page. Desktop: the form in a white card.

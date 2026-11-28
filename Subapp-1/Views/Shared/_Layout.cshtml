@@ -18,7 +18,8 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] – Alderwick Study Spaces</title>
+    @* "My profile – Alderwick Study Spaces". A page without a title, such as the landing page, shows the site name only. *@
+    <title>@(ViewData["Title"] is string title ? $"{title} – Alderwick Study Spaces" : "Alderwick Study Spaces")</title>
     @* Favicon: the tree shield from the header logo. Browsers that read SVG icons take favicon.svg, which turns white
        on a dark browser theme. The others take favicon.ico (16, 32 and 48 px). *@
     <link rel="icon" href="~/favicon.ico" sizes="16x16 32x32 48x48" />

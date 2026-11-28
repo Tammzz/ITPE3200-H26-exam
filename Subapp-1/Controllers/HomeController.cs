@@ -1,4 +1,3 @@
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -39,10 +38,13 @@ public class HomeController : Controller
     /* Dashboard (Figma Account / dashboard and registered, Join a room / dashboard-*): the signed-in student's greeting,
        Book a room and Join a room, the next booking, then the soonest invitation with Invitations (n).
        decline={bookingId} shows the "Decline invitation?" dialog over the page for one of the student's invitations
-       (Figma Join a room / dashboard-decline-confirm). Guests are sent to Sign in, which comes back here. */
-    [Authorize]
+       (Figma Join a room / dashboard-decline-confirm).
+       Guests get the landing page (Figma Account / landing) at the same address, with no redirect, so a student
+       whose session has ended lands there too. */
     public async Task<IActionResult> Index(int? decline)
     {
+        if (User.Identity?.IsAuthenticated != true) return View("Landing");
+
         // The greeting uses the profile name. An account without a profile is signed out, as on My profile.
         var userId = _users.GetUserId(User)!;
         var profile = await _profiles.GetProfile(userId);

@@ -2,13 +2,13 @@
 
 Owner: @Tammzz — [S10T01](#s10t01)–[S10T03](#s10t03)
 
-Status: In progress
+Status: Implemented
 
-Branches: `docs/phase-03-planning` (@Tammzz) records the Figma work ([S10T01](#s10t01)). The client is built on `feature/client` ([S10T02](#s10t02)) and Subapp 1 on `feature/mvc-pages` ([S10T03](#s10t03))
+Branches: `docs/phase-03-planning` (@Tammzz) records the Figma work ([S10T01](#s10t01)). The client ([S10T02](#s10t02)) and Subapp 1 ([S10T03](#s10t03)) were both built on `feature/client`, so they share one pull request
 
-Integration: The Figma design ([S10T01](#s10t01)) and this spec merged to `main` at `198af38` without a pull request, and the client ([S10T02](#s10t02)) through PR #57. Subapp 1 is not built yet
+Integration: The Figma design ([S10T01](#s10t01)) and this spec merged to `main` at `198af38` without a pull request, and the client ([S10T02](#s10t02)) and Subapp 1 ([S10T03](#s10t03)) through PR #57
 
-Outstanding: Subapp 1 ([S10T03](#s10t03)). Create an account has no hover state in Figma. See [Notes for the code](#notes-for-the-code)
+Outstanding: Create an account has no hover state in Figma, and neither app adds one. See [Notes for the code](#notes-for-the-code)
 
 ## Scope
 
@@ -30,10 +30,10 @@ The landing page is the Dashboard without the personal sections:
 
 ### The guest header
 
-| Width             | Visitors see                                                                                                                                                                      |
-| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Desktop           | Book a room, Join a room, Sign in (Lock icon) and Register (Student icon), 160px each, at the right where members have their five links                                           |
-| Mobile and tablet | The menu button, as for members. The menu has the heading "Navigation", Secondary buttons for Book a room, Join a room, Sign in and Register, then Close menu. It has no Sign out |
+| Width             | Visitors see                                                                                                                                                                                              |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Desktop           | Book a room, Join a room, Sign in (Lock icon) and Register (Student icon), at the right where members have their five links. Each link hugs its icon and label, 32px apart (16px between 1024 and 1279px) |
+| Mobile and tablet | The menu button, as for members. The menu has the heading "Navigation", Secondary buttons for Book a room, Join a room, Sign in and Register, then Close menu. It has no Sign out                         |
 
 On desktop the current link follows the page's section, as for members:
 
@@ -74,18 +74,27 @@ What [S10T02](#s10t02) built in the client:
 - The page reuses the Dashboard's `.dashboard`, `.page-heading` and `.dashboard-actions`. The prompt is a `section` on the profile's `.account-content`, with `.account-note` for its text, so it has the profile card's spacing. `.landing-prompt` adds the desktop width (two action widths and their gap) and the Heading 3 size for its `h2`.
 - The browser tab shows "Alderwick Study Spaces" once, as the heading is the site name.
 - `Header.tsx` renders the nav and the menu panel for everyone, from `memberItems` or `guestItems`. Sign out shows for members only.
+- After S10T03, both apps' desktop links hug their icon and label and sit 16px apart from 1024px and 32px from 1280px, so they look evenly spaced (owner request). This covers the member header too.
+
+What [S10T03](#s10t03) built in Subapp 1:
+
+- `HomeController.Index` no longer requires sign-in. A guest gets the new `Views/Home/Landing.cshtml` at `/`, with no redirect.
+- The landing view has the client's markup and classes. `_Header.cshtml` shows the nav, the menu button and the menu panel to everyone, with the guest items for visitors. Sign out shows for members only.
+- Sign in and Register set `ActiveNav` to `SignIn` and `Register`, and "Sign in to join a room" to `Activities`, so the guest header marks them.
+- `_Layout.cshtml` shows only the site name in the browser tab when a page sets no title, as on the landing page.
+- `Styles/site.css` adds `--color-action-select` (Ink), `.btn-select` and `.landing-prompt`, as in the client. In grayscale, Create an account is Ink like the Book a room tile, and only the label weight differs. `wwwroot/css/site.css` was rebuilt with the Tailwind CLI.
 
 ## Work
 
 - [X] <a id="s10t01"></a> 🟢 **S10T01** — Design the landing page and the guest header on Explorations at 390, 768 and 1440px, then adopt them on the shared components, screen masters and device pages
 - [X] <a id="s10t02"></a> 🟢 **S10T02** — Build the landing page, the guest header and the guest menu in the Subapp 2 client (depends on [S10T01](#s10t01))
-- [ ] <a id="s10t03"></a> 🟢 **S10T03** — Build the landing page, the guest header and the guest menu in Subapp 1, in its grayscale colours (depends on [S10T01](#s10t01))
+- [X] <a id="s10t03"></a> 🟢 **S10T03** — Build the landing page, the guest header and the guest menu in Subapp 1, in its grayscale colours (depends on [S10T01](#s10t01))
 
 ## Checks
 
-- [ ] Every text, control edge and meaningful icon meets WCAG 2.2 AA on its background, measured. Figma result (S10T01), measured on the rendered fills: text 6.39:1 (the lead on Panel) to 16.12:1, header links 7.82:1 on Pine, the Primary tile label 12.59:1 on Lime, the Sign in edge 7.16:1, Create an account's label 12.14:1 on Pine and its Pine edge 12.14:1 on white. Client result (S10T02), measured from the computed colours in headless Edge at 390, 768, 1440 and 320px: text 6.39:1 (the lead on the desktop page) to 16.12:1, header links 7.82:1 on Pine and Create an account 12.14:1. Subapp 1 not done yet
+- [ ] Every text, control edge and meaningful icon meets WCAG 2.2 AA on its background, measured. Figma result (S10T01), measured on the rendered fills: text 6.39:1 (the lead on Panel) to 16.12:1, header links 7.82:1 on Pine, the Primary tile label 12.59:1 on Lime, the Sign in edge 7.16:1, Create an account's label 12.14:1 on Pine and its Pine edge 12.14:1 on white. Client result (S10T02), measured from the computed colours in headless Edge at 390, 768, 1440 and 320px: text 6.39:1 (the lead on the desktop page) to 16.12:1, header links 7.82:1 on Pine and Create an account 12.14:1. Subapp 1 result (S10T03), measured the same way: text 6.39:1 to 16.12:1, header links 7.16:1 on the white bar and Create an account 14.07:1 (white on Ink, and the Ink edge on white)
 - [ ] No raw values: every colour, spacing and radius binds a token. Figma result (S10T01): the audit found no unbound colours and no unbound spacing in the new screens and components
-- [ ] The landing page, the guest header and the guest menu match their Figma masters at 390, 768 and 1440px. Client result (S10T02): screenshots matched the masters side by side. The prompt measured 342×180 at 390, 600×180 at 768 and 416×232 at 1440, 32px below the tiles on mobile and tablet and 24px on desktop, with 24px padding and a 10px radius on desktop only. The desktop links are 160px each. Subapp 1 not done yet
-- [ ] Keyboard: Tab, Shift+Tab, Enter and Space reach and use every link and the menu. The focus ring shows on Pine (`color/focus-ring-on-pine`) and on the page. 200% zoom loses no content. Screen readers announce the current link and the menu state. Client result (S10T02), in headless Edge: Tab goes brand, Book a room, Join a room, Sign in, Register, then the tiles, Sign in and Create an account. The ring is `#7893d9` on Pine (4.03:1) and the standard blue on the page (5.54:1 on Panel, 6.21:1 on white). Enter on the menu button opens the guest menu with focus on the panel and the page content hidden, and Escape closes it and returns focus to the button. At 320px nothing scrolls sideways. `aria-current="page"` marks Book a room on /rooms and the room page, Join a room on /activities, Sign in on /login and Register on /register. Not tested: a real screen reader, and browser zoom itself (320px stands in for 200% on a phone). Subapp 1 not done yet
-- [ ] A signed-in student at `/` gets the Dashboard, and a signed-out visitor gets the landing page, in both apps. Client result (S10T02): signed out, `/` showed the landing page. After signing in as student-01 on a throwaway API, `/` showed "Hi, Miya Cruz" with the five member links and no prompt. Subapp 1 not done yet
+- [ ] The landing page, the guest header and the guest menu match their Figma masters at 390, 768 and 1440px. Client result (S10T02): screenshots matched the masters side by side. The prompt measured 342×180 at 390, 600×180 at 768 and 416×232 at 1440, 32px below the tiles on mobile and tablet and 24px on desktop, with 24px padding and a 10px radius on desktop only. The desktop links were 160px each, then changed to hug their labels, see below. Subapp 1 result (S10T03): the same sizes and gaps at every width, in grayscale. Even spacing (owner request, after S10T03): the fixed 160px links left uneven gaps between labels of different lengths, in the guest and the member header. Figma: every `Header / Desktop` variant has hugging links `space/32` apart, and all 342 instances follow. Both apps: the links hug, with gaps of 16px from 1024px and 32px from 1280px (`--breakpoint-wide`), and `--spacing-nav-link-width` was removed. Measured in headless Edge at 1024, 1279, 1280 and 1440px, guest and member, in both apps: every gap is 16px or 32px as expected, nothing overflows, and the member nav keeps 50px beside the brand at 1024px. Alignment (owner request, after S10T03): the desktop header was 24px in from each side while full-width pages are 32px in, so the brand and the nav sat 8px outside the page content. `Header / Desktop` now uses `space/32` for its side padding in every variant, and both apps use `--spacing-32`. Measured in headless Edge on Book a room at 1024 and 1440px, guest and member: the logo and the content both start at 32px and the last link ends where the content does. The member nav keeps 35px beside the brand at 1024px
+- [ ] Keyboard: Tab, Shift+Tab, Enter and Space reach and use every link and the menu. The focus ring shows on Pine (`color/focus-ring-on-pine`) and on the page. 200% zoom loses no content. Screen readers announce the current link and the menu state. Client result (S10T02), in headless Edge: Tab goes brand, Book a room, Join a room, Sign in, Register, then the tiles, Sign in and Create an account. The ring is `#7893d9` on Pine (4.03:1) and the standard blue on the page (5.54:1 on Panel, 6.21:1 on white). Enter on the menu button opens the guest menu with focus on the panel and the page content hidden, and Escape closes it and returns focus to the button. At 320px nothing scrolls sideways. `aria-current="page"` marks Book a room on /rooms and the room page, Join a room on /activities, Sign in on /login and Register on /register. Not tested: a real screen reader, and browser zoom itself (320px stands in for 200% on a phone). Subapp 1 result (S10T03): the same tab order, with the standard blue ring on the white bar (6.21:1) and on the page (5.54:1 on Panel). The menu opens with Enter, with focus on the panel, and Escape closes it and returns focus to the button. Nothing scrolls sideways at 320px, and `aria-current="page"` marks the same links. Account unavailable marks none
+- [ ] A signed-in student at `/` gets the Dashboard, and a signed-out visitor gets the landing page, in both apps. Client result (S10T02): signed out, `/` showed the landing page. After signing in as student-01 on a throwaway API, `/` showed "Hi, Miya Cruz" with the five member links and no prompt. Subapp 1 result (S10T03): the same, after signing in through the form on a throwaway database. The Dashboard's tab title stays "Dashboard – Alderwick Study Spaces"
 - [ ] Independent owner review, testing and debugging
