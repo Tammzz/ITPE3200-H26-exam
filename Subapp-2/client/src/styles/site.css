@@ -1,0 +1,3287 @@
+/*
+  Tailwind input for the Subapp 2 client, copied from Subapp 1's Styles/site.css so both apps share the Figma
+  tokens and component classes. The Tailwind plugin in vite.config.ts builds it with the app.
+  Keep the two files in step: a token or component change in one belongs in the other as well.
+*/
+
+/* Only the React source is scanned for class names. */
+@import "tailwindcss" source(none);
+@source "../";
+
+/*
+  DM Sans, self-hosted from public/fonts (SIL Open Font License, see OFL.txt there). One variable file per
+  character range holds every weight (100-1000) and optical size, so regular and bold need no extra downloads.
+  The browser only fetches latin-ext when a page uses those characters. "swap" shows the fallback until it loads.
+*/
+@font-face {
+  font-family: "DM Sans";
+  font-style: normal;
+  font-weight: 100 1000;
+  font-display: swap;
+  src: url("/fonts/dm-sans-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "DM Sans";
+  font-style: normal;
+  font-weight: 100 1000;
+  font-display: swap;
+  src: url("/fonts/dm-sans-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/*
+  Design tokens. Tailwind's defaults are cleared, so only the Figma values exist.
+  Names follow the Figma variables (spec 03, Tokens → styles). Sizes are in rem (px ÷ 16)
+  with the Figma px value in the comment. "static" keeps every token in the built CSS.
+*/
+@theme static {
+  --*: initial;
+
+  /* Typeface: DM Sans at optical size 14 (set on html below), regular and bold only. */
+  --font-sans: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --default-font-family: var(--font-sans);
+  --font-weight-regular: 400;
+  --font-weight-bold: 700;
+
+  /* Colour: neutral ramp (neutral/0 … neutral/800). */
+  --color-neutral-0: #ffffff;
+  --color-neutral-50: #f1f2f3;
+  --color-neutral-100: #e5e6e8;
+  --color-neutral-200: #d7d9dd;
+  --color-neutral-400: #999fa7;
+  --color-neutral-500: #80868f;
+  --color-neutral-600: #535860;
+  --color-neutral-800: #272c32;
+
+  /* Colour: roles (color/…). Grayscale placeholders until the branding pass. */
+  --color-ink: var(--color-neutral-800);
+  --color-muted: var(--color-neutral-600);
+  --color-white: var(--color-neutral-0);
+  --color-panel: var(--color-neutral-50);
+  --color-subtle: var(--color-neutral-100);
+  --color-border: var(--color-neutral-200);
+  --color-outline: var(--color-neutral-500);
+  --color-error: #ac312a;
+  --color-error-bg: #ffefed;
+  --color-warning: #8e5300;
+  --color-warning-bg: #fef1e4;
+  --color-info: #355bbd;
+  --color-info-bg: #eef4ff;
+  --color-focus-ring: var(--color-info);
+  --color-focus-ring-on-dark: var(--color-white);
+  --color-action-primary-hover: var(--color-neutral-600);
+  --color-action-secondary-hover: var(--color-neutral-50);
+  --color-disabled-bg: var(--color-neutral-50);
+  --color-disabled-text: var(--color-neutral-400);
+  --color-disabled-border: var(--color-neutral-200);
+  --color-field-border-hover: var(--color-neutral-600);
+  --color-backdrop: rgb(0 0 0 / 40%);
+  --color-avatar: var(--color-neutral-100); /* color/avatar: the initials circle on the Members tab */
+  --color-bubble: var(--color-neutral-50); /* color/bubble: other people's chat messages on mobile and tablet */
+  --color-own: var(--color-neutral-100); /* color/own: your own chat messages */
+  --color-message-other: var(--color-bubble); /* color/message-other: other people's messages; white on desktop, see below */
+
+  /* Space scale (space/0 … space/44). */
+  --spacing-0: 0; /* 0 */
+  --spacing-3: 0.1875rem; /* 3px */
+  --spacing-4: 0.25rem; /* 4px */
+  --spacing-6: 0.375rem; /* 6px */
+  --spacing-8: 0.5rem; /* 8px */
+  --spacing-10: 0.625rem; /* 10px */
+  --spacing-12: 0.75rem; /* 12px */
+  --spacing-14: 0.875rem; /* 14px */
+  --spacing-15: 0.9375rem; /* 15px */
+  --spacing-16: 1rem; /* 16px */
+  --spacing-18: 1.125rem; /* 18px */
+  --spacing-20: 1.25rem; /* 20px */
+  --spacing-24: 1.5rem; /* 24px */
+  --spacing-28: 1.75rem; /* 28px */
+  --spacing-32: 2rem; /* 32px */
+  --spacing-40: 2.5rem; /* 40px */
+  --spacing-44: 2.75rem; /* 44px, control height */
+
+  /* Density (Standard mode). */
+  --spacing-screen-padding: var(--spacing-24); /* 24px */
+  --spacing-panel-padding: var(--spacing-12); /* 12px */
+  --spacing-section-gap: var(--spacing-24); /* 24px */
+  --spacing-item-gap: var(--spacing-16); /* 16px */
+  --spacing-control-vertical-padding: var(--spacing-10); /* 10px */
+  --spacing-page-title-gap: var(--spacing-24); /* 24px */
+  --spacing-info-row-padding: var(--spacing-8); /* 8px Comfortable; Compact rows use 0 */
+
+  /* Layout variables (layout/…). Card padding, page bottom and tabs inset change on desktop, see below. */
+  --spacing-card-padding: var(--spacing-16); /* 16px */
+  --spacing-card-actions-gap: var(--spacing-16); /* 16px, layout/card-actions-gap: a card and the actions under it */
+  --spacing-page-bottom: var(--spacing-24); /* 24px, layout/page-bottom */
+  --spacing-icon-line-offset: 0.125rem; /* 2px, layout/icon-line-offset: centres a 20px icon on a 24px first line */
+  --spacing-tabs-inset: var(--spacing-8); /* 8px, layout/tabs-inset: the tabs row starts 8 in, so the first icon lines up with the content */
+  --spacing-timeline-hour: 4rem; /* 64px per hour */
+
+  /* Sizes from the px to rem guide (DS · Foundations). */
+  --spacing-nav-link-width: 10rem; /* 160px */
+  --spacing-icon: 1.25rem; /* 20px */
+  --spacing-icon-small: 1rem; /* 16px */
+  --spacing-logo-width: 1.6875rem; /* 27px */
+  --spacing-logo-height: 1.875rem; /* 30px */
+  --spacing-dashboard-action-width: 12.5rem; /* 200px */
+  --spacing-book-sidebar: 18.5rem; /* 296px, size/book-sidebar */
+  --spacing-timeline-gutter: 3.125rem; /* 50px, size/timeline-gutter */
+  --spacing-time-input-width: 6.5rem; /* 104px, size/time-input-width: the widest time ("09:00") must fit beside the caret */
+  --spacing-selection-action-width: 14rem; /* 224px, size/selection-action-width */
+  --spacing-selected-room-width: 20rem; /* 320px, size/selected-room-width */
+  --spacing-booking-time-width: 9.5rem; /* 152px: Start and End on the desktop booking forms (Desktop / 02 and 06); Date takes the rest */
+  --spacing-success-badge: 3.5rem; /* 56px, size/success-badge */
+  --spacing-booking-search-width: 20rem; /* 320px, size/booking-search-width */
+  --spacing-menu-width: 10rem; /* 160px, size/menu-width: the chat message menu */
+  --spacing-composer-max-height: 9rem; /* 144px, size/composer-max-height: the message box scrolls after about 5 lines */
+  --spacing-message-width: 19.125rem; /* 306px: the Chat / Message width. Figma fixes it on the component, with no variable */
+  --container-floor-plan-max: 33.125rem; /* 530px, size/floor-plan-max */
+  --container-dialog-width: 32.5rem; /* 520px, size/dialog-width: the desktop dialog in Panel / Modal overlay */
+  --container-tablet-content-max: 37.5rem; /* 600px */
+  --container-desktop-column-wide: 65rem; /* 1040px */
+  --container-desktop-column-narrow: 42.5rem; /* 680px */
+
+  /* Breakpoints: mobile-first, tablet then desktop. */
+  --breakpoint-tablet: 48rem; /* 768px */
+  --breakpoint-desktop: 64rem; /* 1024px */
+
+  /* Radius. */
+  --radius-control: 0.625rem; /* 10px */
+  --radius-card: 0.625rem; /* 10px */
+  --radius-small: 0.1875rem; /* 3px, radius/small: the focus ring of a link inside a sentence */
+  --radius-full: 62.4375rem; /* 999px, radius/full: round ends at any height */
+
+  /* Type scale: size, then line height (Mobile mode of the Responsive variables). */
+  --text-heading-1: 1.75rem; /* 28px */
+  --text-heading-1--line-height: 2.25rem; /* 36px */
+  --text-heading-2: 1.375rem; /* 22px */
+  --text-heading-2--line-height: 1.75rem; /* 28px */
+  --text-heading-3: 1.125rem; /* 18px */
+  --text-heading-3--line-height: 1.5rem; /* 24px */
+  --text-body: 1rem; /* 16px */
+  --text-body--line-height: 1.5rem; /* 24px */
+  --text-body-small: 0.875rem; /* 14px */
+  --text-body-small--line-height: 1.25rem; /* 20px */
+  --text-caption: 0.75rem; /* 12px */
+  --text-caption--line-height: 1rem; /* 16px */
+  --text-card-detail: 0.75rem; /* 12px */
+  --text-card-detail--line-height: 1rem; /* 16px */
+}
+
+/* Desktop mode of the Responsive variables: only these tokens change at the desktop breakpoint. */
+@layer theme {
+  :root {
+    @variant desktop {
+      --text-heading-1: 2rem; /* 32px */
+      --text-heading-1--line-height: 2.5rem; /* 40px */
+      --text-heading-2: 1.5rem; /* 24px */
+      --text-heading-2--line-height: 2rem; /* 32px */
+      --text-heading-3: 1.25rem; /* 20px */
+      --text-heading-3--line-height: 1.75rem; /* 28px */
+      --text-card-detail: 1rem; /* 16px */
+      --text-card-detail--line-height: 1.5rem; /* 24px */
+      --spacing-card-padding: var(--spacing-24); /* 24px */
+      --spacing-page-bottom: var(--spacing-32); /* 32px */
+      --spacing-tabs-inset: var(--spacing-0); /* 0 */
+      --color-message-other: var(--color-white); /* white bubbles on the grey desktop page */
+    }
+  }
+}
+
+@layer base {
+  /* Base type: Body on the page, bold headings from the type scale. */
+  html {
+    font-family: var(--font-sans);
+    font-variation-settings: "opsz" 14;
+    font-weight: var(--font-weight-regular);
+    font-size: 100%;
+    color: var(--color-ink);
+  }
+
+  body {
+    min-height: 100vh; /* fallback for browsers without dynamic viewport units */
+    min-height: 100dvh;
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    background-color: var(--color-white);
+
+    /* Desktop pages sit on the grey panel colour; the header stays white. */
+    @variant desktop {
+      background-color: var(--color-panel);
+    }
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-weight: var(--font-weight-bold);
+  }
+
+  h1 {
+    font-size: var(--text-heading-1);
+    line-height: var(--text-heading-1--line-height);
+  }
+
+  h2 {
+    font-size: var(--text-heading-2);
+    line-height: var(--text-heading-2--line-height);
+  }
+
+  h3 {
+    font-size: var(--text-heading-3);
+    line-height: var(--text-heading-3--line-height);
+  }
+
+  /* Focus ring: keyboard focus and focus restored after a same-page reload. Stays in px so it does not scale with text size. */
+  :focus-visible,
+  .reload-focus:focus {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* Icon from the sprite. Takes the text colour of its parent. */
+  .icon {
+    width: var(--spacing-icon);
+    height: var(--spacing-icon);
+    flex-shrink: 0;
+  }
+
+  /* Brand: logo and site name, one link to the Dashboard. */
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-10);
+    min-width: 0;
+    color: var(--color-ink);
+  }
+
+  .brand-logo {
+    width: var(--spacing-logo-width);
+    height: var(--spacing-logo-height);
+    flex-shrink: 0;
+  }
+
+  .brand-name {
+    overflow: hidden;
+    font-size: var(--text-heading-3);
+    line-height: var(--text-heading-3--line-height);
+    font-weight: var(--font-weight-bold);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Header bar. Mobile and tablet: brand and menu button above a divider. Desktop: brand and top nav. */
+  .site-header {
+    background-color: var(--color-white);
+  }
+
+  /* Mobile and tablet: the brand and menu button line up with the page content, so on tablet the side padding grows
+     to keep them inside the same centred 600px column. The border still runs across the full width. */
+  .site-header-bar {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-16);
+    padding-block: var(--spacing-20);
+    padding-inline: max(var(--spacing-screen-padding), calc((100% - var(--container-tablet-content-max)) / 2));
+    border-bottom: 1px solid var(--color-border);
+
+    .brand {
+      flex: 1 1 0;
+    }
+
+    @variant desktop {
+      justify-content: space-between;
+      gap: var(--spacing-24);
+      padding-block: var(--spacing-12);
+      padding-inline: var(--spacing-screen-padding);
+      border-bottom: 0;
+
+      .brand {
+        flex: none;
+      }
+    }
+  }
+
+  /* Desktop top nav: five links 8 apart (Figma Header / Desktop). Hidden below the desktop breakpoint, where the
+     menu takes over. Between 1024 and about 1180px the five 160px links do not fit beside the brand, so they narrow
+     together, never below their own icon and label. Figma only draws the 1440 width. */
+  .site-nav {
+    display: none;
+
+    @variant desktop {
+      display: flex;
+      flex: 0 1 auto;
+      align-items: center;
+      gap: var(--spacing-8);
+      min-width: 0;
+    }
+  }
+
+  /* Desktop nav link. The 3px underline is drawn over the link so the label does not move between states. */
+  .nav-link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-8);
+    width: var(--spacing-nav-link-width); /* A flex item, so it can narrow to its icon and label when the nav must shrink. */
+    height: var(--spacing-44);
+    color: var(--color-muted);
+    white-space: nowrap;
+
+    /* The icon stays ink in every state; only the label is muted by default. */
+    .icon {
+      color: var(--color-ink);
+    }
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      height: 3px;
+      background-color: transparent;
+    }
+
+    &:hover {
+      color: var(--color-ink);
+
+      &::after {
+        background-color: var(--color-border);
+      }
+    }
+
+    &:focus-visible {
+      border-radius: var(--radius-control);
+    }
+
+    &[aria-current="page"] {
+      color: var(--color-ink);
+      font-weight: var(--font-weight-bold);
+
+      &::after {
+        background-color: var(--color-ink);
+      }
+    }
+  }
+
+  /* Menu button (mobile and tablet): a 44px target with the menu or close icon. */
+  .menu-button {
+    display: flex;
+    align-items: center;
+    /* The icon sits at the right of its 44px touch area, so its edge lines up with the content's right edge. */
+    justify-content: flex-end;
+    width: var(--spacing-44);
+    height: var(--spacing-44);
+    flex-shrink: 0;
+    color: var(--color-ink);
+
+    /* The close icon shows only while the menu is open. */
+    .menu-button-open {
+      display: flex;
+    }
+
+    .menu-button-close {
+      display: none;
+    }
+
+    @variant desktop {
+      display: none;
+    }
+  }
+
+  /* The second link closes the menu when JavaScript is off; it only appears while the panel is the URL target. */
+  .menu-button-fallback {
+    display: none;
+  }
+
+  /* Menu panel (mobile and tablet). Closed by default; content is capped like page content on tablet. */
+  .site-menu {
+    display: none;
+    flex-direction: column;
+    gap: var(--spacing-page-title-gap);
+    width: 100%;
+    max-width: calc(var(--container-tablet-content-max) + 2 * var(--spacing-screen-padding));
+    margin-inline: auto;
+    padding: var(--spacing-24);
+
+    /* Focus lands here when the menu opens; the panel itself shows no ring. */
+    &:focus {
+      outline: none;
+    }
+  }
+
+  /* The section buttons, then the Sign out and Close menu text links, an item gap apart (Figma Account / menu). */
+  .site-menu-links {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-item-gap);
+  }
+
+  /*
+    Open menu, below the desktop breakpoint only. The panel replaces the page content, as in Figma.
+    With JavaScript, site.js sets .menu-open on <html>. Without it, the menu button links to
+    #site-menu and :target opens the panel.
+  */
+  @variant max-desktop {
+    .menu-open .site-menu,
+    html:not(.js) .site-menu:target {
+      display: flex;
+    }
+
+    /* The content is hidden, not <main> itself, so the page keeps its main landmark. */
+    .menu-open main > *,
+    html:not(.js) body:has(.site-menu:target) main > * {
+      display: none;
+    }
+
+    .menu-open .menu-button .menu-button-open {
+      display: none;
+    }
+
+    .menu-open .menu-button .menu-button-close {
+      display: flex;
+    }
+
+    html:not(.js) .site-header:has(.site-menu:target) {
+      .menu-button:not(.menu-button-fallback) {
+        display: none;
+      }
+
+      .menu-button-fallback {
+        display: flex;
+      }
+    }
+  }
+
+  /*
+    Buttons (Figma Button). .btn is the shared box; add .btn-primary or .btn-secondary for the style.
+    Works on <button> and on links. Icons inside take the label colour. Add w-full to fill the container.
+  */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-8);
+    height: var(--spacing-44);
+    padding: var(--spacing-control-vertical-padding) var(--spacing-12);
+    border: 1px solid transparent;
+    border-radius: var(--radius-control);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  /* Primary: ink fill, bold white label. */
+  .btn-primary {
+    border-color: var(--color-ink);
+    background-color: var(--color-ink);
+    color: var(--color-white);
+    font-weight: var(--font-weight-bold);
+
+    &:hover {
+      border-color: var(--color-action-primary-hover);
+      background-color: var(--color-action-primary-hover);
+    }
+  }
+
+  /* Secondary: white with a muted border, regular ink label. */
+  .btn-secondary {
+    border-color: var(--color-muted);
+    background-color: var(--color-white);
+    color: var(--color-ink);
+
+    &:hover {
+      background-color: var(--color-action-secondary-hover);
+    }
+  }
+
+  /* Sizes and icon layouts: Compact (32 high, small text), icon only (a 44px square), icon above the label. */
+  .btn-compact {
+    height: var(--spacing-32);
+    padding-block: var(--spacing-6);
+    font-size: var(--text-body-small);
+    line-height: var(--text-body-small--line-height);
+  }
+
+  .btn-icon {
+    width: var(--spacing-44);
+    padding: 0;
+  }
+
+  .btn-top {
+    flex-direction: column;
+    height: auto;
+    padding-block: var(--spacing-16);
+  }
+
+  /* Disabled, for <button disabled> and for links marked aria-disabled. Comes last so hover cannot override it. */
+  .btn:disabled,
+  .btn[aria-disabled="true"] {
+    border-color: var(--color-disabled-border);
+    color: var(--color-disabled-text);
+    cursor: default;
+  }
+
+  .btn-primary:disabled,
+  .btn-primary[aria-disabled="true"] {
+    background-color: var(--color-disabled-bg);
+  }
+
+  .btn-secondary:disabled,
+  .btn-secondary[aria-disabled="true"] {
+    background-color: var(--color-white);
+  }
+
+  /* Text button: an underlined link with no box (View all, Clear filters, Cancel). Figma gives it no hover style. */
+  .btn-text {
+    display: inline-block;
+    color: var(--color-ink);
+    text-decoration-line: underline;
+    text-decoration-thickness: from-font;
+    text-underline-position: from-font;
+    white-space: nowrap;
+    cursor: pointer;
+
+    &:focus-visible {
+      border-radius: var(--radius-control);
+    }
+
+    &:disabled,
+    &[aria-disabled="true"] {
+      color: var(--color-disabled-text);
+      cursor: default;
+    }
+  }
+
+  /*
+    Form field (Figma Input field and Input / Multiline field), rendered by EditorTemplates/Field.cshtml.
+    MVC marks an invalid control with .input-validation-error and its message with .field-validation-error.
+  */
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-6);
+  }
+
+  .field-label {
+    font-size: var(--text-body-small);
+    line-height: var(--text-body-small--line-height);
+    color: var(--color-ink);
+  }
+
+  .field-control {
+    width: 100%;
+    height: var(--spacing-44);
+    padding: var(--spacing-control-vertical-padding) var(--spacing-12) var(--spacing-control-vertical-padding) var(--spacing-10);
+    border: 1px solid var(--color-outline);
+    border-radius: var(--radius-control);
+    background-color: var(--color-white);
+    color: var(--color-ink);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+
+    &:hover {
+      border-color: var(--color-field-border-hover);
+    }
+
+    &:focus {
+      border-color: var(--color-ink);
+    }
+
+    /* Hint text in an empty field (Input field, State=Placeholder), muted like the search fields. */
+    &::placeholder {
+      color: var(--color-muted);
+      opacity: 1;
+    }
+
+    /* Error: a 2px border. The second pixel is an inset shadow, so the text does not move. */
+    &.input-validation-error {
+      border-color: var(--color-error);
+      box-shadow: inset 0 0 0 1px var(--color-error);
+    }
+
+    &:disabled {
+      border-color: var(--color-disabled-border);
+      background-color: var(--color-disabled-bg);
+      color: var(--color-disabled-text);
+    }
+  }
+
+  /* Multiline: its height comes from the rows attribute (three lines), with even padding and the card radius. */
+  textarea.field-control {
+    height: auto;
+    padding-inline: var(--spacing-10);
+    border-radius: var(--radius-card);
+    resize: vertical;
+  }
+
+  /* Select: the native arrow is replaced by the library caret, which sits over the right padding. */
+  .field-select {
+    position: relative;
+
+    .field-control {
+      padding-right: calc(2 * var(--spacing-12) + var(--spacing-icon));
+      appearance: none;
+    }
+
+    > .icon {
+      position: absolute;
+      top: 50%;
+      right: var(--spacing-12);
+      translate: 0 -50%;
+      pointer-events: none;
+    }
+
+    &:has(.field-control:disabled) .icon {
+      color: var(--color-disabled-text);
+    }
+  }
+
+  /* A field with an icon inside on the left (Input field, "Icon and value"): the calendar on the Date fields and the
+     search icon on the student email. The text starts 8 after the icon. */
+  .field-has-icon {
+    position: relative;
+
+    .field-control {
+      padding-left: calc(var(--spacing-10) + var(--spacing-icon) + var(--spacing-8));
+    }
+  }
+  .field-icon {
+    position: absolute;
+    top: 50%;
+    left: var(--spacing-10);
+    display: flex;
+    translate: 0 -50%;
+    pointer-events: none;
+  }
+
+  .field:has(.field-control:disabled) .field-label {
+    color: var(--color-disabled-text);
+  }
+
+  /* Validation message. An empty (valid) message takes no space. */
+  .field-error {
+    font-size: var(--text-caption);
+    line-height: var(--text-caption--line-height);
+    color: var(--color-error);
+
+    &.field-validation-valid {
+      display: none;
+    }
+  }
+
+  /* Banner (Figma Feedback / Banner): status icon and one sentence, in the colour pair of its type. */
+  .banner {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--spacing-item-gap);
+    padding: var(--spacing-panel-padding);
+    border: 1px solid;
+    border-radius: var(--radius-card);
+    font-size: var(--text-body-small);
+    line-height: var(--text-body-small--line-height);
+    color: var(--color-ink);
+  }
+
+  .banner-message {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  /* A link inside the banner sentence ("My bookings"): ink and underlined, like the text links. */
+  .banner-link {
+    color: var(--color-ink);
+    text-decoration-line: underline;
+    text-decoration-thickness: from-font;
+    text-underline-position: from-font;
+
+    &:focus-visible {
+      border-radius: var(--radius-small);
+    }
+  }
+
+  .banner-error {
+    border-color: var(--color-error);
+    background-color: var(--color-error-bg);
+
+    .icon {
+      color: var(--color-error);
+    }
+  }
+
+  .banner-warning {
+    border-color: var(--color-warning);
+    background-color: var(--color-warning-bg);
+
+    .icon {
+      color: var(--color-warning);
+    }
+  }
+
+  .banner-information {
+    border-color: var(--color-info);
+    background-color: var(--color-info-bg);
+
+    .icon {
+      color: var(--color-info);
+    }
+  }
+
+  /* Toast (Figma Feedback / Success toast): ink bar with the success icon, a bold message and a 44px dismiss target. */
+  .toast {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-12);
+    padding: var(--spacing-6) var(--spacing-8) var(--spacing-6) var(--spacing-16);
+    border-radius: var(--radius-card);
+    background-color: var(--color-ink);
+    color: var(--color-white);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .toast-message {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .toast-dismiss {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--spacing-44);
+    height: var(--spacing-44);
+    flex-shrink: 0;
+
+    /* The toast is ink, so the standard ring would not show; dark surfaces use the white ring.
+       The control radius rounds the ring, which keeps its corners inside the toast's own rounded corners. */
+    &:focus-visible {
+      border-radius: var(--radius-control);
+      outline-color: var(--color-focus-ring-on-dark);
+    }
+  }
+
+  /* Focus moves to <main> after a toast is dismissed; main itself shows no ring. */
+  main:focus {
+    outline: none;
+  }
+
+  /* Message panel (Figma Panel / Message). The title looks like Heading 3 whatever its level. */
+  .message-panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-item-gap);
+    padding: var(--spacing-panel-padding);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+  }
+
+  /* A title can quote what the student typed (a search term), so a long word breaks instead of widening the page. */
+  .message-panel-title {
+    font-size: var(--text-heading-3);
+    line-height: var(--text-heading-3--line-height);
+    overflow-wrap: anywhere;
+  }
+
+  /* Detail lines and description: Body small, one blank line apart. */
+  .message-panel-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--text-body-small--line-height);
+    font-size: var(--text-body-small);
+    line-height: var(--text-body-small--line-height);
+  }
+
+  .message-panel-actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-12);
+  }
+
+  /* The three types: Status on the panel grey, Empty state with no fill and muted text, Dialog on white. */
+  .message-panel-status {
+    background-color: var(--color-panel);
+  }
+
+  .message-panel-empty .message-panel-body {
+    color: var(--color-muted);
+  }
+
+  .message-panel-dialog {
+    background-color: var(--color-white);
+  }
+
+  /* Modal overlay (Figma Panel / Modal overlay): the backdrop over the whole window with the dialog centred
+     inside the screen padding. The dialog fills the width on mobile and has the desktop guide width from tablet up,
+     as in the tablet masters.
+     The auto margin centres it and still lets a dialog taller than the window scroll from its top. */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10; /* above the sticky room headers and the selection bar */
+    display: flex;
+    padding: var(--spacing-screen-padding);
+    overflow-y: auto;
+    background-color: var(--color-backdrop);
+  }
+
+  .modal-dialog {
+    width: 100%;
+    margin: auto;
+    overflow-wrap: anywhere; /* a long booking title breaks instead of widening the dialog */
+
+    @variant tablet {
+      max-width: var(--container-dialog-width);
+    }
+  }
+
+  /* The title takes focus when the dialog opens. It is a heading, not a control, so it shows no ring. */
+  .modal-dialog .message-panel-title:focus {
+    outline: none;
+  }
+
+  /* The page behind an open dialog does not scroll (the layout sets the class). */
+  .modal-open {
+    overflow: hidden;
+  }
+
+  /* Icon + text list (Figma Information / Icon + text list): rows between 1px dividers. */
+  .info-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-12);
+  }
+
+  .info-list-title {
+    font-size: var(--text-heading-3);
+    line-height: var(--text-heading-3--line-height);
+  }
+
+  .info-list-rows {
+    border-top: 1px solid var(--color-border);
+  }
+
+  /* The icon lines up with the first line of text, so a row that wraps keeps its icon at the top.
+     The offset centres the 20px icon on a 24px Body line. */
+  .info-row {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--spacing-8);
+    padding-block: var(--spacing-info-row-padding);
+
+    .icon {
+      margin-top: var(--spacing-icon-line-offset);
+    }
+  }
+
+  /* A row without an icon (the course under the programme) keeps the icon's width, so the texts line up. */
+  .info-row-no-icon {
+    width: var(--spacing-icon);
+    flex-shrink: 0;
+  }
+
+  .info-row-text {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+
+  .info-list-rows > li {
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  /* A row whose text keeps the line breaks the student typed (a booking description). */
+  .info-row-text-lines {
+    white-space: pre-wrap;
+  }
+
+  /* The two Figma modes: Compact (no row padding) and dividers off. */
+  .info-list-compact .info-row {
+    padding-block: 0;
+  }
+
+  .info-list-plain {
+    .info-list-rows,
+    .info-list-rows > li {
+      border: 0;
+    }
+  }
+
+  /* Icon with one line of text. The text size comes from the component it sits in
+     (Body small in the room summary, Body in a room result). */
+  .icon-text {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+  }
+
+  /* Equipment: icon and name per item, wrapping, with a 4px dot before every item after the first.
+     The text size comes from the component it sits in, like .icon-text. */
+  .equipment-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-8) var(--spacing-12);
+  }
+
+  .equipment-item {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+
+    & + &::before {
+      content: "";
+      width: var(--spacing-4);
+      height: var(--spacing-4);
+      border-radius: 50%;
+      background-color: currentColor;
+    }
+  }
+
+  /* Room summary (Figma Booking / Room summary, Layout=Plain): the room name looks like Heading 2 whatever its level.
+     Its rows and equipment are Body small. */
+  .room-summary {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-12);
+    font-size: var(--text-body-small);
+    line-height: var(--text-body-small--line-height);
+  }
+
+  .room-summary-title {
+    font-size: var(--text-heading-2);
+    line-height: var(--text-heading-2--line-height);
+  }
+
+  /* Booking card (Figma Booking / Booking card, Surface=Outlined). Padding and detail size step up on desktop through their tokens. */
+  .booking-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-item-gap);
+    padding: var(--spacing-card-padding);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    background-color: var(--color-white);
+  }
+
+  .booking-card-summary {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-8);
+  }
+
+  .booking-card-title {
+    font-size: var(--text-heading-2);
+    line-height: var(--text-heading-2--line-height);
+    overflow-wrap: break-word;
+  }
+
+  /* Room and campus take the free width on the left; time and date keep their width on the right. */
+  .booking-card-details {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--spacing-12);
+  }
+
+  .booking-card-place {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: var(--spacing-8);
+    min-width: 0;
+  }
+
+  .booking-card-schedule {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    gap: var(--spacing-8);
+  }
+
+  .booking-card-detail {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    font-size: var(--text-card-detail);
+    line-height: var(--text-card-detail--line-height);
+  }
+
+  .booking-card-actions {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  /*
+    Page shell. Mobile and tablet: full-width rows stacked under the header.
+    Desktop: one centred column (wide by default, narrow for details, confirmation and errors).
+  */
+  .page {
+    display: flex;
+    flex-direction: column;
+
+    @variant desktop {
+      gap: var(--spacing-24);
+      width: 100%;
+      max-width: calc(var(--container-desktop-column-wide) + 2 * var(--spacing-screen-padding));
+      margin-inline: auto;
+      padding: var(--spacing-40) var(--spacing-screen-padding) var(--spacing-page-bottom);
+    }
+  }
+
+  .page-narrow {
+    @variant desktop {
+      max-width: calc(var(--container-desktop-column-narrow) + 2 * var(--spacing-screen-padding));
+    }
+  }
+
+  /* Book a room and Join a room use the whole window width on desktop, 32 in from each side (as in their Figma
+     masters; the header keeps the 24 screen padding). */
+  .page-full {
+    @variant desktop {
+      max-width: none;
+      padding-inline: var(--spacing-32);
+    }
+  }
+
+  /* Page content. Mobile: screen padding. Tablet: capped at 600px and centred. Desktop: fills the column. */
+  .page-content {
+    width: 100%;
+    max-width: calc(var(--container-tablet-content-max) + 2 * var(--spacing-screen-padding));
+    margin-inline: auto;
+    padding: var(--spacing-screen-padding);
+
+    @variant desktop {
+      max-width: none;
+      padding: 0;
+    }
+  }
+
+  /* Back navigation. Mobile and tablet: a full-width row with a divider, its link on the page content's left edge
+     (inside the centred 600px column on tablet, as in the header). Desktop: a plain link above the page title. */
+  .back-row {
+    display: flex;
+    align-items: center;
+    padding-block: var(--spacing-12);
+    padding-inline: max(var(--spacing-screen-padding), calc((100% - var(--container-tablet-content-max)) / 2));
+    border-bottom: 1px solid var(--color-border);
+
+    @variant desktop {
+      padding: 0;
+      border-bottom: 0;
+    }
+  }
+
+  .back-link {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    color: var(--color-ink);
+    white-space: nowrap;
+
+    /* The back caret is the small icon size (Navigation / Back link). */
+    .icon {
+      width: var(--spacing-icon-small);
+      height: var(--spacing-icon-small);
+    }
+  }
+
+  /* Page heading: the h1 with one muted line of Body text under it. */
+  .page-heading {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-8);
+  }
+
+  .page-lead {
+    color: var(--color-muted);
+  }
+
+  /* Typography/Caption caps: the step counter above a booking step's title ("Step 2 of 3"). */
+  .caption-caps {
+    font-size: var(--text-caption);
+    line-height: var(--text-caption--line-height);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+
+  /*
+    Account and profile pages (Figma Account / … masters): the page heading, then the account content a page
+    title gap below it. The content holds the banner or toast, the fields or details and the actions, an item gap
+    apart. Mobile and tablet: on the white page. Desktop: a white card on the grey page.
+  */
+  .account-page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-page-title-gap);
+  }
+
+  .account-content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-item-gap);
+    overflow-wrap: anywhere; /* a long name or email breaks instead of widening the page */
+
+    @variant desktop {
+      padding: var(--spacing-card-padding);
+      border-radius: var(--radius-card);
+      background-color: var(--color-white);
+    }
+  }
+
+  /* Read-only details (My profile, and Email on Edit profile): a muted Body small label over the Body value. */
+  .account-details {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-item-gap);
+  }
+
+  .account-detail {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-4);
+
+    dt {
+      font-size: var(--text-body-small);
+      line-height: var(--text-body-small--line-height);
+      color: var(--color-muted);
+    }
+  }
+
+  /* Figma Divider above the Delete account section. */
+  .account-divider {
+    border: 0;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .account-note {
+    font-size: var(--text-body-small);
+    line-height: var(--text-body-small--line-height);
+    color: var(--color-muted);
+  }
+
+  /* Section header: a section's h2 on the left and its text button on the right. */
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-item-gap);
+  }
+
+  /*
+    Dashboard (Figma MVC screens / dashboard). Mobile and tablet: the intro and Next booking are two item gaps
+    apart (Figma stacks two 16px paddings there). Desktop: every block is 24 apart.
+  */
+  .dashboard {
+    display: flex;
+    flex-direction: column;
+    gap: calc(2 * var(--spacing-item-gap));
+
+    @variant desktop {
+      gap: var(--spacing-24);
+    }
+  }
+
+  .dashboard-intro {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-page-title-gap);
+  }
+
+  /* The registration banner and the main actions. On desktop the group is as wide as the two buttons and their gap,
+     so the banner lines up with them (Figma Dashboard / Welcome actions, 416px). */
+  .dashboard-welcome {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-page-title-gap);
+
+    @variant desktop {
+      width: calc(2 * var(--spacing-dashboard-action-width) + var(--spacing-item-gap));
+    }
+  }
+
+  /* The two main actions share the row equally on mobile and tablet; on desktop each has the fixed guide width. */
+  .dashboard-actions {
+    display: flex;
+    gap: var(--spacing-item-gap);
+
+    .btn {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+
+    @variant desktop {
+      .btn {
+        flex: none;
+        width: var(--spacing-dashboard-action-width);
+      }
+    }
+  }
+
+  .dashboard-next {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-item-gap);
+  }
+
+  /* Fields side by side, sharing the width equally (Start and End). */
+  .field-row {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--spacing-12);
+
+    > * {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+  }
+
+  /*
+    Book a room (Figma MVC screens / rooms and Desktop / 01 · Book a room). The page heading, then the search.
+    Mobile and tablet: the fields, buttons and results in one column, an item gap apart.
+    Desktop: the sidebar (calendar and filters) beside the white card with the toolbar and the room columns.
+  */
+  .room-search {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-page-title-gap);
+  }
+
+  .book-layout,
+  .book-main,
+  .book-toolbar,
+  .room-results {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-item-gap);
+  }
+
+  .book-layout {
+    @variant desktop {
+      flex-direction: row;
+      align-items: flex-start;
+      gap: var(--spacing-24);
+    }
+  }
+
+  /* Sidebar: desktop only. Hidden below that, where its filter controls still travel with the form. */
+  .book-sidebar {
+    display: none;
+
+    @variant desktop {
+      display: flex;
+      flex-direction: column;
+      gap: var(--spacing-12);
+      width: var(--spacing-book-sidebar);
+      flex-shrink: 0;
+
+      .room-filters {
+        gap: var(--spacing-12);
+      }
+    }
+  }
+
+  /* The card around the toolbar and room columns. Its hairline is an inset shadow, so it takes no space
+     and the columns keep their whole-pixel widths (Figma draws the stroke inside the frame). */
+  .book-main {
+    min-width: 0;
+
+    @variant desktop {
+      flex: 1 1 0;
+      gap: var(--spacing-8);
+      padding: var(--spacing-12) var(--spacing-16);
+      border-radius: var(--radius-card);
+      background-color: var(--color-white);
+      box-shadow: inset 0 0 0 1px var(--color-border);
+    }
+  }
+
+  /* Toolbar on desktop: one row that wraps on narrow windows, with the room pager at the right end. */
+  .book-toolbar {
+    @variant desktop {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: var(--spacing-8);
+
+      /* Start and End: the label sits before the dropdown, which has the fixed time-input width.
+         A validation message goes under both. */
+      .field-row {
+        gap: var(--spacing-8);
+
+        > * {
+          flex: none;
+        }
+      }
+
+      .field {
+        display: grid;
+        grid-template-columns: auto var(--spacing-time-input-width);
+        align-items: center;
+        gap: var(--spacing-6) var(--spacing-8);
+      }
+
+      .field-error {
+        grid-column: 1 / -1;
+        max-width: calc(var(--spacing-time-input-width) + var(--spacing-40));
+      }
+    }
+  }
+
+  .book-toolbar-day {
+    display: flex;
+    gap: var(--spacing-8);
+  }
+
+  .book-toolbar-pager {
+    margin-left: auto;
+  }
+
+  /*
+    Segmented control (Figma Navigation / Date stepper and Navigation / Room pager): an outlined box split
+    into segments by 1px dividers. Segments are links, or disabled buttons when there is nowhere to go.
+  */
+  .segmented {
+    display: inline-flex;
+    align-items: stretch;
+    height: var(--spacing-44);
+    flex-shrink: 0;
+    border: 1px solid var(--color-muted);
+    border-radius: var(--radius-control);
+    background-color: var(--color-white);
+  }
+
+  /* content-box, so the divider is added to the segment's width as in Figma. */
+  .segment {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: content-box;
+    color: var(--color-ink);
+
+    & + & {
+      border-left: 1px solid var(--color-muted);
+    }
+
+    /* The outer corners follow the box, so a hover fill stays inside its rounded border. */
+    &:first-child {
+      border-radius: calc(var(--radius-control) - 1px) 0 0 calc(var(--radius-control) - 1px);
+    }
+
+    &:last-child {
+      border-radius: 0 calc(var(--radius-control) - 1px) calc(var(--radius-control) - 1px) 0;
+    }
+
+    &:is(a):hover {
+      background-color: var(--color-action-secondary-hover);
+    }
+
+    &:disabled,
+    &[aria-disabled="true"] {
+      color: var(--color-disabled-text);
+    }
+  }
+
+  .date-stepper .segment {
+    width: var(--spacing-32);
+  }
+
+  /* The date itself: calendar icon and text, as wide as its content. */
+  .date-stepper .segment-text {
+    gap: var(--spacing-8);
+    width: auto;
+    padding-inline: var(--spacing-10);
+    white-space: nowrap;
+  }
+
+  .room-pager .segment {
+    width: var(--spacing-44);
+  }
+
+  /* The library has one chevron (Icon / Back); "next" controls show it turned around. */
+  .icon-flip .icon {
+    rotate: 180deg;
+  }
+
+  /*
+    Switch (Figma Filter / Vacant only): a checkbox with role="switch", drawn as a pill with a round thumb.
+    The pill is in px on purpose (spec 03, units). The label row is as tall as the other toolbar controls.
+  */
+  .switch {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    height: var(--spacing-44);
+    font-size: var(--text-body-small);
+    line-height: var(--text-body-small--line-height);
+    white-space: nowrap;
+    cursor: pointer;
+
+    input {
+      position: relative;
+      width: 40px;
+      height: 24px;
+      margin: 0;
+      flex-shrink: 0;
+      border-radius: 12px;
+      background-color: var(--color-outline);
+      appearance: none;
+      cursor: inherit;
+
+      &::before {
+        content: "";
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background-color: var(--color-white);
+      }
+
+      &:hover {
+        background-color: var(--color-field-border-hover);
+      }
+
+      &:checked {
+        background-color: var(--color-ink);
+
+        &::before {
+          left: 19px;
+        }
+
+        &:hover {
+          background-color: var(--color-action-primary-hover);
+        }
+      }
+
+      /* Disabled comes last so hover cannot override it. */
+      &:disabled {
+        background-color: var(--color-disabled-border);
+
+        &:checked {
+          background-color: var(--color-outline);
+        }
+      }
+    }
+
+    &:has(input:disabled) {
+      color: var(--color-disabled-text);
+      cursor: default;
+    }
+  }
+
+  /*
+    Month calendar (Figma Calendar / Month): a white card with the month, the weekday names and one row per week.
+    Table rows are 4px apart; the negative margin removes that spacing above the first and below the last row.
+  */
+  .calendar {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-4);
+    padding: var(--spacing-panel-padding) var(--spacing-14);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    background-color: var(--color-white);
+  }
+
+  .calendar-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-8);
+  }
+
+  .calendar-nav-button {
+    display: flex;
+    border-radius: var(--radius-control);
+    color: var(--color-ink);
+
+    &:disabled,
+    &[aria-disabled="true"] {
+      color: var(--color-disabled-text);
+    }
+  }
+
+  .calendar-title {
+    white-space: nowrap;
+  }
+
+  .calendar-grid {
+    width: 100%;
+    margin-block: calc(-1 * var(--spacing-4));
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 0 var(--spacing-4);
+
+    th {
+      padding: 0;
+      font-size: var(--text-caption);
+      line-height: var(--text-caption--line-height);
+      font-weight: var(--font-weight-regular);
+      color: var(--color-muted);
+      text-align: center;
+    }
+
+    td {
+      padding: 0;
+    }
+  }
+
+  /* One day (Figma Calendar / Day): default, hover, selected and disabled (a day that has passed). */
+  .calendar-day {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: var(--spacing-32);
+    border-radius: var(--radius-control);
+    font-size: var(--text-body-small);
+    line-height: var(--text-body-small--line-height);
+    color: var(--color-ink);
+
+    &:is(a):hover {
+      background-color: var(--color-panel);
+    }
+
+    &[aria-current="date"],
+    &[aria-current="date"]:hover {
+      background-color: var(--color-ink);
+      color: var(--color-white);
+    }
+
+    &[aria-disabled="true"] {
+      color: var(--color-disabled-text);
+    }
+  }
+
+  /*
+    Room columns (Figma Room comparison and hourly availability), desktop: the header row, then the day's grid.
+    The frame and column dividers are 1px lines drawn without borders, so they take no layout space.
+    The frame's border-colour line sits on an overlay, which keeps it visible over the white header row.
+  */
+  .timeline {
+    position: relative;
+    border-radius: var(--radius-card);
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      border-radius: inherit;
+      box-shadow: inset 0 0 0 1px var(--color-border);
+      pointer-events: none;
+    }
+  }
+
+  /* A grid: the gutter column, then equal columns for whatever follows it. The columns are all as tall as
+     the tallest header. A page always has five: the view adds empty columns after the last room, so a room
+     column is the same width on every page.
+     The row sticks to the top of the window while the day scrolls under it, so the room names and Select room
+     stay in reach; the white background covers the blocks passing below. */
+  .timeline-headers {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: var(--spacing-timeline-gutter);
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    background-color: var(--color-white);
+  }
+
+  .room-header,
+  .room-header-empty {
+    min-width: 0;
+    background-image: linear-gradient(to right, var(--color-subtle) 1px, transparent 1px);
+  }
+
+  .room-header {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-8);
+    padding: var(--spacing-12);
+
+    /* On a narrow column the label wraps inside the button; it never sticks out of the column.
+       The height is free for that, so the padding gives up the border's 1px to keep one line at 32px. */
+    .btn {
+      max-width: 100%;
+      height: auto;
+      min-height: var(--spacing-32);
+      padding-block: calc(var(--spacing-6) - 1px);
+      text-align: center;
+      white-space: normal;
+    }
+  }
+
+  .room-header-title {
+    max-width: 100%;
+    overflow-wrap: break-word;
+  }
+
+  .room-header-details {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-4);
+    width: 100%;
+  }
+
+  /* Equipment as icons only: 8px on both sides of each dot, in a row as tall as a line of Body text. */
+  .equipment-list-icons {
+    column-gap: var(--spacing-8);
+    min-height: var(--spacing-24);
+  }
+
+  /* A button-shaped status label (Selected): it looks like its button style but does not react. */
+  .btn-static {
+    cursor: default;
+    pointer-events: none;
+  }
+
+  /*
+    Day grid (Figma Full day / 08:00–22:00): 14 hours of 64px with 12px above the first mark and below the last.
+    The left padding is the gutter for the hour labels; the room columns share the rest in equal parts,
+    which gives them the same widths as the header row above.
+  */
+  .timeline-grid {
+    position: relative;
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    height: calc(2 * var(--spacing-12) + 14 * var(--spacing-timeline-hour));
+    padding-left: var(--spacing-timeline-gutter);
+  }
+
+  /* The hours: a layer behind the columns with one row per mark. Each row is as tall as a Caption line and
+     centred on its mark, so the first row starts half a line above the 12px mark. */
+  .timeline-hours {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--spacing-timeline-hour) - var(--text-caption--line-height));
+    padding-top: calc(var(--spacing-12) - var(--text-caption--line-height) / 2);
+    font-size: var(--text-caption);
+    line-height: var(--text-caption--line-height);
+  }
+
+  .timeline-hour {
+    display: flex;
+    align-items: center;
+    height: var(--text-caption--line-height);
+  }
+
+  /* Right-aligned in the gutter, 6px from the first column. */
+  .timeline-hour-label {
+    width: var(--spacing-timeline-gutter);
+    padding-right: var(--spacing-6);
+    flex-shrink: 0;
+    text-align: right;
+  }
+
+  /* A solid 1px hour line just above the mark; the background avoids fractional inset-shadow rendering. */
+  .timeline-hour-line {
+    flex: 1 1 0;
+    height: 1px;
+    translate: 0 -1px;
+    background-color: var(--color-subtle);
+  }
+
+  /* Inside the desktop frame the day ends on the 22:00 mark: the grid has no space below it, so the frame's
+     bottom line lies exactly where the 22:00 hour line would be, and the mark's own label and line are not
+     drawn (the end time is implied). A block that ends at 22:00 then stays 3px clear of that line, the same
+     as a block above any other hour line. A grid without the frame (the room page) keeps the space, label and line. */
+  .timeline .timeline-grid {
+    height: calc(var(--spacing-12) + 14 * var(--spacing-timeline-hour));
+  }
+
+  .timeline .timeline-hour:last-child {
+    display: none;
+  }
+
+  /* One room's column: its blocks are placed against it. The painted 1px line continues the header's divider. */
+  .timeline-column {
+    position: relative;
+    min-width: 0;
+    background-image: linear-gradient(to right, var(--color-subtle) 1px, transparent 1px);
+  }
+
+  /* The room page's grid has one column and no line at its left edge. */
+  .timeline-grid-plain .timeline-column {
+    background-image: none;
+  }
+
+  /*
+    Block (Figma Timeline / Event). Booked is the base style. The view passes two numbers: --event-start
+    (hours after 08:00) and --event-length (hours). A block stays 3px clear of the hour lines above and below
+    it and 6px clear of the column dividers: top = mark + 3, height = hours × 64 − 7.
+    Those gaps and the borders stay in px (spec 03, units).
+  */
+  .timeline-event {
+    position: absolute;
+    top: calc(var(--spacing-12) + var(--event-start) * var(--spacing-timeline-hour) + 3px);
+    right: 6px;
+    left: 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    height: calc(var(--event-length) * var(--spacing-timeline-hour) - 7px);
+    padding: var(--spacing-3) var(--spacing-6);
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    background-color: var(--color-panel);
+    font-size: var(--text-caption);
+    line-height: var(--text-caption--line-height);
+    white-space: nowrap;
+  }
+
+  /* A title longer than the block ends in an ellipsis instead of being cut at the border. */
+  .timeline-event-title {
+    max-width: 100%;
+    overflow: hidden;
+    font-weight: var(--font-weight-bold);
+    text-overflow: ellipsis;
+  }
+
+  /* Selected: the chosen time, white with a 2px ink border. */
+  .timeline-event-selected {
+    border: 2px solid var(--color-ink);
+    background-color: var(--color-white);
+  }
+
+  /*
+    Hatch (Figma Hatch · 45° · 10 px step): 1px lines in the border colour, one every 10px along the top edge,
+    at the same angle on a block of any height. It marks Unavailable, on the blocks and on the legend swatch.
+    The gradient runs across the lines, so its period is the step ÷ √2. The pattern is in px, like an SVG stroke.
+    It starts at the border edge, as in Figma, where the pattern lies under the block's border.
+  */
+  .hatch {
+    --hatch-step: 10px;
+    background-image: repeating-linear-gradient(
+      135deg,
+      var(--color-border) 0 1px,
+      transparent 1px calc(var(--hatch-step) * 0.7071)
+    );
+    background-origin: border-box;
+  }
+
+  /* Legend (Figma Timeline / Legend): swatch and name for Available, Booked and Unavailable, in muted Caption. */
+  .timeline-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-8) var(--spacing-24);
+    font-size: var(--text-caption);
+    line-height: var(--text-caption--line-height);
+    color: var(--color-muted);
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+  }
+
+  /* The 3px radius is a deliberate exception to the radius tokens (spec 03). Available is white, like the empty grid. */
+  .legend-swatch {
+    width: var(--spacing-16);
+    height: var(--spacing-16);
+    flex-shrink: 0;
+    border: 1px solid var(--color-border);
+    border-radius: 3px;
+    background-color: var(--color-white);
+  }
+
+  .legend-swatch-taken {
+    background-color: var(--color-panel);
+  }
+
+  /* On the small swatch the lines are 7px apart and start inside the border (Figma Timeline / Legend). */
+  .legend-swatch.hatch {
+    --hatch-step: 7px;
+    background-origin: padding-box;
+  }
+
+  /*
+    Selection bar (Figma Booking / Selection bar), desktop: fixed 16px above the bottom of the window and as
+    wide as the content of the card beside the sidebar. A fixed box cannot take its width from the card, so
+    the offsets add up the same tokens the layout uses: screen padding, sidebar, the gap and the card's padding.
+  */
+  .selection-bar {
+    position: fixed;
+    right: calc(var(--spacing-screen-padding) + var(--spacing-16));
+    bottom: var(--spacing-16);
+    left: calc(var(--spacing-screen-padding) + var(--spacing-book-sidebar) + var(--spacing-24) + var(--spacing-16));
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-16);
+    padding: var(--spacing-8) var(--spacing-16);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    background-color: var(--color-panel);
+
+    .btn {
+      width: var(--spacing-selection-action-width);
+      flex-shrink: 0;
+    }
+  }
+
+  .selection-bar-text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-4);
+    min-width: 0;
+  }
+
+  /* The muted Caption note next to Continue to booking, on the selection bar and on the room page. It only
+     shows while a booking is edited. */
+  .reserve-note {
+    font-size: var(--text-caption);
+    line-height: var(--text-caption--line-height);
+    color: var(--color-muted);
+  }
+
+  /* While the bar shows, the page ends one bar height lower (padding, the 44px button row and the borders),
+     so the last hour of the day can scroll clear of it (spec 03, deliberate exceptions). */
+  .page:has(.selection-bar) {
+    @variant desktop {
+      padding-bottom: calc(var(--spacing-32) + 2 * var(--spacing-8) + var(--spacing-44) + 2px);
+    }
+  }
+
+  /* Clear filters/search links under the search controls. The result count beside them is screen-reader only. */
+  .search-summary {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-4);
+  }
+
+  /* My bookings: the Clear links on one line while they fit. */
+  .search-summary-row {
+    flex-flow: row wrap;
+    align-items: center;
+    gap: var(--spacing-4) var(--spacing-8);
+  }
+
+  .search-summary-links {
+    display: flex;
+    gap: var(--spacing-item-gap);
+  }
+
+  /* Room result (Figma Room / Compact result): a grey card with the room's rows in Body text, then View room on the right. */
+  .room-result {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-12);
+    padding: var(--spacing-panel-padding);
+    border-radius: var(--radius-card);
+    background-color: var(--color-panel);
+  }
+
+  .room-result-details {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-8);
+  }
+
+  /* The room name looks like Heading 2 whatever its level. */
+  .room-result-title {
+    font-size: var(--text-heading-2);
+    line-height: var(--text-heading-2--line-height);
+    overflow-wrap: break-word;
+  }
+
+  .room-result-action {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  /*
+    Room page, mobile and tablet (Figma MVC screens / room): banner, room identity, Equipment, Availability,
+    Continue to booking and its note, a section gap apart. The form holds the last three, so it repeats the gap.
+  */
+  .room-page,
+  .room-booking {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-section-gap);
+  }
+
+  /* Room identity (Figma Room / Identity): the h1 with the location and seats rows under it. */
+  .room-identity {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-page-title-gap);
+  }
+
+  /* Availability: the heading, Date, Start and End, then the day's timeline. A reload after a changed dropdown
+     opens at this section (the form's fragment), a screen padding below the top of the window. */
+  .room-availability {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-12);
+    scroll-margin-top: var(--spacing-screen-padding);
+  }
+
+  /* An h2 that looks like Heading 3, the same as the Equipment title above it. */
+  .room-availability-title {
+    font-size: var(--text-heading-3);
+    line-height: var(--text-heading-3--line-height);
+  }
+
+  /* Filter rooms page (Figma MVC screens / room filters): the title, then the filters. */
+  .room-filters-page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-20);
+  }
+
+  /* Room filters (Figma Room / Mobile filters): the four dropdowns, Equipment and the actions, an item gap apart. */
+  .room-filters {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-item-gap);
+  }
+
+  /* A titled group of checkboxes (Equipment). */
+  .filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-4);
+  }
+
+  /* Two equal columns, as wide as the Book a room sidebar on every screen. */
+  .checkbox-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--spacing-4) var(--spacing-8);
+    max-width: var(--spacing-book-sidebar);
+  }
+
+  /* Checkbox row (Figma Filter / Checkbox row): checkbox, optional icon and label in Body small. The whole row is the label. */
+  .checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-6);
+    min-height: var(--spacing-28);
+    font-size: var(--text-body-small);
+    line-height: var(--text-body-small--line-height);
+    cursor: pointer;
+
+    &:has(input:disabled) {
+      color: var(--color-disabled-text);
+      cursor: default;
+    }
+  }
+
+  /*
+    Checkbox: the native input restyled, with the library check icon over it while it is ticked.
+    The 3px radius is a deliberate exception to the radius tokens (spec 03); the standard focus ring
+    then comes out 28px wide with a 7px radius, as in Figma.
+  */
+  .checkbox {
+    position: relative;
+    display: flex;
+    width: var(--spacing-20);
+    height: var(--spacing-20);
+    flex-shrink: 0;
+
+    input {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      border: 1px solid var(--color-outline);
+      border-radius: 3px;
+      background-color: var(--color-white);
+      appearance: none;
+      cursor: inherit;
+
+      &:hover {
+        border-color: var(--color-field-border-hover);
+      }
+
+      &:checked {
+        border-color: var(--color-ink);
+        background-color: var(--color-ink);
+
+        &:hover {
+          border-color: var(--color-action-primary-hover);
+          background-color: var(--color-action-primary-hover);
+        }
+      }
+
+      /* Disabled comes last so hover cannot override it. */
+      &:disabled {
+        border-color: var(--color-disabled-border);
+        background-color: var(--color-disabled-bg);
+
+        &:checked {
+          background-color: var(--color-disabled-border);
+        }
+      }
+    }
+
+    /* The check: white, on top of the input, and never in the way of a click. */
+    .icon {
+      position: absolute;
+      inset: 0;
+      display: none;
+      color: var(--color-white);
+      pointer-events: none;
+    }
+
+    input:checked + .icon {
+      display: block;
+    }
+  }
+
+  /* Apply filters fills the width; Clear filters sits centred under it. */
+  .filter-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing-8);
+  }
+
+  /*
+    My bookings (Figma MVC screens / list and Desktop / 05 · My bookings): three rows in the page shell.
+    .bookings-top holds the toast, title, search and count; then the tabs; then .bookings-results.
+    Desktop: the search sits to the right of the title, and the page shell keeps every row 24 apart.
+  */
+  .bookings-top {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-page-title-gap);
+  }
+
+  /* The list starts an item gap under the tabs on mobile and tablet, where the content rows carry their own padding. */
+  .bookings-results {
+    padding-top: var(--spacing-item-gap);
+
+    @variant desktop {
+      padding-top: 0;
+    }
+  }
+
+  .bookings-heading {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-page-title-gap);
+
+    @variant desktop {
+      flex-direction: row;
+      align-items: flex-start;
+      gap: var(--spacing-24);
+
+      h1 {
+        flex: 1 1 0;
+        min-width: 0;
+      }
+    }
+  }
+
+  /* The search form: the field, then the count line. On desktop it is as wide as the field.
+     Without Clear search the count line only holds the screen-reader count, so it drops out of the layout
+     and adds no gap under the field (Join a room / my-bookings). */
+  .booking-controls {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-item-gap);
+
+    .search-summary-row:not(:has(.search-summary-links)) {
+      display: contents;
+    }
+
+    @variant desktop {
+      flex-shrink: 0;
+      gap: var(--spacing-8);
+      width: var(--spacing-booking-search-width);
+    }
+  }
+
+  /* Search field (Figma Input / Booking search): the search icon and the input inside one box.
+     The box shows the hover, focus and focus ring states, so the input itself has no outline. */
+  .booking-search {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-10);
+    min-width: 0;
+    height: var(--spacing-44);
+    padding-inline: var(--spacing-12);
+    border: 1px solid var(--color-outline);
+    border-radius: var(--radius-control);
+    background-color: var(--color-white);
+    cursor: text;
+
+    &:hover {
+      border-color: var(--color-field-border-hover);
+    }
+
+    &:focus-within {
+      border-color: var(--color-ink);
+    }
+
+    &:has(input:focus-visible),
+    &:has(input.reload-focus:focus) {
+      outline: 2px solid var(--color-focus-ring);
+      outline-offset: 2px;
+    }
+
+    input {
+      flex: 1 1 0;
+      min-width: 0;
+      height: 100%;
+      background-color: transparent;
+      color: var(--color-ink);
+      outline: none;
+      appearance: none;
+
+      &::placeholder {
+        color: var(--color-muted);
+        opacity: 1;
+      }
+
+      /* The browser's own clear button is not part of the design; Clear search is in the count line. */
+      &::-webkit-search-cancel-button {
+        appearance: none;
+      }
+    }
+
+  }
+
+  /* The booking cards: an item gap apart on mobile and tablet, 24 on desktop. */
+  .booking-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-item-gap);
+
+    @variant desktop {
+      gap: var(--spacing-24);
+    }
+  }
+
+  /*
+    Tabs (Figma Tabs / Icon): 44 high with a 1px divider along the bottom, drawn as an inset shadow so the
+    tabs fill the bar and the active underline lies over the divider. The bar is a row of the page shell.
+    Mobile: the divider runs edge to edge and the first tab starts 8 in (layout/tabs-inset), so its icon lines up
+    with the content edge, as in Figma Join a room / My bookings tabs. On a window wider than the content column the
+    icon lines up with the column's own edge. This also leaves room for the three tabs at 390.
+    Tablet: the bar is exactly the content width, with the same 8 inset. Desktop: it fills the page column, with no inset.
+  */
+  .tabs {
+    display: flex;
+    align-items: flex-end;
+    height: var(--spacing-44);
+    padding-left: max(var(--spacing-tabs-inset), calc((100% - var(--container-tablet-content-max)) / 2 - var(--spacing-16)));
+    box-shadow: inset 0 -1px 0 var(--color-border);
+
+    @variant tablet {
+      width: 100%;
+      max-width: var(--container-tablet-content-max);
+      margin-inline: auto;
+      padding-left: var(--spacing-tabs-inset);
+    }
+
+    @variant desktop {
+      max-width: none;
+    }
+  }
+
+  /* One tab (Figma Navigation / Icon tab). Like the desktop nav link: the 3px underline is drawn over the
+     tab so the label does not move, and the icon stays ink while the label is muted by default. */
+  .tab {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    height: var(--spacing-44);
+    padding-inline: var(--spacing-16);
+    color: var(--color-muted);
+    white-space: nowrap;
+
+    .icon {
+      color: var(--color-ink);
+    }
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      height: 3px;
+      background-color: transparent;
+    }
+
+    &:hover {
+      color: var(--color-ink);
+
+      &::after {
+        background-color: var(--color-border);
+      }
+    }
+
+    &:focus-visible {
+      border-radius: var(--radius-control);
+    }
+
+    &[aria-current="page"] {
+      color: var(--color-ink);
+      font-weight: var(--font-weight-bold);
+
+      &::after {
+        background-color: var(--color-ink);
+      }
+    }
+  }
+}
+
+@layer components {
+  /* Create, Review and Confirmation share content spacing, with heights driven by their content. */
+  .booking-page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-24);
+  }
+  .booking-back {
+    cursor: pointer;
+    text-align: left;
+    border-radius: var(--radius-control);
+  }
+  .booking-panel {
+    padding: var(--spacing-24);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    background: var(--color-white);
+  }
+  .booking-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-16);
+  }
+  .booking-form-surface {
+    display: none;
+  }
+  .booking-text-fields, .booking-selected, .booking-time, .booking-time-read, .booking-time-fields {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-16);
+    min-width: 0;
+  }
+  .booking-time-summary {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-12);
+    font-size: var(--text-body-small);
+    line-height: var(--text-body-small--line-height);
+  }
+  .booking-time-fields {
+    display: none;
+  }
+  .booking-time .field-row {
+    gap: var(--spacing-16);
+  }
+  .booking-time.is-editing .booking-time-read {
+    display: none;
+  }
+  .booking-time.is-editing .booking-time-fields {
+    display: flex;
+  }
+  /* Cancel is a text link lined up with the fields' left edge, as in Figma (Book / date-edit,
+     Book / organiser-busy). Its 24px line height still meets the 24px minimum target size. */
+  .booking-time-cancel {
+    align-self: flex-start;
+    height: auto;
+    padding: 0;
+  }
+  .booking-form-actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-16);
+    min-width: 0;
+  }
+
+  /* Who can join, the activity labels and Invite students (Figma Book / create-form): each a column 12 apart,
+     titled in Heading 3. Who can join is a fieldset, so its legend is reset to sit in the column like a heading. */
+  .booking-form-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-12);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .booking-form-section-title {
+    padding: 0;
+    font-size: var(--text-heading-3);
+    line-height: var(--text-heading-3--line-height);
+    font-weight: var(--font-weight-bold);
+  }
+  /* A legend is not a flex item of its fieldset, so the column gap does not reach it. Its margin gives the same 12. */
+  legend.booking-form-section-title {
+    margin-bottom: var(--spacing-12);
+  }
+  .booking-form-hint {
+    font-size: var(--text-body-small);
+    line-height: var(--text-body-small--line-height);
+    color: var(--color-muted);
+  }
+
+  /* Choice / Visibility: a radio button on the first line of its label, with a Caption hint under the label. */
+  .choice {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--spacing-10);
+    cursor: pointer;
+  }
+  .choice-control {
+    display: flex;
+    align-items: center;
+    height: var(--text-body--line-height);
+  }
+  .choice-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .choice-hint {
+    font-size: var(--text-caption);
+    line-height: var(--text-caption--line-height);
+    color: var(--color-muted);
+  }
+
+  /* Radio: the native input restyled as the library circle. A white inset ring over the ink fill draws the 10px dot. */
+  .radio {
+    width: var(--spacing-20);
+    height: var(--spacing-20);
+    flex-shrink: 0;
+    margin: 0;
+    border: 1px solid var(--color-outline);
+    border-radius: var(--radius-full);
+    background-color: var(--color-white);
+    appearance: none;
+    cursor: inherit;
+
+    &:hover {
+      border-color: var(--color-field-border-hover);
+    }
+
+    &:checked {
+      border-color: var(--color-ink);
+      background-color: var(--color-ink);
+      box-shadow: inset 0 0 0 var(--spacing-4) var(--color-white);
+    }
+
+    &:focus-visible {
+      border-radius: var(--radius-full);
+    }
+  }
+
+  /* Invite students: the email search field and Add on one row, 8 apart. Add keeps its own width. */
+  .invite-add {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--spacing-8);
+
+    .field {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+  }
+
+  /* The invited students: a line above the first and under each, name over email, Remove on the right. */
+  .invitee-list {
+    border-top: 1px solid var(--color-border);
+  }
+  .invitee {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-16);
+    padding-block: var(--spacing-16);
+    border-bottom: 1px solid var(--color-border);
+  }
+  .invitee-person {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .invitee-email {
+    font-size: var(--text-body-small);
+    line-height: var(--text-body-small--line-height);
+    color: var(--color-muted);
+  }
+  .invitee-remove {
+    color: var(--color-ink);
+    cursor: pointer;
+
+    &:focus-visible {
+      border-radius: var(--radius-small);
+    }
+  }
+
+  /* Edit booking without JavaScript: Edit in the Date & time card can't open the fields in place, so the fields
+     are shown open from the start (Manage / edit-date). With JavaScript the card works as on Add booking details. */
+  html:not(.js) .booking-time-edit {
+    @variant max-desktop {
+      .booking-time-read {
+        display: none;
+      }
+      .booking-time-fields {
+        display: flex;
+      }
+    }
+  }
+  /* The read-only Date & time card once the room and time are locked: the heading, then the date and time rows. */
+  .booking-time-locked {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-16);
+  }
+  /* The right column on Edit booking: the selected room, then the locked Date & time card, 16 apart. */
+  .booking-side {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-16);
+    min-width: 0;
+  }
+  /* The note above Save changes: Body small, muted. */
+  .booking-note {
+    font-size: var(--text-body-small);
+    line-height: var(--text-body-small--line-height);
+    color: var(--color-muted);
+  }
+  .booking-edit-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-16);
+  }
+  .booking-selected h2 {
+    overflow-wrap: anywhere;
+  }
+
+  /* Receipt labels use Caption; descriptions keep user line breaks and long text remains inside its column. */
+  .booking-overview {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-16);
+    overflow-wrap: anywhere;
+  }
+  .booking-overview > div {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-4);
+  }
+  .booking-overview dt, .booking-caption {
+    font-size: var(--text-caption);
+    line-height: var(--text-caption--line-height);
+    color: var(--color-muted);
+  }
+  .booking-description {
+    white-space: pre-wrap;
+  }
+  .booking-review-actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-12);
+  }
+  .booking-confirmation-heading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing-16);
+    text-align: center;
+  }
+  .booking-success {
+    display: grid;
+    place-items: center;
+    width: var(--spacing-success-badge);
+    height: var(--spacing-success-badge);
+    border-radius: var(--spacing-28);
+    border: 1px solid var(--color-border);
+    background: var(--color-panel);
+  }
+  .booking-confirmation-actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-16);
+  }
+
+  /*
+    The booking page (Figma Manage / organiser-overview and Join a room / members). Three rows: the heading,
+    the tabs and the open tab. The heading is the title with the booking information 16 under it; the tab's
+    sections are 24 apart. A long word in the title or description breaks instead of widening the page.
+  */
+  .booking-heading,
+  .booking-tab-content {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .booking-heading {
+    gap: var(--spacing-16);
+  }
+  .booking-tab-content {
+    gap: var(--spacing-24);
+  }
+
+  /* A section on the booking page: a Heading 3 and its content, 12 apart (About this booking, Room information,
+     Directions, Members). */
+  .booking-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-12);
+    min-width: 0;
+  }
+  .booking-section-title {
+    font-size: var(--text-heading-3);
+    line-height: var(--text-heading-3--line-height);
+  }
+
+  /* Directions and the organiser's actions under it. Mobile and tablet: the buttons stack at full width. */
+  .booking-card-and-actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-card-actions-gap);
+  }
+  .booking-details-actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-16);
+  }
+
+  /* The toast, the banner and the attendance card at the top of the Overview, 16 apart (Figma Status and attendance). */
+  .booking-status {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-16);
+  }
+
+  /* Attendance card (Figma Booking / Attendance status): a Heading 3 title with its sentence 4 under it, and the
+     action 16 below. Grey on the white mobile and tablet page; white on the grey desktop page (see the desktop rules). */
+  .attendance-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-16);
+    padding: var(--spacing-16);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    background-color: var(--color-panel);
+  }
+  .attendance-text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-4);
+    font-size: var(--text-body-small);
+    line-height: var(--text-body-small--line-height);
+  }
+  .attendance-title {
+    font-size: var(--text-heading-3);
+    line-height: var(--text-heading-3--line-height);
+  }
+
+  /*
+    Booking tabs (Figma Join a room / Compact booking tabs and Desktop booking tabs): Overview and Members share
+    the width equally between outline-coloured lines. Mobile and tablet: the lines run edge to edge and the tabs sit
+    in the content column, 18 in from each side, with the underline across the whole tab. Desktop: the lines
+    span the page column and the underline hugs the label, 16 on each side.
+  */
+  .booking-tabs {
+    border-block: 1px solid var(--color-outline);
+  }
+  .booking-tabs-row {
+    display: flex;
+    max-width: calc(var(--container-tablet-content-max) + 2 * var(--spacing-screen-padding));
+    margin-inline: auto;
+    padding-inline: calc(var(--spacing-screen-padding) + var(--spacing-18));
+
+    @variant desktop {
+      max-width: none;
+      padding-inline: var(--spacing-18);
+    }
+  }
+  .booking-tab {
+    position: relative;
+    display: flex;
+    flex: 1 1 0;
+    justify-content: center;
+    min-width: 0;
+    color: var(--color-ink);
+
+    > span {
+      position: relative;
+      padding-block: var(--spacing-15);
+
+      @variant desktop {
+        padding-inline: var(--spacing-16);
+      }
+    }
+
+    /* The 3px underline sits over the bottom of the tab, so the label does not move. */
+    &::after,
+    > span::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      height: 3px;
+    }
+
+    &:hover::after {
+      background-color: var(--color-border);
+    }
+
+    &:focus-visible {
+      border-radius: var(--radius-control);
+    }
+
+    &[aria-current="page"] {
+      font-weight: var(--font-weight-bold);
+
+      &::after {
+        background-color: var(--color-ink);
+      }
+    }
+
+    @variant desktop {
+      &::after {
+        display: none;
+      }
+
+      &:hover > span::after {
+        background-color: var(--color-border);
+      }
+
+      &[aria-current="page"] > span::after {
+        background-color: var(--color-ink);
+      }
+    }
+  }
+
+  /* Members tab: the heading with the seat count 8 under it in Body emphasis, then the people. */
+  .booking-seats-section {
+    gap: var(--spacing-8);
+  }
+  .booking-seats {
+    font-weight: var(--font-weight-bold);
+  }
+  .member {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-16);
+    padding-block: var(--spacing-16);
+    border-bottom: 1px solid var(--color-border);
+  }
+  .member-avatar {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: var(--spacing-44);
+    height: var(--spacing-44);
+    border-radius: var(--radius-full);
+    background-color: var(--color-avatar);
+  }
+  .member-person {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .member-role,
+  .member-status {
+    font-size: var(--text-body-small);
+    line-height: var(--text-body-small--line-height);
+  }
+  .member-role {
+    color: var(--color-muted);
+  }
+
+  /*
+    Chat tab (Figma Join a room / chat and Chat / Message). The day headings and messages are 16 apart. Each message
+    is its sender line with the bubble 6 under it, 306 wide. Other people's messages sit on the left in
+    color/message-other (grey on mobile and tablet, white on the grey desktop page); your own sit on the right in
+    color/own. Line breaks in a message are kept, and a long word breaks instead of widening the bubble.
+  */
+  .chat,
+  .chat-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-16);
+  }
+  .chat-day {
+    font-size: var(--text-caption);
+    line-height: var(--text-caption--line-height);
+    font-weight: var(--font-weight-regular);
+    text-align: center;
+    color: var(--color-muted);
+  }
+  .chat-message {
+    position: relative; /* the message menu opens under the message */
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-6);
+  }
+  .chat-message-own {
+    align-items: flex-end;
+  }
+  .chat-sender,
+  .chat-bubble {
+    width: min(100%, var(--spacing-message-width));
+  }
+  .chat-sender {
+    font-size: var(--text-caption);
+    line-height: var(--text-caption--line-height);
+    color: var(--color-muted);
+  }
+  .chat-message-own .chat-sender {
+    text-align: right;
+  }
+  .chat-bubble {
+    display: block;
+    padding: var(--spacing-12) var(--spacing-14);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    background-color: var(--color-message-other);
+    color: var(--color-ink);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+
+    &:focus-visible {
+      border-radius: var(--radius-card);
+    }
+  }
+  .chat-message-own .chat-bubble {
+    background-color: var(--color-own);
+  }
+
+  /* Your message's menu: right-aligned 8 under the message, over the messages below it. Hidden until opened:
+     site.js adds .is-open, and without JavaScript the message link opens it through :target. */
+  .chat-menu {
+    position: absolute;
+    top: calc(100% + var(--spacing-8));
+    right: 0;
+    z-index: 1;
+    display: none;
+  }
+  .chat-menu.is-open,
+  html:not(.js) .chat-menu:target {
+    display: flex;
+  }
+
+  /* Menu (Figma Menu and Menu / Item): a white list of actions, each an icon and a label in a 44px row. */
+  .menu {
+    flex-direction: column;
+    width: var(--spacing-menu-width);
+    padding: var(--spacing-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    background-color: var(--color-white);
+  }
+  .menu-item {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-12);
+    padding: var(--spacing-control-vertical-padding) var(--spacing-12);
+    border-radius: var(--radius-small);
+    color: var(--color-ink);
+
+    &:hover {
+      background-color: var(--color-action-secondary-hover);
+    }
+  }
+
+  /* Student suggestions under Invite students (Figma Book / invite-search: Menu with Menu / Student option).
+     The menu opens 8 under the email field, as wide as the field, over the content below it. site.js shows it. */
+  .student-menu {
+    position: absolute;
+    top: calc(100% + var(--spacing-8));
+    right: 0;
+    left: 0;
+    z-index: 2;
+    display: flex;
+    width: auto;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+  /* One student: the name, then the email in caption type, in a 56px row. The highlighted student gets the focus ring,
+     because focus stays in the field while the arrow keys move through the list. */
+  .student-option {
+    display: flex;
+    flex-direction: column;
+    padding: var(--spacing-8) var(--spacing-12);
+    border-radius: var(--radius-small);
+    color: var(--color-ink);
+    cursor: pointer;
+
+    &:hover {
+      background-color: var(--color-action-secondary-hover);
+    }
+    &[aria-selected="true"] {
+      outline: 2px solid var(--color-focus-ring);
+      outline-offset: -2px;
+    }
+  }
+  .student-option-email {
+    font-size: var(--text-caption);
+    line-height: var(--text-caption--line-height);
+    color: var(--color-muted);
+  }
+
+  /*
+    The message box in the composer and the edit form (Chat / Message composer, Input field). One line is 44 high,
+    as in Figma, where the 1px border is drawn inside the 10px padding; here the border takes 1px of it. The box
+    grows with its text (site.js) up to size/composer-max-height and then scrolls.
+  */
+  textarea.chat-input {
+    min-height: var(--spacing-44);
+    max-height: var(--spacing-composer-max-height);
+    padding: calc(var(--spacing-control-vertical-padding) - 1px) var(--spacing-12);
+    overflow-y: auto;
+    resize: none;
+  }
+
+  /* Composer: the message box and Send side by side, 8 apart and lined up at the bottom, with the error 6 under them. */
+  .chat-composer {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-6);
+  }
+  .chat-composer-row {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--spacing-8);
+
+    .chat-input {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+  }
+
+  /* Edit form in place of your message: the labelled box (text 10 in from the left, like other fields), then Save and
+     Cancel sharing the width, 8 under it. */
+  .chat-edit {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-8);
+
+    textarea.chat-input {
+      padding-left: var(--spacing-10);
+      border-radius: var(--radius-control);
+    }
+  }
+  .chat-edit-actions {
+    display: flex;
+    gap: var(--spacing-8);
+
+    > .btn {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+  }
+
+  /* Ticket uses the approved spacing tokens for geometry; its 6/4 perforation is SVG stroke geometry. */
+  .booking-ticket {
+    border-radius: var(--radius-card);
+    background: var(--color-panel);
+    overflow: hidden;
+  }
+  .booking-ticket-room {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-4);
+    padding: var(--spacing-24);
+    overflow-wrap: anywhere;
+  }
+  .booking-ticket-location {
+    font-size: var(--text-body-small);
+    line-height: var(--text-body-small--line-height);
+  }
+  .booking-ticket-time {
+    margin-top: var(--spacing-8);
+    padding: var(--spacing-4) var(--spacing-12);
+    border: 1px solid var(--color-border);
+    border-radius: var(--spacing-14);
+    background: var(--color-white);
+    font-size: var(--text-body-small);
+    line-height: var(--text-body-small--line-height);
+    font-weight: var(--font-weight-bold);
+  }
+  .booking-ticket-details {
+    padding: var(--spacing-24);
+  }
+  .booking-perforation {
+    display: flex;
+    align-items: center;
+    position: relative;
+    height: var(--spacing-20);
+    padding-inline: var(--spacing-20);
+    color: var(--color-outline);
+  }
+  .booking-perforation::before, .booking-perforation::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    width: var(--spacing-20);
+    height: var(--spacing-20);
+    border-radius: 50%;
+    background: var(--color-white);
+  }
+  .booking-perforation::before {
+    left: calc(var(--spacing-20) / -2);
+  }
+  .booking-perforation::after {
+    right: calc(var(--spacing-20) / -2);
+  }
+
+  /* Library floor-plan SVGs scale proportionally inside the approved inset and maximum width. */
+  .booking-directions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-12);
+  }
+  /* "Directions" is Heading 2, the h2 default; the pin sits at the top of its line, as in the Figma component. */
+  .booking-directions h2 {
+    align-items: flex-start;
+  }
+  .booking-directions > p {
+    font-size: var(--text-body-small);
+    line-height: var(--text-body-small--line-height);
+  }
+  .booking-floor-plan {
+    padding-inline: var(--spacing-6);
+    border-radius: var(--radius-card);
+    background: var(--color-panel);
+  }
+  .booking-floor-plan img {
+    display: block;
+    width: 100%;
+    max-width: var(--container-floor-plan-max);
+    height: auto;
+    margin-inline: auto;
+  }
+
+  @variant desktop {
+    /* One field set is placed around a shared left-card surface; the selected room is the right column. */
+    .booking-form {
+      grid-template-columns: minmax(0, 1fr) var(--spacing-selected-room-width);
+      column-gap: var(--spacing-24);
+      row-gap: var(--spacing-16);
+      align-items: start;
+    }
+    /* The white card holds the fields only. The actions sit under it, outside the card (Book / create-form). */
+    .booking-form-surface {
+      display: block;
+      grid-column: 1;
+      grid-row: 1 / 3;
+      align-self: stretch;
+      background: var(--color-white);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-card);
+    }
+    .booking-text-fields {
+      grid-column: 1;
+      grid-row: 1;
+      z-index: 2; /* one above .booking-time, so the student suggestions under Invite students open over the date fields */
+      padding: calc(var(--spacing-24) + 1px) calc(var(--spacing-24) + 1px) 0;
+    }
+    .booking-selected {
+      grid-column: 2;
+      grid-row: 1 / 4;
+    }
+    .booking-time {
+      grid-column: 1;
+      grid-row: 2;
+      z-index: 1;
+      border: 0;
+      border-radius: 0;
+      padding: 0 calc(var(--spacing-24) + 1px) calc(var(--spacing-24) + 1px);
+      background: transparent;
+    }
+    .booking-time-read {
+      display: none;
+    }
+    /* Date takes the rest of the row; Start and End have the fixed guide width (310, 152 and 152 at 1440). */
+    .booking-time-fields, .booking-time.is-editing .booking-time-fields {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: start;
+      gap: var(--spacing-16);
+    }
+    .booking-time .field-row {
+      gap: var(--spacing-16);
+    }
+    .booking-time .field-row > * {
+      flex: none;
+      width: var(--spacing-booking-time-width);
+    }
+    .booking-form-actions {
+      grid-column: 1;
+      grid-row: 3;
+      flex-direction: row;
+      align-items: center;
+      justify-content: flex-start;
+    }
+    .booking-form-actions .btn {
+      width: var(--spacing-selection-action-width);
+    }
+    /* Edit booking: the note above the buttons, then Save changes and Discard changes on the left
+       (Manage / edit-form / desktop). */
+    .booking-form-actions-edit {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .booking-edit-buttons {
+      flex-direction: row;
+    }
+    /* The selected room and, once the room and time are locked, the Date & time card share the right column. */
+    .booking-side {
+      grid-column: 2;
+      grid-row: 1 / 4;
+    }
+    /* Confirm booking is left-aligned under the summary (Book / review). */
+    .booking-review-actions .btn {
+      align-self: flex-start;
+      width: var(--spacing-selection-action-width);
+    }
+    .booking-confirmation-actions {
+      flex-direction: row;
+    }
+    .booking-confirmation-actions .btn {
+      flex: 1;
+    }
+    /* Edit booking and Cancel booking split one row (Manage / organiser-overview / desktop). */
+    .booking-details-actions {
+      flex-direction: row;
+      gap: var(--spacing-16);
+    }
+    .booking-details-actions .btn {
+      flex: 1;
+    }
+    .attendance-card {
+      background-color: var(--color-white);
+    }
+    .booking-ticket {
+      background: var(--color-white);
+      box-shadow: inset 0 0 0 1px var(--color-border);
+    }
+    .booking-perforation::before, .booking-perforation::after {
+      background: var(--color-panel);
+      border: 1px solid var(--color-border);
+    }
+  }
+}
+
+@layer components {
+  /*
+    Join a room (Figma Join a room / search, search-member, no-results, load-error). The page heading, then one form.
+    Mobile and tablet: Date, Start, End, Filters and Find activities, then the cards, an item gap apart.
+    Desktop: the sidebar (calendar, Start and End, the filters) beside the results.
+  */
+  .activity-search {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-page-title-gap);
+  }
+
+  .activity-layout,
+  .activity-sidebar,
+  .activity-results,
+  .activity-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-item-gap);
+  }
+
+  .activity-layout {
+    @variant desktop {
+      flex-direction: row;
+      align-items: flex-start;
+      gap: var(--spacing-24);
+    }
+  }
+
+  /* The sidebar has the Book a room sidebar's width on desktop. */
+  .activity-sidebar {
+    @variant desktop {
+      flex-shrink: 0;
+      width: var(--spacing-book-sidebar);
+    }
+  }
+
+  .activity-results {
+    min-width: 0;
+
+    @variant desktop {
+      flex: 1 1 0;
+    }
+  }
+
+  /* Desktop: two equal columns, 16 apart. A single card keeps one column's width, and the cards in a row are
+     as tall as each other, with the action at the bottom. */
+  .activity-list {
+    @variant desktop {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--spacing-16);
+
+      > li {
+        display: flex;
+      }
+    }
+  }
+
+  /* Activity card (Figma Join a room / Activity card): grey with no outline on the white mobile and tablet page,
+     white with an outline on the grey desktop page. The labels and every detail use Body small. */
+  .activity-card {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: var(--spacing-item-gap);
+    min-width: 0;
+    padding: var(--spacing-card-padding);
+    border: 1px solid transparent;
+    border-radius: var(--radius-card);
+    background-color: var(--color-panel);
+    font-size: var(--text-body-small);
+    line-height: var(--text-body-small--line-height);
+    overflow-wrap: anywhere;
+
+    @variant desktop {
+      border-color: var(--color-border);
+      background-color: var(--color-white);
+    }
+  }
+
+  .activity-card-summary {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: var(--spacing-16);
+  }
+
+  .activity-card-heading {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-8);
+  }
+
+  .activity-card-title {
+    font-size: var(--text-heading-2);
+    line-height: var(--text-heading-2--line-height);
+  }
+
+  /* Room and campus take the free width on the left; time and date keep their width on the right. */
+  .activity-card-details {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--spacing-12);
+  }
+
+  .activity-card-place,
+  .activity-card-schedule {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-8);
+  }
+
+  .activity-card-place {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .activity-card-schedule {
+    flex-shrink: 0;
+  }
+
+  /* No results (Figma Join a room / no-results): the title, one sentence and the buttons, straight on the page at every width. */
+  .activity-empty {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-16);
+  }
+
+  .activity-empty-title {
+    font-size: var(--text-heading-2);
+    line-height: var(--text-heading-2--line-height);
+  }
+
+  .activity-empty-actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-16);
+  }
+
+  /* Desktop sidebar: Clear filters sits above Find activities. */
+  .filter-actions-clear-first {
+    gap: var(--spacing-16);
+  }
+
+  /*
+    Activity and invitation previews (Figma Join a room / preview, invitation-preview). The heading, then the
+    banner, the activity card, the note and the actions an item gap apart.
+  */
+  .activity-preview,
+  .activity-status {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-page-title-gap);
+    overflow-wrap: anywhere;
+  }
+
+  .activity-preview-body,
+  .activity-preview-actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-item-gap);
+  }
+
+  /* The card keeps 24 of padding at every width, as in the preview masters. */
+  .activity-preview-card {
+    padding: var(--spacing-24);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    background-color: var(--color-white);
+  }
+
+  .activity-preview-note {
+    font-size: var(--text-body-small);
+    line-height: var(--text-body-small--line-height);
+    color: var(--color-muted);
+  }
+
+  /* Invitation card (Figma Booking / Invitation card): "From" and the organiser under the title, Body small and muted. */
+  .invitation-card-heading {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-8);
+  }
+
+  .invitation-card-from {
+    font-size: var(--text-body-small);
+    line-height: var(--text-body-small--line-height);
+    color: var(--color-muted);
+  }
+
+  /* Review invitation and Decline, right-aligned and 8 apart. */
+  .invitation-card-actions {
+    gap: var(--spacing-8);
+  }
+
+  /* The Activity programme and Activity course dropdowns in the filters, spaced like the other dropdowns. */
+  .room-filters-labels {
+    display: contents;
+  }
+}

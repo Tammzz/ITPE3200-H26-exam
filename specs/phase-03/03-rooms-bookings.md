@@ -7,7 +7,7 @@ Owners:
 
 Status: In progress
 
-Branches: `feature/api-rooms` (@Bhavan) supplied the room and option endpoints ([S03T01](#s03t01)), and `feature/api-bookings` (@Bhavan) the booking endpoints ([S03T02](#s03t02)). `feature/client` (@Tammzz) is planned
+Branches: `feature/api-rooms` (@Bhavan) supplied the room and option endpoints ([S03T01](#s03t01)), and `feature/api-bookings` (@Bhavan) the booking endpoints ([S03T02](#s03t02)). The client pages are planned on `feature/client` (@Tammzz)
 
 Integration: The room and option endpoints merged to `main` through PR #47 at `8d735d7`, and the booking endpoints through PR #48 at `6898cab`
 
@@ -41,8 +41,8 @@ My bookings with its Upcoming and Past tabs and search, and the Dashboard with t
 
 - [X] <a id="s03t01"></a> 🟢 **S03T01** — Add the room and option endpoints (depends on [S01T01](01-foundation.md#s01t01))
 - [X] <a id="s03t02"></a> 🟢 **S03T02** — Add the booking endpoints: create, read, edit, cancel, lists and Dashboard (depends on [S01T01](01-foundation.md#s01t01), [S02T01](02-accounts-authentication.md#s02t01))
-- [ ] <a id="s03t03"></a> 🟠 **S03T03** — Build Book a room, the booking form, the booking page's Overview, Edit booking and Cancel booking (depends on [S02T02](02-accounts-authentication.md#s02t02), [S03T01](#s03t01), [S03T02](#s03t02))
-- [ ] <a id="s03t04"></a> 🟠 **S03T04** — Build My bookings and the Dashboard (depends on [S02T02](02-accounts-authentication.md#s02t02), [S03T02](#s03t02))
+- [ ] <a id="s03t03"></a> 🟢 **S03T03** — Build Book a room, the booking form, the booking page's Overview, Edit booking and Cancel booking (depends on [S02T02](02-accounts-authentication.md#s02t02), [S03T01](#s03t01), [S03T02](#s03t02))
+- [ ] <a id="s03t04"></a> 🟢 **S03T04** — Build My bookings and the Dashboard (depends on [S02T02](02-accounts-authentication.md#s02t02), [S03T02](#s03t02))
 
 ## Checks
 

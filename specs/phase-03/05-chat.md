@@ -7,7 +7,7 @@ Owners:
 
 Status: In progress
 
-Branches: `feature/api-chat` (@Bhavan) supplied the message endpoints ([S05T01](#s05t01)). `feature/client` (@Tammzz) is planned
+Branches: `feature/api-chat` (@Bhavan) supplied the message endpoints ([S05T01](#s05t01)). The client pages are planned on `feature/client` (@Tammzz)
 
 Integration: The message endpoints merged to `main` through PR #50 at `e1f0ea3`
 

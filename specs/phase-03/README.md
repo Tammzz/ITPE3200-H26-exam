@@ -12,23 +12,23 @@ Colour-coded dots show a task's readiness:
 
 The checkboxes record when a task is completed.
 
-**Task progress:** 9/23 completed
+**Task progress:** 14/23 completed
 
-**Available tasks:** 3
+**Available tasks:** 5
 
 Available tasks are unchecked tasks marked 🟢. Update both counts after completing a session or task, or after adding a spec or spec task.
 
-| Spec                                                             | Status      | Current boundary                                                                                                                                                                                                |
-| ---------------------------------------------------------------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [01: Foundation and API contract](01-foundation.md)              | In progress | API project ([S01T01](01-foundation.md#s01t01)) and [API contract](api-contract.md) ([S01T02](01-foundation.md#s01t02)) merged through PRs #44 and #45. Client project ([S01T03](01-foundation.md#s01t03)) next |
-| [02: Accounts and authentication](02-accounts-authentication.md) | In progress | JWT and the account endpoints ([S02T01](02-accounts-authentication.md#s02t01)) merged through PR #46. Thin slice and account pages next                                                                         |
-| [03: Rooms and bookings](03-rooms-bookings.md)                   | In progress | Room and option endpoints ([S03T01](03-rooms-bookings.md#s03t01)) and booking endpoints ([S03T02](03-rooms-bookings.md#s03t02)) merged through PRs #47 and #48. Booking pages next                              |
-| [04: Activities and joining](04-activities-joining.md)           | In progress | Activity, joining and members endpoints ([S04T01](04-activities-joining.md#s04t01)) merged through PR #49. Join a room pages next                                                                               |
-| [05: Booking chat](05-chat.md)                                   | In progress | Message endpoints ([S05T01](05-chat.md#s05t01)) merged through PR #50. The Chat tab next                                                                                                                        |
-| [06: Invitations](06-invitations.md)                             | In progress | Invitation and suggestion endpoints ([S06T01](06-invitations.md#s06t01)) merged through PR #51. Invitation pages next                                                                                           |
-| [07: Attendance and ending](07-attendance-ending.md)             | In progress | Attendance endpoints ([S07T01](07-attendance-ending.md#s07t01)) merged through PR #52. The attendance card next                                                                                                 |
-| [08: Subapp 1 backend unit tests](08-subapp1-unit-tests.md)      | Planned     | The 12 unit tests the brief requires for Subapp 1                                                                                                                                                               |
-| [09: Colour palette](09-colour-palette.md)                       | Planned     | Pine, Lime and Catkin in Figma, Subapp 1 and Subapp 2                                                                                                                                                           |
+| Spec                                                             | Status      | Current boundary                                                                                                                                                                                                                                           |
+| ---------------------------------------------------------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [01: Foundation and API contract](01-foundation.md)              | Implemented | API project ([S01T01](01-foundation.md#s01t01)) and [API contract](api-contract.md) ([S01T02](01-foundation.md#s01t02)) merged through PRs #44 and #45, and the client project ([S01T03](01-foundation.md#s01t03)) through PR #53                          |
+| [02: Accounts and authentication](02-accounts-authentication.md) | Implemented | JWT and the account endpoints ([S02T01](02-accounts-authentication.md#s02t01)) merged through PR #46, and the thin slice and account pages ([S02T02](02-accounts-authentication.md#s02t02), [S02T03](02-accounts-authentication.md#s02t03)) through PR #53 |
+| [03: Rooms and bookings](03-rooms-bookings.md)                   | In progress | Room and option endpoints ([S03T01](03-rooms-bookings.md#s03t01)) and booking endpoints ([S03T02](03-rooms-bookings.md#s03t02)) merged through PRs #47 and #48. Booking pages next                                                                         |
+| [04: Activities and joining](04-activities-joining.md)           | In progress | Activity, joining and members endpoints ([S04T01](04-activities-joining.md#s04t01)) merged through PR #49. Join a room pages next                                                                                                                          |
+| [05: Booking chat](05-chat.md)                                   | In progress | Message endpoints ([S05T01](05-chat.md#s05t01)) merged through PR #50. The Chat tab next                                                                                                                                                                   |
+| [06: Invitations](06-invitations.md)                             | In progress | Invitation and suggestion endpoints ([S06T01](06-invitations.md#s06t01)) merged through PR #51. Invitation pages next                                                                                                                                      |
+| [07: Attendance and ending](07-attendance-ending.md)             | In progress | Attendance endpoints ([S07T01](07-attendance-ending.md#s07t01)) merged through PR #52. The attendance card next                                                                                                                                            |
+| [08: Subapp 1 backend unit tests](08-subapp1-unit-tests.md)      | Planned     | The 12 unit tests the brief requires for Subapp 1                                                                                                                                                                                                          |
+| [09: Colour palette](09-colour-palette.md)                       | In progress | Figma done: exploration ([S09T01](09-colour-palette.md#s09t01)) and masters ([S09T02](09-colour-palette.md#s09t02)) merged through PR #53. Subapp 1 next, then the client                                                                                  |
 
 ## Connections between specs
 

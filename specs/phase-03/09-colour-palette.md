@@ -2,11 +2,13 @@
 
 Owner: @Tammzz — [S09T01](#s09t01)–[S09T04](#s09t04)
 
-Status: Planned
+Status: In progress
 
-Branches: Not created. Planned: `feature/mvc-pages` (Subapp 1) and `feature/client` (Subapp 2)
+Branches: `docs/phase-03-planning` (@Tammzz) records the Figma work ([S09T01](#s09t01), [S09T02](#s09t02)). Subapp 1 takes the palette on `feature/mvc-pages` and the client on `feature/client`
 
-Integration: Not merged to `main`
+Integration: The Figma exploration ([S09T01](#s09t01)) and the masters ([S09T02](#s09t02)) are recorded on `main` through PR #53. Neither app uses the palette yet
+
+Outstanding: Subapp 1 ([S09T03](#s09t03)) and the client ([S09T04](#s09t04)). See [Work](#work)
 
 ## Scope
 
@@ -28,28 +30,75 @@ Each colour has tonal steps from deep to pale. Solid fills only, with no gradien
 | `color-lime-pale`     | `#e8f9c1` | Fill of the Selected block on the timeline                                                                                |
 | `color-catkin-deep`   | `#2c1a4f` | What is current or chosen: the current calendar day, ticked controls, the current tab line. White text on it is 15.35:1   |
 | `color-catkin-strong` | `#8b7cf6` | Not placed. White text fails on it (3.33:1) and it reads as blue to red-green colour-blind users, so never the focus ring |
-| `color-catkin-bright` | `#b9a9ff` | Current nav underline on the header bar. 5.88:1 on Pine                                                                   |
+| `color-catkin-bright` | `#b9a9ff` | Not placed. It was the header underline until the owner chose white. 5.88:1 on Pine                                       |
 | `color-catkin-soft`   | `#cfc6fb` | Border of an icon tile                                                                                                    |
 | `color-catkin-pale`   | `#ece8fe` | Icon tile fill and the secondary hover fill. Too close to the information banner fill for panels or banners               |
 
 The neutral greys stay part of the palette, with today's values. They carry most surfaces, edges and secondary text, while Pine, Lime and Catkin mark the header, the primary action and what is current or chosen. Pine Ink takes over body text from Neutral 800.
 
-| Token               | Value     | Role                                                                                                             |
-| ------------------- | --------- | ---------------------------------------------------------------------------------------------------------------- |
-| `color-neutral-0`   | `#ffffff` | White: page and card fills, and text on Pine and Catkin Deep                                                     |
-| `color-neutral-50`  | `#f1f2f3` | Panels, the desktop page background, other people's chat messages, booked and unavailable blocks, disabled fills |
-| `color-neutral-100` | `#e5e6e8` | Subtle fills, avatars, your own chat messages and the timeline grid lines                                        |
-| `color-neutral-200` | `#d7d9dd` | Borders and card edges                                                                                           |
-| `color-neutral-400` | `#999fa7` | Disabled text                                                                                                    |
-| `color-neutral-500` | `#80868f` | Field and control outlines. 3.67:1 on white and 3.27:1 on a panel                                                |
-| `color-neutral-600` | `#535860` | Muted text and the secondary button edge. 7.16:1 on white                                                        |
-| `color-neutral-800` | `#272c32` | Secondary button text, calendar text and the selection bar fill. 14.07:1 on white                                |
+| Token               | Value     | Role                                                                                                                                |
+| ------------------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `color-neutral-0`   | `#ffffff` | White: page and card fills, and text on Pine and Catkin Deep                                                                        |
+| `color-neutral-50`  | `#f1f2f3` | Panels, the desktop page background, other people's chat messages, booked and unavailable blocks, the selection bar, disabled fills |
+| `color-neutral-100` | `#e5e6e8` | Subtle fills, avatars, your own chat messages and the timeline grid lines                                                           |
+| `color-neutral-200` | `#d7d9dd` | Borders and card edges                                                                                                              |
+| `color-neutral-400` | `#999fa7` | Disabled text                                                                                                                       |
+| `color-neutral-500` | `#80868f` | Field and control outlines. 3.67:1 on white and 3.27:1 on a panel                                                                   |
+| `color-neutral-600` | `#535860` | Muted text and the secondary button edge. 7.16:1 on white                                                                           |
+| `color-neutral-800` | `#272c32` | Secondary button text and calendar text. 14.07:1 on white                                                                           |
 
-The status colours (information, success, warning, error) and the blue focus ring stay as they are. The success badge and the ticket time keep today's colours or take a shade from the palette, decided in [S09T01](#s09t01).
+The status colours (information, success, warning, error) and the blue focus ring stay as they are. On the Pine header the focus ring is a lighter shade of the same blue. The success badge becomes an icon tile, and the ticket time takes Lime Pale.
 
 ### Figma
 
-[S09T01](#s09t01) adds the palette as colour variables and applies it to a copy of the key screens on Explorations, at 390, 768 and 1440px: Book a room (with and without free rooms), the booking form, Room reserved, My bookings, the booking page and the header with its menu. After approval, [S09T02](#s09t02) changes the shared variables and the master components, so every screen and prototype inherits the palette, and records it in DESIGN.md.
+[S09T01](#s09t01) added the palette as variables and tried it on copies of the key screens on Explorations, at 390, 768 and 1440px. The owner approved the exploration. [S09T02](#s09t02) then moved it onto the shared variables and master components, so every screen and prototype in the working file shows the palette. The grayscale design is kept in a separate Figma file, Design system · Grayscale · archive, which the owner duplicated before the change.
+
+#### Variables
+
+- The 11 colours are `palette/*` variables in the Wireframe tokens collection, such as `palette/pine`. Like the neutrals, they have no scopes and are not bound to layers directly.
+- `color/ink` now points to Pine Ink, `color/action-primary-hover` to Lime Hover and `color/action-secondary-hover` to Catkin Pale. The collection has one mode again: the Palette mode used for the exploration was removed.
+- Role tokens place the palette, so a later colour change is a token edit:
+
+| Figma token                 | Points to               | Used for                                                                  |
+| --------------------------- | ----------------------- | ------------------------------------------------------------------------- |
+| `color/header-bar`          | `palette/pine`          | Header bar fill and its bottom edge                                       |
+| `color/on-header`           | `color/white`           | Brand, logo, icons and the current link on the bar                        |
+| `color/on-header-muted`     | `palette/on-pine-muted` | Header links that are not current                                         |
+| `color/header-current-line` | `color/white`           | Current header link underline (12.14:1 on Pine)                           |
+| `color/focus-ring-on-pine`  | `#7893d9`               | Focus ring on the bar, a lighter shade of the focus blue (4.03:1 on Pine) |
+| `color/action-primary`      | `palette/lime`          | Primary button fill. Its label and edge use `color/ink`                   |
+| `color/action-select`       | `palette/pine`          | Select room fill and edge, with a white label                             |
+| `color/current`             | `palette/catkin-deep`   | Current calendar day, chosen option, ticked checkbox, switch on, tab line |
+| `color/chosen-time`         | `palette/lime-pale`     | Selected timeline block and the ticket time                               |
+| `color/chosen-time-edge`    | `palette/lime`          | Ticket time pill edge, a stronger tint of its fill (decorative)           |
+| `color/icon-tile`           | `palette/catkin-pale`   | Icon tile fill: equipment icons and the success badge                     |
+| `color/icon-tile-edge`      | `palette/catkin-soft`   | Icon tile edge (decorative)                                               |
+| `color/ink-neutral`         | `neutral/800`           | Secondary button and calendar text                                        |
+
+In CSS, `palette/pine` becomes `--color-pine` and `color/header-bar` becomes `--color-header-bar`.
+
+#### Components and masters
+
+- Every header component has the Pine bar: Header / Desktop (member and guest), Header / mobile (member and guest), and the older Website header and Navigation / Desktop header that the basic app and the guest-booking masters use. Navigation / Link takes the on-header colours, so it always sits on Pine.
+- The shared components carry the roles in the table, including their hover and focus states and the Members and Chat booking tabs.
+- **Icon tiles (owner request).** On Book a room, equipment icons sit alone in 32px tiles, without labels or the separator dot. The tile has a 1px edge, the 10px `radius/control` and 6px padding (`space/6`), with 8px between tiles. The tiles are on Room / Timeline header (desktop Book a room and the room page) and Room / Compact result (mobile and tablet cards). They are styled frames inside those components, not a separate component, so each room keeps its own equipment. This changes sizes and wording: the desktop room headers and each room card grow 8px.
+- **Selected timeline block (owner request).** Its Pine Ink outline is 1px, down from 2px. It still measures 16.12:1 on white and 11.40:1 against the Booked edge.
+- **Receipt outline (owner request).** Booking / Ticket has a 1px `color/muted` outline (Neutral 600, the Secondary button edge) in both variants, and the notches carry the same edge, so they read as bites out of the outline. It measures 7.16:1 on white and 6.39:1 on Panel. The time pill inside it takes a Lime edge (`color/chosen-time-edge`) on its Lime Pale fill, like the icon tiles.
+- On both Book a room desktop masters (member and guest), A-204's room header used the Selected state with a Primary button swapped in at screen level. It now uses the Available state, so its Select room is Pine like the others. The switch dropped the prototype link on that button. It is restored on all five desktop Book a room prototype screens, guest and member, and opens the room screen as before.
+- **Prototype check.** No link on the Mobile, Tablet or Desktop pages points to a missing screen or another page. The chat message box now opens chat-typed in sections 05 and 06 at every width. Before, nothing led to that screen, so Send could not be reached. These buttons are still unlinked: Find available rooms (mobile and tablet), Apply filters (desktop), Find activities, and Select room for B-103 and B-105, which have no room screen.
+- **New masters.** `Guest booking / rooms-none-free` at 390, 768 and 1440px shows Book a room when no room is free, with the code's wording: "No rooms are free at this time" and "Try another time or day." Mobile and tablet show the empty state in place of the room list. Desktop has Vacant only on and the empty state in place of the room columns, legend and pager.
+- The basic-app pages use the same components, so they show the palette too. Their grayscale record is the archive file.
+- Shared · Design system › Colour foundations documents the palette and the roles, with their values.
+- On Explorations, the drafts and copies were deleted. A compact "Adopted · S09 · Colour palette" note remains.
+
+#### Notes for the code
+
+Agreed for [S09T03](#s09t03) and [S09T04](#s09t04):
+
+- Use the role tokens above, so the CSS matches Figma by name.
+- Each equipment icon needs an accessible name, such as visually hidden text, because the labels are gone.
+- Every control that can take focus on the header bar, such as the brand link and the menu button, uses `color/focus-ring-on-pine`. Figma has a focus state only for the header links.
+- The Selected block's Lime Pale fill has the same lightness as the Booked fill (1.00:1). Keep its Pine Ink edge, which sets it apart (11.40:1 against the Booked edge).
 
 ### Code
 
@@ -57,15 +106,15 @@ The status colours (information, success, warning, error) and the blue focus rin
 
 ## Work
 
-- [ ] <a id="s09t01"></a> 🟢 **S09T01** — Add the palette to Figma as variables and apply it to the key screens on Explorations at 390, 768 and 1440px
-- [ ] <a id="s09t02"></a> 🟠 **S09T02** — Apply the approved palette to the shared variables and master components, and record it in DESIGN.md (depends on [S09T01](#s09t01))
-- [ ] <a id="s09t03"></a> 🟠 **S09T03** — Apply the palette to Subapp 1's tokens and colour rules (depends on [S09T02](#s09t02))
-- [ ] <a id="s09t04"></a> 🟠 **S09T04** — Apply the palette to the Subapp 2 client's tokens (depends on [S09T02](#s09t02), [S01T03](01-foundation.md#s01t03))
+- [X] <a id="s09t01"></a> 🟢 **S09T01** — Add the palette to Figma as variables and apply it to the key screens on Explorations at 390, 768 and 1440px
+- [X] <a id="s09t02"></a> 🟢 **S09T02** — Apply the approved palette to the shared variables and master components, and record it in DESIGN.md (depends on [S09T01](#s09t01))
+- [ ] <a id="s09t03"></a> 🟢 **S09T03** — Apply the palette to Subapp 1's tokens and colour rules (depends on [S09T02](#s09t02))
+- [ ] <a id="s09t04"></a> 🟢 **S09T04** — Apply the palette to the Subapp 2 client's tokens (depends on [S09T02](#s09t02), [S01T03](01-foundation.md#s01t03))
 
 ## Checks
 
-- [ ] Every text, control edge, focus ring and meaningful icon meets WCAG 2.2 AA on its background, measured: text 4.5:1, large text and non-text 3:1
-- [ ] Current and chosen states still differ from their neighbours in lightness, not only in hue
-- [ ] Only colours change: screens match their Figma masters in layout, wording and spacing at 390, 768 and 1440px
-- [ ] Figma and both apps use the same token values, and no screen or component keeps a raw colour
+- [ ] Every text, control edge, focus ring and meaningful icon meets WCAG 2.2 AA on its background, measured: text 4.5:1, large text and non-text 3:1. Figma result (S09T01): text measures 6.39:1 (muted text on Panel) to 16.12:1. The header links measure 7.82:1 on Pine. Control edges and meaningful icons measure 3.27:1 (the unchanged field outline on Panel) to 16.12:1, and the current header underline 12.14:1 on Pine (white, by owner choice). Icons on Catkin Pale tiles measure 13.46:1. Lime (1.28:1 on white) and Lime Pale (1.12:1) always have a Pine Ink edge (16.12:1). The focus ring measures 6.21:1 on white and 5.54:1 on Panel. On Pine, `color/focus-ring-on-pine` measures 4.03:1. The masters (S09T02) use the same pairs. Not checked in the apps yet
+- [ ] Current and chosen states still differ from their neighbours in lightness, not only in hue. Figma result (S09T01): Catkin Deep measures 15.35:1 against the other calendar days and 10.86:1 against the tab rule. Radio and switch measure 4.19:1 on against off. The current header link is white against On Pine Muted (1.55:1), bold and with the underline. The Selected block fill has the same lightness as Booked (1.00:1), and only its edge sets it apart (11.40:1). The masters (S09T02) use the same pairs. Not checked in the apps yet
+- [ ] Only colours change: screens match their Figma masters in layout, wording and spacing at 390, 768 and 1440px. Figma result (S09T02): the masters changed colour only, except for the owner-requested icon tiles. These make the desktop room headers and the mobile and tablet room cards 8px taller and remove the cards' equipment labels. The new `rooms-none-free` masters follow the code
+- [ ] Figma and both apps use the same token values, and no screen or component keeps a raw colour. Figma result (S09T02): an audit of both screen-master pages found no raw colours in any screen. The only raw colours on the full-app page are Figma's 7 default section outlines. All 514 header instances have light text and icons on Pine, with no dark text left. The apps are not done yet
 - [ ] Independent owner review, testing and debugging

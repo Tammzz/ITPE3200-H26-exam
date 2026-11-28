@@ -45,6 +45,8 @@ Subapp 1 is an ASP.NET Core 10 MVC app written in C#, with server-rendered Razor
 | Logging  | Serilog, to the console and `Subapp-1/Logs/`                          |
 | Browsers | Current Chrome, Edge, Firefox and Safari                              |
 
+Subapp 2 has a separate ASP.NET Core 10 Web API (`Subapp-2/api`) and a React client written in TypeScript (`Subapp-2/client`). The API uses the same .NET 10 SDK. The client needs Node.js 20.19 or later, or 22.12 or later, with npm (check with `node --version`).
+
 ## Install and run
 
 ### Subapp 1
@@ -86,9 +88,35 @@ The `user-secrets` line is needed only once. It gives the API a random key for s
 
 The API starts at https://localhost:7038. Use this HTTPS address, because it's the one the React client calls. A plain `dotnet run` uses the HTTP profile at http://localhost:5020 instead. Run `dotnet dev-certs https --trust` once, if you haven't already for Subapp 1.
 
-In development, Scalar at https://localhost:7038/scalar shows the endpoints and lets you try them, from the OpenAPI document at `/openapi/v1.json`.
-
 The first start creates the API's own SQLite database, `Subapp-2/api/BookingRoomApi.db`, with the same sample rooms, bookings and default accounts as Subapp 1. To start again with fresh sample data, stop the API and delete `BookingRoomApi.db` and its `-shm` and `-wal` files from `Subapp-2/api`.
+
+#### API documentation
+
+While the API runs, open https://localhost:7038/scalar (or `/scalar/v1`). Scalar lists every endpoint with its request and response types and lets you send test requests. It reads the OpenAPI document at https://localhost:7038/openapi/v1.json. Both pages exist only in development, and both launch profiles run the API in development.
+
+Registration, sign-in and the room and option endpoints need no token. To try the others:
+
+1. Open `POST /api/account/login` and send a default account from [Default accounts](#default-accounts), for example `{ "email": "student-01@alderwick.edu", "password": "tst123.stalder!" }`.
+2. Copy `token` from the response.
+3. On each other request, add the header `Authorization: Bearer <token>`. Without it the API answers 401.
+
+The [API contract](specs/phase-03/api-contract.md) lists each endpoint's results and status codes.
+
+### Subapp 2 client
+
+Start the API first, then, in a second terminal from the project root:
+
+```powershell
+cd Subapp-2/client
+npm install
+npm run dev
+```
+
+`npm install` is needed only the first time and after the packages change. The client opens at http://localhost:5173, the only address the API accepts calls from, so keep that port free. It calls the API at https://localhost:7038, set in `.env.development`. To use another address, put `VITE_API_URL=<address>` in `.env.development.local`, which Git ignores.
+
+`npm run build` checks the types, runs ESLint and builds the client into `dist`. Any warning fails it.
+
+The client's API types in `src/api/schema.d.ts` are generated from the API's OpenAPI document. After changing a request or response type in the API, start the API with `dotnet run` (the HTTP profile), run `npm run types` in `Subapp-2/client` and commit the updated file with the change.
 
 ## Default accounts
 
@@ -122,15 +150,18 @@ ITPE3200-H26-exam/
 │   ├── wwwroot/            Built CSS, scripts, icons and fonts
 │   └── Program.cs          Startup: services, Identity, logging and routing
 ├── Subapp-2/               Subapp 2: the same product with a React client and a separate .NET API
-│   └── api/                ASP.NET Core Web API, with Subapp 1's backend copied in
-│       ├── Controllers/    API controllers and their shared base class
-│       ├── Models/         Copied unchanged from Subapp 1
-│       ├── DAL/            Copied unchanged from Subapp 1
-│       ├── Service/        Copied unchanged from Subapp 1
-│       ├── Migrations/     Copied unchanged from Subapp 1
-│       ├── Helpers/        Subapp 1's rule helpers, plus the status table, error answers and UTC time rule
-│       ├── Data/           Common-password list and its source
-│       └── Program.cs      Startup: services, Identity, JSON, OpenAPI, CORS and logging
+│   ├── api/                ASP.NET Core Web API, with Subapp 1's backend copied in
+│   │   ├── Controllers/    API controllers and their shared base class
+│   │   ├── Models/         Copied unchanged from Subapp 1
+│   │   ├── DAL/            Copied unchanged from Subapp 1
+│   │   ├── Service/        Copied unchanged from Subapp 1
+│   │   ├── Migrations/     Copied unchanged from Subapp 1
+│   │   ├── Helpers/        Subapp 1's rule helpers, plus the status table, error answers and UTC time rule
+│   │   ├── Data/           Common-password list and its source
+│   │   └── Program.cs      Startup: services, Identity, JSON, OpenAPI, CORS and logging
+│   └── client/             React client (Vite and TypeScript)
+│       ├── public/         Fonts and the icon sprite, copied from Subapp 1
+│       └── src/            Pages by feature (auth, profile, home, bookings), the API service layer and shared components
 ├── docs/                   Product, design, planning, reviews and quality records
 └── specs/                  Task specs for each phase
 ```

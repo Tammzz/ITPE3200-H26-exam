@@ -1,0 +1,7 @@
+# Build output and installed packages. npm install and npm run build recreate them.
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Personal overrides of .env.development, such as another API address for a test run.
+.env*.local

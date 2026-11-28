@@ -15,4 +15,4 @@ Use `#12161D` for every new Figma page's canvas background. Prototype pages foll
 
 Don't copy presentation furniture (the mock browser bar, notes, annotations) into the website.
 
-No exploration is in progress. The last proposals adopted were the S01T14 handoff gaps: the D01 duplicate-email state, a name-too-long message and inviting from the Members tab. The last full journey was section 05, and the [spec's section 05 record](../../specs/phase-02/01-shared-design.md#section-05-adoption) lists its sources.
+No exploration is in progress. The last proposal adopted was the colour palette ([S09T01 and S09T02](../../specs/phase-03/09-colour-palette.md#figma)), now on every master. Its grayscale predecessor is kept in the separate file Design system · Grayscale · archive. Before it came the S01T14 handoff gaps: the D01 duplicate-email state, a name-too-long message and inviting from the Members tab. The last full journey was section 05, and the [spec's section 05 record](../../specs/phase-02/01-shared-design.md#section-05-adoption) lists its sources.
