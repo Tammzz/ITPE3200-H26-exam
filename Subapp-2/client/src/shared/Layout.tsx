@@ -19,16 +19,18 @@ export interface RouteHandle {
 const pageClass: Record<PageWidth, string> = { wide: 'page', narrow: 'page page-narrow', full: 'page page-full' }
 
 const ModalContext = createContext<(open: boolean) => void>(() => {})
+const PageWidthContext = createContext<(width: PageWidth | null) => void>(() => {})
 
 export default function Layout() {
   const matches = useMatches()
   const location = useLocation()
   const [modalOpen, setModalOpen] = useState(false)
+  const [widthOverride, setWidthOverride] = useState<PageWidth | null>(null) // Set by a page through usePageWidth
   const shownPath = useRef(location.pathname) // The page whose heading last had focus, or the first page loaded
 
-  // The deepest route that names a width decides it.
+  // The deepest route that names a width decides it, unless the page shown asks for its own.
   const widths = matches.map(match => (match.handle as RouteHandle | undefined)?.width)
-  const width = widths.reverse().find(Boolean) ?? 'wide'
+  const width = widthOverride ?? widths.reverse().find(Boolean) ?? 'wide'
 
   useEffect(() => {
     document.body.classList.toggle('modal-open', modalOpen)
@@ -87,10 +89,12 @@ export default function Layout() {
     <AuthProvider>
       <BookingDraftProvider>
         <ModalContext.Provider value={setModalOpen}>
-          <Header inert={modalOpen} />
-          <main className={pageClass[width]} inert={modalOpen}>
-            <Outlet />
-          </main>
+          <PageWidthContext.Provider value={setWidthOverride}>
+            <Header inert={modalOpen} />
+            <main className={pageClass[width]} inert={modalOpen}>
+              <Outlet />
+            </main>
+          </PageWidthContext.Provider>
         </ModalContext.Provider>
       </BookingDraftProvider>
     </AuthProvider>
@@ -106,6 +110,18 @@ export function useModalOpen(open: boolean) {
     setModalOpen(open)
     return () => setModalOpen(false)
   }, [open, setModalOpen])
+}
+
+/* A page that can appear at another page's address asks for its own width, as a Subapp 1 view sets PageWidth.
+   For example "Sign in to join a room" shows at /activities, which is full width for the search. A layout effect, so
+   the width changes before the page is painted, and it goes back to the route's width when the page goes. */
+// eslint-disable-next-line react-refresh/only-export-components -- the hook belongs with the layout it controls
+export function usePageWidth(width: PageWidth) {
+  const setWidth = useContext(PageWidthContext)
+  useLayoutEffect(() => {
+    setWidth(width)
+    return () => setWidth(null)
+  }, [width, setWidth])
 }
 
 // The browser tab's title: "My profile – Alderwick Study Spaces", as in Subapp 1.

@@ -1278,7 +1278,8 @@
   }
 
   /* Landing page sign-in prompt (Figma Dashboard / Sign in prompt), on .account-content. On desktop it is as wide as
-     the two main actions above it. The title is an h2 in the Heading 3 size, as in Figma. */
+     the Sign in and Register cards (the narrow column), so its buttons match theirs. The title is an h2 in the
+     Heading 3 size, as in Figma. */
   .landing-prompt {
     h2 {
       font-size: var(--text-heading-3);
@@ -1286,7 +1287,7 @@
     }
 
     @variant desktop {
-      width: calc(2 * var(--spacing-dashboard-action-width) + var(--spacing-item-gap));
+      width: var(--container-desktop-column-narrow);
     }
   }
 

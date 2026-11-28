@@ -1,7 +1,7 @@
 @using RoomBooking.Helpers
 @model IReadOnlyList<RoomTimelineModel>
 @* Room columns (Figma Room comparison and hourly availability), desktop: a row of room headers, then the day's grid.
-   One header per room (Figma Room / Timeline header): name, building and floor, seats, equipment as icons,
+   One header per room (Figma Room / Timeline header): name, building and floor, seats, equipment as icon tiles,
    then Select room when the room is free at the chosen time, or the Selected label on the chosen room.
    A room that is taken has no button. The header row stays at the top of the window while the grid scrolls
    under it; its empty first column lines up with the hour labels.
@@ -21,13 +21,13 @@
                     <partial name="_InfoRow" model='new InfoRowModel("building-and-floor", $"{room.Building} · Floor {room.Floor}")' />
                     <partial name="_InfoRow" model='new InfoRowModel("seat", $"{room.Seats} {(room.Seats == 1 ? "seat" : "seats")}")' />
 
-                    @* Equipment as icons only, with the name as a tooltip and as text for screen readers. *@
+                    @* Equipment as icon tiles, with the name as a tooltip and as text for screen readers. *@
                     @if (room.Equipment.Count > 0)
                     {
-                        <ul class="equipment-list equipment-list-icons" role="list" aria-label="Equipment">
+                        <ul class="equipment-tiles" role="list" aria-label="Equipment">
                             @foreach (var item in room.Equipment)
                             {
-                                <li class="equipment-item" title="@item">
+                                <li class="equipment-tile" title="@item">
                                     <partial name="_Icon" model="EquipmentOptions.IconId(item)" />
                                     <span class="sr-only">@item</span>
                                 </li>

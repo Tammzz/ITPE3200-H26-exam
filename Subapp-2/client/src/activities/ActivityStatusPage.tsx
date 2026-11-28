@@ -1,11 +1,12 @@
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import BackLink from '../shared/BackLink'
-import { usePageTitle } from '../shared/Layout'
+import { usePageTitle, usePageWidth } from '../shared/Layout'
 
 /* Join a room status pages (Figma Join a room / ended, released, not-found and sign-in-required), as Subapp 1's
    ActivityStatus view: the heading, one sentence and one primary button, with no card. The texts are Subapp 1's
-   ActivityPages. */
+   ActivityPages. They always use the narrow column, as that view does, also at /activities, which is full width
+   for the search. */
 
 interface StatusLink {
   label: string
@@ -21,6 +22,7 @@ interface ActivityStatus {
 
 export default function ActivityStatusPage({ heading, lead, button, back }: ActivityStatus) {
   usePageTitle(heading)
+  usePageWidth('narrow')
   return (
     <>
       <BackLink label={back.label} to={back.to} />
