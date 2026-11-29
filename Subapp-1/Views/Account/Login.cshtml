@@ -31,3 +31,8 @@
         <a class="btn-text self-start" asp-controller="Account" asp-action="Register" asp-route-returnUrl="@Model.ReturnUrl">Create an account</a>
     </form>
 </div>
+
+@* Checks the fields in the browser before the form is sent. The server checks them again. *@
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

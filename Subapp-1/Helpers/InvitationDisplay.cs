@@ -8,6 +8,9 @@ public static class InvitationDisplay
 {
     public const string Declined = "Invitation declined";
 
+    // Invite students on the Members tab with an empty email. The browser shows it too, before the form is sent.
+    public const string EmailRequired = "Enter the student’s email address.";
+
     /* An invitation as a card. The participant row must be loaded with its booking, the booking's room and its
        organiser (GetActiveInvitations does). A deleted organiser shows as "Deleted user". */
     public static InvitationCardModel ToCard(BookingParticipant invitation, string reviewHref, string declineHref, int headingLevel = 2)

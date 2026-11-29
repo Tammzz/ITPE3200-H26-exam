@@ -1,6 +1,6 @@
 # Phase 03 spec overview
 
-Ten specs cover Subapp 2, the Subapp 1 unit tests, the colour palette for Figma and Subapp 2, and the landing page for both apps. Each spec owns its Work checkboxes, requirements and checks. The [phase allocation](../../docs/planning/phase-03.md#task-allocation) links each person's tasks, and the [Phase 03 plan](../../docs/planning/phase-03.md) holds the decisions, the build order and the API contract outline.
+Eleven specs cover Subapp 2, the Subapp 1 unit tests, the colour palette for Figma and Subapp 2, the landing page for both apps and the fixes found against the course criteria and the submission. Each spec owns its Work checkboxes, requirements and checks. The [phase allocation](../../docs/planning/phase-03.md#task-allocation) links each person's tasks, and the [Phase 03 plan](../../docs/planning/phase-03.md) holds the decisions, the build order and the API contract outline.
 
 Colour-coded dots show a task's readiness:
 
@@ -12,7 +12,7 @@ Colour-coded dots show a task's readiness:
 
 The checkboxes record when a task is completed.
 
-**Task progress:** 28/28 completed
+**Task progress:** 31/31 completed
 
 **Available tasks:** 0
 
@@ -30,6 +30,7 @@ Available tasks are unchecked tasks marked 🟢. Update both counts after comple
 | [08: Subapp 1 backend unit tests](08-subapp1-unit-tests.md)      | Implemented | The test project and the 12 unit tests ([S08T01](08-subapp1-unit-tests.md#s08t01)) merged through PR #58                                                                                                                                                                                                                                                                                                                                            |
 | [09: Colour palette](09-colour-palette.md)                       | Implemented | Figma done: exploration ([S09T01](09-colour-palette.md#s09t01)) and masters ([S09T02](09-colour-palette.md#s09t02)) merged through PR #53, and the client ([S09T03](09-colour-palette.md#s09t03)) through PR #54. Subapp 1 keeps the grayscale colours                                                                                                                                                                                              |
 | [10: Landing page for visitors](10-landing-page.md)              | Implemented | Figma adopted ([S10T01](10-landing-page.md#s10t01)) at `198af38`, without a pull request. The client ([S10T02](10-landing-page.md#s10t02)) and Subapp 1 in grayscale ([S10T03](10-landing-page.md#s10t03)) merged through PR #57. The desktop page in the narrow column, in Figma ([S10T04](10-landing-page.md#s10t04)), the client ([S10T05](10-landing-page.md#s10t05)) and Subapp 1 ([S10T06](10-landing-page.md#s10t06)), merged through PR #59 |
+| [11: Course criteria and delivery fixes](11-criteria-fixes.md)   | Implemented | Client-side validation in Subapp 1 ([S11T01](11-criteria-fixes.md#s11t01)), the README for the examiner ([S11T02](11-criteria-fixes.md#s11t02)) and the Figma fixes ([S11T03](11-criteria-fixes.md#s11t03)) merged through PR #60                                                                                                                                                                                                                   |
 
 ## Connections between specs
 

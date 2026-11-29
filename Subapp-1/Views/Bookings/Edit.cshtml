@@ -85,6 +85,8 @@
         </div>
     </form>
 </div>
+@* The validation scripts check the title and description in the browser before the form is sent. *@
 @section Scripts {
+    <partial name="_ValidationScriptsPartial" />
     <script src="~/js/booking-form.js" asp-append-version="true"></script>
 }

@@ -1,6 +1,6 @@
 # Documentation guide
 
-Where each document is, what it holds and which part of the project it belongs to.
+The team's starting page: where each document is, what it holds and which part of the project it belongs to. The [root README](../README.md) is written for the examiner. It explains how to run both subapps and has no links into `docs/` or `specs/`, which stay out of the submission.
 
 ## Delivery map
 
@@ -8,9 +8,41 @@ Where each document is, what it holds and which part of the project it belongs t
 | ----- | -------------------- | --------------------------------------------------------------------------------------------------------- |
 | 01    | Subapp 1 · basic app | Early MVC progress delivery for TA feedback. Its implementation and checks are historical evidence.       |
 | 02    | Subapp 1 · full app  | Final MVC delivery, including design, backend development, views, integration and verification. Complete. |
-| 03    | Subapp 2 · full app  | The same full product through React and a separate .NET API. In progress.                                 |
+| 03    | Subapp 2 · full app  | The same full product through React and a separate .NET API. Complete.                                    |
 
 The final subapps share features, behaviour and design. Their architecture differs. In older notes, V1 means the basic app and V2 means the full MVC app. Design and preparation are tasks within Phase 02, not the name or limit of that phase.
+
+### Phase 01 · Subapp 1 · basic app
+
+- [X] MVC foundation ([spec 01](../specs/phase-01/01-mvc-foundation-tammzz.md))
+- [X] Backend: data layer, sample data and repository queries ([spec 02](../specs/phase-01/02-backend-bhavan-tammzz.md))
+- [X] Views and forms ([spec 03](../specs/phase-01/03-views-and-forms-tammzz.md))
+- [X] Error handling, logging and integrated QA ([spec 04](../specs/phase-01/04-qa-reliability-tara.md))
+- [X] Reviewed and accepted by the team ([Phase 01 quality gate](planning/phase-01.md#quality-gate))
+
+### Phase 02 · Subapp 1 · full app
+
+- [X] Basic-app quality gate accepted and full-app design started.
+- [X] Shared design scope and initial Figma structural audit recorded.
+- [X] Redesign and approve each journey using the existing library.
+- [X] Prepare each approved journey's MVC handoff and implementation spec. Auth can precede the remaining full-app design.
+- [ ] Implement and verify the full MVC app against the final-delivery requirements. The app is implemented and merged. The separate verification tasks were dropped, so some [delivery gate](planning/phase-02.md#final-mvc-delivery-gate) checks were not run.
+
+The [Phase 02 plan](planning/phase-02.md) and [spec overview](../specs/phase-02/README.md) record the delivered work. All 54 Phase 02 tasks are complete.
+
+### Phase 03 · Subapp 2 · full app
+
+- [X] Phase 02 accepted and the Subapp 2 plan agreed by the team.
+- [X] API: Subapp 1's backend behind an ASP.NET Web API with JWT sign-in ([specs 01–07](../specs/phase-03/README.md)).
+- [X] React client with every Subapp 1 journey ([specs 01–07](../specs/phase-03/README.md)).
+- [X] Colour palette in Figma and the client. Subapp 1 keeps the grayscale colours ([spec 09](../specs/phase-03/09-colour-palette.md)).
+- [X] Landing page for visitors in both apps ([spec 10](../specs/phase-03/10-landing-page.md)).
+- [X] Desktop landing page in the narrow column, in Figma and both apps ([S10T04 to S10T06](../specs/phase-03/10-landing-page.md#desktop-layout-in-the-narrow-column)).
+- [X] Subapp 1 backend unit tests ([spec 08](../specs/phase-03/08-subapp1-unit-tests.md)).
+- [X] Course criteria and delivery fixes: client-side validation in Subapp 1, a README for the examiner and the Figma fixes ([spec 11](../specs/phase-03/11-criteria-fixes.md)).
+- [ ] Every spec check ticked, including the owner reviews. Only spec 11's owner review is still open.
+
+The [Phase 03 plan](planning/phase-03.md) and [spec overview](../specs/phase-03/README.md) record the delivered work. All 31 Phase 03 tasks are complete.
 
 ## Documents
 
@@ -49,7 +81,7 @@ A new file or meeting note does not override a current contract. Change a settle
 
 - Phase 01 records the early milestone. Clarify its labels when needed, but keep the original implementation scope, results and remaining checks intact.
 - Phase 02 delivers the full MVC app.
-- Phase 03 delivers the React/API app. Its plan is a proposal under team review, including a scope check against the course brief. Implementation needs the approved plan.
+- Phase 03 delivers the React/API app, following its [plan](planning/phase-03.md).
 - Whole-project documents grow with the project. They are updated in every phase.
 - The checklist connects the phases. Replace picked-up feature checkboxes with spec links; track their progress in the spec.
 - Personal notes stay on each member's machine and are not in Git.
@@ -57,7 +89,7 @@ A new file or meeting note does not override a current contract. Change a settle
 
 ## Development
 
-The [root README](../README.md#install-and-run) covers running the app and resetting its sample data. Run these commands from `Subapp-1`.
+The [root README](../README.md#install-and-run) covers running both subapps and resetting their sample data. The notes below are for the team. Run the database commands from `Subapp-1`.
 
 ### Database and migrations
 
@@ -81,6 +113,12 @@ dotnet run --no-launch-profile -- --urls http://127.0.0.1:5266 --ConnectionStrin
 ### Styles
 
 [Design](design/DESIGN.md#building-the-css) explains how to rebuild the Tailwind CSS.
+
+### Subapp 2 during development
+
+- The [API contract](../specs/phase-03/api-contract.md) lists each endpoint's results and status codes. While the API runs, Scalar at `/scalar` is its live version.
+- A plain `dotnet run` in `Subapp-2/api` uses the HTTP profile at http://localhost:5020. The client calls https://localhost:7038, set in `Subapp-2/client/.env.development`. To use another address, put `VITE_API_URL=<address>` in `.env.development.local`, which Git ignores, or set `VITE_API_URL` in the terminal before `npm run dev`.
+- The client's API types in `src/api/schema.d.ts` are generated from the OpenAPI document. After changing a request or response type in the API, start the API with `dotnet run` (the HTTP profile), run `npm run types` in `Subapp-2/client` and commit the updated file with the change.
 
 ## Branches
 
@@ -125,14 +163,14 @@ git branch -r
 
 **Merged** means the tip is included in `main`. Specs record checks and reviews separately.
 
-| Branch                   | Purpose                                                                                                                                                                                                                                                                                    | State                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `main`                   | Shared integration branch.                                                                                                                                                                                                                                                                 | Default branch. Receives reviewed work through pull requests.                                                                                                                                                                                                                                                                                                                                                                                                     |
-| `docs/phase-03-planning` | Reusable documentation branch for Phase 03, owned by @Tammzz: the plan, the specs, the Figma records and the docs that follow each merge.                                                                                                                                                  | The plan merged to `main` at `50556ac`, the Phase 03 specs through PR #43, and the colour palette spec, the grayscale decision with the favicon, spec 10's design and a spec 06 correction directly to `main` without pull requests. The Figma records for S09T01 and S09T02 merged through PR #53. The unit-test records, the branch clean-up, the review fixes (heading focus, hover colours and the decline toast) and S10T04 to S10T06 merged through PR #59. |
-| `feature/client`         | Reusable branch for the Subapp 2 client (Phase 03), owned by @Tammzz. Holds S01T03, S02T02, S02T03, S09T01 and S09T02 (PR #53), S03T03, S03T04 and S09T03 (PR #54), S04T02 and S05T02 (PR #55), S06T02 and S07T02 (PR #56), and the landing page in both apps, S10T02 and S10T03 (PR #57). | Merged to `main` through PR #57. Kept for fixes from the owner reviews.                                                                                                                                                                                                                                                                                                                                                                                           |
-| `feature/mvc-pages`      | Reusable branch for the Subapp 1 MVC pages, owned by @Tammzz. Holds S04T07 and S06T03 (PR #38), S05T08 and S05T09 (PR #39), and the student suggestion menu (S05T11) with the Phase 02 close-out (PR #42).                                                                                 | Merged to `main` through PR #42. Kept for fixes from the owner reviews.                                                                                                                                                                                                                                                                                                                                                                                           |
-| `feature/api`            | Reusable branch for the Subapp 2 API (Phase 03 specs 01–07), owned by @Bhavan. Holds the API project (S01T01) and the API contract (S01T02). His later API tasks used the `feature/api-*` branches listed under Retired.                                                                   | Merged to `main` through PR #45. Kept for fixes from @Bhavan's owner reviews.                                                                                                                                                                                                                                                                                                                                                                                     |
-| `testing`                | The Subapp 1 test project and its 12 backend unit tests (Phase 03 spec 08, S08T01), owned by @Tara. Named without a type prefix.                                                                                                                                                           | Merged to `main` through PR #58 at `3fe6b12`. Kept for fixes from @Tara's owner review.                                                                                                                                                                                                                                                                                                                                                                           |
+| Branch                   | Purpose                                                                                                                                                                                                                                                                                                                     | State                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `main`                   | Shared integration branch.                                                                                                                                                                                                                                                                                                  | Default branch. Receives reviewed work through pull requests.                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `docs/phase-03-planning` | Reusable documentation branch for Phase 03, owned by @Tammzz: the plan, the specs, the Figma records and the docs that follow each merge.                                                                                                                                                                                   | The plan merged to `main` at `50556ac`, the Phase 03 specs through PR #43, and the colour palette spec, the grayscale decision with the favicon, spec 10's design and a spec 06 correction directly to `main` without pull requests. The Figma records for S09T01 and S09T02 merged through PR #53. The unit-test records, the branch clean-up, the review fixes (heading focus, hover colours and the decline toast) and S10T04 to S10T06 merged through PR #59 at `5daa6ae`. |
+| `feature/client`         | Reusable branch for the Subapp 2 client (Phase 03), owned by @Tammzz. Holds S01T03, S02T02, S02T03, S09T01 and S09T02 (PR #53), S03T03, S03T04 and S09T03 (PR #54), S04T02 and S05T02 (PR #55), S06T02 and S07T02 (PR #56), and the landing page in both apps, S10T02 and S10T03 (PR #57).                                  | Merged to `main` through PR #57. Kept for fixes from the owner reviews.                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `feature/mvc-pages`      | Reusable branch for the Subapp 1 MVC pages, owned by @Tammzz. Holds S04T07 and S06T03 (PR #38), S05T08 and S05T09 (PR #39), the student suggestion menu (S05T11) with the Phase 02 close-out (PR #42), and the client-side validation, the README for the examiner and the Figma fixes (Phase 03 S11T01 to S11T03, PR #60). | Merged to `main` through PR #60. Kept for fixes from the owner reviews.                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `feature/api`            | Reusable branch for the Subapp 2 API (Phase 03 specs 01–07), owned by @Bhavan. Holds the API project (S01T01) and the API contract (S01T02). His later API tasks used the `feature/api-*` branches listed under Retired.                                                                                                    | Merged to `main` through PR #45. Kept for fixes from @Bhavan's owner reviews.                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `testing`                | The Subapp 1 test project and its 12 backend unit tests (Phase 03 spec 08, S08T01), owned by @Tara. Named without a type prefix.                                                                                                                                                                                            | Merged to `main` through PR #58 at `3fe6b12`. Kept for fixes from @Tara's owner review.                                                                                                                                                                                                                                                                                                                                                                                        |
 
 #### Retired
 

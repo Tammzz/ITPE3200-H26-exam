@@ -1,2 +1,7 @@
-﻿<script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+﻿@* Client-side validation for the pages with forms, in a Scripts section. jQuery is loaded here only, so pages
+   without a form don't load it. validation.js comes last: it sets the timing, keeps one error id per field and
+   lets back controls outside a form skip the checks. The server validates every form again. *@
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
 <script src="~/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js"></script>
+<script src="~/js/validation.js" asp-append-version="true"></script>

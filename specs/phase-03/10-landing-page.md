@@ -6,7 +6,7 @@ Status: Implemented
 
 Branches: `docs/phase-03-planning` (@Tammzz) records the Figma work ([S10T01](#s10t01), [S10T04](#s10t04)). The client ([S10T02](#s10t02)) and Subapp 1 ([S10T03](#s10t03)) were both built on `feature/client`, so they share one pull request. The narrow column in both apps ([S10T05](#s10t05), [S10T06](#s10t06)) was built on `docs/phase-03-planning` with the Figma record
 
-Integration: The Figma design ([S10T01](#s10t01)) and this spec merged to `main` at `198af38` without a pull request, and the client ([S10T02](#s10t02)) and Subapp 1 ([S10T03](#s10t03)) through PR #57. The narrow column in Figma ([S10T04](#s10t04)), the client ([S10T05](#s10t05)) and Subapp 1 ([S10T06](#s10t06)) merged through PR #59
+Integration: The Figma design ([S10T01](#s10t01)) and this spec merged to `main` at `198af38` without a pull request, and the client ([S10T02](#s10t02)) and Subapp 1 ([S10T03](#s10t03)) through PR #57. The narrow column in Figma ([S10T04](#s10t04)), the client ([S10T05](#s10t05)) and Subapp 1 ([S10T06](#s10t06)) merged through PR #59 at `5daa6ae`
 
 Outstanding: Create an account darkens under the pointer in both apps, by owner decision, a step darker in the same hue, as Lime Hover is to Lime: Pine Hover (`#0c3127`) in the client, with Select room, and Ink Hover (`#1e2227`) in Subapp 1. Figma's Button set has it as `Style=Select` ([spec 09](09-colour-palette.md#components-and-masters)). See [Notes for the code](#notes-for-the-code)
 
