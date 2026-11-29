@@ -16,11 +16,14 @@ Subapp 1 keeps the grayscale design and Subapp 2 has the colour palette, so the 
 | Part     | Technology                                                                                                   |
 | -------- | ------------------------------------------------------------------------------------------------------------ |
 | Runtime  | .NET 10 SDK for Subapp 1 and the Subapp 2 API (check with `dotnet --list-sdks`)                            |
+| Shell    | On Windows, use PowerShell version 7 or later (check with `$PSVersionTable.PSVersion`)                     |
 | Client   | Node.js 20.19 or later, or 22.12 or later, with npm, for the Subapp 2 client (check with `node --version`) |
-| Data     | Entity Framework Core with SQLite. Each app creates its database and runs its migrations at startup          |
-| Styling  | Tailwind CSS v4. Subapp 1's built CSS is included, so Subapp 1 needs no Node.js                              |
+| Data     | Entity Framework Core with SQLite. Each app creates its database and runs its migrations at startup        |
+| Styling  | Tailwind CSS v4. Subapp 1's built CSS is included, so Subapp 1 needs no Node.js                            |
 | Logging  | Serilog, to the console and a `Logs/` folder beside each app                                               |
-| Browsers | Current Chrome, Edge, Firefox and Safari                                                                     |
+| Browsers | Current Chrome, Edge, Firefox and Safari                                                                   |
+
+If `$PSVersionTable.PSVersion` shows 5.1, type `pwsh` to switch to PowerShell 7. If `pwsh` isn't found, install it with `winget install --id Microsoft.PowerShell --source winget` and open a new terminal.
 
 ## Install and run
 
@@ -57,9 +60,11 @@ dotnet test
 The 12 backend unit tests, six positive and six negative, use xUnit with NSubstitute substitutes, so they never touch a database. `dotnet build` in `Subapp-1` builds them too, because `RoomBooking.slnx` includes the test project.
 
 ### Subapp 2 API
+In PowerShell version 7 if on Windows (see [Prerequisites](#prerequisites)):
 
 ```powershell
 cd Subapp-2/api
+dotnet dev-certs https --trust
 dotnet user-secrets set "Jwt:Key" ([Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(48)))
 dotnet run --launch-profile https
 ```
