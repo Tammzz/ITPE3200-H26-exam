@@ -6,11 +6,11 @@ The [documentation guide](docs/README.md) explains where the product, design, pl
 
 ## Deliveries and status
 
-| Phase | Delivery             | Purpose and architecture                                                     |
-| ----- | -------------------- | ---------------------------------------------------------------------------- |
-| 01    | Subapp 1 · basic app | Early progress delivery for TA feedback. A simplified ASP.NET Core MVC app.  |
-| 02    | Subapp 1 · full app  | Final MVC implementation with server-rendered Razor views. Complete.         |
-| 03    | Subapp 2 · full app  | The same full product with a separate React frontend and .NET API. Complete. |
+| Phase | Delivery             | Purpose and architecture                                                        |
+| ----- | -------------------- | ------------------------------------------------------------------------------- |
+| 01    | Subapp 1 · basic app | Early progress delivery for TA feedback. A simplified ASP.NET Core MVC app.     |
+| 02    | Subapp 1 · full app  | Final MVC implementation with server-rendered Razor views. Complete.            |
+| 03    | Subapp 2 · full app  | The same full product with a separate React frontend and .NET API. In progress. |
 
 Both final subapps share features, behaviour and design.
 
@@ -41,9 +41,10 @@ The [Phase 02 plan](docs/planning/phase-02.md) and [spec overview](specs/phase-0
 - [X] Landing page for visitors in both apps ([spec 10](specs/phase-03/10-landing-page.md)).
 - [X] Desktop landing page in the narrow column, in Figma and both apps ([S10T04 to S10T06](specs/phase-03/10-landing-page.md#desktop-layout-in-the-narrow-column)).
 - [X] Subapp 1 backend unit tests ([spec 08](specs/phase-03/08-subapp1-unit-tests.md)).
+- [ ] Course criteria and delivery fixes: client-side validation in Subapp 1 and the README for the examiner ([spec 11](specs/phase-03/11-criteria-fixes.md)).
 - [X] Every spec check ticked, including the owner reviews.
 
-The [Phase 03 plan](docs/planning/phase-03.md) and [spec overview](specs/phase-03/README.md) record the delivered work. All 28 Phase 03 tasks are complete.
+The [Phase 03 plan](docs/planning/phase-03.md) and [spec overview](specs/phase-03/README.md) record the delivered work. 28 of the 30 Phase 03 tasks are complete.
 
 ## Prerequisites
 
