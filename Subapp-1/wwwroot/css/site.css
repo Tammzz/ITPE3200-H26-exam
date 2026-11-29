@@ -2959,10 +2959,6 @@
     display: flex;
   }
 
-  .booking-directions h2 {
-    align-items: flex-start;
-  }
-
   .booking-directions > p {
     font-size: var(--text-body-small);
     line-height: var(--text-body-small--line-height);

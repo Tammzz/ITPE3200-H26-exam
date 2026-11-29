@@ -912,7 +912,7 @@ public class BookingsController : Controller
         async Task<IActionResult> Refused(string message) =>
             await DetailsPage(booking!, studentId, canManage: true, BookingPageTab.Members, from, invite: new InviteState(input.Email, message));
 
-        if (email.Length == 0) return await Refused("Enter the student’s email address.");
+        if (email.Length == 0) return await Refused(InvitationDisplay.EmailRequired);
         if (AccountFields.EmailFormatError(email) is string formatError) return await Refused(formatError);
 
         var result = await _participation.TryInviteStudent(id, studentId, email, DateTime.UtcNow);

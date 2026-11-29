@@ -37,3 +37,8 @@
         <a class="btn-text self-start" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Model.ReturnUrl">Already have an account? Sign in</a>
     </form>
 </div>
+
+@* Checks the fields in the browser before the form is sent. The server checks them again. *@
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

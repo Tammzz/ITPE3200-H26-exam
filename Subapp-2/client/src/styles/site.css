@@ -3051,10 +3051,6 @@
     flex-direction: column;
     gap: var(--spacing-12);
   }
-  /* "Directions" is Heading 2, the h2 default; the pin sits at the top of its line, as in the Figma component. */
-  .booking-directions h2 {
-    align-items: flex-start;
-  }
   .booking-directions > p {
     font-size: var(--text-body-small);
     line-height: var(--text-body-small--line-height);

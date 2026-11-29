@@ -1,12 +1,14 @@
 # Spec 11: Course criteria and delivery fixes
 
-Owner: @Tammzz — [S11T01](#s11t01), [S11T02](#s11t02)
+Owner: @Tammzz — [S11T01](#s11t01)–[S11T03](#s11t03)
 
-Status: Planned
+Status: In progress
 
-Branches: Not created. Planned: `feature/mvc-pages` ([S11T01](#s11t01)) and `docs/phase-03-planning` ([S11T02](#s11t02))
+Branches: `feature/mvc-pages` (@Tammzz) holds the client-side validation ([S11T01](#s11t01)) and the Figma fixes ([S11T03](#s11t03)). Planned: `docs/phase-03-planning` ([S11T02](#s11t02))
 
-Integration: Not merged to `main`
+Integration: The client-side validation and the Figma fixes merged to `main` through PR #60
+
+Outstanding: The README for the examiner ([S11T02](#s11t02)). See [Work](#work)
 
 ## Scope
 
@@ -16,6 +18,7 @@ Gaps found against the course brief and the final submission, fixed before deliv
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | [S11T01](#s11t01) | Both subapps are graded on client and server validation. Subapp 1 checks its forms on the server only                                                  |
 | [S11T02](#s11t02) | The README goes in the submission zip, but it is written for the team: phases, task links and links to `docs/` and `specs/`, which stay out of the zip |
+| [S11T03](#s11t03) | Screens that differ from their Figma masters, found in the final checks                                                                                |
 
 ## Requirements and contracts
 
@@ -32,30 +35,37 @@ The Subapp 2 client checks its forms in the browser. Subapp 1 checks them only o
 
 #### Decision: the account rules move into annotations
 
-The account input models (`LoginInput`, `RegisterInput`, `ProfileInput`, `PasswordChangeInput`) had no validation annotations. Their controllers and services checked the fields and added the errors themselves. The owner chose to move the fixed-limit rules into annotations on those models, as the booking form already does and as the course demo does. The controllers then stop adding the errors that the annotations now cover, so a post never shows two messages for one field. Each rule lives in one place.
+The account input models (`LoginInput`, `RegisterInput`, `ProfileInput`, `PasswordChangeInput`) had no validation annotations. Their controllers and services checked the fields and added the errors themselves. The owner chose to put the fixed-limit rules into annotations on those models, as the booking form already does and as the course demo does.
+
+As built:
+
+- The annotations take their limits and messages from the shared constants in `AccountFields` and `StudentProfileValidator`, so the browser and the server can't drift apart. The name and programme messages became constants in `StudentProfileValidator` for this, in Subapp 1 and in the Subapp 2 API's copy, so the two backends stay the same.
+- The server checks stay where they were. The services, and the Subapp 2 API's copy of them, use the same shared checks, so removing them would break Subapp 2.
+- Create account, Edit profile and Change password already cleared the model state before their own checks. Sign in now does too. So the annotations' own server errors are dropped, and a post never shows two messages for one field.
+- The Members tab's "Enter the student’s email address." became the constant `InvitationDisplay.EmailRequired`, used by the controller and the form.
 
 #### Which rules run in the browser
 
 Only rules with a fixed limit, which the browser can check without the server:
 
-| Form                                   | Field            | Browser check and message                                                                                 |
-| -------------------------------------- | ---------------- | --------------------------------------------------------------------------------------------------------- |
-| Sign in                                | Email            | Required: "Enter your email address." Format: "Enter a valid email address."                              |
-| Sign in                                | Password         | Required: "Enter your password."                                                                          |
-| Create account                         | Name             | Required and the maximum length, with the server's messages                                               |
-| Create account                         | Email            | Required and format, as on Sign in                                                                        |
-| Create account                         | Password         | Required: "Enter a password." Length: "Use 15–128 characters."                                            |
-| Create account and Edit profile        | Study programme  | Required, with the server's message                                                                       |
-| Create account and Edit profile        | Graduation year  | A whole number in the allowed range, with the server's message. Optional                                  |
-| Edit profile                           | Name             | Required and the maximum length, as on Create account                                                     |
-| Change password                        | Current password | Required: "Enter your current password."                                                                  |
-| Change password                        | New password     | Required: "Enter a new password." Length: "Use 15–128 characters."                                        |
-| Add booking details and Edit booking   | Booking title    | Required: "Enter a booking title." Length: "Use 80 characters or fewer."                                  |
-| Add booking details and Edit booking   | Description      | Length: "Use 300 characters or fewer." Optional                                                           |
-| Invite students (form and Members tab) | Student email    | Format: "Enter a valid email address."                                                                    |
-| Chat                                   | Message          | Required: the server's blank-message text. The length stays on the server, as `ChatMessageInput` explains |
+| Form                                 | Field            | Browser check and message                                                                                                                             |
+| ------------------------------------ | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sign in                              | Email            | Required: "Enter your email address." Format: "Enter a valid email address."                                                                          |
+| Sign in                              | Password         | Required: "Enter your password."                                                                                                                      |
+| Create account                       | Name             | Required and the maximum length, with the server's messages                                                                                           |
+| Create account                       | Email            | Required and format, as on Sign in                                                                                                                    |
+| Create account                       | Password         | Required: "Enter a password." Length: "Use 15–128 characters."                                                                                        |
+| Create account and Edit profile      | Study programme  | Required, with the server's message                                                                                                                   |
+| Create account and Edit profile      | Graduation year  | A whole number in the allowed range, with the server's message. Optional                                                                              |
+| Edit profile                         | Name             | Required and the maximum length, as on Create account                                                                                                 |
+| Change password                      | Current password | Required: "Enter your current password."                                                                                                              |
+| Change password                      | New password     | Required: "Enter a new password." Length: "Use 15–128 characters."                                                                                    |
+| Add booking details and Edit booking | Booking title    | Required: "Enter a booking title." Length: "Use 80 characters or fewer." The field also has `maxlength="80"`, so the browser stops the 81st character |
+| Add booking details and Edit booking | Description      | Length: "Use 300 characters or fewer." Optional                                                                                                       |
+| Invite students on the Members tab   | Student email    | Required: "Enter the student’s email address." Format: "Enter a valid email address."                                                                 |
+| Chat                                 | Message          | Required: the server's blank-message text. The length stays on the server, as `ChatMessageInput` explains                                             |
 
-The messages are word for word the server's. Name, programme and graduation year take theirs from the profile rules in the services.
+The messages are word for word the server's. Name, programme and graduation year take theirs from the profile rules in the services. Graduation year is a select of the allowed years, so the browser has nothing to check there. Add under Invite students on Add booking details skips the browser checks (`formnovalidate`), so a missing title never blocks it, and the server checks its email.
 
 Rules that need the database, the clock or a list stay on the server only: a taken email, a common password, a wrong password, the booking time range and its relation to now, a room clash, a busy organiser, an invitee who isn't registered or can't be invited, and the seats.
 
@@ -65,6 +75,15 @@ From the [full project checklist](../../docs/planning/FULL_PROJECT_CHECKLIST.md)
 
 - **Back controls on Add booking details.** They sit outside the form and submit it (`form="booking-form"`), so newly typed text survives the trip. The validator would stop them on an empty title. They need `formnovalidate` or the validator's `cancel` class, so going back never asks for a title. The same goes for Cancel, Add and Remove under Invite students, and every other button that posts the form without saving it.
 - **The error line's id.** The field template gives its error line the id `<field id>-error`, which is the same id jQuery Validation creates for its own error label. Keep one element: let the unobtrusive script fill the template's line (`data-valmsg-for`), and make sure the validator doesn't add a second.
+
+Both are solved in `wwwroot/js/validation.js`, which `_ValidationScriptsPartial` loads after the libraries:
+
+- A click handler sets the validator's `cancelSubmit` for a submit button outside its form (`form="…"`) with `formnovalidate`. The validator only sees buttons inside the form. Buttons inside it with `formnovalidate` (Add, Remove, Change room, Edit time, Clear year) were already skipped.
+- The unobtrusive adapter's `errorPlacement` hook removes the id from the validator's inner element, so the page has one `-error` id per field and `aria-describedby` reads the message once.
+- The highlight hooks set and remove `aria-invalid`, which the validator only sets when it checks one field at a time.
+- A field is checked when it leaves only after the form has been sent once, so nobody sees an error while still filling the form in.
+
+The chat composer and edit box now always render their error line, empty and hidden until it has a message, so the browser has somewhere to write.
 
 #### Accessibility
 
@@ -95,20 +114,33 @@ The submission zip holds `Subapp-1/`, `Subapp-1.Tests/`, `Subapp-2/`, `README.md
 
 The team's material moves to the [documentation guide](../../docs/README.md), which becomes the team's starting page. `scripts/check-docs.ps1` then starts from `docs/README.md` instead of `README.md` when it checks that every document is reachable, and still checks the README's own links.
 
+### Figma fixes (S11T03)
+
+Differences from Figma found while checking the apps before delivery. Figma wins, so the code changes to match, unless Figma itself is inconsistent.
+
+A side-by-side check of 18 main screens at 1440px (the client against the desktop masters) found no other differences in layout, wording or colour: Landing, Sign in, Create account, Dashboard, My profile, Edit profile, Change password, Book a room, Add booking details, Check your booking, Room reserved, the booking page's Overview, Members and Chat tabs, My bookings and Join a room. Not compared: the room page and an open activity preview, and the mobile and tablet widths. Subapp 1 shares the client's markup and differs only in colour.
+
+| Screen        | Difference                                                                                                                                                                                                                                                             | Fix                                                                                                                                                                                                                  |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Room reserved | The pin beside "Directions" sat at the top of the heading line. The Figma component (Booking / Directions / Mock floor plan) centres it, with a 20px icon and an 8px gap                                                                                               | Removed `.booking-directions h2 { align-items: flex-start }` in both apps, so `.icon-text` centres it                                                                                                                |
+| Join a room   | Figma's back link said "Join a room", a link to the page itself, on the filtered, no-results, load-error and member states, and on the guest's "Sign in to join a room". The search state and both apps say "Dashboard", and the guest page "Book a room" in both apps | Figma changed to match the apps, through the back link's label property on the 15 masters. The prototype links on the 15 screens now open the Dashboard, or Guest · Browse rooms from the guest page. No code change |
+
 ## Work
 
-- [ ] <a id="s11t01"></a> 🟢 **S11T01** — Add client-side validation to Subapp 1's forms, with the server's messages, and solve the two known problems
+- [X] <a id="s11t01"></a> 🟢 **S11T01** — Add client-side validation to Subapp 1's forms, with the server's messages, and solve the two known problems
 - [ ] <a id="s11t02"></a> 🟢 **S11T02** — Rewrite the README for the examiner, and move the team's material to the documentation guide
+- [X] <a id="s11t03"></a> 🟢 **S11T03** — Fix the screens that differ from their Figma masters, in both apps
 
 ## Checks
 
-- [ ] S11T01: on each form in the table, sending it with an empty or too-long value shows the message in the field's error line without a request to the server, and the text matches the server's
-- [ ] S11T01: a value that only the server can check, such as a taken email or a room clash, still shows the server's message after the post, and no field shows two messages
-- [ ] S11T01: Back, Cancel, Add and Remove on Add booking details work with an empty title
-- [ ] S11T01: each error line appears once in the page, and the field has `aria-invalid` while it has an error
-- [ ] S11T01: keyboard and screen reader: focus moves to the first field with an error and its message is read. 200% zoom loses no content
-- [ ] S11T01: with JavaScript turned off, every form still validates on the server
-- [ ] S11T01: pages without a form no longer load jQuery, and `dotnet build` has 0 warnings
+- [X] S11T01: on each form in the table, sending it with an empty or too-long value shows the message in the field's error line without a request to the server, and the text matches the server's. Result: in headless Edge on a throwaway database, an empty Sign in, Create account, Edit profile, Change password, Add booking details, Edit booking, chat message and Members tab invite each showed every expected message, word for word, and sent no POST. A bad email format and a 5-character password showed their messages. The title field has `maxlength="80"` with "Use 80 characters or fewer." ready
+- [X] S11T01: a value that only the server can check, such as a taken email or a room clash, still shows the server's message after the post, and no field shows two messages. Result: Create account with student-01's email was sent to the server and came back with "This email is already registered…", in one error line
+- [X] S11T01: Back, Cancel, Add and Remove on Add booking details work with an empty title. Result: Back, which sits outside the form, left the page with an empty title and kept the draft. Clear year on Edit profile posted with an empty name. Add, Remove and Change room are inside the form with `formnovalidate`, which the validator honours. @Tammzz then clicked Back, Change room, Edit time, Add and Remove on Add booking details, and Change room on Edit booking, each with an empty title: every one did its job without asking for a title
+- [X] S11T01: each error line appears once in the page, and the field has `aria-invalid` while it has an error. Result: every checked field had exactly one element with its `-error` id, `aria-invalid="true"` after a blocked submit, and lost it once the value was fixed
+- [X] S11T01: keyboard and screen reader: focus moves to the first field with an error and its message is read. 200% zoom loses no content. Result: focus moved to the first field with an error on every form, in headless Edge. @Tammzz then checked keyboard use and 200% zoom by hand, with no faults. The message is tied to its field through `aria-describedby`
+- [X] S11T01: with JavaScript turned off, every form still validates on the server. Result: with scripts disabled, an empty Sign in was sent and came back with "Enter your email address." in one error line
+- [X] S11T01: pages without a form no longer load jQuery, and `dotnet build` has 0 warnings. Result: Book a room loads no jQuery script, and Sign in loads jQuery, jQuery Validation and the unobtrusive adapter. `dotnet build` of `RoomBooking.csproj` and of the API: 0 warnings, 0 errors. The 13 unit tests pass
+- [X] S11T03: Room reserved's Directions heading matches its Figma master in both apps, with the pin centred on the line. Result: both builds pass with the rule removed, and @Tammzz checked the pin is centred in the browser
 - [ ] S11T02: the README has no links to `docs/` or `specs/` and no team workflow, and every command in it works from a fresh copy of the zip contents
 - [ ] S11T02: the docs checker passes, starting from the documentation guide
 - [ ] Independent owner review, testing and debugging

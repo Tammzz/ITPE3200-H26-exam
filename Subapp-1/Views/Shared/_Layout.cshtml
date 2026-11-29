@@ -41,8 +41,7 @@
     @* A modal dialog, outside the header and main, so it stays usable while they are inert. *@
     @await RenderSectionAsync("Overlay", required: false)
 
-    @* jQuery stays for the validation scripts in wwwroot/lib. No form loads them in this delivery; one that does will use the Scripts section. *@
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    @* A page with a form adds jQuery and the validation scripts in its Scripts section (_ValidationScriptsPartial). *@
     <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>

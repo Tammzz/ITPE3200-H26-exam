@@ -51,7 +51,10 @@ public class AccountController : Controller
     {
         /* Format problems first: an empty field or an email that is not a valid address gets its message beside the
            field, with the same email rule as registration. These say nothing about which accounts exist, and the
-           account is not looked up, so they never count towards the lockout. */
+           account is not looked up, so they never count towards the lockout.
+           The annotations on LoginInput repeat these rules for the browser. Their errors are cleared here, so the
+           shared checks below are the only ones the page shows and no field gets its message twice. */
+        ModelState.Clear();
         var errors = new Dictionary<string, string>();
         if (AccountFields.EmailFormatError(input.Email?.Trim() ?? "") is string emailError)
             errors[AccountFields.Email] = emailError;

@@ -1,3 +1,5 @@
+@using RoomBooking.Helpers
+@using RoomBooking.Service
 @model InviteBlockModel
 @{
     // The field reuses the Invite students markup from Add booking details: a search icon, the placeholder and a
@@ -23,10 +25,14 @@
                        aria-describedby="invite-students-hint invite-email-error"
                        aria-invalid="@(hasError ? "true" : null)"
                        autofocus="@(hasError ? "autofocus" : null)"
-                       data-suggest-url="@Model.SuggestHref" data-suggest-list="invite-suggestions" />
+                       data-suggest-url="@Model.SuggestHref" data-suggest-list="invite-suggestions"
+                       data-val="true" data-val-required="@InvitationDisplay.EmailRequired"
+                       data-val-email="@AccountFields.EmailInvalid" />
                 <ul id="invite-suggestions" class="menu student-menu" aria-label="Students" hidden></ul>
             </div>
-            <span id="invite-email-error" class="field-error @(hasError ? "field-validation-error" : "field-validation-valid")">@Model.Error</span>
+            @* The browser checks a missing or badly formed email with the server's messages (validation.js). *@
+            <span id="invite-email-error" class="field-error @(hasError ? "field-validation-error" : "field-validation-valid")"
+                  data-valmsg-for="Invite.Email" data-valmsg-replace="true">@Model.Error</span>
         </div>
         <button type="submit" class="btn btn-secondary">Add</button>
     </form>

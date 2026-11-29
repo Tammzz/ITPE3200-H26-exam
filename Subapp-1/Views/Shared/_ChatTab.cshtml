@@ -41,11 +41,12 @@ else
                                         <textarea id="edit-message" name="@ChatMessageInput.FieldName" rows="1" maxlength="@MessageValidator.MaxLength" autofocus data-autogrow
                                                   class="field-control chat-input @(editing.Error != null ? "input-validation-error" : null)"
                                                   aria-invalid="@(editing.Error != null ? "true" : null)"
-                                                  aria-describedby="@(editing.Error != null ? "edit-message-error" : null)">@editing.Text</textarea>
-                                        @if (editing.Error != null)
-                                        {
-                                            <p id="edit-message-error" class="field-error">@editing.Error</p>
-                                        }
+                                                  aria-describedby="edit-message-error"
+                                                  data-val="true" data-val-required="@MessageValidator.BlankError">@editing.Text</textarea>
+                                        @* Always on the page, so the browser can show a blank message here before the form is sent.
+                                           Empty and hidden until then (field-validation-valid). *@
+                                        <p id="edit-message-error" class="field-error @(editing.Error != null ? "field-validation-error" : "field-validation-valid")"
+                                           data-valmsg-for="@ChatMessageInput.FieldName" data-valmsg-replace="true">@editing.Error</p>
                                     </div>
                                     <div class="chat-edit-actions">
                                         <button type="submit" class="btn btn-primary">Save</button>
@@ -97,13 +98,14 @@ else
                           class="field-control chat-input @(composer.Error != null ? "input-validation-error" : null)"
                           autofocus="@(composer.Error != null ? "autofocus" : null)"
                           aria-invalid="@(composer.Error != null ? "true" : null)"
-                          aria-describedby="@(composer.Error != null ? "chat-message-error" : null)">@composer.Text</textarea>
+                          aria-describedby="chat-message-error"
+                          data-val="true" data-val-required="@MessageValidator.BlankError">@composer.Text</textarea>
                 <button type="submit" class="btn btn-secondary btn-icon" aria-label="Send"><partial name="_Icon" model='"send"' /></button>
             </div>
-            @if (composer.Error != null)
-            {
-                <p id="chat-message-error" class="field-error">@composer.Error</p>
-            }
+            @* Always on the page, so the browser can show a blank message here before the form is sent. Empty and
+               hidden until then (field-validation-valid). *@
+            <p id="chat-message-error" class="field-error @(composer.Error != null ? "field-validation-error" : "field-validation-valid")"
+               data-valmsg-for="@ChatMessageInput.FieldName" data-valmsg-replace="true">@composer.Error</p>
         </form>
     }
 }

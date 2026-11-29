@@ -44,7 +44,7 @@ The [Phase 02 plan](docs/planning/phase-02.md) and [spec overview](specs/phase-0
 - [ ] Course criteria and delivery fixes: client-side validation in Subapp 1 and the README for the examiner ([spec 11](specs/phase-03/11-criteria-fixes.md)).
 - [X] Every spec check ticked, including the owner reviews.
 
-The [Phase 03 plan](docs/planning/phase-03.md) and [spec overview](specs/phase-03/README.md) record the delivered work. 28 of the 30 Phase 03 tasks are complete.
+The [Phase 03 plan](docs/planning/phase-03.md) and [spec overview](specs/phase-03/README.md) record the delivered work. 30 of the 31 Phase 03 tasks are complete.
 
 ## Prerequisites
 
