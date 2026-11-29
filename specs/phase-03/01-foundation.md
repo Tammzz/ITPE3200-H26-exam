@@ -58,7 +58,7 @@ A contract page, `specs/phase-03/api-contract.md`, lists every endpoint from the
 - [X] The contract covers every endpoint in the plan, and @Tammzz has reviewed it. Result: the [API contract](api-contract.md) describes all 37 endpoints named in specs 02–07. @Tammzz reviewed it, and it merged through PR #45
 - [X] The client reads the API address from `VITE_API_URL`, and the browser accepts its calls. Result: in headless Edge on `http://localhost:5173`, the client signed in, loaded the profile and the booking list from the API on a throwaway database, and the API answered with the CORS header for the Vite address
 - [X] The app shell matches the approved Figma design. Result: the client uses a copy of Subapp 1's `Styles/site.css`, with only its file paths changed, and the same fonts and icon sprite. Screenshots of My profile and the Dashboard at 1440px, and the menu and Create your account at 390px, matched their Figma masters, apart from the account data. The other states and widths were captured but not compared. Page not found, Access denied, Account unavailable and Something went wrong use Subapp 1's wording
-- [ ] Independent owner review, testing and debugging
+- [X] Independent owner review, testing and debugging. Result: @Tammzz reviewed, tested and debugged the client task and @Bhavan the API tasks, by hand
 
 ## References
 

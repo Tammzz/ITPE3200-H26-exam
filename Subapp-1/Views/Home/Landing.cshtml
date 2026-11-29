@@ -1,6 +1,7 @@
 @{
     // The site name is the page's heading, so the layout shows it once in the browser tab (see _Layout).
     ViewData["ActiveNav"] = "None";
+    ViewData["PageWidth"] = "narrow"; // Desktop: centred like Sign in. The Dashboard at the same address keeps the wide column.
 }
 
 @* Landing page for signed-out visitors (Figma Account / landing): the Dashboard's heading block and its two main
@@ -16,7 +17,7 @@
             </div>
 
             @* The same two actions as the Dashboard. Join a room shows "Sign in to join a room" to a visitor. *@
-            <div class="dashboard-actions">
+            <div class="dashboard-actions dashboard-actions-fill">
                 <a class="btn btn-primary btn-top" asp-controller="Rooms" asp-action="Index">
                     <partial name="_Icon" model='"calendar"' />
                     Book a room

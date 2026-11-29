@@ -57,7 +57,7 @@ Each row is a project area. Task IDs link to the Work items in each spec. The [s
 | ----------------------------- | --------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Student/Identity storage      | Contributed the Student model, account link and storage migration                                         | [S03T01](../../specs/phase-02/03-accounts-profiles.md#s03t01)                                                                                                                                                    |
 | Attendance and session ending | Attendance and membership models/migration, check-in/out, organiser handover, deadline and ending/release | [S05T02](../../specs/phase-02/05-participation-attendance.md#s05t02), [S05T06](../../specs/phase-02/05-participation-attendance.md#s05t06), [S05T07](../../specs/phase-02/05-participation-attendance.md#s05t07) |
-| Backend unit tests            | At least 12 tests: six positive and six negative                                                          | (spec needed)                                                                                                                                                                                                    |
+| Backend unit tests            | At least 12 tests: six positive and six negative                                                          | [Phase 03 S08T01](../../specs/phase-03/08-subapp1-unit-tests.md#s08t01)                                                                                                                                          |
 
 ### Still to allocate
 
@@ -110,7 +110,7 @@ The gates below cover the complete MVC delivery. Phase 03 has its own plan for R
 - [X] The agreed full-app journeys are implemented end to end with persisted data and required recovery states.
 - [X] The recorded course criteria are covered, including three domain entities with CRUD (Identity excluded), a many-to-many relationship and a complex server-side domain rule.
 - [X] Repositories/DAL use async database access. Validation, authentication/authorisation, error handling and logging are implemented and checked.
-- [ ] At least 12 backend unit tests cover the required six positive and six negative cases.
+- [X] At least 12 backend unit tests cover the required six positive and six negative cases. They were written in Phase 03 ([spec 08](../../specs/phase-03/08-subapp1-unit-tests.md)) and merged through PR #58.
 - [ ] Integrated checks cover persistence, ownership/permissions, conflicts and the agreed attendance and deletion rules.
 - [X] Account/Student creation and sign-in/out work through the agreed MVC journeys. Protected operations reject unauthenticated users and users without permission.
 - [ ] Guest room browsing exposes no activity or student details. Activity discovery requires sign-in. Both authentication paths preserve the selected room/date/time without reserving it, and confirmation rechecks availability.

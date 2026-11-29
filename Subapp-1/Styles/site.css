@@ -57,6 +57,7 @@
   --color-neutral-500: #80868f;
   --color-neutral-600: #535860;
   --color-neutral-800: #272c32;
+  --color-ink-hover: #1e2227; /* Neutral 800 a step darker, the same hue, for a hover on an ink fill */
 
   /* Colour: roles (color/…). Grayscale placeholders until the branding pass. */
   --color-ink: var(--color-neutral-800);
@@ -74,9 +75,12 @@
   --color-info-bg: #eef4ff;
   --color-focus-ring: var(--color-info);
   --color-focus-ring-on-dark: var(--color-white);
-  --color-action-primary-hover: var(--color-neutral-600);
+  /* Ink buttons darken under the pointer, as every filled button does in the client. Ticked controls keep their ink
+     fill, as in the client. White label 15.99:1 */
+  --color-action-primary-hover: var(--color-ink-hover);
   --color-action-secondary-hover: var(--color-neutral-50);
   --color-action-select: var(--color-ink); /* color/action-select: Create an account on the landing page. Grayscale Select room is the Primary ink */
+  --color-action-select-hover: var(--color-action-primary-hover); /* Create an account under the pointer, as Primary */
   --color-chosen-time: var(--color-white); /* color/chosen-time: the selected timeline block and the ticket time */
   --color-chosen-time-edge: var(--color-border); /* color/chosen-time-edge: the ticket time edge (decorative) */
   --color-icon-tile: var(--color-panel); /* color/icon-tile: equipment icon tiles and the success badge */
@@ -514,11 +518,15 @@
 
   /* Select: the Select room fill with a white label, as in the Subapp 2 client. Here it is ink, and without
      .btn-primary the label keeps the regular weight (Create an account on the landing page). */
-  .btn-select,
-  .btn-select:hover {
+  .btn-select {
     border-color: var(--color-action-select);
     background-color: var(--color-action-select);
     color: var(--color-white);
+
+    &:hover {
+      border-color: var(--color-action-select-hover);
+      background-color: var(--color-action-select-hover);
+    }
   }
 
   /* Sizes and icon layouts: Compact (32 high, small text), icon only (a 44px square), icon above the label. */
@@ -788,6 +796,12 @@
 
   /* Focus moves to <main> after a toast is dismissed; main itself shows no ring. */
   main:focus {
+    outline: none;
+  }
+
+  /* A page heading takes focus from script, so a screen reader starts there: after a same-page reload whose control
+     has gone (Subapp 1), or after moving to another page (Subapp 2). It is not a control, so it shows no ring. */
+  main h1:focus {
     outline: none;
   }
 
@@ -1244,23 +1258,29 @@
     }
   }
 
+  /* Landing page: the actions keep sharing the row on desktop, so they fill the narrow column (Figma Account / landing). */
+  .dashboard-actions-fill {
+    @variant desktop {
+      .btn {
+        flex: 1 1 0;
+        width: auto;
+      }
+    }
+  }
+
   .dashboard-next {
     display: flex;
     flex-direction: column;
     gap: var(--spacing-item-gap);
   }
 
-  /* Landing page sign-in prompt (Figma Dashboard / Sign in prompt), on .account-content. On desktop it is as wide as
-     the Sign in and Register cards (the narrow column), so its buttons match theirs. The title is an h2 in the
+  /* Landing page sign-in prompt (Figma Dashboard / Sign in prompt), on .account-content. The page's narrow column
+     makes it as wide as the Sign in and Register cards, so its buttons match theirs. The title is an h2 in the
      Heading 3 size, as in Figma. */
   .landing-prompt {
     h2 {
       font-size: var(--text-heading-3);
       line-height: var(--text-heading-3--line-height);
-    }
-
-    @variant desktop {
-      width: var(--container-desktop-column-narrow);
     }
   }
 
@@ -1488,10 +1508,6 @@
 
         &::before {
           left: 19px;
-        }
-
-        &:hover {
-          background-color: var(--color-action-primary-hover);
         }
       }
 
@@ -2057,11 +2073,6 @@
       &:checked {
         border-color: var(--color-ink);
         background-color: var(--color-ink);
-
-        &:hover {
-          border-color: var(--color-action-primary-hover);
-          background-color: var(--color-action-primary-hover);
-        }
       }
 
       /* Disabled comes last so hover cannot override it. */
