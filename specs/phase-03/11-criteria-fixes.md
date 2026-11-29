@@ -2,13 +2,13 @@
 
 Owner: @Tammzz — [S11T01](#s11t01)–[S11T03](#s11t03)
 
-Status: In progress
+Status: Implemented
 
-Branches: `feature/mvc-pages` (@Tammzz) holds the client-side validation ([S11T01](#s11t01)) and the Figma fixes ([S11T03](#s11t03)). Planned: `docs/phase-03-planning` ([S11T02](#s11t02))
+Branches: `feature/mvc-pages` (@Tammzz) holds the client-side validation ([S11T01](#s11t01)), the README for the examiner ([S11T02](#s11t02)) and the Figma fixes ([S11T03](#s11t03))
 
-Integration: The client-side validation and the Figma fixes merged to `main` through PR #60
+Integration: The client-side validation, the README for the examiner and the Figma fixes merged to `main` through PR #60
 
-Outstanding: The README for the examiner ([S11T02](#s11t02)). See [Work](#work)
+Outstanding: None in this spec
 
 ## Scope
 
@@ -112,7 +112,7 @@ The submission zip holds `Subapp-1/`, `Subapp-1.Tests/`, `Subapp-2/`, `README.md
 - Deliveries and status, the phase checklists and the task and spec links.
 - Every link to `docs/` and `specs/`, and any mention of the team's workflow, branches, Figma pages or tooling.
 
-The team's material moves to the [documentation guide](../../docs/README.md), which becomes the team's starting page. `scripts/check-docs.ps1` then starts from `docs/README.md` instead of `README.md` when it checks that every document is reachable, and still checks the README's own links.
+The team's material moves to the [documentation guide](../../docs/README.md), which becomes the team's starting page: every shared document is reached through its links, and the README links to none of them.
 
 ### Figma fixes (S11T03)
 
@@ -128,7 +128,7 @@ A side-by-side check of 18 main screens at 1440px (the client against the deskto
 ## Work
 
 - [X] <a id="s11t01"></a> 🟢 **S11T01** — Add client-side validation to Subapp 1's forms, with the server's messages, and solve the two known problems
-- [ ] <a id="s11t02"></a> 🟢 **S11T02** — Rewrite the README for the examiner, and move the team's material to the documentation guide
+- [X] <a id="s11t02"></a> 🟢 **S11T02** — Rewrite the README for the examiner, and move the team's material to the documentation guide
 - [X] <a id="s11t03"></a> 🟢 **S11T03** — Fix the screens that differ from their Figma masters, in both apps
 
 ## Checks
@@ -141,8 +141,8 @@ A side-by-side check of 18 main screens at 1440px (the client against the deskto
 - [X] S11T01: with JavaScript turned off, every form still validates on the server. Result: with scripts disabled, an empty Sign in was sent and came back with "Enter your email address." in one error line
 - [X] S11T01: pages without a form no longer load jQuery, and `dotnet build` has 0 warnings. Result: Book a room loads no jQuery script, and Sign in loads jQuery, jQuery Validation and the unobtrusive adapter. `dotnet build` of `RoomBooking.csproj` and of the API: 0 warnings, 0 errors. The 13 unit tests pass
 - [X] S11T03: Room reserved's Directions heading matches its Figma master in both apps, with the pin centred on the line. Result: both builds pass with the rule removed, and @Tammzz checked the pin is centred in the browser
-- [ ] S11T02: the README has no links to `docs/` or `specs/` and no team workflow, and every command in it works from a fresh copy of the zip contents
-- [ ] S11T02: the docs checker passes, starting from the documentation guide
+- [X] S11T02: the README has no links to `docs/` or `specs/` and no team workflow, and every command in it works from a fresh copy of the zip contents. Result: the README links to no file, and its phases, checklists, task links and team notes moved to the documentation guide. From a fresh copy of only `README.md`, `Subapp-1`, `Subapp-1.Tests` and `Subapp-2`: `dotnet build` in `Subapp-1` and `Subapp-2/api` gave 0 warnings, `dotnet test` passed 13 tests, `npm install` found 0 vulnerabilities and `npm run build` passed. Subapp 1 and the API started with the README's commands and created their databases. Scalar and the OpenAPI document answered, and a default account signed in. They ran on spare ports, because the team's own apps held the README's ports. Not seen: the API's missing-key message, because this machine has a key in user secrets
+- [X] S11T02: every shared document is still reachable through links from the documentation guide, and every link works. Result: a link check from the guide reached all 53 shared documents, and all 1,269 local links and anchors resolved
 - [ ] Independent owner review, testing and debugging
 
 ## References
