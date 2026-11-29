@@ -2,6 +2,7 @@
 @{
     ViewData["Title"] = "Join a room";
     ViewData["PageWidth"] = "full"; // Desktop: the sidebar and the two columns of cards use the whole window width, like Book a room.
+    var toast = TempData["Toast"] as string;
 }
 
 <partial name="_BackLink" model='new BackLinkModel("Dashboard", Url.Action("Index", "Home")!)' />
@@ -14,6 +15,13 @@
    the form, which keeps the filters on mobile and the date on desktop. desktop:hidden shows a piece on mobile and
    tablet only, max-desktop:hidden on desktop only. *@
 <div class="page-content">
+    @* "Invitation declined", after a decline from a preview opened here. TempData is read once, so a reload shows the
+       page without it. *@
+    @if (toast != null)
+    {
+        <partial name="_Toast" model="new ToastModel(toast)" />
+    }
+
     <div class="activity-search">
         <div class="page-heading">
             <h1>Join a room</h1>

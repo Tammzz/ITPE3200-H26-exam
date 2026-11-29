@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import Icon from '../shared/Icon'
+import { usePageWidth } from '../shared/Layout'
 import DashboardPage from './DashboardPage'
 
 /* The address /: the Dashboard for a signed-in student, the landing page for everyone else. There is no redirect,
@@ -14,8 +15,12 @@ export function HomeRoute() {
 /* Landing page for signed-out visitors (Figma Account / landing): the Dashboard's heading block and its two main
    actions, then a sign-in prompt where the Dashboard shows Next booking and Invitations.
    The prompt uses the profile page's container: on the white page on mobile and tablet, a white card on desktop.
-   Create an account has the Select room fill, with a regular-weight label like Sign in beside it. */
+   Create an account has the Select room fill, with a regular-weight label like Sign in beside it.
+   On desktop the page uses the narrow column, centred like Sign in, and the tiles fill it. The Dashboard at the same
+   address keeps the wide column. */
 export default function LandingPage() {
+  usePageWidth('narrow')
+
   // The site name is the page's heading, so the tab shows it once instead of "Alderwick Study Spaces – Alderwick Study Spaces".
   useEffect(() => {
     document.title = 'Alderwick Study Spaces'
@@ -31,7 +36,7 @@ export default function LandingPage() {
           </div>
 
           {/* The same two actions as the Dashboard. Join a room shows "Sign in to join a room" to a visitor. */}
-          <div className="dashboard-actions">
+          <div className="dashboard-actions dashboard-actions-fill">
             <Link className="btn btn-primary btn-top" to="/rooms">
               <Icon name="calendar" />
               Book a room

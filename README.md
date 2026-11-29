@@ -6,11 +6,11 @@ The [documentation guide](docs/README.md) explains where the product, design, pl
 
 ## Deliveries and status
 
-| Phase | Delivery             | Purpose and architecture                                                        |
-| ----- | -------------------- | ------------------------------------------------------------------------------- |
-| 01    | Subapp 1 · basic app | Early progress delivery for TA feedback. A simplified ASP.NET Core MVC app.     |
-| 02    | Subapp 1 · full app  | Final MVC implementation with server-rendered Razor views. Complete.            |
-| 03    | Subapp 2 · full app  | The same full product with a separate React frontend and .NET API. In progress. |
+| Phase | Delivery             | Purpose and architecture                                                     |
+| ----- | -------------------- | ---------------------------------------------------------------------------- |
+| 01    | Subapp 1 · basic app | Early progress delivery for TA feedback. A simplified ASP.NET Core MVC app.  |
+| 02    | Subapp 1 · full app  | Final MVC implementation with server-rendered Razor views. Complete.         |
+| 03    | Subapp 2 · full app  | The same full product with a separate React frontend and .NET API. Complete. |
 
 Both final subapps share features, behaviour and design.
 
@@ -26,11 +26,24 @@ Both final subapps share features, behaviour and design.
 
 - [X] Basic-app quality gate accepted and full-app design started.
 - [X] Shared design scope and initial Figma structural audit recorded.
-- [ ] Redesign and approve each journey using the existing library.
-- [ ] Prepare each approved journey's MVC handoff and implementation spec. Auth can precede the remaining full-app design.
-- [ ] Implement and verify the full MVC app against the final-delivery requirements.
+- [X] Redesign and approve each journey using the existing library.
+- [X] Prepare each approved journey's MVC handoff and implementation spec. Auth can precede the remaining full-app design.
+- [ ] Implement and verify the full MVC app against the final-delivery requirements. The app is implemented and merged. The separate verification tasks were dropped, so some [delivery gate](docs/planning/phase-02.md#final-mvc-delivery-gate) checks were not run.
 
 The [Phase 02 plan](docs/planning/phase-02.md) and [spec overview](specs/phase-02/README.md) record the delivered work. All 54 Phase 02 tasks are complete.
+
+### Phase 03 · Subapp 2 · full app
+
+- [X] Phase 02 accepted and the Subapp 2 plan agreed by the team.
+- [X] API: Subapp 1's backend behind an ASP.NET Web API with JWT sign-in ([specs 01–07](specs/phase-03/README.md)).
+- [X] React client with every Subapp 1 journey ([specs 01–07](specs/phase-03/README.md)).
+- [X] Colour palette in Figma and the client. Subapp 1 keeps the grayscale colours ([spec 09](specs/phase-03/09-colour-palette.md)).
+- [X] Landing page for visitors in both apps ([spec 10](specs/phase-03/10-landing-page.md)).
+- [X] Desktop landing page in the narrow column, in Figma and both apps ([S10T04 to S10T06](specs/phase-03/10-landing-page.md#desktop-layout-in-the-narrow-column)).
+- [X] Subapp 1 backend unit tests ([spec 08](specs/phase-03/08-subapp1-unit-tests.md)).
+- [X] Every spec check ticked, including the owner reviews.
+
+The [Phase 03 plan](docs/planning/phase-03.md) and [spec overview](specs/phase-03/README.md) record the delivered work. All 28 Phase 03 tasks are complete.
 
 ## Prerequisites
 
@@ -73,6 +86,17 @@ Remove-Item -LiteralPath BookingRoom.db, BookingRoom.db-shm, BookingRoom.db-wal 
 ```
 
 On macOS and Linux: `rm -f BookingRoom.db BookingRoom.db-shm BookingRoom.db-wal`.
+
+### Subapp 1 unit tests
+
+From the project root:
+
+```powershell
+cd Subapp-1.Tests
+dotnet test
+```
+
+The 12 backend unit tests use xUnit and NSubstitute substitutes, so they never touch a database. `dotnet build` in `Subapp-1` builds the tests too, because `RoomBooking.slnx` includes the test project.
 
 ### Subapp 2 API
 
@@ -149,6 +173,7 @@ ITPE3200-H26-exam/
 │   ├── Styles/             Tailwind source with the design tokens
 │   ├── wwwroot/            Built CSS, scripts, icons and fonts
 │   └── Program.cs          Startup: services, Identity, logging and routing
+├── Subapp-1.Tests/         Subapp 1 backend unit tests (xUnit and NSubstitute)
 ├── Subapp-2/               Subapp 2: the same product with a React client and a separate .NET API
 │   ├── api/                ASP.NET Core Web API, with Subapp 1's backend copied in
 │   │   ├── Controllers/    API controllers and their shared base class

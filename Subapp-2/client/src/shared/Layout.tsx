@@ -51,29 +51,39 @@ export default function Layout() {
   useEffect(() => {
     if (shownPath.current === location.pathname) return
 
-    /* Focuses the heading, unless something else already has focus. Returns false while the page has no heading yet,
-       such as a page that shows its title once its data has loaded. */
-    function focusHeading() {
+    let focused: HTMLElement | null = null // The heading this effect focused
+    let handled = false // Focus went to the heading, or the page had already moved it
+
+    /* Focuses the heading, unless something else already has focus. The header's link that led here counts as free
+       only on arrival (fromHeader). Returns false while the page has no heading yet, such as a page that shows its
+       title once its data has loaded. */
+    function focusHeading(fromHeader: boolean) {
       const active = document.activeElement
-      if (active && active !== document.body && !active.closest('.site-header')) return true
+      const free = !active || active === document.body || (fromHeader && active.closest('.site-header'))
+      if (!free) return true
       const heading = document.querySelector<HTMLElement>('main h1')
       if (!heading) return false
       heading.setAttribute('tabindex', '-1')
       heading.focus()
+      focused = heading
       return true
     }
 
-    // Waits a moment, so a page that just closed a dialog is no longer inert, and the page's own focus comes first.
-    // A heading that appears later, within a few seconds, still gets focus when it does.
+    /* Waits a moment, so a page that just closed a dialog is no longer inert, and the page's own focus comes first.
+       Then it watches the page for a few seconds:
+       - a heading that appears later still gets focus when it does;
+       - a page that swaps its loading view for the full page replaces the heading, and focus falls to the body,
+         so the new heading takes it. Book a room and Join a room do this. */
     let observer: MutationObserver | null = null
     let giveUp = 0
     const timer = window.setTimeout(() => {
       shownPath.current = location.pathname
-      if (focusHeading()) return
+      handled = focusHeading(true)
       const main = document.querySelector('main')
       if (!main) return
       observer = new MutationObserver(() => {
-        if (focusHeading()) observer?.disconnect()
+        if (!handled) handled = focusHeading(true)
+        else if (focused && !focused.isConnected) focusHeading(false)
       })
       observer.observe(main, { childList: true, subtree: true })
       giveUp = window.setTimeout(() => observer?.disconnect(), 5000)

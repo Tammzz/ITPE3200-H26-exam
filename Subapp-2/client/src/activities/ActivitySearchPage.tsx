@@ -14,6 +14,8 @@ import Field from '../shared/Field'
 import Icon from '../shared/Icon'
 import { usePageTitle } from '../shared/Layout'
 import { ApiErrorPage } from '../shared/StatusPages'
+import Toast from '../shared/Toast'
+import { useOneOffNotice } from '../shared/useOneOffNotice'
 import ActivityCard from './ActivityCard'
 import {
   activityFilterCount, activityHref, readActivitySearch, withoutActivityFilters, type ActivitySearch,
@@ -31,6 +33,7 @@ import { searchActivities } from './activityService'
 export default function ActivitySearchPage() {
   usePageTitle('Join a room')
   const [params] = useSearchParams()
+  const [toast, dismissToast] = useOneOffNotice('toast') // "Invitation declined", after a decline from a preview opened here
   const navigate = useNavigate()
 
   const [lists, setLists] = useState<{
@@ -93,6 +96,7 @@ export default function ActivitySearchPage() {
     <>
       <BackLink label="Dashboard" to="/" />
       <div className="page-content">
+        {toast && <Toast message={toast} onDismiss={dismissToast} />}
         <div className="activity-search">
           {heading}
           <SearchForm search={search} lists={lists} endError={endError} filterCount={filterCount} clearHref={clearHref}

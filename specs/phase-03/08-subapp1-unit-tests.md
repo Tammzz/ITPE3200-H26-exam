@@ -2,11 +2,13 @@
 
 Owner: @Tara — [S08T01](#s08t01)
 
-Status: Planned
+Status: Implemented
 
-Branches: Not created. Planned: `feature/unit-tests`
+Branches: `testing` (@Tara) supplied the test project and the tests ([S08T01](#s08t01))
 
-Integration: Not merged to `main`
+Integration: The test project and the tests merged to `main` through PR #58 at `3fe6b12`
+
+Outstanding: None in this spec
 
 ## Scope
 
@@ -21,14 +23,14 @@ The course brief requires at least 12 backend unit tests for Subapp 1: six posit
 
 ## Work
 
-- [ ] <a id="s08t01"></a> 🟢 **S08T01** — Create the Subapp 1 test project and write at least 12 backend unit tests, six positive and six negative
+- [X] <a id="s08t01"></a> 🟢 **S08T01** — Create the Subapp 1 test project and write at least 12 backend unit tests, six positive and six negative
 
 ## Checks
 
-- [ ] `dotnet test` runs at least 12 tests, six positive and six negative, and all pass
-- [ ] A test fails when the rule it checks is broken
-- [ ] `dotnet build` for both projects has 0 warnings
-- [ ] Independent owner review, testing and debugging
+- [X] `dotnet test` runs at least 12 tests, six positive and six negative, and all pass. Result: 12 test methods, 13 runs, all passed. Positive: `TryCreateBooking` saves and commits, `TryCancelBooking` deletes before the start, `TryJoinBooking` adds the member, `TryCheckIn` starts the attendance, `BookingTimeValidator` accepts a future slot and `MessageValidator` accepts normal text. Negative: `TryCreateBooking` returns Clash and saves nothing, `TryCancelBooking` refuses at and after the start (one test with two cases), `TryJoinBooking` returns Full on a full public booking, `BookingTimeValidator` refuses an end that is not after the start, and `MessageValidator` refuses a blank message and 501 characters. Every test uses NSubstitute substitutes, never a database
+- [X] A test fails when the rule it checks is broken. Result: four rules were broken one at a time in a throwaway copy: the message length limit loosened by one, the clash check removed, cancelling allowed at the start, and the full-booking check loosened. Each time exactly the matching test failed, and the other 12 passed
+- [X] `dotnet build` for both projects has 0 warnings. Result: `dotnet build` in `Subapp-1` builds `RoomBooking.slnx`, which now includes `Subapp-1.Tests`, with 0 warnings and 0 errors
+- [X] Independent owner review, testing and debugging. Result: @Tara reviewed, tested and debugged the tests by hand
 
 ## References
 

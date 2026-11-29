@@ -39,6 +39,7 @@
     --color-neutral-500: #80868f;
     --color-neutral-600: #535860;
     --color-neutral-800: #272c32;
+    --color-ink-hover: #1e2227;
     --color-ink: var(--color-neutral-800);
     --color-muted: var(--color-neutral-600);
     --color-white: var(--color-neutral-0);
@@ -54,9 +55,10 @@
     --color-info-bg: #eef4ff;
     --color-focus-ring: var(--color-info);
     --color-focus-ring-on-dark: var(--color-white);
-    --color-action-primary-hover: var(--color-neutral-600);
+    --color-action-primary-hover: var(--color-ink-hover);
     --color-action-secondary-hover: var(--color-neutral-50);
     --color-action-select: var(--color-ink);
+    --color-action-select-hover: var(--color-action-primary-hover);
     --color-chosen-time: var(--color-white);
     --color-chosen-time-edge: var(--color-border);
     --color-icon-tile: var(--color-panel);
@@ -685,10 +687,15 @@
     background-color: var(--color-action-secondary-hover);
   }
 
-  .btn-select, .btn-select:hover {
+  .btn-select {
     border-color: var(--color-action-select);
     background-color: var(--color-action-select);
     color: var(--color-white);
+  }
+
+  .btn-select:hover {
+    border-color: var(--color-action-select-hover);
+    background-color: var(--color-action-select-hover);
   }
 
   .btn-compact {
@@ -934,7 +941,7 @@
     outline-color: var(--color-focus-ring-on-dark);
   }
 
-  main:focus {
+  main:focus, main h1:focus {
     outline: none;
   }
 
@@ -1339,6 +1346,11 @@
       width: var(--spacing-dashboard-action-width);
       flex: none;
     }
+
+    .dashboard-actions-fill .btn {
+      flex: 1 1 0;
+      width: auto;
+    }
   }
 
   .dashboard-next {
@@ -1350,12 +1362,6 @@
   .landing-prompt h2 {
     font-size: var(--text-heading-3);
     line-height: var(--text-heading-3--line-height);
-  }
-
-  @media (min-width: 64rem) {
-    .landing-prompt {
-      width: var(--container-desktop-column-narrow);
-    }
   }
 
   .field-row {
@@ -1558,10 +1564,6 @@
 
   .switch input:checked:before {
     left: 19px;
-  }
-
-  .switch input:checked:hover {
-    background-color: var(--color-action-primary-hover);
   }
 
   .switch input:disabled {
@@ -2034,11 +2036,6 @@
   .checkbox input:checked {
     border-color: var(--color-ink);
     background-color: var(--color-ink);
-  }
-
-  .checkbox input:checked:hover {
-    border-color: var(--color-action-primary-hover);
-    background-color: var(--color-action-primary-hover);
   }
 
   .checkbox input:disabled {
