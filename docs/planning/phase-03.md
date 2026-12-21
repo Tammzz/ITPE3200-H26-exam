@@ -147,6 +147,10 @@ git archive --format=zip -o submission.zip HEAD README.md Subapp-1 Subapp-1.Test
 
 Then add the documentation PDF to the zip. The README is written for the examiner, without links to `docs/` or `specs/` ([S11T02](../../specs/phase-03/11-criteria-fixes.md#s11t02)).
 
+## Hosted demo
+
+The React client uses Vercel Hobby. The API and Subapp 1 use separate Render Free web services. Each service creates its own SQLite demo database when it starts on a fresh instance. The API dependency update passed a clean Docker build and a local sign-in check. See [deployment settings](../../specs/phase-03/01-foundation.md#deployment-settings).
+
 ## Risks
 
 | Risk                                                         | What to do                                                                                    |
