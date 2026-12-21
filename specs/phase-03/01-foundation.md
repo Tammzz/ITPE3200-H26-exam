@@ -65,13 +65,14 @@ A contract page, `specs/phase-03/api-contract.md`, lists every endpoint from the
 - [X] Build the client with a test `VITE_API_URL`. TypeScript, ESLint and Vite passed, and the built bundle used the test URL. The Vercel JSON parsed and its rewrite matched `/rooms`.
 - [X] Build and start both Docker images. The MVC landing page and `/api/options/locations` returned HTTP 200 locally. Both apps wrote SQLite files to their mounted volumes. MVC stored its sign-in keys on the volume, and the API returned the CORS header for the configured client origin.
 - [X] Fix the API dependency warning and rebuild. The earlier Docker build reported `NU1903` for `Microsoft.Bcl.Cryptography` `10.0.2`, pulled in by `Microsoft.IdentityModel.Tokens`. The project now requires the patched `10.0.16` package. The Release build passed with 0 warnings and 0 errors, NuGet Audit reported no known vulnerable packages, and a clean Docker build included the patched version. The container created its default SQLite database and passed the health, CORS, registration, sign-in and protected profile checks. [Microsoft security advisory](https://github.com/dotnet/runtime/security/advisories/GHSA-jhxf-6qff-p2jg)
-- [ ] Open and refresh `/rooms` on Vercel. Sign in, create a booking and check My bookings in each app while its Render service is running.
+- [X] Check both public links. The MVC landing page, Vercel homepage and direct Vercel `/rooms` route returned HTTP 200. The API returned location data and allowed the Vercel origin. The frontend owner confirmed that the rooms loaded in the browser.
+- [ ] Sign in, create a booking and check My bookings in each hosted app.
 
 ## Deployment settings
 
 Deploy the React client on Vercel Hobby and the two .NET apps on Render Free. Keep the Render workspace without a payment method to avoid charges for bandwidth or build minutes beyond the free allowances. Render shares 750 free running hours per month across the workspace. Each service sleeps after 15 minutes without traffic and takes about a minute to wake. SQLite changes and MVC sign-in keys are lost when a service sleeps, restarts or redeploys. The booking release timer pauses while the service is asleep. Use fictional data for this demo. [Render Free limits](https://render.com/docs/free) · [Vercel Hobby](https://vercel.com/docs/plans/hobby)
 
-Use `main` once it contains the deployment files and the API dependency fix recorded above. Import `Tammzz/ITPE3200-H26-exam` on both platforms. Use the repository owner's GitHub account for the Vercel import. [Vercel GitHub permissions](https://vercel.com/docs/git/vercel-for-github)
+The [README](../../README.md#live-demos) lists both public demo links. To set up another deployment, use `main` and import `Tammzz/ITPE3200-H26-exam` on both platforms. Use the repository owner's GitHub account for the Vercel import. [Vercel GitHub permissions](https://vercel.com/docs/git/vercel-for-github)
 
 ### 1. Create two free Render services
 

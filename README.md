@@ -11,6 +11,15 @@ The project has two subapps with the same features. Each runs on its own, with i
 
 Subapp 1 keeps the grayscale design and Subapp 2 has the colour palette, so the two show the design before and after the colour pass. Layout, wording and behaviour are the same.
 
+## Live demos
+
+| Subapp           | Public demo                                                 |
+| ---------------- | ----------------------------------------------------------- |
+| Subapp 1 (MVC)   | [Open on Render](https://alderwick-mvc.onrender.com)        |
+| Subapp 2 (React) | [Open on Vercel](https://alderwick-study-spaces.vercel.app) |
+
+You can try both sites with the [default accounts](#default-accounts). The first visit after inactivity can take about a minute while Render starts. Demo data resets when a Render service sleeps, restarts or redeploys.
+
 ## Prerequisites
 
 | Part     | Technology                                                                                                   |

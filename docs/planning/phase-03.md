@@ -149,7 +149,7 @@ Then add the documentation PDF to the zip. The README is written for the examine
 
 ## Hosted demo
 
-The React client uses Vercel Hobby. The API and Subapp 1 use separate Render Free web services. Each service creates its own SQLite demo database when it starts on a fresh instance. The API dependency update passed a clean Docker build and a local sign-in check. See [deployment settings](../../specs/phase-03/01-foundation.md#deployment-settings).
+Both [live demos](../../README.md#live-demos) are up. The React client uses Vercel Hobby, and the API and Subapp 1 use separate Render Free web services. Each service creates its own SQLite demo database when it starts on a fresh instance. The [foundation spec](../../specs/phase-03/01-foundation.md#hosted-demo-checks) records the build and deployment checks.
 
 ## Risks
 
